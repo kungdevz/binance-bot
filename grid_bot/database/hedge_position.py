@@ -33,7 +33,7 @@ class HedgePositionRepo(BaseMySQLRepo):
                     open_order_row_id BIGINT NULL,
                     close_order_row_id BIGINT NULL,
 
-                    meta_json TEXT NULL,
+                    meta TEXT NULL,
 
                     INDEX idx_env_symbol_status (env, symbol, status),
                     INDEX idx_env_symbol_opened (env, symbol, opened_at),
@@ -47,36 +47,40 @@ class HedgePositionRepo(BaseMySQLRepo):
             conn.close()
 
     def create_position(self, data: Dict[str, Any]) -> int:
-        """
-        expected keys:
-        env, symbol, side, entry_price, qty, leverage,
-        opened_at, grid_group_id, status,
-        realized_pnl_usdt, fee_open_usdt, fee_close_usdt,
-        open_order_id, open_order_row_id, meta (dict)
-        """
         conn = self._get_conn()
         cursor = conn.cursor()
         try:
             cursor.execute(
                 """
                 INSERT INTO hedge_positions (
-                    env, symbol, side,
-                    entry_price, qty, leverage,
+                    env, symbol, side, entry_price, qty, leverage,
                     opened_at, grid_group_id, status,
                     realized_pnl_usdt, fee_open_usdt, fee_close_usdt,
-                    open_order_id, open_order_row_id, meta_json
+                    open_order_id, open_order_row_id, meta
                 ) VALUES (
-                    %(env)s, %(symbol)s, %(side)s,
-                    %(entry_price)s, %(qty)s, %(leverage)s,
-                    %(opened_at)s, %(grid_group_id)s, %(status)s,
-                    %(realized_pnl_usdt)s, %(fee_open_usdt)s, %(fee_close_usdt)s,
-                    %(open_order_id)s, %(open_order_row_id)s, %(meta_json)s
+                    %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s,
+                    %s, %s, %s,
+                    %s, %s, %s
                 )
                 """,
-                {
-                    **data,
-                    "meta_json": json.dumps(data.get("meta", {}), ensure_ascii=False),
-                },
+                (
+                    data["env"],
+                    data["symbol"],
+                    data["side"],
+                    data["entry_price"],
+                    data["qty"],
+                    data["leverage"],
+                    data["opened_at"],
+                    data["grid_group_id"],
+                    data["status"],
+                    data["realized_pnl_usdt"],
+                    data["fee_open_usdt"],
+                    data["fee_close_usdt"],
+                    data["open_order_id"],
+                    data["open_order_row_id"],
+                    data.get("meta"),  # already a JSON string now
+                ),
             )
             conn.commit()
             return cursor.lastrowid

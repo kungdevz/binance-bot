@@ -2,8 +2,9 @@ import unittest
 
 from tests.fakes import FakeStrategy
 
+
 class TestGridInit(unittest.TestCase):
-    
+
     def setUp(self):
         # Setup code before each test method
         self.strategy = FakeStrategy()
@@ -17,11 +18,6 @@ class TestGridInit(unittest.TestCase):
 
     def test_grid_init_normal(self):
 
-        grid_id = self.strategy.initialize_grid(
-            symbol="None",
-            base_price=self.center_price,
-            spacing=self.spacing_size,
-            levels=self.grid_levels
-        )
+        grid_id = self.strategy.initialize_grid(symbol="None", base_price=self.center_price, spacing=self.spacing_size, levels=self.grid_levels)
         # An example test case
         self.assertTrue(grid_id is not None)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import json
 from typing import Dict, List, Optional, Tuple
 import pandas as pd
 
@@ -1237,7 +1238,8 @@ class BaseGridStrategy(IGridIO):
         hedge_entry = h.entry_price
 
         # short: profit = (entry - price) * qty
-        hedge_pnl = (hedge_entry - price) * hedge_qty
+        hedge_pnl = self._calc_hedge_pnl_for_short(hedge_entry, hedge_qty, price)
+        tp_threshold = abs(spot_unrealized) * self.hedge_tp_ratio
 
         # ----------------------------------------------------------
         # A) pending_recenter: use positive hedge PnL to run full recenter
@@ -1331,7 +1333,7 @@ class BaseGridStrategy(IGridIO):
         if self.initial_capital <= 0:
             return
 
-        dd_ratio = abs(float(spot_unrealized)) / float(self.initial_capital)
+        dd_ratio = self._calc_drawdown_ratio(spot_unrealized)
 
         # If drawdown is still moderate -> do nothing
         if dd_ratio < self.recovery_drawdown_trigger_ratio:
@@ -1613,9 +1615,10 @@ class BaseGridStrategy(IGridIO):
             self.logger.log(f"[HEDGE] close_open_orders_by_group error: {e}", level="ERROR")
 
     def _get_trend_direction(self, row: dict, price: float) -> str:
-        ema_fast = float(row.get(f"ema_{self.ema_fast_period}", 0.0) or 0.0)
-        ema_mid = float(row.get(f"ema_{self.ema_mid_period}", 0.0) or 0.0)
-        ema_slow = float(row.get(f"ema_{self.ema_slow_period}", 0.0) or 0.0)
+
+        ema_fast = float(row.get(f"ema_50", 0.0) or 0.0)
+        ema_mid = float(row.get(f"ema_100", 0.0) or 0.0)
+        ema_slow = float(row.get(f"ema_200", 0.0) or 0.0)
 
         # downtrend: price < fast < mid < slow)
         if price < ema_fast < ema_mid < ema_slow:
@@ -1692,6 +1695,13 @@ class BaseGridStrategy(IGridIO):
         if getattr(self, "hedge_postions_db", None) is None:
             return
 
+        # --- FIX: serialize meta (dict) to JSON string ---
+        raw_meta = h.meta or {}
+        if isinstance(raw_meta, dict):
+            meta_str = json.dumps(raw_meta, ensure_ascii=False)
+        else:
+            meta_str = str(raw_meta)
+
         data = {
             "env": h.env,
             "symbol": h.symbol,
@@ -1707,7 +1717,7 @@ class BaseGridStrategy(IGridIO):
             "fee_close_usdt": h.fee_close_usdt,
             "open_order_id": h.open_order_id,
             "open_order_row_id": h.open_order_row_id,
-            "meta": h.meta,
+            "meta": meta_str,
         }
 
         if h.db_id is None:
@@ -1750,3 +1760,19 @@ class BaseGridStrategy(IGridIO):
                 "close_order_row_id": h.close_order_row_id,
             },
         )
+
+    def _calc_hedge_pnl_for_short(self, entry_price: float, qty: float, current_price: float) -> float:
+        """
+        สำหรับ short hedge:
+        PnL = (entry - current_price) * qty
+        """
+        return float((entry_price - current_price) * qty)
+
+    def _calc_drawdown_ratio(self, spot_unrealized: float) -> float:
+        """
+        ใช้คำนวณ drawdown ratio เทียบกับ initial_capital
+        ถ้า initial_capital <= 0 จะคืนค่า 0 เพื่อกัน division by zero
+        """
+        if self.initial_capital <= 0:
+            return 0.0
+        return abs(float(spot_unrealized)) / float(self.initial_capital)
