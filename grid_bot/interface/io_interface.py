@@ -4,6 +4,7 @@
 from abc import ABC, abstractmethod
 from typing import Any, Dict, Optional
 
+from grid_bot.dataclass.hedge_position import HedgePosition
 from grid_bot.dataclass.position import Position
 
 
@@ -169,6 +170,23 @@ class IGridIO(ABC):
         realized_pnl: float,
         fee_close: float,
         order_ctx: dict | None = None,
+    ) -> None:
+        """default: no-op"""
+        return
+
+    def _on_hedge_open(
+        self,
+        h: HedgePosition,
+        add_qty: float,
+        price: float,
+    ) -> None:
+        """default: no-op, subclass สามารถ override ถ้าต้องการ log เพิ่ม"""
+        return
+
+    def _on_hedge_close(
+        self,
+        h: HedgePosition,
+        close_price: float,
     ) -> None:
         """default: no-op"""
         return

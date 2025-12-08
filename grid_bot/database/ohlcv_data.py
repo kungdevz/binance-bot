@@ -4,7 +4,7 @@ import pandas as pd
 from grid_bot.database.base_database import BaseMySQLRepo
 
 
-class OhlcvData(BaseMySQLRepo):
+class OhlcvDataRepo(BaseMySQLRepo):
 
     def __init__(self):
         super().__init__()

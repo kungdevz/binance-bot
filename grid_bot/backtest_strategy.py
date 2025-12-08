@@ -7,7 +7,7 @@ from typing import Any, Dict, Optional
 
 import pandas as pd
 
-from grid_bot.database.logger import Logger
+from grid_bot.database.logger import LoggerRepo as Logger
 from .base_strategy import BaseGridStrategy, Position
 
 
@@ -269,7 +269,7 @@ class BacktestGridStrategy(BaseGridStrategy):
                 hedge_unreal = 0.0
             if self.hedge_position:
                 h = self.hedge_position
-                hedge_unreal = (float(h["entry"]) - float(current_price)) * float(h["qty"])
+                hedge_unreal = (h.entry_price - float(current_price)) * h.qty
         except Exception as e:
             self.logger.log(f"[AccountBalance] calc hedge_unreal error: {e}", level="ERROR")
 
@@ -360,7 +360,7 @@ class BacktestGridStrategy(BaseGridStrategy):
             "spot_close_order_id": pos.close_order_id,
             "spot_open_order_row_id": pos.open_order_row_id,
             "spot_close_order_row_id": pos.close_order_row_id,
-            "realized_pnl_usdt": pos.realized_pnl,
+            "realized_pnl_usdt": 0.0,
             "fee_open_usdt": order_ctx.get("fee", 0.0) if order_ctx else 0.0,
             "fee_close_usdt": order_ctx.get("fee_close", 0.0) if order_ctx else 0.0,
             "hedged": 1 if pos.hedged else 0,

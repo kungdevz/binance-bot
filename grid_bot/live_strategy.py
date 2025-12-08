@@ -1,10 +1,11 @@
 # live_strategy.py
 from __future__ import annotations
+from decimal import Decimal
 from typing import Any, Dict, Optional
 from datetime import datetime, timezone
 
 from grid_bot.exchange import ExchangeSync
-from grid_bot.database.logger import Logger
+from grid_bot.database.logger import LoggerRepo as Logger
 from grid_bot.utils import util
 
 from .base_strategy import BaseGridStrategy, Position
@@ -50,13 +51,22 @@ class LiveGridStrategy(BaseGridStrategy):
         """
         ยิง limit buy จริงผ่าน ExchangeSync แล้วเขียน DB
         """
-        resp = self.exchange.place_limit_buy(self.symbol, price, qty)
+        market = self.exchange.get_market_info(self.symbol)  # spot market
+        price_prec = market["precision"]["price"]
+        amt_prec = market["precision"]["amount"]
+
+        price_dec = Decimal(str(price))
+        qty_dec = Decimal(str(qty))
+
+        px = self.util.to_exchange_price(price_dec, price_prec)
+        q = self.util.to_exchange_amount(qty_dec, amt_prec)
+        resp = self.exchange.place_limit_buy(self.symbol, px, q)
         # แปลง response เป็นรูปแบบเดียวกับ SpotOrders
         order_data = self.util._build_spot_order_data(resp, grid_id)
-        try:
-            self.spot_orders_db.create_order(order_data)
-        except Exception as e:
-            self.logger.log(f"[Live] create_order error: {e}", level="ERROR")
+        # try:
+        #     self.spot_orders_db.create_order(order_data)
+        # except Exception as e:
+        #     self.logger.log(f"[Live] create_order error: {e}", level="ERROR")
 
         return order_data
 
@@ -65,11 +75,10 @@ class LiveGridStrategy(BaseGridStrategy):
         qty = position.qty
         resp = self.exchange.place_limit_sell(self.symbol, sell_price, qty)
         order_data = self.util._build_spot_order_data(resp, position.group_id)
-
-        try:
-            self.spot_orders_db.create_order(order_data)
-        except Exception as e:
-            self.logger.log(f"[Live] create_order error: {e}", level="ERROR")
+        # try:
+        #     self.spot_orders_db.create_order(order_data)
+        # except Exception as e:
+        #     self.logger.log(f"[Live] create_order error: {e}", level="ERROR")
 
         return order_data
 
@@ -78,7 +87,7 @@ class LiveGridStrategy(BaseGridStrategy):
         try:
             resp = self.exchange.place_futures_short(self.symbol_future, price, qty, leverage=self.hedge_leverage)
             avg_price = float(resp.get("info", {}).get("price", price)) if isinstance(resp, dict) else price
-            self.futures_db.create_hedge_open(symbol=self.symbol_future, qty=qty, price=avg_price, leverage=self.hedge_leverage)
+            # self.futures_db.create_hedge_open(symbol=self.symbol_future, qty=qty, price=avg_price, leverage=self.hedge_leverage)
             return avg_price
         except Exception as e:
             self.logger.log(f"[Live] open hedge error: {e}", level="ERROR")
@@ -94,7 +103,7 @@ class LiveGridStrategy(BaseGridStrategy):
                 pnl = (entry - price) * qty
             except Exception:
                 pnl = 0.0
-            self.futures_db.close_hedge_order(order_id=resp.get("info", {}).get("orderId", 0), close_price=price, realized_pnl=pnl)
+            # self.futures_db.close_hedge_order(order_id=resp.get("info", {}).get("orderId", 0), close_price=price, realized_pnl=pnl)
         except Exception as e:
             self.logger.log(f"[Live] close hedge error: {e}", level="ERROR")
 
@@ -281,7 +290,7 @@ class LiveGridStrategy(BaseGridStrategy):
                 "status": "CLOSED",
                 "qty_open": 0.0,
                 "closed_price": close_price,
-                "closed_at_ms": self._current_ts,  # ใส่ timestamp ปัจจุบัน
+                "closed_at_ms": int(datetime.now(timezone.utc).timestamp() * 1000),  # ใส่ timestamp ปัจจุบัน
                 "realized_pnl_usdt": realized_pnl,
                 "fee_close_usdt": fee_close,
                 "spot_close_order_id": close_order_id,

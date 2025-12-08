@@ -1,6 +1,7 @@
 import unittest
 from datetime import datetime
 
+from grid_bot.dataclass.hedge_position import HedgePosition
 from grid_bot.dataclass.position import Position
 from tests.fakes import FakeAccountBalance, FakeLogger, FakeStrategy
 
@@ -12,6 +13,23 @@ class HedgeTests(unittest.TestCase):
                 super().__init__(mode="backtest")
                 self.closed_reason = None
                 self.rebalanced = False
+                self.hedge_position = HedgePosition(
+                    symbol="FAKE_BTC",
+                    side="SHORT",
+                    entry_price=100,
+                    qty=1,
+                    leverage=self.hedge_leverage,
+                    opened_at=10000,
+                    group_id=self.grid_group_id or "",
+                    env=self.mode,
+                    status="OPEN",
+                    meta={"reason": ""},
+                )
+
+                self.pending_recenter = {
+                    "initiated_at": 1000,
+                    "reason": "RECENTER",
+                }
 
             def _close_hedge(self, timestamp_ms: int, price: float, reason: str) -> None:
                 self.closed_reason = reason
@@ -22,13 +40,16 @@ class HedgeTests(unittest.TestCase):
 
         strat = SpyStrategy()
         strat.hedge_tp_ratio = 1.0
-        strat.hedge_position = {"qty": 1.0, "entry": 100.0}
+        strat.hedge_position.qty = 1.0
+        strat.hedge_position.entry_price = 100.0
         # spot losing 10, hedge pnl 8 -> below threshold -> no close
         strat._manage_hedge_exit(timestamp_ms=0, price=92.0, spot_unrealized=-10.0, ema_fast=0, ema_mid=0)
         self.assertIsNone(strat.closed_reason)
 
         # hedge pnl 10 covers loss -> close with TP
-        strat.hedge_position = {"qty": 1.0, "entry": 100.0}
+        strat.hedge_tp_ratio = 1.0
+        strat.hedge_position.qty = 1.0
+        strat.hedge_position.entry_price = 100.0
         strat._manage_hedge_exit(timestamp_ms=0, price=90.0, spot_unrealized=-10.0, ema_fast=0, ema_mid=0)
         self.assertEqual(strat.closed_reason, "TP")
         self.assertTrue(strat.rebalanced)
@@ -68,9 +89,11 @@ class HedgeTests(unittest.TestCase):
     def test_hedge_closes_on_max_loss(self):
         strat = FakeStrategy()
         strat.positions = [Position(symbol="BTCUSDT", side="LONG", entry_price=100.0, qty=1.0, grid_price=95.0, target_price=105.0, opened_at=0, group_id="G1")]
-        strat.hedge_position = {"qty": 1.0, "entry": 80.0, "timestamp": 0}
+        strat.hedge_position.qty = 1.0
+        strat.hedge_position.entry_price = 80.0
+        strat.hedge_position.timestamp = 0
         strat._manage_hedge_exit(timestamp_ms=0, price=90.0, spot_unrealized=-10.0, ema_fast=0, ema_mid=0)
-        self.assertIsNone(strat.hedge_position)
+        self.assertIsNone(strat.hedge_position.qty)
 
     def test_hedge_closes_on_reversal_after_hold(self):
         class RevSpy(FakeStrategy):

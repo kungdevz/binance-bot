@@ -3,7 +3,7 @@ from typing import Any, Dict, List, Optional
 from grid_bot.database.base_database import BaseMySQLRepo
 
 
-class SpotOrders(BaseMySQLRepo):
+class SpotOrdersRepo(BaseMySQLRepo):
     """
     CRUD operations for spot_orders table.
     """

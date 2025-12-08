@@ -3,7 +3,7 @@ from typing import Any, Dict, Optional, List
 from grid_bot.database.base_database import BaseMySQLRepo
 
 
-class SpotPosition(BaseMySQLRepo):
+class SpotPositionRepo(BaseMySQLRepo):
     def __init__(self) -> None:
         super().__init__()
         conn = self._get_conn()

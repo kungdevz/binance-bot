@@ -4,7 +4,7 @@ from datetime import datetime
 from grid_bot.database.base_database import BaseMySQLRepo
 
 
-class Logger(BaseMySQLRepo):
+class LoggerRepo(BaseMySQLRepo):
     """
     Simple logger: prints to console in dev, saves to DB in production.
     """

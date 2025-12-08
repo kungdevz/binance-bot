@@ -4,6 +4,7 @@ from typing import Any, Dict, List, Optional
 
 from grid_bot.base_strategy import BaseGridStrategy
 from grid_bot.dataclass.position import Position
+from grid_bot.utils.util import Util
 
 
 class FakeLogger:
@@ -120,7 +121,7 @@ class FakeOhlcvData:
         return df
 
     def insert_ohlcv_data(self, *args, **kwargs):
-        from grid_bot.database.ohlcv_data import OhlcvData
+        from grid_bot.database.ohlcv_data import OhlcvDataRepo
 
         cols = ["symbol", "timestamp", "open", "high", "low", "close", "volume", "tr", "atr_14", "atr_28", "ema_14", "ema_28", "ema_50", "ema_100", "ema_200"]
         if args and isinstance(args[0], dict):
@@ -187,6 +188,7 @@ class FakeStrategy(BaseGridStrategy):
         self.logger = FakeLogger()
         self.hedge_position = None
         self.futures_available_margin = 10000.0
+        self.util = Util()
 
     # implement abstract I/O
     def _io_place_spot_buy(self, *args, **kwargs):
@@ -203,6 +205,9 @@ class FakeStrategy(BaseGridStrategy):
 
     def _run(self, timestamp_ms: int) -> None:
         # No-op for tests; required by abstract interface
+        return
+
+    def _io_refresh_balances(self) -> None:
         return
 
     # convenience wrapper for legacy tests

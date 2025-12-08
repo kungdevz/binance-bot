@@ -6,15 +6,17 @@ from typing import Dict, List, Optional, Tuple
 import pandas as pd
 
 from grid_bot.interface.io_interface import IGridIO
-from grid_bot.database.grid_states import GridState
-from grid_bot.database.ohlcv_data import OhlcvData
-from grid_bot.database.spot_orders import SpotOrders
-from grid_bot.database.future_orders import FuturesOrders
-from grid_bot.database.account_balance import AccountBalance
-from grid_bot.database.spot_position import SpotPosition
-from grid_bot.database.logger import Logger
+from grid_bot.database.grid_states import GridStateRepo
+from grid_bot.database.ohlcv_data import OhlcvDataRepo
+from grid_bot.database.spot_orders import SpotOrdersRepo
+from grid_bot.database.future_orders import FuturesOrdersRepo
+from grid_bot.database.account_balance import AccountBalanceRepo
+from grid_bot.database.spot_position import SpotPositionRepo
+from grid_bot.database.hedge_position import HedgePositionRepo
+from grid_bot.database.logger import LoggerRepo as Logger
 
 from grid_bot.strategy.atr_calculator import ATRCalculator as atr_calc
+from grid_bot.dataclass.hedge_position import HedgePosition
 from grid_bot.dataclass.position import Position
 from grid_bot.utils.util import Util
 
@@ -93,21 +95,21 @@ class BaseGridStrategy(IGridIO):
         self.ema_slow_period: int = 200
 
         # เก็บสถานะ hedge ปัจจุบัน (short futures)
-        # {"qty": float, "entry": float, "timestamp": int}
-        self.hedge_position: Optional[dict] = None
+        self.hedge_position: Optional[HedgePosition] = None
 
         # symbol ฝั่ง futures (ถ้าไม่เหมือน spot ค่อย override ใน subclass)
         self.futures_symbol: str = self.symbol_future
 
         # DB
-        self.grid_db = GridState()
-        self.ohlcv_db = OhlcvData()
-        self.spot_orders_db = SpotOrders()
-        self.futures_db = FuturesOrders()
-        self.acc_balance_db = AccountBalance()
-        self.spot_positions_db = SpotPosition()
+        self.grid_db = GridStateRepo()
+        self.ohlcv_db = OhlcvDataRepo()
+        self.spot_orders_db = SpotOrdersRepo()
+        self.futures_db = FuturesOrdersRepo()
+        self.acc_balance_db = AccountBalanceRepo()
+        self.spot_positions_db = SpotPositionRepo()
+        self.hedge_postions_db = HedgePositionRepo()
 
-        self.logger = Logger()
+        self.logger = logger
         self.util = Util()
         self.logger.log(
             f"[BaseGridStrategy] Init mode={mode}, symbol={symbol}, capital={self.total_capital}, reserve capital= {self.reserve_capital}, intial margin={self.futures_available_margin}, grid_levels={grid_levels}, atr_multiplier={atr_multiplier}, reserve_ratio={reserve_ratio}",
@@ -325,7 +327,7 @@ class BaseGridStrategy(IGridIO):
         # ===============================
         if self.hedge_position:
             h = self.hedge_position
-            hedge_pnl = (float(h["entry"]) - float(price)) * float(h["qty"])
+            hedge_pnl = (h.entry_price - price) * h.qty
             if hedge_pnl < 0:
                 self.logger.log(f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [GRID] skip recenter due hedge loss (pnl={hedge_pnl:.4f})", level="INFO")
                 return
@@ -573,7 +575,7 @@ class BaseGridStrategy(IGridIO):
         # ถ้ามี hedge position ค้างอยู่ และกำไร/ไม่ขาดทุน -> ปิดทิ้งไปก่อน
         if self.hedge_position:
             h = self.hedge_position
-            hedge_pnl = (float(h["entry"]) - price) * float(h["qty"])
+            hedge_pnl = (float(h.entry_price) - price) * float(h.qty)
             if hedge_pnl >= 0:
                 self.logger.log(
                     f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - " f"[RECENTER_UP] close existing hedge with pnl={hedge_pnl:.4f}",
@@ -711,8 +713,8 @@ class BaseGridStrategy(IGridIO):
         # -------- Hedge management --------
         if self.hedge_position:
             h = self.hedge_position
-            hedge_qty = float(h["qty"])
-            hedge_entry = float(h["entry"])
+            hedge_qty = float(h.qty)
+            hedge_entry = float(h.entry_price)
             hedge_pnl = (hedge_entry - price) * hedge_qty  # short
 
             if hedge_pnl < 0:
@@ -1121,7 +1123,7 @@ class BaseGridStrategy(IGridIO):
             - มี hedge อยู่แล้วเกิน target → ไม่ทำอะไร (ง่าย ๆ ก่อน)
         """
         ts = timestamp_ms if timestamp_ms is not None else int(datetime.now(timezone.utc).timestamp() * 1000)
-        current_qty = self.hedge_position["qty"] if self.hedge_position else 0.0
+        current_qty = self.hedge_position.qty if self.hedge_position else 0.0
         current_ratio = current_qty / net_spot_qty if net_spot_qty > 0 else 0.0
 
         if current_ratio >= target_ratio - 1e-6:
@@ -1171,27 +1173,46 @@ class BaseGridStrategy(IGridIO):
             return
 
         if self.hedge_position is None:
-            self.hedge_position = {"qty": add_qty, "entry": hedge_entry_price, "timestamp": ts}
-            self.hedge_position["order_id"] = self._record_hedge_open(qty=add_qty, price=hedge_entry_price)
+            h = HedgePosition(
+                symbol=self.futures_symbol or self.symbol,
+                side="SHORT",
+                entry_price=hedge_entry_price,
+                qty=add_qty,
+                leverage=self.hedge_leverage,
+                opened_at=ts,
+                group_id=self.grid_group_id or "",
+                env=self.mode,
+                status="OPEN",
+                meta={"reason": reason},
+            )
+            # persist
+            self._persist_hedge_open(h, add_qty, hedge_entry_price)
+            self.hedge_position = h
         else:
-            # ถ้าเดิมมี hedge อยู่ → เฉลี่ยต้นทุน
-            old = self.hedge_position
-            new_qty = old["qty"] + add_qty
-            new_entry = (old["entry"] * old["qty"] + hedge_entry_price * add_qty) / new_qty
-            self.hedge_position["qty"] = new_qty
-            self.hedge_position["entry"] = new_entry
-            self.hedge_position["order_id"] = self._record_hedge_open(qty=add_qty, price=hedge_entry_price)
+            h = self.hedge_position
+            old_qty = h.qty
+            new_qty = old_qty + add_qty
+            new_entry = (h.entry_price * old_qty + hedge_entry_price * add_qty) / new_qty
+
+            h.qty = new_qty
+            h.entry_price = new_entry
+            h.meta.setdefault("scale_ins", []).append({"ts": ts, "qty": add_qty, "price": hedge_entry_price, "reason": reason})
+
+            self._persist_hedge_open(h, add_qty, hedge_entry_price)
         # consume margin for backtest/paper tracking
         self.futures_available_margin = max(0.0, self.futures_available_margin - required_margin)
+
+        new_qty = self.hedge_position.qty if self.hedge_position else 0.0
+        entry = self.hedge_position.entry_price if self.hedge_position else 0.0
 
         self.logger.log(
             f"Date: {self.util.timemstamp_ms_to_date(ts)} - [HEDGE] scale-in {reason}: add_qty={add_qty:.4f}, "
             f"target_ratio={target_ratio:.2f}, "
-            f"new_qty={self.hedge_position['qty']:.4f}, "
-            f"entry={self.hedge_position['entry']:.4f}, "
+            f"new_qty={new_qty:.4f}, entry={entry:.4f}, "
             f"req_margin={required_margin:.4f}, avail_margin={self.futures_available_margin:.4f}",
             level="INFO",
         )
+
         # snapshot combined balance for hedge open
         try:
             self._record_hedge_balance(timestamp_ms=ts, current_price=price, notes="hedge_open")
@@ -1212,8 +1233,8 @@ class BaseGridStrategy(IGridIO):
             return
 
         h = self.hedge_position
-        hedge_qty = h["qty"]
-        hedge_entry = h["entry"]
+        hedge_qty = h.qty
+        hedge_entry = h.entry_price
 
         # short: profit = (entry - price) * qty
         hedge_pnl = (hedge_entry - price) * hedge_qty
@@ -1288,8 +1309,9 @@ class BaseGridStrategy(IGridIO):
         # Reversal cut after minimal hold if still losing
         hold_ms = 0
         try:
-            if self.hedge_position and self.hedge_position.get("timestamp"):
-                hold_ms = max(0, timestamp_ms - int(self.hedge_position["timestamp"]))
+            if self.hedge_position:
+                base_ts = self.hedge_position.meta.get("last_scale_ts", self.hedge_position.opened_at)
+                hold_ms = max(0, timestamp_ms - int(base_ts))
         except Exception:
             hold_ms = 0
 
@@ -1351,7 +1373,7 @@ class BaseGridStrategy(IGridIO):
                 level="INFO",
             )
 
-    def _emergency_partial_cut(self, timestamp_ms: int, price: float) -> None:
+    def _emergency_partial_cut(self, timestamp_ms: int, price: float) -> bool:
         """
         Reduce spot exposure further in case of very deep drawdown.
 
@@ -1360,7 +1382,7 @@ class BaseGridStrategy(IGridIO):
         """
         total_qty = sum(p.qty for p in self.positions)
         if total_qty <= 0:
-            return
+            return False
 
         cut_ratio = 0.3  # sell 30% of remaining qty
         target_cut_qty = total_qty * cut_ratio
@@ -1455,18 +1477,18 @@ class BaseGridStrategy(IGridIO):
     # ------------------------------------------------------------------
     def _close_hedge(self, timestamp_ms: int, price: float, reason: str) -> None:
         """
-        ปิด hedge ทั้งก้อน ผ่าน I/O layer แล้ว reset self.hedge_position
+        Close existing hedge position.
         """
         if self.hedge_position is None:
             return
 
-        h = self.hedge_position
-        qty = h["qty"]
-        entry = h["entry"]
+        h = self.hedge_position  # type: HedgePosition
+        qty = h.qty
+        entry = h.entry_price
 
         hedge_notional = entry * qty
         locked_margin = hedge_notional / max(self.hedge_leverage, 1)
-        pnl = (entry - price) * qty
+        pnl = (entry - price) * qty  # short
 
         self._io_close_hedge(
             timestamp_ms=timestamp_ms,
@@ -1479,18 +1501,26 @@ class BaseGridStrategy(IGridIO):
             self.available_capital += pnl
             self.futures_available_margin = max(0.0, self.futures_available_margin + locked_margin + pnl)
 
+        # update dataclass
+        h.status = "CLOSED"
+        h.closed_at = timestamp_ms
+        h.realized_pnl_usdt = pnl
+        h.meta.setdefault("close_reason", reason)
+
+        # persist into DB BEFORE reset
+        try:
+            self._persist_hedge_close(h, price)
+            self._record_hedge_balance(timestamp_ms=timestamp_ms, current_price=price, notes="hedge_close")
+        except Exception as e:
+            self.logger.log(
+                f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [HEDGE] close error: {e}",
+                level="ERROR",
+            )
+
         self.hedge_position = None
 
-        try:
-
-            self._record_hedge_close(close_price=price, realized_pnl=pnl)
-            self._record_hedge_balance(timestamp_ms=timestamp_ms, current_price=price, notes="hedge_close")
-
-        except Exception as e:
-            self.logger.log(f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [HEDGE] close error: {e}", level="ERROR")
-
         self.logger.log(
-            f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [HEDGE] CLOSE reason={reason}, qty={qty:.4f}, entry={entry:.4f}, " f"close={price:.4f}, pnl={pnl:.4f}",
+            f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [HEDGE] CLOSE " f"reason={reason}, qty={qty:.4f}, entry={entry:.4f}, close={price:.4f}, pnl={pnl:.4f}",
             level="INFO",
         )
 
@@ -1566,7 +1596,7 @@ class BaseGridStrategy(IGridIO):
             return
         order_id = None
         try:
-            order_id = self.hedge_position.get("order_id") if self.hedge_position else None
+            order_id = self.hedge_position.open_order_id if self.hedge_position else None
         except Exception:
             order_id = None
 
@@ -1632,3 +1662,91 @@ class BaseGridStrategy(IGridIO):
         for p in self.positions:
             pos_value += p.qty * current_price
         return cash + pos_value
+
+    def _persist_hedge_open(
+        self,
+        h: HedgePosition,
+        add_qty: float,
+        hedge_entry_price: float,
+    ) -> None:
+        """
+        - create futures order row (ถ้ายังทำอยู่)
+        - insert / update hedge_positions
+        - update h.db_id, h.open_order_row_id, h.open_order_id
+        """
+        order_row_id = None
+        if hasattr(self, "futures_db") and self.futures_db is not None:
+            try:
+                order_row_id = self.futures_db.create_hedge_open(
+                    symbol=self.symbol_future or self.symbol,
+                    qty=add_qty,
+                    price=hedge_entry_price,
+                    leverage=self.hedge_leverage,
+                )
+            except Exception as e:
+                self.logger.log(f"[HEDGE] create_hedge_open error: {e}", level="ERROR")
+
+        h.open_order_row_id = order_row_id
+
+        # persist position row
+        if getattr(self, "hedge_postions_db", None) is None:
+            return
+
+        data = {
+            "env": h.env,
+            "symbol": h.symbol,
+            "side": h.side,
+            "entry_price": h.entry_price,
+            "qty": h.qty,
+            "leverage": h.leverage,
+            "opened_at": h.opened_at,
+            "grid_group_id": h.group_id,
+            "status": h.status,
+            "realized_pnl_usdt": h.realized_pnl_usdt,
+            "fee_open_usdt": h.fee_open_usdt,
+            "fee_close_usdt": h.fee_close_usdt,
+            "open_order_id": h.open_order_id,
+            "open_order_row_id": h.open_order_row_id,
+            "meta": h.meta,
+        }
+
+        if h.db_id is None:
+            h.db_id = self.hedge_postions_db.create_position(data)
+        else:
+            # simple update qty/entry/meta ได้ถ้าจำเป็น (optional)
+            pass
+
+    def _persist_hedge_close(self, h: HedgePosition, close_price: float) -> None:
+        """
+        - update hedge_positions.status = CLOSED
+        - fill realized_pnl_usdt, fee_close_usdt, closed_at, close_order_xxx
+        - call futures_db.close_hedge_order (ถ้ายังอยากใช้)
+        """
+        # 1) futures_orders
+        if hasattr(self, "futures_db") and self.futures_db is not None:
+            order_id = h.open_order_id  # ถ้ามี
+            try:
+                if order_id:
+                    self.futures_db.close_hedge_order(
+                        order_id=order_id,
+                        close_price=close_price,
+                        realized_pnl=h.realized_pnl_usdt,
+                    )
+            except Exception as e:
+                self.logger.log(f"[HEDGE] close_hedge_order error: {e}", level="ERROR")
+
+        # 2) hedge_positions
+        if getattr(self, "hedge_postions_db", None) is None or h.db_id is None:
+            return
+
+        self.hedge_postions_db.close_position(
+            position_id=h.db_id,
+            data={
+                "closed_at": h.closed_at,
+                "status": h.status,
+                "realized_pnl_usdt": h.realized_pnl_usdt,
+                "fee_close_usdt": h.fee_close_usdt,
+                "close_order_id": h.close_order_id,
+                "close_order_row_id": h.close_order_row_id,
+            },
+        )

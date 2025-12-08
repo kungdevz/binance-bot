@@ -5,7 +5,7 @@ import pandas as pd
 import websockets
 from grid_bot.backtest_strategy import BacktestGridStrategy
 from grid_bot.live_strategy import LiveGridStrategy
-from grid_bot.database.logger import Logger
+from grid_bot.database.logger import LoggerRepo as Logger
 
 
 async def main():

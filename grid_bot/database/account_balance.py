@@ -5,7 +5,7 @@ from typing import Any, Dict, Optional
 from grid_bot.database.base_database import BaseMySQLRepo
 
 
-class AccountBalance(BaseMySQLRepo):
+class AccountBalanceRepo(BaseMySQLRepo):
     """
     Handles persistence of account balances using Mysql.
     """

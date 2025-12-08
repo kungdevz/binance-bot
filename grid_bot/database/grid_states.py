@@ -2,7 +2,7 @@ from typing import Dict, List, Any
 from grid_bot.database.base_database import BaseMySQLRepo
 
 
-class GridState(BaseMySQLRepo):
+class GridStateRepo(BaseMySQLRepo):
     """
     Handles persistence of grid state using Mysql, with statuses and timestamps.
     """

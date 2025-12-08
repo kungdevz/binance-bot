@@ -3,7 +3,7 @@ from datetime import datetime
 from grid_bot.database.base_database import BaseMySQLRepo
 
 
-class FuturesOrders(BaseMySQLRepo):
+class FuturesOrdersRepo(BaseMySQLRepo):
     """
     CRUD operations for futures_orders table.
     """
