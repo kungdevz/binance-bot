@@ -36,6 +36,7 @@ class BaseGridStrategy(IGridIO):
         mode: str,
         logger: Optional[Logger] = None,
         order_size_usdt: float = 0.0,
+        recenter_mode: str = "liquidate",
     ) -> None:
         self.symbol = symbol
         self.symbol_future = symbol_future
@@ -48,6 +49,14 @@ class BaseGridStrategy(IGridIO):
         self.reserve_capital = self.total_capital * self.reserve_ratio
         self.futures_available_margin = self.total_capital * self.reserve_ratio  # assume half for futures margin
         self.available_capital = self.total_capital - (self.reserve_capital + self.futures_available_margin)
+
+        # Option A: how a recenter treats losing spot positions
+        #   liquidate – old behavior: full recenter sells all spot; downtrend recenter sells half
+        #   carry     – full recenter sells only profitable spot, losing positions are carried with their targets
+        #   carry_all – carry + downtrend recenter does not sell half (relies on the hedge)
+        if recenter_mode not in ("liquidate", "carry", "carry_all"):
+            raise ValueError(f"recenter_mode must be liquidate|carry|carry_all, got {recenter_mode!r}")
+        self.recenter_mode = recenter_mode
 
         # D4: per-order cap on top of dynamic sizing (0 = no cap)
         self.order_size_usdt = float(order_size_usdt or 0.0)
@@ -352,7 +361,7 @@ class BaseGridStrategy(IGridIO):
         # ===============================
         if self.hedge_position:
             h = self.hedge_position
-            hedge_pnl = (float(h["entry"]) - float(price)) * float(h["qty"])
+            hedge_pnl = (float(h["entry"]) - self._hedge_price(price)) * float(h["qty"])
             if hedge_pnl < 0:
                 self.logger.log(f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [GRID] skip recenter due hedge loss (pnl={hedge_pnl:.4f})", level="INFO")
                 return
@@ -486,7 +495,8 @@ class BaseGridStrategy(IGridIO):
             self.logger.log(f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - " "[GRID] recenter_downtrend: no spot positions, skip SL half.", level="INFO")
             return
 
-        target_sl_qty = total_qty * 0.5
+        # carry_all: keep all spot (no realized loss); the hedge below covers 100% of it
+        target_sl_qty = 0.0 if self.recenter_mode == "carry_all" else total_qty * 0.5
         qty_to_sl = target_sl_qty
 
         # ขายจาก position ที่ entry สูงก่อน (เสี่ยงสุด)
@@ -567,7 +577,7 @@ class BaseGridStrategy(IGridIO):
         # ถ้ามี hedge position ค้างอยู่ และกำไร/ไม่ขาดทุน -> ปิดทิ้งไปก่อน
         if self.hedge_position:
             h = self.hedge_position
-            hedge_pnl = (float(h["entry"]) - price) * float(h["qty"])
+            hedge_pnl = (float(h["entry"]) - self._hedge_price(price)) * float(h["qty"])
             if hedge_pnl >= 0:
                 self.logger.log(
                     f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - " f"[RECENTER_UP] close existing hedge with pnl={hedge_pnl:.4f}",
@@ -696,7 +706,7 @@ class BaseGridStrategy(IGridIO):
             h = self.hedge_position
             hedge_qty = float(h["qty"])
             hedge_entry = float(h["entry"])
-            hedge_pnl = (hedge_entry - price) * hedge_qty  # short
+            hedge_pnl = (hedge_entry - self._hedge_price(price)) * hedge_qty  # short
 
             if hedge_pnl < 0:
                 # safety guard already checked, but double-check
@@ -717,7 +727,12 @@ class BaseGridStrategy(IGridIO):
 
         # -------- Force close remaining spot --------
         remaining_positions: List[Position] = []
+        carry = self.recenter_mode in ("carry", "carry_all")
         for pos in self.positions:
+            if carry and price <= pos.entry_price:
+                # Option A: never realize a spot loss on recenter; the position keeps its own target
+                remaining_positions.append(pos)
+                continue
             result = self._execute_spot_sell(timestamp_ms, pos, pos.qty, price, tag="RECENTER")
             if result is None:
                 remaining_positions.append(pos)
@@ -995,7 +1010,7 @@ class BaseGridStrategy(IGridIO):
                 remaining_positions.append(pos)
                 continue
 
-            # ----- Trigger SELL ผ่าน I/O layer; settle from the fill (paper: fee 0 on sells) -----
+            # ----- Trigger SELL ผ่าน I/O layer; settle from the fill (paper: spot_fee_rate on sells) -----
             result = self._execute_spot_sell(timestamp_ms, pos, pos.qty, price, tag="SELL")
             if result is None:
                 # sell failed → keep the position, try again next bar
@@ -1104,7 +1119,11 @@ class BaseGridStrategy(IGridIO):
             self.logger.log(f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [{tag}] spot sell not filled entry={position.entry_price} qty={qty}", level="WARN")
             return None
 
-        fee = fill["fee_quote"] + fill["fee_base"] * fill["price"]
+        if self._is_paper():
+            # paper fee model: spot_fee_rate on the sell notional, paid in quote (same rate as buys)
+            fee = fill["qty"] * fill["price"] * float(self.spot_fee_rate)
+        else:
+            fee = fill["fee_quote"] + fill["fee_base"] * fill["price"]
         pnl = self._settle_sell(position.entry_price, fill["qty"], fill["price"], fee=fee)
         self._balances_dirty = True
         return fill["qty"], pnl
@@ -1225,11 +1244,18 @@ class BaseGridStrategy(IGridIO):
         h = self.hedge_position
         return float(h["entry"]) * float(h["qty"]) / max(self.hedge_leverage, 1)
 
+    def _hedge_price(self, spot_price: float) -> float:
+        """
+        Price used for the futures hedge (orders, PnL, equity). Base: the spot price.
+        Backtests with futures data return the perpetual close of the current bar.
+        """
+        return float(spot_price)
+
     def _hedge_unrealized(self, current_price: float) -> float:
         if not self.hedge_position:
             return 0.0
         h = self.hedge_position
-        return (float(h["entry"]) - float(current_price)) * float(h["qty"])
+        return (float(h["entry"]) - self._hedge_price(current_price)) * float(h["qty"])
 
     def _calc_futures_wallet(self, current_price: float) -> float:
         """
@@ -1328,7 +1354,8 @@ class BaseGridStrategy(IGridIO):
 
         add_ratio = target_ratio - current_ratio
         add_qty = net_spot_qty * add_ratio
-        notional = add_qty * price
+        hedge_px = self._hedge_price(price)
+        notional = add_qty * hedge_px
         required_margin = notional / max(self.hedge_leverage, 1)
 
         try:
@@ -1364,7 +1391,7 @@ class BaseGridStrategy(IGridIO):
             return
 
         # I/O layer: ให้ subclass ไป implement จริง
-        fill = self._normalize_hedge_fill(self._io_open_hedge_short(timestamp_ms=ts, qty=add_qty, price=price, reason=reason), add_qty)
+        fill = self._normalize_hedge_fill(self._io_open_hedge_short(timestamp_ms=ts, qty=add_qty, price=hedge_px, reason=reason), add_qty)
         if fill is None:
             # เปิด hedge ไม่สำเร็จ
             return
@@ -1424,8 +1451,8 @@ class BaseGridStrategy(IGridIO):
         hedge_qty = h["qty"]
         hedge_entry = h["entry"]
 
-        # short: profit = (entry - price) * qty
-        hedge_pnl = (hedge_entry - price) * hedge_qty
+        # short: profit = (entry - price) * qty, at the hedge (futures) price
+        hedge_pnl = (hedge_entry - self._hedge_price(price)) * hedge_qty
 
         # ----------------------------------------------------------
         # A) pending_recenter: use positive hedge PnL to run full recenter
@@ -1644,11 +1671,12 @@ class BaseGridStrategy(IGridIO):
         hedge_notional = entry * qty
         locked_margin = hedge_notional / max(self.hedge_leverage, 1)
 
+        spot_price = float(price)
         # I/O returns the close fill price, or None when the close failed
         close_result = self._io_close_hedge(
             timestamp_ms=timestamp_ms,
             qty=qty,
-            price=price,
+            price=self._hedge_price(spot_price),
             reason=reason,
         )
         close_price = Util._num(close_result) if close_result is not None else 0.0
@@ -1674,7 +1702,7 @@ class BaseGridStrategy(IGridIO):
         self.pending_recenter = None
 
         try:
-            self.record_hedge_balance(timestamp_ms=timestamp_ms, current_price=price, notes="hedge_close")
+            self.record_hedge_balance(timestamp_ms=timestamp_ms, current_price=spot_price, notes="hedge_close")
         except Exception as e:
             self.logger.log(f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [HEDGE] close error: {e}", level="ERROR")
 

@@ -25,6 +25,9 @@ grid_bot/live_runner.py       live loop: REST backfill, kline WebSocket, gap fil
 grid_bot/database/strategy_state.py   live state snapshot per symbol
 grid_bot/tools/preflight.py   read-only testnet checks (no orders)
 grid_bot/tools/status.py      run summary from DynamoDB
+grid_bot/tools/fetch_ohlcv.py public spot candles; --futures: perp candles + funding (data.binance.vision)
+grid_bot/tools/backtest_report.py  run / windows / sweep backtests → reports/<name>/
+reports/                      backtest study results (README.md = findings)
 docs/TESTNET_RUNBOOK.md       hand-off: ≥ 24 h testnet run on another machine
 .env.example                  key/strategy template (copy to gitignored .env)
 ```

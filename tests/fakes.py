@@ -189,6 +189,7 @@ class FakeStrategy(BaseGridStrategy):
         self.recovery_mode = False
         self.hedge_max_loss_ratio = 1.0
         self.hedge_min_hold_ms = 5 * 60 * 1000
+        self.recenter_mode = "liquidate"
         self.util = Util()
         # fakes
         self.grid_db = FakeGridState()

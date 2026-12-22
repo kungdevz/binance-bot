@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import os
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -29,6 +29,9 @@ class BacktestGridStrategy(BaseGridStrategy):
         reserve_ratio: float,
         logger: Optional[Logger] = None,
         order_size_usdt: float = 0.0,
+        recenter_mode: str = "liquidate",
+        futures_file: Optional[str] = None,
+        funding_file: Optional[str] = None,
     ) -> None:
         super().__init__(
             symbol=symbol,
@@ -40,7 +43,17 @@ class BacktestGridStrategy(BaseGridStrategy):
             mode="backtest",
             logger=logger,
             order_size_usdt=order_size_usdt,
+            recenter_mode=recenter_mode,
         )
+        # optional USDT-M perpetual data: hedge prices from the perp close, funding every 8h
+        self.futures_file = futures_file
+        self.funding_file = funding_file
+        self._fut_close: Dict[int, float] = {}
+        self._funding: List[Tuple[int, float]] = []
+        self._funding_idx = 0
+        self._bar_ts: Optional[int] = None
+        self.funding_pnl = 0.0
+        self.funding_events = 0
 
         self.logger.log("[BacktestGridStrategy] initialized", level="INFO")
 
@@ -95,6 +108,7 @@ class BacktestGridStrategy(BaseGridStrategy):
             raise ValueError("OHLCV_FILE must be set in env or config for backtest and point to an existing file")
 
         self._reset_backtest_tables()
+        self._load_futures_data()
 
         self.logger.log(f"Loading OHLCV data from {file_path}", level="INFO")
         df = pd.read_csv(file_path, parse_dates=["Time"])
@@ -144,6 +158,61 @@ class BacktestGridStrategy(BaseGridStrategy):
         except Exception as e:
             self.logger.log(f"[BACKTEST] close hedge error: {e}", level="ERROR")
             return None
+
+    # ------------------------------------------------------------------
+    # futures data (perp prices + funding)
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _to_ms(series: pd.Series) -> List[int]:
+        if pd.api.types.is_numeric_dtype(series):
+            return [int(x) for x in series]
+        return [int(t.value // 10**6) for t in pd.to_datetime(series)]
+
+    def _load_futures_data(self) -> None:
+        fut = getattr(self, "futures_file", None) or os.getenv("FUTURES_OHLCV_FILE")
+        fnd = getattr(self, "funding_file", None) or os.getenv("FUNDING_FILE")
+        self._fut_close, self._funding, self._funding_idx = {}, [], 0
+        self.funding_pnl, self.funding_events = 0.0, 0
+        if fut:
+            f = pd.read_csv(fut)
+            self._fut_close = dict(zip(self._to_ms(f["Time"]), f["Close"].astype(float)))
+            self.logger.log(f"[Backtest] futures prices loaded: {len(self._fut_close)} rows from {fut}", level="INFO")
+        if fnd:
+            f = pd.read_csv(fnd)
+            self._funding = sorted(zip(self._to_ms(f["Time"]), f["Rate"].astype(float)))
+            self._funding_idx = 0
+            self.logger.log(f"[Backtest] funding rates loaded: {len(self._funding)} rows from {fnd}", level="INFO")
+
+    def _hedge_price(self, spot_price: float) -> float:
+        """Perp close of the current bar when futures data is loaded; spot price otherwise (or on gaps)."""
+        fut_close = getattr(self, "_fut_close", None)
+        bar_ts = getattr(self, "_bar_ts", None)
+        if fut_close and bar_ts is not None:
+            return float(fut_close.get(bar_ts, spot_price))
+        return float(spot_price)
+
+    def _apply_funding(self, bar_ts: int, spot_close: float) -> None:
+        """
+        Settle funding events stamped at or before this bar's OPEN time, before the bar trades. The hedge at that
+        moment is the state left by the previous bar, i.e. the position held at the funding timestamp.
+        A short RECEIVES qty * mark * rate when rate > 0 and PAYS when rate < 0; settled in the futures wallet.
+        """
+        while self._funding_idx < len(self._funding) and self._funding[self._funding_idx][0] <= bar_ts:
+            ts, rate = self._funding[self._funding_idx]
+            self._funding_idx += 1
+            if not self.hedge_position:
+                continue
+            mark = self._hedge_price(spot_close)
+            payment = float(self.hedge_position["qty"]) * mark * rate
+            self.futures_available_margin += payment
+            self.funding_pnl += payment
+            self.funding_events += 1
+
+    def on_bar(self, timestamp_ms: int, open_price: float, high: float, low: float, close: float, volume: float, hist_df=None) -> None:
+        self._bar_ts = int(timestamp_ms)
+        if getattr(self, "_funding", None):
+            self._apply_funding(int(timestamp_ms), float(close))
+        super().on_bar(timestamp_ms, open_price, high, low, close, volume, hist_df)
 
     def _io_refresh_balances(self) -> None:
         # backtest/forward: in-memory capital is the source of truth.

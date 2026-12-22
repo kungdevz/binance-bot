@@ -169,7 +169,19 @@ FUTURES_SYMBOL         # e.g. BNB/USDT (resolved to the USDT-M perpetual BNB/USD
 OHLCV_FILE             # backtest CSV
 BACKTEST_HISTORY_BARS  # rolling indicator window per bar (default 250)
 BACKTEST_RESET         # true (default): clear this run's backtest* tables at start
+RECENTER_MODE          # liquidate (default) | carry | carry_all  (see reports/README.md)
+FUTURES_OHLCV_FILE     # backtest: perp candles for hedge prices (optional)
+FUNDING_FILE           # backtest: funding rates, settled every 8h while a hedge is open (optional)
 ```
+
+### Backtest study tools
+```bash
+python -m grid_bot.tools.fetch_ohlcv BNBUSDT --days 730            # spot candles (public)
+python -m grid_bot.tools.fetch_ohlcv BNBUSDT --days 730 --futures  # perp candles + funding (public archive)
+python -m grid_bot.tools.backtest_report windows data/BNBUSDT_1h_730d.csv
+python -m grid_bot.tools.backtest_report sweep data/windows/*.csv --name my-sweep --modes liquidate carry --futures on
+```
+Needs DynamoDB Local (`podman-compose up -d dynamodb`) and `DYNAMODB_ENDPOINT_URL=http://127.0.0.1:8000`. Results: `reports/<name>/`.
 
 ### Live trading
 ```

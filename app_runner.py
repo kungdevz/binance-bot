@@ -22,6 +22,9 @@ async def main():
             reserve_ratio=float(os.getenv("RESERVE_RATIO", 0.3)),
             logger=logger,
             order_size_usdt=float(os.getenv("ORDER_SIZE_USDT", 0) or 0),
+            recenter_mode=os.getenv("RECENTER_MODE", "liquidate"),
+            futures_file=os.getenv("FUTURES_OHLCV_FILE") or None,
+            funding_file=os.getenv("FUNDING_FILE") or None,
         )
         file_path = os.getenv("OHLCV_FILE")
         if not file_path or not os.path.exists(file_path):
@@ -47,6 +50,7 @@ async def main():
         reserve_ratio=float(os.getenv("RESERVE_RATIO", 0.3)),
         logger=logger,
         binance_env=binance_env,
+        recenter_mode=os.getenv("RECENTER_MODE", "liquidate"),
     )
 
     stop = asyncio.Event()

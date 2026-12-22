@@ -65,6 +65,14 @@ Rule: every completed task gets a `CHANGELOG.md` entry (what, why, files, verifi
 - [ ] Review the testnet results; fix findings (e.g. futures testnet keys unavailable → ccxt upgrade for demo trading)
 - [ ] User accepts Phase 2
 
+## Strategy study (2026-12-22, `reports/README.md`)
+- [x] Paper sell fee = `spot_fee_rate` + test
+- [x] Backtest tools: `fetch_ohlcv` (spot + `--futures`), `backtest_report run|windows|sweep`
+- [x] Regime windows (up/down/sideways × BNB/BTC/ETH) and 144-run parameter sweep
+- [x] Futures data in backtests (perp-priced hedge + funding) + tests; impact −0.02 pp on average
+- [x] Option A `recenter_mode=liquidate|carry|carry_all` + tests; 108-run comparison
+- [ ] **Decide the next strategy step**: Option B (hedge that protects carried spot), adopt `carry` as default, or stop tuning (default stays `liquidate`)
+
 ## Phase 3 – AWS ECS Fargate (needs D5–D9) — Req 10
 - [ ] IaC: ECR, DynamoDB tables (+PITR for live), S3 for CSVs, IAM roles, log group, VPC/subnets/SG + DynamoDB gateway endpoint
 - [ ] ECS cluster, backtest task definition, live service (desired 1, min 0% / max 100%)

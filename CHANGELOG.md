@@ -7,6 +7,47 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-22 – Backtest study: sell fees, regimes, futures data, Option A
+
+Full write-up: `reports/README.md`.
+
+### Behavior changes
+- **Paper sells now pay `spot_fee_rate` (0.1%)**, the same as buys; before, sells were free. On the original BNB 1h dataset, return moves from −9.66% to −10.17% (−5.1 USDT). Live mode is unchanged (it uses real fees).
+  Files: `grid_bot/base_strategy.py` (`_execute_spot_sell`).
+- **Default behavior is otherwise unchanged:** `recenter_mode` defaults to `liquidate`, and backtests use spot prices for the hedge unless futures files are given.
+
+### Added
+- **Option A – `recenter_mode`** (`RECENTER_MODE` env; `BaseGridStrategy`, `BacktestGridStrategy`, `LiveGridStrategy`, `app_runner.py`):
+  - `liquidate`: old behavior.
+  - `carry`: a full recenter sells only profitable spot; losing positions are kept with their own targets.
+  - `carry_all`: same as `carry`, and the downtrend recenter skips the half-sell (the hedge covers 100% of spot).
+  Invalid values raise `ValueError`.
+- **Hedge price hook `_hedge_price()`.** All hedge sizing, orders, PnL and equity use it. It returns the spot price in the base class; backtests with futures data return the perpetual close of the bar (spot on gaps).
+- **Backtest futures data.**
+  - `futures_file` / `funding_file` (env `FUTURES_OHLCV_FILE`, `FUNDING_FILE`) price the hedge from perpetual candles.
+  - Funding is settled every 8h into the futures wallet: a short receives `qty × mark × rate` when the rate is > 0 and pays when it is < 0.
+  - New attributes `funding_pnl` and `funding_events`.
+  Files: `grid_bot/backtest_strategy.py`.
+- **`grid_bot/tools/fetch_ohlcv.py`:** public spot candles (`data-api.binance.vision`); with `--futures`, USDT-M perpetual candles and funding from `data.binance.vision` archive files (monthly, else daily). Months not published yet are filled with the mean of the last 90 published rates, marked `Estimated`. A premium-index estimate was tested and over-estimated Nov-2026 BNB funding about 4×, so it is not used. `EXTRA_CA_BUNDLE` supports TLS-intercepting proxies.
+- **`grid_bot/tools/backtest_report.py`:**
+  - `run`: one backtest with a per-bar equity curve, written to `summary.json` + `equity.svg`.
+  - `windows`: picks the strongest up, strongest down and flattest windows.
+  - `sweep`: parallel parameter, mode and futures grid, written to `results.json` + `results.md`.
+  Each run uses a unique `backtest_<id>_` table prefix and drops its tables afterwards.
+- **`reports/`:** study results (see the README there).
+
+### Findings (details in `reports/README.md`)
+- **Losses come from forced spot sells on recenter.** Over 144 runs, no down-market run was profitable, and the hedge covered 2.4% of forced-exit losses.
+- **Perpetual prices + funding change returns by −0.02 pp on average (max 0.43 pp)**, so the conclusion stands.
+- **Option A:** `carry` helps sideways/up (up 12/12 profitable) and hurts down; overall it matches `liquidate`. `carry_all` is best sideways/up but −21.75% average and −30% worst in down markets. Option A only pays off with a real downside hedge (Option B).
+
+### Tests
+- `tests/test_option_a_futures.py`: 8 tests (recenter modes, invalid mode, perpetual hedge price, gap fallback, funding sign and timing).
+- `test_paper_sell_fee_charged`; the F9 test was updated for the sell fee.
+- Result: **71 passed**.
+
+---
+
 ## [Unreleased] – 2026-12-22 – Testnet hand-off package
 
 The development Mac must not be used to reach the Binance testnet. The authenticated ≥ 24 h testnet run is handed off to another machine.

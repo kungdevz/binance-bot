@@ -1,0 +1,5462 @@
+[
+  {
+    "dataset": "BNBUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 19.6,
+    "price_change_pct": -44.8,
+    "final_equity": 936.2,
+    "return_pct": -6.38,
+    "max_drawdown_pct": -7.34,
+    "buy_hold_pct": -44.8,
+    "buy_hold_spot_share_pct": -17.92,
+    "time_in_market_pct": 46.5,
+    "grid_tp_sells": 16,
+    "grid_tp_pnl": 18.83,
+    "forced_exit_pnl": -77.81,
+    "hedge_pnl": 5.85,
+    "hedge_closes": {
+      "RECENTER": 5,
+      "MAX_LOSS": 2,
+      "TP": 1
+    },
+    "buy_fees": 3.92,
+    "unrealized": -6.75,
+    "grid_buys": 50,
+    "full_recenters": 10,
+    "down_recenters": 8,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 26.3,
+    "price_change_pct": -44.8,
+    "final_equity": 924.89,
+    "return_pct": -7.51,
+    "max_drawdown_pct": -8.41,
+    "buy_hold_pct": -44.8,
+    "buy_hold_spot_share_pct": -17.92,
+    "time_in_market_pct": 73.2,
+    "grid_tp_sells": 77,
+    "grid_tp_pnl": 24.02,
+    "forced_exit_pnl": -92.93,
+    "hedge_pnl": 8.85,
+    "hedge_closes": {
+      "RECENTER": 6,
+      "MAX_LOSS": 2,
+      "TP": 1
+    },
+    "buy_fees": 5.78,
+    "unrealized": -9.26,
+    "grid_buys": 149,
+    "full_recenters": 13,
+    "down_recenters": 9,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 22.0,
+    "price_change_pct": -44.8,
+    "final_equity": 911.72,
+    "return_pct": -8.83,
+    "max_drawdown_pct": -9.71,
+    "buy_hold_pct": -44.8,
+    "buy_hold_spot_share_pct": -17.92,
+    "time_in_market_pct": 55.9,
+    "grid_tp_sells": 38,
+    "grid_tp_pnl": 12.62,
+    "forced_exit_pnl": -90.07,
+    "hedge_pnl": 0.74,
+    "hedge_closes": {
+      "TP": 2,
+      "MAX_LOSS": 4,
+      "RECENTER": 4
+    },
+    "buy_fees": 4.08,
+    "unrealized": -7.48,
+    "grid_buys": 99,
+    "full_recenters": 10,
+    "down_recenters": 14,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 21.5,
+    "price_change_pct": -44.8,
+    "final_equity": 910.39,
+    "return_pct": -8.96,
+    "max_drawdown_pct": -8.97,
+    "buy_hold_pct": -44.8,
+    "buy_hold_spot_share_pct": -17.92,
+    "time_in_market_pct": 59.1,
+    "grid_tp_sells": 27,
+    "grid_tp_pnl": 24.42,
+    "forced_exit_pnl": -111.54,
+    "hedge_pnl": 2.86,
+    "hedge_closes": {
+      "RECENTER": 9,
+      "TP": 2,
+      "MAX_LOSS": 5
+    },
+    "buy_fees": 5.35,
+    "unrealized": 0,
+    "grid_buys": 70,
+    "full_recenters": 15,
+    "down_recenters": 18,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 20.0,
+    "price_change_pct": -44.8,
+    "final_equity": 908.07,
+    "return_pct": -9.19,
+    "max_drawdown_pct": -9.21,
+    "buy_hold_pct": -44.8,
+    "buy_hold_spot_share_pct": -17.92,
+    "time_in_market_pct": 59.1,
+    "grid_tp_sells": 26,
+    "grid_tp_pnl": 16.28,
+    "forced_exit_pnl": -105.62,
+    "hedge_pnl": -0.14,
+    "hedge_closes": {
+      "MAX_LOSS": 3,
+      "RECENTER": 3
+    },
+    "buy_fees": 2.46,
+    "unrealized": 0,
+    "grid_buys": 61,
+    "full_recenters": 6,
+    "down_recenters": 6,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 19.6,
+    "price_change_pct": -44.8,
+    "final_equity": 904.3,
+    "return_pct": -9.57,
+    "max_drawdown_pct": -11.02,
+    "buy_hold_pct": -44.8,
+    "buy_hold_spot_share_pct": -26.88,
+    "time_in_market_pct": 46.5,
+    "grid_tp_sells": 16,
+    "grid_tp_pnl": 28.24,
+    "forced_exit_pnl": -116.71,
+    "hedge_pnl": 8.77,
+    "hedge_closes": {
+      "RECENTER": 5,
+      "MAX_LOSS": 2,
+      "TP": 1
+    },
+    "buy_fees": 5.87,
+    "unrealized": -10.13,
+    "grid_buys": 50,
+    "full_recenters": 10,
+    "down_recenters": 8,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 26.2,
+    "price_change_pct": -44.8,
+    "final_equity": 896.23,
+    "return_pct": -10.38,
+    "max_drawdown_pct": -10.61,
+    "buy_hold_pct": -44.8,
+    "buy_hold_spot_share_pct": -17.92,
+    "time_in_market_pct": 43.3,
+    "grid_tp_sells": 47,
+    "grid_tp_pnl": 24.79,
+    "forced_exit_pnl": -129.29,
+    "hedge_pnl": 11.56,
+    "hedge_closes": {
+      "RECENTER": 17,
+      "TP": 5,
+      "MAX_LOSS": 4
+    },
+    "buy_fees": 10.83,
+    "unrealized": 0,
+    "grid_buys": 141,
+    "full_recenters": 39,
+    "down_recenters": 30,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 27.2,
+    "price_change_pct": -44.8,
+    "final_equity": 892.09,
+    "return_pct": -10.79,
+    "max_drawdown_pct": -10.79,
+    "buy_hold_pct": -44.8,
+    "buy_hold_spot_share_pct": -17.92,
+    "time_in_market_pct": 75.0,
+    "grid_tp_sells": 105,
+    "grid_tp_pnl": 26.38,
+    "forced_exit_pnl": -128.68,
+    "hedge_pnl": 2.28,
+    "hedge_closes": {
+      "TP": 2,
+      "MAX_LOSS": 7,
+      "RECENTER": 8
+    },
+    "buy_fees": 7.89,
+    "unrealized": 0,
+    "grid_buys": 204,
+    "full_recenters": 20,
+    "down_recenters": 18,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 26.3,
+    "price_change_pct": -44.8,
+    "final_equity": 887.33,
+    "return_pct": -11.27,
+    "max_drawdown_pct": -12.61,
+    "buy_hold_pct": -44.8,
+    "buy_hold_spot_share_pct": -26.88,
+    "time_in_market_pct": 73.2,
+    "grid_tp_sells": 77,
+    "grid_tp_pnl": 36.03,
+    "forced_exit_pnl": -139.4,
+    "hedge_pnl": 13.27,
+    "hedge_closes": {
+      "RECENTER": 6,
+      "MAX_LOSS": 2,
+      "TP": 1
+    },
+    "buy_fees": 8.68,
+    "unrealized": -13.89,
+    "grid_buys": 149,
+    "full_recenters": 13,
+    "down_recenters": 9,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 26.4,
+    "price_change_pct": -44.8,
+    "final_equity": 878.31,
+    "return_pct": -12.17,
+    "max_drawdown_pct": -12.19,
+    "buy_hold_pct": -44.8,
+    "buy_hold_spot_share_pct": -17.92,
+    "time_in_market_pct": 50.5,
+    "grid_tp_sells": 32,
+    "grid_tp_pnl": 22.56,
+    "forced_exit_pnl": -139.8,
+    "hedge_pnl": 2.61,
+    "hedge_closes": {
+      "RECENTER": 13,
+      "TP": 4,
+      "MAX_LOSS": 7
+    },
+    "buy_fees": 7.07,
+    "unrealized": 0,
+    "grid_buys": 103,
+    "full_recenters": 27,
+    "down_recenters": 21,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 21.8,
+    "price_change_pct": -44.8,
+    "final_equity": 867.58,
+    "return_pct": -13.24,
+    "max_drawdown_pct": -14.56,
+    "buy_hold_pct": -44.8,
+    "buy_hold_spot_share_pct": -26.88,
+    "time_in_market_pct": 55.9,
+    "grid_tp_sells": 38,
+    "grid_tp_pnl": 18.93,
+    "forced_exit_pnl": -135.1,
+    "hedge_pnl": 1.11,
+    "hedge_closes": {
+      "TP": 2,
+      "MAX_LOSS": 4,
+      "RECENTER": 4
+    },
+    "buy_fees": 6.13,
+    "unrealized": -11.23,
+    "grid_buys": 99,
+    "full_recenters": 10,
+    "down_recenters": 14,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 21.2,
+    "price_change_pct": -44.8,
+    "final_equity": 865.58,
+    "return_pct": -13.44,
+    "max_drawdown_pct": -13.45,
+    "buy_hold_pct": -44.8,
+    "buy_hold_spot_share_pct": -26.88,
+    "time_in_market_pct": 59.1,
+    "grid_tp_sells": 27,
+    "grid_tp_pnl": 36.63,
+    "forced_exit_pnl": -167.31,
+    "hedge_pnl": 4.29,
+    "hedge_closes": {
+      "RECENTER": 9,
+      "TP": 2,
+      "MAX_LOSS": 5
+    },
+    "buy_fees": 8.02,
+    "unrealized": 0,
+    "grid_buys": 70,
+    "full_recenters": 15,
+    "down_recenters": 18,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 20.0,
+    "price_change_pct": -44.8,
+    "final_equity": 862.1,
+    "return_pct": -13.79,
+    "max_drawdown_pct": -13.81,
+    "buy_hold_pct": -44.8,
+    "buy_hold_spot_share_pct": -26.88,
+    "time_in_market_pct": 59.1,
+    "grid_tp_sells": 26,
+    "grid_tp_pnl": 24.42,
+    "forced_exit_pnl": -158.42,
+    "hedge_pnl": -0.21,
+    "hedge_closes": {
+      "MAX_LOSS": 3,
+      "RECENTER": 3
+    },
+    "buy_fees": 3.69,
+    "unrealized": 0,
+    "grid_buys": 61,
+    "full_recenters": 6,
+    "down_recenters": 6,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 26.3,
+    "price_change_pct": -44.8,
+    "final_equity": 844.34,
+    "return_pct": -15.57,
+    "max_drawdown_pct": -15.91,
+    "buy_hold_pct": -44.8,
+    "buy_hold_spot_share_pct": -26.88,
+    "time_in_market_pct": 43.3,
+    "grid_tp_sells": 47,
+    "grid_tp_pnl": 37.18,
+    "forced_exit_pnl": -193.93,
+    "hedge_pnl": 17.34,
+    "hedge_closes": {
+      "RECENTER": 17,
+      "TP": 5,
+      "MAX_LOSS": 4
+    },
+    "buy_fees": 16.25,
+    "unrealized": 0,
+    "grid_buys": 141,
+    "full_recenters": 39,
+    "down_recenters": 30,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 27.1,
+    "price_change_pct": -44.8,
+    "final_equity": 838.14,
+    "return_pct": -16.19,
+    "max_drawdown_pct": -16.19,
+    "buy_hold_pct": -44.8,
+    "buy_hold_spot_share_pct": -26.88,
+    "time_in_market_pct": 75.0,
+    "grid_tp_sells": 105,
+    "grid_tp_pnl": 39.57,
+    "forced_exit_pnl": -193.02,
+    "hedge_pnl": 3.42,
+    "hedge_closes": {
+      "TP": 2,
+      "MAX_LOSS": 7,
+      "RECENTER": 8
+    },
+    "buy_fees": 11.83,
+    "unrealized": 0,
+    "grid_buys": 204,
+    "full_recenters": 20,
+    "down_recenters": 18,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 26.3,
+    "price_change_pct": -44.8,
+    "final_equity": 817.46,
+    "return_pct": -18.25,
+    "max_drawdown_pct": -18.28,
+    "buy_hold_pct": -44.8,
+    "buy_hold_spot_share_pct": -26.88,
+    "time_in_market_pct": 50.5,
+    "grid_tp_sells": 32,
+    "grid_tp_pnl": 33.84,
+    "forced_exit_pnl": -209.7,
+    "hedge_pnl": 3.92,
+    "hedge_closes": {
+      "RECENTER": 13,
+      "TP": 4,
+      "MAX_LOSS": 7
+    },
+    "buy_fees": 10.6,
+    "unrealized": 0,
+    "grid_buys": 103,
+    "full_recenters": 27,
+    "down_recenters": 21,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_sideways.csv",
+    "period": [
+      "2026-06-16",
+      "2026-08-18"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 17.4,
+    "price_change_pct": -0.46,
+    "final_equity": 1020.55,
+    "return_pct": 2.06,
+    "max_drawdown_pct": -1.99,
+    "buy_hold_pct": -0.46,
+    "buy_hold_spot_share_pct": -0.28,
+    "time_in_market_pct": 89.7,
+    "grid_tp_sells": 35,
+    "grid_tp_pnl": 22.3,
+    "forced_exit_pnl": 0.56,
+    "hedge_pnl": 0,
+    "hedge_closes": {},
+    "buy_fees": 2.12,
+    "unrealized": -0.17,
+    "grid_buys": 37,
+    "full_recenters": 0,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_sideways.csv",
+    "period": [
+      "2026-06-16",
+      "2026-08-18"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 21.1,
+    "price_change_pct": -0.46,
+    "final_equity": 1018.79,
+    "return_pct": 1.88,
+    "max_drawdown_pct": -2.03,
+    "buy_hold_pct": -0.46,
+    "buy_hold_spot_share_pct": -0.28,
+    "time_in_market_pct": 84.9,
+    "grid_tp_sells": 106,
+    "grid_tp_pnl": 41.16,
+    "forced_exit_pnl": -11.52,
+    "hedge_pnl": -1.87,
+    "hedge_closes": {
+      "MAX_LOSS": 2,
+      "RECENTER": 1
+    },
+    "buy_fees": 7.25,
+    "unrealized": -1.73,
+    "grid_buys": 123,
+    "full_recenters": 1,
+    "down_recenters": 3,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_sideways.csv",
+    "period": [
+      "2026-06-16",
+      "2026-08-18"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 17.4,
+    "price_change_pct": -0.46,
+    "final_equity": 1013.7,
+    "return_pct": 1.37,
+    "max_drawdown_pct": -1.33,
+    "buy_hold_pct": -0.46,
+    "buy_hold_spot_share_pct": -0.19,
+    "time_in_market_pct": 89.7,
+    "grid_tp_sells": 35,
+    "grid_tp_pnl": 14.86,
+    "forced_exit_pnl": 0.37,
+    "hedge_pnl": 0,
+    "hedge_closes": {},
+    "buy_fees": 1.42,
+    "unrealized": -0.11,
+    "grid_buys": 37,
+    "full_recenters": 0,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_sideways.csv",
+    "period": [
+      "2026-06-16",
+      "2026-08-18"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 16.8,
+    "price_change_pct": -0.46,
+    "final_equity": 1013.18,
+    "return_pct": 1.32,
+    "max_drawdown_pct": -1.18,
+    "buy_hold_pct": -0.46,
+    "buy_hold_spot_share_pct": -0.28,
+    "time_in_market_pct": 87.0,
+    "grid_tp_sells": 16,
+    "grid_tp_pnl": 12.69,
+    "forced_exit_pnl": 1.67,
+    "hedge_pnl": 0,
+    "hedge_closes": {},
+    "buy_fees": 1.06,
+    "unrealized": -0.12,
+    "grid_buys": 19,
+    "full_recenters": 0,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_sideways.csv",
+    "period": [
+      "2026-06-16",
+      "2026-08-18"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 21.1,
+    "price_change_pct": -0.46,
+    "final_equity": 1012.52,
+    "return_pct": 1.25,
+    "max_drawdown_pct": -1.35,
+    "buy_hold_pct": -0.46,
+    "buy_hold_spot_share_pct": -0.19,
+    "time_in_market_pct": 84.9,
+    "grid_tp_sells": 106,
+    "grid_tp_pnl": 27.44,
+    "forced_exit_pnl": -7.68,
+    "hedge_pnl": -1.24,
+    "hedge_closes": {
+      "MAX_LOSS": 2,
+      "RECENTER": 1
+    },
+    "buy_fees": 4.84,
+    "unrealized": -1.15,
+    "grid_buys": 123,
+    "full_recenters": 1,
+    "down_recenters": 3,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_sideways.csv",
+    "period": [
+      "2026-06-16",
+      "2026-08-18"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 16.9,
+    "price_change_pct": -0.46,
+    "final_equity": 1008.79,
+    "return_pct": 0.88,
+    "max_drawdown_pct": -0.79,
+    "buy_hold_pct": -0.46,
+    "buy_hold_spot_share_pct": -0.19,
+    "time_in_market_pct": 87.0,
+    "grid_tp_sells": 16,
+    "grid_tp_pnl": 8.46,
+    "forced_exit_pnl": 1.12,
+    "hedge_pnl": 0,
+    "hedge_closes": {},
+    "buy_fees": 0.71,
+    "unrealized": -0.08,
+    "grid_buys": 19,
+    "full_recenters": 0,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_sideways.csv",
+    "period": [
+      "2026-06-16",
+      "2026-08-18"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 17.1,
+    "price_change_pct": -0.46,
+    "final_equity": 1003.89,
+    "return_pct": 0.39,
+    "max_drawdown_pct": -2.02,
+    "buy_hold_pct": -0.46,
+    "buy_hold_spot_share_pct": -0.28,
+    "time_in_market_pct": 65.0,
+    "grid_tp_sells": 10,
+    "grid_tp_pnl": 19.68,
+    "forced_exit_pnl": -14.23,
+    "hedge_pnl": 0.54,
+    "hedge_closes": {
+      "TP": 1,
+      "MAX_LOSS": 1,
+      "RECENTER": 1
+    },
+    "buy_fees": 1.86,
+    "unrealized": -0.24,
+    "grid_buys": 17,
+    "full_recenters": 2,
+    "down_recenters": 3,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_sideways.csv",
+    "period": [
+      "2026-06-16",
+      "2026-08-18"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 17.1,
+    "price_change_pct": -0.46,
+    "final_equity": 1002.59,
+    "return_pct": 0.26,
+    "max_drawdown_pct": -1.35,
+    "buy_hold_pct": -0.46,
+    "buy_hold_spot_share_pct": -0.19,
+    "time_in_market_pct": 65.0,
+    "grid_tp_sells": 10,
+    "grid_tp_pnl": 13.12,
+    "forced_exit_pnl": -9.49,
+    "hedge_pnl": 0.36,
+    "hedge_closes": {
+      "TP": 1,
+      "MAX_LOSS": 1,
+      "RECENTER": 1
+    },
+    "buy_fees": 1.24,
+    "unrealized": -0.16,
+    "grid_buys": 17,
+    "full_recenters": 2,
+    "down_recenters": 3,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_sideways.csv",
+    "period": [
+      "2026-06-16",
+      "2026-08-18"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 19.2,
+    "price_change_pct": -0.46,
+    "final_equity": 992.8,
+    "return_pct": -0.72,
+    "max_drawdown_pct": -2.26,
+    "buy_hold_pct": -0.46,
+    "buy_hold_spot_share_pct": -0.19,
+    "time_in_market_pct": 86.9,
+    "grid_tp_sells": 43,
+    "grid_tp_pnl": 15.36,
+    "forced_exit_pnl": -14.09,
+    "hedge_pnl": -5.55,
+    "hedge_closes": {
+      "MAX_LOSS": 2,
+      "RECENTER": 1
+    },
+    "buy_fees": 2.23,
+    "unrealized": -0.7,
+    "grid_buys": 56,
+    "full_recenters": 2,
+    "down_recenters": 3,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_sideways.csv",
+    "period": [
+      "2026-06-16",
+      "2026-08-18"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 19.8,
+    "price_change_pct": -0.46,
+    "final_equity": 991.68,
+    "return_pct": -0.83,
+    "max_drawdown_pct": -2.21,
+    "buy_hold_pct": -0.46,
+    "buy_hold_spot_share_pct": -0.19,
+    "time_in_market_pct": 50.9,
+    "grid_tp_sells": 32,
+    "grid_tp_pnl": 25.32,
+    "forced_exit_pnl": -25.66,
+    "hedge_pnl": -1.87,
+    "hedge_closes": {
+      "RECENTER": 4,
+      "TP": 1,
+      "MAX_LOSS": 4
+    },
+    "buy_fees": 4.73,
+    "unrealized": -1.39,
+    "grid_buys": 58,
+    "full_recenters": 9,
+    "down_recenters": 8,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_sideways.csv",
+    "period": [
+      "2026-06-16",
+      "2026-08-18"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 19.2,
+    "price_change_pct": -0.46,
+    "final_equity": 989.19,
+    "return_pct": -1.08,
+    "max_drawdown_pct": -3.39,
+    "buy_hold_pct": -0.46,
+    "buy_hold_spot_share_pct": -0.28,
+    "time_in_market_pct": 86.9,
+    "grid_tp_sells": 43,
+    "grid_tp_pnl": 23.03,
+    "forced_exit_pnl": -21.13,
+    "hedge_pnl": -8.32,
+    "hedge_closes": {
+      "MAX_LOSS": 2,
+      "RECENTER": 1
+    },
+    "buy_fees": 3.34,
+    "unrealized": -1.05,
+    "grid_buys": 56,
+    "full_recenters": 2,
+    "down_recenters": 3,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_sideways.csv",
+    "period": [
+      "2026-06-16",
+      "2026-08-18"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 19.8,
+    "price_change_pct": -0.46,
+    "final_equity": 987.52,
+    "return_pct": -1.25,
+    "max_drawdown_pct": -3.32,
+    "buy_hold_pct": -0.46,
+    "buy_hold_spot_share_pct": -0.28,
+    "time_in_market_pct": 50.9,
+    "grid_tp_sells": 32,
+    "grid_tp_pnl": 37.98,
+    "forced_exit_pnl": -38.48,
+    "hedge_pnl": -2.81,
+    "hedge_closes": {
+      "RECENTER": 4,
+      "TP": 1,
+      "MAX_LOSS": 4
+    },
+    "buy_fees": 7.09,
+    "unrealized": -2.09,
+    "grid_buys": 58,
+    "full_recenters": 9,
+    "down_recenters": 8,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_sideways.csv",
+    "period": [
+      "2026-06-16",
+      "2026-08-18"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.7,
+    "price_change_pct": -0.46,
+    "final_equity": 986.15,
+    "return_pct": -1.39,
+    "max_drawdown_pct": -3.08,
+    "buy_hold_pct": -0.46,
+    "buy_hold_spot_share_pct": -0.19,
+    "time_in_market_pct": 63.4,
+    "grid_tp_sells": 23,
+    "grid_tp_pnl": 19.44,
+    "forced_exit_pnl": -31.24,
+    "hedge_pnl": 1.45,
+    "hedge_closes": {
+      "MAX_LOSS": 2,
+      "TP": 1,
+      "RECENTER": 2
+    },
+    "buy_fees": 3.25,
+    "unrealized": -0.24,
+    "grid_buys": 40,
+    "full_recenters": 5,
+    "down_recenters": 6,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_sideways.csv",
+    "period": [
+      "2026-06-16",
+      "2026-08-18"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.7,
+    "price_change_pct": -0.46,
+    "final_equity": 979.22,
+    "return_pct": -2.08,
+    "max_drawdown_pct": -4.61,
+    "buy_hold_pct": -0.46,
+    "buy_hold_spot_share_pct": -0.28,
+    "time_in_market_pct": 63.4,
+    "grid_tp_sells": 23,
+    "grid_tp_pnl": 29.15,
+    "forced_exit_pnl": -46.87,
+    "hedge_pnl": 2.18,
+    "hedge_closes": {
+      "MAX_LOSS": 2,
+      "TP": 1,
+      "RECENTER": 2
+    },
+    "buy_fees": 4.88,
+    "unrealized": -0.36,
+    "grid_buys": 40,
+    "full_recenters": 5,
+    "down_recenters": 6,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_sideways.csv",
+    "period": [
+      "2026-06-16",
+      "2026-08-18"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 26.0,
+    "price_change_pct": -0.46,
+    "final_equity": 958.92,
+    "return_pct": -4.11,
+    "max_drawdown_pct": -4.25,
+    "buy_hold_pct": -0.46,
+    "buy_hold_spot_share_pct": -0.19,
+    "time_in_market_pct": 50.0,
+    "grid_tp_sells": 63,
+    "grid_tp_pnl": 25.78,
+    "forced_exit_pnl": -63.4,
+    "hedge_pnl": 7.93,
+    "hedge_closes": {
+      "TP": 2,
+      "MAX_LOSS": 6,
+      "RECENTER": 15
+    },
+    "buy_fees": 11.26,
+    "unrealized": -0.13,
+    "grid_buys": 149,
+    "full_recenters": 44,
+    "down_recenters": 25,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_sideways.csv",
+    "period": [
+      "2026-06-16",
+      "2026-08-18"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 25.9,
+    "price_change_pct": -0.46,
+    "final_equity": 938.38,
+    "return_pct": -6.16,
+    "max_drawdown_pct": -6.37,
+    "buy_hold_pct": -0.46,
+    "buy_hold_spot_share_pct": -0.28,
+    "time_in_market_pct": 50.0,
+    "grid_tp_sells": 63,
+    "grid_tp_pnl": 38.67,
+    "forced_exit_pnl": -95.1,
+    "hedge_pnl": 11.89,
+    "hedge_closes": {
+      "TP": 2,
+      "MAX_LOSS": 6,
+      "RECENTER": 15
+    },
+    "buy_fees": 16.88,
+    "unrealized": -0.19,
+    "grid_buys": 149,
+    "full_recenters": 44,
+    "down_recenters": 25,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_up.csv",
+    "period": [
+      "2025-08-06",
+      "2025-10-08"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 23.0,
+    "price_change_pct": 69.04,
+    "final_equity": 1035.08,
+    "return_pct": 3.51,
+    "max_drawdown_pct": -2.8,
+    "buy_hold_pct": 69.04,
+    "buy_hold_spot_share_pct": 41.42,
+    "time_in_market_pct": 74.2,
+    "grid_tp_sells": 91,
+    "grid_tp_pnl": 52.96,
+    "forced_exit_pnl": -12.36,
+    "hedge_pnl": 0,
+    "hedge_closes": {},
+    "buy_fees": 5.93,
+    "unrealized": 0.4,
+    "grid_buys": 103,
+    "full_recenters": 3,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_up.csv",
+    "period": [
+      "2025-08-06",
+      "2025-10-08"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 19.8,
+    "price_change_pct": 69.04,
+    "final_equity": 1032.14,
+    "return_pct": 3.21,
+    "max_drawdown_pct": -1.76,
+    "buy_hold_pct": 69.04,
+    "buy_hold_spot_share_pct": 41.42,
+    "time_in_market_pct": 62.1,
+    "grid_tp_sells": 32,
+    "grid_tp_pnl": 31.98,
+    "forced_exit_pnl": 2.06,
+    "hedge_pnl": 0,
+    "hedge_closes": {},
+    "buy_fees": 1.89,
+    "unrealized": 0,
+    "grid_buys": 34,
+    "full_recenters": 0,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_up.csv",
+    "period": [
+      "2025-08-06",
+      "2025-10-08"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.9,
+    "price_change_pct": 69.04,
+    "final_equity": 1026.69,
+    "return_pct": 2.67,
+    "max_drawdown_pct": -2.71,
+    "buy_hold_pct": 69.04,
+    "buy_hold_spot_share_pct": 41.42,
+    "time_in_market_pct": 54.1,
+    "grid_tp_sells": 28,
+    "grid_tp_pnl": 52.68,
+    "forced_exit_pnl": -16.2,
+    "hedge_pnl": -5.77,
+    "hedge_closes": {
+      "MAX_LOSS": 1
+    },
+    "buy_fees": 4.02,
+    "unrealized": 0,
+    "grid_buys": 35,
+    "full_recenters": 1,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_up.csv",
+    "period": [
+      "2025-08-06",
+      "2025-10-08"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.4,
+    "price_change_pct": 69.04,
+    "final_equity": 1023.46,
+    "return_pct": 2.35,
+    "max_drawdown_pct": -1.04,
+    "buy_hold_pct": 69.04,
+    "buy_hold_spot_share_pct": 41.42,
+    "time_in_market_pct": 54.3,
+    "grid_tp_sells": 14,
+    "grid_tp_pnl": 22.29,
+    "forced_exit_pnl": 2.0,
+    "hedge_pnl": 0,
+    "hedge_closes": {},
+    "buy_fees": 0.83,
+    "unrealized": 0,
+    "grid_buys": 15,
+    "full_recenters": 0,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_up.csv",
+    "period": [
+      "2025-08-06",
+      "2025-10-08"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 23.0,
+    "price_change_pct": 69.04,
+    "final_equity": 1023.39,
+    "return_pct": 2.34,
+    "max_drawdown_pct": -1.89,
+    "buy_hold_pct": 69.04,
+    "buy_hold_spot_share_pct": 27.62,
+    "time_in_market_pct": 74.2,
+    "grid_tp_sells": 91,
+    "grid_tp_pnl": 35.31,
+    "forced_exit_pnl": -8.24,
+    "hedge_pnl": 0,
+    "hedge_closes": {},
+    "buy_fees": 3.95,
+    "unrealized": 0.27,
+    "grid_buys": 103,
+    "full_recenters": 3,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_up.csv",
+    "period": [
+      "2025-08-06",
+      "2025-10-08"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 19.8,
+    "price_change_pct": 69.04,
+    "final_equity": 1021.43,
+    "return_pct": 2.14,
+    "max_drawdown_pct": -1.18,
+    "buy_hold_pct": 69.04,
+    "buy_hold_spot_share_pct": 27.62,
+    "time_in_market_pct": 62.1,
+    "grid_tp_sells": 32,
+    "grid_tp_pnl": 21.32,
+    "forced_exit_pnl": 1.37,
+    "hedge_pnl": 0,
+    "hedge_closes": {},
+    "buy_fees": 1.26,
+    "unrealized": 0,
+    "grid_buys": 34,
+    "full_recenters": 0,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_up.csv",
+    "period": [
+      "2025-08-06",
+      "2025-10-08"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 20.3,
+    "price_change_pct": 69.04,
+    "final_equity": 1018.77,
+    "return_pct": 1.88,
+    "max_drawdown_pct": -2.7,
+    "buy_hold_pct": 69.04,
+    "buy_hold_spot_share_pct": 41.42,
+    "time_in_market_pct": 50.3,
+    "grid_tp_sells": 50,
+    "grid_tp_pnl": 69.04,
+    "forced_exit_pnl": -41.91,
+    "hedge_pnl": -1.02,
+    "hedge_closes": {
+      "RECENTER": 3,
+      "MAX_LOSS": 2
+    },
+    "buy_fees": 7.34,
+    "unrealized": 0,
+    "grid_buys": 64,
+    "full_recenters": 6,
+    "down_recenters": 2,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_up.csv",
+    "period": [
+      "2025-08-06",
+      "2025-10-08"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 19.0,
+    "price_change_pct": 69.04,
+    "final_equity": 1017.79,
+    "return_pct": 1.78,
+    "max_drawdown_pct": -1.83,
+    "buy_hold_pct": 69.04,
+    "buy_hold_spot_share_pct": 27.62,
+    "time_in_market_pct": 54.1,
+    "grid_tp_sells": 28,
+    "grid_tp_pnl": 35.12,
+    "forced_exit_pnl": -10.8,
+    "hedge_pnl": -3.84,
+    "hedge_closes": {
+      "MAX_LOSS": 1
+    },
+    "buy_fees": 2.68,
+    "unrealized": 0,
+    "grid_buys": 35,
+    "full_recenters": 1,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_up.csv",
+    "period": [
+      "2025-08-06",
+      "2025-10-08"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.4,
+    "price_change_pct": 69.04,
+    "final_equity": 1015.64,
+    "return_pct": 1.56,
+    "max_drawdown_pct": -0.7,
+    "buy_hold_pct": 69.04,
+    "buy_hold_spot_share_pct": 27.62,
+    "time_in_market_pct": 54.3,
+    "grid_tp_sells": 14,
+    "grid_tp_pnl": 14.86,
+    "forced_exit_pnl": 1.33,
+    "hedge_pnl": 0,
+    "hedge_closes": {},
+    "buy_fees": 0.55,
+    "unrealized": 0,
+    "grid_buys": 15,
+    "full_recenters": 0,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_up.csv",
+    "period": [
+      "2025-08-06",
+      "2025-10-08"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 21.1,
+    "price_change_pct": 69.04,
+    "final_equity": 1013.5,
+    "return_pct": 1.35,
+    "max_drawdown_pct": -2.4,
+    "buy_hold_pct": 69.04,
+    "buy_hold_spot_share_pct": 41.42,
+    "time_in_market_pct": 61.9,
+    "grid_tp_sells": 46,
+    "grid_tp_pnl": 33.86,
+    "forced_exit_pnl": -19.39,
+    "hedge_pnl": 2.26,
+    "hedge_closes": {
+      "RECENTER": 1
+    },
+    "buy_fees": 3.22,
+    "unrealized": 0,
+    "grid_buys": 57,
+    "full_recenters": 2,
+    "down_recenters": 1,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_up.csv",
+    "period": [
+      "2025-08-06",
+      "2025-10-08"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 20.4,
+    "price_change_pct": 69.04,
+    "final_equity": 1012.51,
+    "return_pct": 1.25,
+    "max_drawdown_pct": -1.82,
+    "buy_hold_pct": 69.04,
+    "buy_hold_spot_share_pct": 27.62,
+    "time_in_market_pct": 50.3,
+    "grid_tp_sells": 50,
+    "grid_tp_pnl": 46.03,
+    "forced_exit_pnl": -27.94,
+    "hedge_pnl": -0.68,
+    "hedge_closes": {
+      "RECENTER": 3,
+      "MAX_LOSS": 2
+    },
+    "buy_fees": 4.9,
+    "unrealized": 0,
+    "grid_buys": 64,
+    "full_recenters": 6,
+    "down_recenters": 2,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_up.csv",
+    "period": [
+      "2025-08-06",
+      "2025-10-08"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 17.8,
+    "price_change_pct": 69.04,
+    "final_equity": 1010.51,
+    "return_pct": 1.05,
+    "max_drawdown_pct": -2.12,
+    "buy_hold_pct": 69.04,
+    "buy_hold_spot_share_pct": 41.42,
+    "time_in_market_pct": 44.4,
+    "grid_tp_sells": 9,
+    "grid_tp_pnl": 25.91,
+    "forced_exit_pnl": -12.38,
+    "hedge_pnl": -1.43,
+    "hedge_closes": {
+      "MAX_LOSS": 1
+    },
+    "buy_fees": 1.58,
+    "unrealized": 0,
+    "grid_buys": 14,
+    "full_recenters": 1,
+    "down_recenters": 1,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_up.csv",
+    "period": [
+      "2025-08-06",
+      "2025-10-08"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 21.1,
+    "price_change_pct": 69.04,
+    "final_equity": 1009.0,
+    "return_pct": 0.9,
+    "max_drawdown_pct": -1.62,
+    "buy_hold_pct": 69.04,
+    "buy_hold_spot_share_pct": 27.62,
+    "time_in_market_pct": 61.9,
+    "grid_tp_sells": 46,
+    "grid_tp_pnl": 22.57,
+    "forced_exit_pnl": -12.93,
+    "hedge_pnl": 1.51,
+    "hedge_closes": {
+      "RECENTER": 1
+    },
+    "buy_fees": 2.15,
+    "unrealized": 0,
+    "grid_buys": 57,
+    "full_recenters": 2,
+    "down_recenters": 1,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_up.csv",
+    "period": [
+      "2025-08-06",
+      "2025-10-08"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 17.9,
+    "price_change_pct": 69.04,
+    "final_equity": 1007.01,
+    "return_pct": 0.7,
+    "max_drawdown_pct": -1.43,
+    "buy_hold_pct": 69.04,
+    "buy_hold_spot_share_pct": 27.62,
+    "time_in_market_pct": 44.4,
+    "grid_tp_sells": 9,
+    "grid_tp_pnl": 17.27,
+    "forced_exit_pnl": -8.25,
+    "hedge_pnl": -0.95,
+    "hedge_closes": {
+      "MAX_LOSS": 1
+    },
+    "buy_fees": 1.06,
+    "unrealized": 0,
+    "grid_buys": 14,
+    "full_recenters": 1,
+    "down_recenters": 1,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_up.csv",
+    "period": [
+      "2025-08-06",
+      "2025-10-08"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 23.9,
+    "price_change_pct": 69.04,
+    "final_equity": 977.33,
+    "return_pct": -2.27,
+    "max_drawdown_pct": -3.55,
+    "buy_hold_pct": 69.04,
+    "buy_hold_spot_share_pct": 27.62,
+    "time_in_market_pct": 49.8,
+    "grid_tp_sells": 67,
+    "grid_tp_pnl": 44.82,
+    "forced_exit_pnl": -54.23,
+    "hedge_pnl": -4.8,
+    "hedge_closes": {
+      "RECENTER": 1,
+      "MAX_LOSS": 4
+    },
+    "buy_fees": 8.94,
+    "unrealized": 0.48,
+    "grid_buys": 124,
+    "full_recenters": 18,
+    "down_recenters": 1,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BNBUSDT_up.csv",
+    "period": [
+      "2025-08-06",
+      "2025-10-08"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 23.7,
+    "price_change_pct": 69.04,
+    "final_equity": 966.0,
+    "return_pct": -3.4,
+    "max_drawdown_pct": -5.31,
+    "buy_hold_pct": 69.04,
+    "buy_hold_spot_share_pct": 41.42,
+    "time_in_market_pct": 49.8,
+    "grid_tp_sells": 67,
+    "grid_tp_pnl": 67.23,
+    "forced_exit_pnl": -81.34,
+    "hedge_pnl": -7.2,
+    "hedge_closes": {
+      "RECENTER": 1,
+      "MAX_LOSS": 4
+    },
+    "buy_fees": 13.41,
+    "unrealized": 0.72,
+    "grid_buys": 124,
+    "full_recenters": 18,
+    "down_recenters": 1,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.7,
+    "price_change_pct": -48.93,
+    "final_equity": 940.58,
+    "return_pct": -5.94,
+    "max_drawdown_pct": -7.04,
+    "buy_hold_pct": -48.93,
+    "buy_hold_spot_share_pct": -19.57,
+    "time_in_market_pct": 74.1,
+    "grid_tp_sells": 11,
+    "grid_tp_pnl": 14.2,
+    "forced_exit_pnl": -67.94,
+    "hedge_pnl": 1.61,
+    "hedge_closes": {
+      "TP": 4,
+      "RECENTER": 4,
+      "MAX_LOSS": 4
+    },
+    "buy_fees": 3.26,
+    "unrealized": -4.02,
+    "grid_buys": 42,
+    "full_recenters": 7,
+    "down_recenters": 12,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.7,
+    "price_change_pct": -48.93,
+    "final_equity": 938.19,
+    "return_pct": -6.18,
+    "max_drawdown_pct": -7.18,
+    "buy_hold_pct": -48.93,
+    "buy_hold_spot_share_pct": -19.57,
+    "time_in_market_pct": 85.7,
+    "grid_tp_sells": 33,
+    "grid_tp_pnl": 18.67,
+    "forced_exit_pnl": -73.58,
+    "hedge_pnl": 1.07,
+    "hedge_closes": {
+      "MAX_LOSS": 2,
+      "RECENTER": 2
+    },
+    "buy_fees": 2.49,
+    "unrealized": -5.48,
+    "grid_buys": 62,
+    "full_recenters": 4,
+    "down_recenters": 4,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 22.2,
+    "price_change_pct": -48.93,
+    "final_equity": 923.71,
+    "return_pct": -7.63,
+    "max_drawdown_pct": -8.65,
+    "buy_hold_pct": -48.93,
+    "buy_hold_spot_share_pct": -19.57,
+    "time_in_market_pct": 51.5,
+    "grid_tp_sells": 37,
+    "grid_tp_pnl": 30.18,
+    "forced_exit_pnl": -96.34,
+    "hedge_pnl": 5.22,
+    "hedge_closes": {
+      "TP": 3,
+      "RECENTER": 12,
+      "MAX_LOSS": 3
+    },
+    "buy_fees": 7.86,
+    "unrealized": -7.49,
+    "grid_buys": 101,
+    "full_recenters": 22,
+    "down_recenters": 17,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 20.6,
+    "price_change_pct": -48.93,
+    "final_equity": 915.54,
+    "return_pct": -8.45,
+    "max_drawdown_pct": -9.18,
+    "buy_hold_pct": -48.93,
+    "buy_hold_spot_share_pct": -19.57,
+    "time_in_market_pct": 48.5,
+    "grid_tp_sells": 21,
+    "grid_tp_pnl": 22.99,
+    "forced_exit_pnl": -102.64,
+    "hedge_pnl": 4.46,
+    "hedge_closes": {
+      "RECENTER": 10,
+      "TP": 8,
+      "MAX_LOSS": 6
+    },
+    "buy_fees": 6.7,
+    "unrealized": -2.57,
+    "grid_buys": 72,
+    "full_recenters": 15,
+    "down_recenters": 22,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.6,
+    "price_change_pct": -48.93,
+    "final_equity": 910.87,
+    "return_pct": -8.91,
+    "max_drawdown_pct": -10.55,
+    "buy_hold_pct": -48.93,
+    "buy_hold_spot_share_pct": -29.36,
+    "time_in_market_pct": 74.1,
+    "grid_tp_sells": 11,
+    "grid_tp_pnl": 21.29,
+    "forced_exit_pnl": -101.91,
+    "hedge_pnl": 2.42,
+    "hedge_closes": {
+      "TP": 4,
+      "RECENTER": 4,
+      "MAX_LOSS": 4
+    },
+    "buy_fees": 4.89,
+    "unrealized": -6.03,
+    "grid_buys": 42,
+    "full_recenters": 7,
+    "down_recenters": 12,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.7,
+    "price_change_pct": -48.93,
+    "final_equity": 907.3,
+    "return_pct": -9.27,
+    "max_drawdown_pct": -10.74,
+    "buy_hold_pct": -48.93,
+    "buy_hold_spot_share_pct": -29.36,
+    "time_in_market_pct": 85.7,
+    "grid_tp_sells": 33,
+    "grid_tp_pnl": 28.0,
+    "forced_exit_pnl": -110.37,
+    "hedge_pnl": 1.61,
+    "hedge_closes": {
+      "MAX_LOSS": 2,
+      "RECENTER": 2
+    },
+    "buy_fees": 3.73,
+    "unrealized": -8.21,
+    "grid_buys": 62,
+    "full_recenters": 4,
+    "down_recenters": 4,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 20.3,
+    "price_change_pct": -48.93,
+    "final_equity": 906.02,
+    "return_pct": -9.4,
+    "max_drawdown_pct": -10.19,
+    "buy_hold_pct": -48.93,
+    "buy_hold_spot_share_pct": -19.57,
+    "time_in_market_pct": 74.2,
+    "grid_tp_sells": 42,
+    "grid_tp_pnl": 16.49,
+    "forced_exit_pnl": -100.62,
+    "hedge_pnl": 2.04,
+    "hedge_closes": {
+      "RECENTER": 5,
+      "MAX_LOSS": 1
+    },
+    "buy_fees": 3.68,
+    "unrealized": -8.22,
+    "grid_buys": 96,
+    "full_recenters": 12,
+    "down_recenters": 10,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 23.1,
+    "price_change_pct": -48.93,
+    "final_equity": 904.83,
+    "return_pct": -9.52,
+    "max_drawdown_pct": -9.95,
+    "buy_hold_pct": -48.93,
+    "buy_hold_spot_share_pct": -19.57,
+    "time_in_market_pct": 48.9,
+    "grid_tp_sells": 49,
+    "grid_tp_pnl": 28.35,
+    "forced_exit_pnl": -124.62,
+    "hedge_pnl": 11.52,
+    "hedge_closes": {
+      "TP": 4,
+      "MAX_LOSS": 7,
+      "RECENTER": 12
+    },
+    "buy_fees": 10.42,
+    "unrealized": 0,
+    "grid_buys": 138,
+    "full_recenters": 29,
+    "down_recenters": 27,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 23.0,
+    "price_change_pct": -48.93,
+    "final_equity": 901.68,
+    "return_pct": -9.83,
+    "max_drawdown_pct": -10.9,
+    "buy_hold_pct": -48.93,
+    "buy_hold_spot_share_pct": -19.57,
+    "time_in_market_pct": 67.9,
+    "grid_tp_sells": 53,
+    "grid_tp_pnl": 19.91,
+    "forced_exit_pnl": -104.29,
+    "hedge_pnl": 2.96,
+    "hedge_closes": {
+      "MAX_LOSS": 4,
+      "RECENTER": 7,
+      "TP": 1
+    },
+    "buy_fees": 5.57,
+    "unrealized": -11.33,
+    "grid_buys": 131,
+    "full_recenters": 14,
+    "down_recenters": 17,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 25.3,
+    "price_change_pct": -48.93,
+    "final_equity": 899.18,
+    "return_pct": -10.08,
+    "max_drawdown_pct": -11.24,
+    "buy_hold_pct": -48.93,
+    "buy_hold_spot_share_pct": -19.57,
+    "time_in_market_pct": 68.3,
+    "grid_tp_sells": 90,
+    "grid_tp_pnl": 28.06,
+    "forced_exit_pnl": -110.71,
+    "hedge_pnl": -0.52,
+    "hedge_closes": {
+      "RECENTER": 9,
+      "MAX_LOSS": 7,
+      "TP": 1
+    },
+    "buy_fees": 8.55,
+    "unrealized": -9.1,
+    "grid_buys": 207,
+    "full_recenters": 25,
+    "down_recenters": 27,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 22.1,
+    "price_change_pct": -48.93,
+    "final_equity": 885.57,
+    "return_pct": -11.44,
+    "max_drawdown_pct": -12.96,
+    "buy_hold_pct": -48.93,
+    "buy_hold_spot_share_pct": -29.36,
+    "time_in_market_pct": 51.5,
+    "grid_tp_sells": 37,
+    "grid_tp_pnl": 45.27,
+    "forced_exit_pnl": -144.51,
+    "hedge_pnl": 7.83,
+    "hedge_closes": {
+      "TP": 3,
+      "RECENTER": 12,
+      "MAX_LOSS": 3
+    },
+    "buy_fees": 11.79,
+    "unrealized": -11.24,
+    "grid_buys": 101,
+    "full_recenters": 22,
+    "down_recenters": 17,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 20.5,
+    "price_change_pct": -48.93,
+    "final_equity": 873.31,
+    "return_pct": -12.67,
+    "max_drawdown_pct": -13.76,
+    "buy_hold_pct": -48.93,
+    "buy_hold_spot_share_pct": -29.36,
+    "time_in_market_pct": 48.5,
+    "grid_tp_sells": 21,
+    "grid_tp_pnl": 34.49,
+    "forced_exit_pnl": -153.96,
+    "hedge_pnl": 6.69,
+    "hedge_closes": {
+      "RECENTER": 10,
+      "TP": 8,
+      "MAX_LOSS": 6
+    },
+    "buy_fees": 10.05,
+    "unrealized": -3.86,
+    "grid_buys": 72,
+    "full_recenters": 15,
+    "down_recenters": 22,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 20.3,
+    "price_change_pct": -48.93,
+    "final_equity": 859.03,
+    "return_pct": -14.1,
+    "max_drawdown_pct": -15.27,
+    "buy_hold_pct": -48.93,
+    "buy_hold_spot_share_pct": -29.36,
+    "time_in_market_pct": 74.2,
+    "grid_tp_sells": 42,
+    "grid_tp_pnl": 24.73,
+    "forced_exit_pnl": -150.93,
+    "hedge_pnl": 3.07,
+    "hedge_closes": {
+      "RECENTER": 5,
+      "MAX_LOSS": 1
+    },
+    "buy_fees": 5.51,
+    "unrealized": -12.32,
+    "grid_buys": 96,
+    "full_recenters": 12,
+    "down_recenters": 10,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 23.3,
+    "price_change_pct": -48.93,
+    "final_equity": 857.26,
+    "return_pct": -14.27,
+    "max_drawdown_pct": -14.92,
+    "buy_hold_pct": -48.93,
+    "buy_hold_spot_share_pct": -29.36,
+    "time_in_market_pct": 48.9,
+    "grid_tp_sells": 49,
+    "grid_tp_pnl": 42.53,
+    "forced_exit_pnl": -186.92,
+    "hedge_pnl": 17.28,
+    "hedge_closes": {
+      "TP": 4,
+      "MAX_LOSS": 7,
+      "RECENTER": 12
+    },
+    "buy_fees": 15.63,
+    "unrealized": 0,
+    "grid_buys": 138,
+    "full_recenters": 29,
+    "down_recenters": 27,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 23.1,
+    "price_change_pct": -48.93,
+    "final_equity": 852.52,
+    "return_pct": -14.75,
+    "max_drawdown_pct": -16.34,
+    "buy_hold_pct": -48.93,
+    "buy_hold_spot_share_pct": -29.36,
+    "time_in_market_pct": 67.9,
+    "grid_tp_sells": 53,
+    "grid_tp_pnl": 29.87,
+    "forced_exit_pnl": -156.43,
+    "hedge_pnl": 4.43,
+    "hedge_closes": {
+      "MAX_LOSS": 4,
+      "RECENTER": 7,
+      "TP": 1
+    },
+    "buy_fees": 8.36,
+    "unrealized": -16.99,
+    "grid_buys": 131,
+    "full_recenters": 14,
+    "down_recenters": 17,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 25.3,
+    "price_change_pct": -48.93,
+    "final_equity": 848.77,
+    "return_pct": -15.12,
+    "max_drawdown_pct": -16.86,
+    "buy_hold_pct": -48.93,
+    "buy_hold_spot_share_pct": -29.36,
+    "time_in_market_pct": 68.3,
+    "grid_tp_sells": 90,
+    "grid_tp_pnl": 42.09,
+    "forced_exit_pnl": -166.06,
+    "hedge_pnl": -0.78,
+    "hedge_closes": {
+      "RECENTER": 9,
+      "MAX_LOSS": 7,
+      "TP": 1
+    },
+    "buy_fees": 12.82,
+    "unrealized": -13.66,
+    "grid_buys": 207,
+    "full_recenters": 25,
+    "down_recenters": 27,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_sideways.csv",
+    "period": [
+      "2026-06-17",
+      "2026-08-19"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.2,
+    "price_change_pct": 0.06,
+    "final_equity": 1018.15,
+    "return_pct": 1.81,
+    "max_drawdown_pct": -1.07,
+    "buy_hold_pct": 0.06,
+    "buy_hold_spot_share_pct": 0.04,
+    "time_in_market_pct": 85.1,
+    "grid_tp_sells": 25,
+    "grid_tp_pnl": 19.31,
+    "forced_exit_pnl": 1.68,
+    "hedge_pnl": 0,
+    "hedge_closes": {},
+    "buy_fees": 1.69,
+    "unrealized": -1.15,
+    "grid_buys": 30,
+    "full_recenters": 0,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_sideways.csv",
+    "period": [
+      "2026-06-17",
+      "2026-08-19"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.4,
+    "price_change_pct": 0.06,
+    "final_equity": 1012.1,
+    "return_pct": 1.21,
+    "max_drawdown_pct": -0.72,
+    "buy_hold_pct": 0.06,
+    "buy_hold_spot_share_pct": 0.02,
+    "time_in_market_pct": 85.1,
+    "grid_tp_sells": 25,
+    "grid_tp_pnl": 12.87,
+    "forced_exit_pnl": 1.12,
+    "hedge_pnl": 0,
+    "hedge_closes": {},
+    "buy_fees": 1.13,
+    "unrealized": -0.77,
+    "grid_buys": 30,
+    "full_recenters": 0,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_sideways.csv",
+    "period": [
+      "2026-06-17",
+      "2026-08-19"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 19.8,
+    "price_change_pct": 0.06,
+    "final_equity": 1008.89,
+    "return_pct": 0.89,
+    "max_drawdown_pct": -2.01,
+    "buy_hold_pct": 0.06,
+    "buy_hold_spot_share_pct": 0.04,
+    "time_in_market_pct": 67.8,
+    "grid_tp_sells": 55,
+    "grid_tp_pnl": 26.33,
+    "forced_exit_pnl": -11.77,
+    "hedge_pnl": 0.59,
+    "hedge_closes": {
+      "RECENTER": 1
+    },
+    "buy_fees": 3.93,
+    "unrealized": -2.33,
+    "grid_buys": 70,
+    "full_recenters": 2,
+    "down_recenters": 1,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_sideways.csv",
+    "period": [
+      "2026-06-17",
+      "2026-08-19"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 19.9,
+    "price_change_pct": 0.06,
+    "final_equity": 1005.93,
+    "return_pct": 0.59,
+    "max_drawdown_pct": -1.34,
+    "buy_hold_pct": 0.06,
+    "buy_hold_spot_share_pct": 0.02,
+    "time_in_market_pct": 67.8,
+    "grid_tp_sells": 55,
+    "grid_tp_pnl": 17.55,
+    "forced_exit_pnl": -7.84,
+    "hedge_pnl": 0.39,
+    "hedge_closes": {
+      "RECENTER": 1
+    },
+    "buy_fees": 2.62,
+    "unrealized": -1.55,
+    "grid_buys": 70,
+    "full_recenters": 2,
+    "down_recenters": 1,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_sideways.csv",
+    "period": [
+      "2026-06-17",
+      "2026-08-19"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.6,
+    "price_change_pct": 0.06,
+    "final_equity": 997.19,
+    "return_pct": -0.28,
+    "max_drawdown_pct": -1.07,
+    "buy_hold_pct": 0.06,
+    "buy_hold_spot_share_pct": 0.02,
+    "time_in_market_pct": 40.8,
+    "grid_tp_sells": 16,
+    "grid_tp_pnl": 18.62,
+    "forced_exit_pnl": -20.66,
+    "hedge_pnl": 1.84,
+    "hedge_closes": {
+      "MAX_LOSS": 2,
+      "RECENTER": 3,
+      "TP": 1
+    },
+    "buy_fees": 2.62,
+    "unrealized": 0,
+    "grid_buys": 34,
+    "full_recenters": 6,
+    "down_recenters": 4,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_sideways.csv",
+    "period": [
+      "2026-06-17",
+      "2026-08-19"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.6,
+    "price_change_pct": 0.06,
+    "final_equity": 995.78,
+    "return_pct": -0.42,
+    "max_drawdown_pct": -1.6,
+    "buy_hold_pct": 0.06,
+    "buy_hold_spot_share_pct": 0.04,
+    "time_in_market_pct": 40.8,
+    "grid_tp_sells": 16,
+    "grid_tp_pnl": 27.93,
+    "forced_exit_pnl": -30.99,
+    "hedge_pnl": 2.76,
+    "hedge_closes": {
+      "MAX_LOSS": 2,
+      "RECENTER": 3,
+      "TP": 1
+    },
+    "buy_fees": 3.93,
+    "unrealized": 0,
+    "grid_buys": 34,
+    "full_recenters": 6,
+    "down_recenters": 4,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_sideways.csv",
+    "period": [
+      "2026-06-17",
+      "2026-08-19"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 21.1,
+    "price_change_pct": 0.06,
+    "final_equity": 985.91,
+    "return_pct": -1.41,
+    "max_drawdown_pct": -1.86,
+    "buy_hold_pct": 0.06,
+    "buy_hold_spot_share_pct": 0.02,
+    "time_in_market_pct": 44.5,
+    "grid_tp_sells": 36,
+    "grid_tp_pnl": 23.92,
+    "forced_exit_pnl": -34.01,
+    "hedge_pnl": 1.66,
+    "hedge_closes": {
+      "TP": 1,
+      "RECENTER": 7,
+      "MAX_LOSS": 2
+    },
+    "buy_fees": 5.66,
+    "unrealized": 0,
+    "grid_buys": 72,
+    "full_recenters": 16,
+    "down_recenters": 11,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_sideways.csv",
+    "period": [
+      "2026-06-17",
+      "2026-08-19"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 23.6,
+    "price_change_pct": 0.06,
+    "final_equity": 983.96,
+    "return_pct": -1.6,
+    "max_drawdown_pct": -2.2,
+    "buy_hold_pct": 0.06,
+    "buy_hold_spot_share_pct": 0.02,
+    "time_in_market_pct": 55.6,
+    "grid_tp_sells": 77,
+    "grid_tp_pnl": 23.1,
+    "forced_exit_pnl": -29.39,
+    "hedge_pnl": -4.67,
+    "hedge_closes": {
+      "MAX_LOSS": 4,
+      "RECENTER": 4
+    },
+    "buy_fees": 5.08,
+    "unrealized": 0,
+    "grid_buys": 120,
+    "full_recenters": 11,
+    "down_recenters": 8,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_sideways.csv",
+    "period": [
+      "2026-06-17",
+      "2026-08-19"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 24.3,
+    "price_change_pct": 0.06,
+    "final_equity": 981.38,
+    "return_pct": -1.86,
+    "max_drawdown_pct": -2.37,
+    "buy_hold_pct": 0.06,
+    "buy_hold_spot_share_pct": 0.02,
+    "time_in_market_pct": 70.7,
+    "grid_tp_sells": 88,
+    "grid_tp_pnl": 19.82,
+    "forced_exit_pnl": -33.71,
+    "hedge_pnl": 1.1,
+    "hedge_closes": {
+      "RECENTER": 4,
+      "MAX_LOSS": 3
+    },
+    "buy_fees": 5.82,
+    "unrealized": 0,
+    "grid_buys": 151,
+    "full_recenters": 14,
+    "down_recenters": 9,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_sideways.csv",
+    "period": [
+      "2026-06-17",
+      "2026-08-19"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 21.1,
+    "price_change_pct": 0.06,
+    "final_equity": 978.87,
+    "return_pct": -2.11,
+    "max_drawdown_pct": -2.79,
+    "buy_hold_pct": 0.06,
+    "buy_hold_spot_share_pct": 0.04,
+    "time_in_market_pct": 44.5,
+    "grid_tp_sells": 36,
+    "grid_tp_pnl": 35.88,
+    "forced_exit_pnl": -51.02,
+    "hedge_pnl": 2.49,
+    "hedge_closes": {
+      "TP": 1,
+      "RECENTER": 7,
+      "MAX_LOSS": 2
+    },
+    "buy_fees": 8.48,
+    "unrealized": 0,
+    "grid_buys": 72,
+    "full_recenters": 16,
+    "down_recenters": 11,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_sideways.csv",
+    "period": [
+      "2026-06-17",
+      "2026-08-19"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 21.6,
+    "price_change_pct": 0.06,
+    "final_equity": 976.21,
+    "return_pct": -2.38,
+    "max_drawdown_pct": -2.68,
+    "buy_hold_pct": 0.06,
+    "buy_hold_spot_share_pct": 0.02,
+    "time_in_market_pct": 48.5,
+    "grid_tp_sells": 37,
+    "grid_tp_pnl": 19.16,
+    "forced_exit_pnl": -37.76,
+    "hedge_pnl": 1.63,
+    "hedge_closes": {
+      "TP": 3,
+      "RECENTER": 5,
+      "MAX_LOSS": 1
+    },
+    "buy_fees": 6.08,
+    "unrealized": 0,
+    "grid_buys": 83,
+    "full_recenters": 19,
+    "down_recenters": 9,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_sideways.csv",
+    "period": [
+      "2026-06-17",
+      "2026-08-19"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 23.6,
+    "price_change_pct": 0.06,
+    "final_equity": 975.95,
+    "return_pct": -2.41,
+    "max_drawdown_pct": -3.3,
+    "buy_hold_pct": 0.06,
+    "buy_hold_spot_share_pct": 0.04,
+    "time_in_market_pct": 55.6,
+    "grid_tp_sells": 77,
+    "grid_tp_pnl": 34.65,
+    "forced_exit_pnl": -44.09,
+    "hedge_pnl": -7.0,
+    "hedge_closes": {
+      "MAX_LOSS": 4,
+      "RECENTER": 4
+    },
+    "buy_fees": 7.62,
+    "unrealized": 0,
+    "grid_buys": 120,
+    "full_recenters": 11,
+    "down_recenters": 8,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_sideways.csv",
+    "period": [
+      "2026-06-17",
+      "2026-08-19"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 24.3,
+    "price_change_pct": 0.06,
+    "final_equity": 972.06,
+    "return_pct": -2.79,
+    "max_drawdown_pct": -3.54,
+    "buy_hold_pct": 0.06,
+    "buy_hold_spot_share_pct": 0.04,
+    "time_in_market_pct": 70.7,
+    "grid_tp_sells": 88,
+    "grid_tp_pnl": 29.72,
+    "forced_exit_pnl": -50.57,
+    "hedge_pnl": 1.64,
+    "hedge_closes": {
+      "RECENTER": 4,
+      "MAX_LOSS": 3
+    },
+    "buy_fees": 8.74,
+    "unrealized": 0,
+    "grid_buys": 151,
+    "full_recenters": 14,
+    "down_recenters": 9,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_sideways.csv",
+    "period": [
+      "2026-06-17",
+      "2026-08-19"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 21.8,
+    "price_change_pct": 0.06,
+    "final_equity": 964.31,
+    "return_pct": -3.57,
+    "max_drawdown_pct": -4.01,
+    "buy_hold_pct": 0.06,
+    "buy_hold_spot_share_pct": 0.04,
+    "time_in_market_pct": 48.5,
+    "grid_tp_sells": 37,
+    "grid_tp_pnl": 28.74,
+    "forced_exit_pnl": -56.64,
+    "hedge_pnl": 2.45,
+    "hedge_closes": {
+      "TP": 3,
+      "RECENTER": 5,
+      "MAX_LOSS": 1
+    },
+    "buy_fees": 9.12,
+    "unrealized": 0,
+    "grid_buys": 83,
+    "full_recenters": 19,
+    "down_recenters": 9,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_sideways.csv",
+    "period": [
+      "2026-06-17",
+      "2026-08-19"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 25.8,
+    "price_change_pct": 0.06,
+    "final_equity": 951.63,
+    "return_pct": -4.84,
+    "max_drawdown_pct": -5.1,
+    "buy_hold_pct": 0.06,
+    "buy_hold_spot_share_pct": 0.02,
+    "time_in_market_pct": 48.7,
+    "grid_tp_sells": 56,
+    "grid_tp_pnl": 22.47,
+    "forced_exit_pnl": -63.62,
+    "hedge_pnl": 3.94,
+    "hedge_closes": {
+      "TP": 4,
+      "RECENTER": 15,
+      "MAX_LOSS": 4
+    },
+    "buy_fees": 11.12,
+    "unrealized": -0.04,
+    "grid_buys": 148,
+    "full_recenters": 41,
+    "down_recenters": 22,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_sideways.csv",
+    "period": [
+      "2026-06-17",
+      "2026-08-19"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 25.7,
+    "price_change_pct": 0.06,
+    "final_equity": 927.44,
+    "return_pct": -7.26,
+    "max_drawdown_pct": -7.65,
+    "buy_hold_pct": 0.06,
+    "buy_hold_spot_share_pct": 0.04,
+    "time_in_market_pct": 48.7,
+    "grid_tp_sells": 56,
+    "grid_tp_pnl": 33.7,
+    "forced_exit_pnl": -95.43,
+    "hedge_pnl": 5.91,
+    "hedge_closes": {
+      "TP": 4,
+      "RECENTER": 15,
+      "MAX_LOSS": 4
+    },
+    "buy_fees": 16.68,
+    "unrealized": -0.06,
+    "grid_buys": 148,
+    "full_recenters": 41,
+    "down_recenters": 22,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_up.csv",
+    "period": [
+      "2025-04-08",
+      "2025-06-10"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.4,
+    "price_change_pct": 42.48,
+    "final_equity": 1024.38,
+    "return_pct": 2.44,
+    "max_drawdown_pct": -2.16,
+    "buy_hold_pct": 42.48,
+    "buy_hold_spot_share_pct": 25.49,
+    "time_in_market_pct": 34.2,
+    "grid_tp_sells": 20,
+    "grid_tp_pnl": 39.2,
+    "forced_exit_pnl": -10.1,
+    "hedge_pnl": -1.9,
+    "hedge_closes": {
+      "MAX_LOSS": 1,
+      "RECENTER": 1
+    },
+    "buy_fees": 2.82,
+    "unrealized": 0,
+    "grid_buys": 25,
+    "full_recenters": 3,
+    "down_recenters": 2,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_up.csv",
+    "period": [
+      "2025-04-08",
+      "2025-06-10"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 19.0,
+    "price_change_pct": 42.48,
+    "final_equity": 1021.0,
+    "return_pct": 2.1,
+    "max_drawdown_pct": -1.54,
+    "buy_hold_pct": 42.48,
+    "buy_hold_spot_share_pct": 25.49,
+    "time_in_market_pct": 47.2,
+    "grid_tp_sells": 22,
+    "grid_tp_pnl": 21.21,
+    "forced_exit_pnl": 1.27,
+    "hedge_pnl": 0,
+    "hedge_closes": {},
+    "buy_fees": 1.33,
+    "unrealized": -0.15,
+    "grid_buys": 24,
+    "full_recenters": 2,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_up.csv",
+    "period": [
+      "2025-04-08",
+      "2025-06-10"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.3,
+    "price_change_pct": 42.48,
+    "final_equity": 1016.25,
+    "return_pct": 1.63,
+    "max_drawdown_pct": -1.46,
+    "buy_hold_pct": 42.48,
+    "buy_hold_spot_share_pct": 16.99,
+    "time_in_market_pct": 34.2,
+    "grid_tp_sells": 20,
+    "grid_tp_pnl": 26.13,
+    "forced_exit_pnl": -6.73,
+    "hedge_pnl": -1.26,
+    "hedge_closes": {
+      "MAX_LOSS": 1,
+      "RECENTER": 1
+    },
+    "buy_fees": 1.88,
+    "unrealized": 0,
+    "grid_buys": 25,
+    "full_recenters": 3,
+    "down_recenters": 2,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_up.csv",
+    "period": [
+      "2025-04-08",
+      "2025-06-10"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 21.6,
+    "price_change_pct": 42.48,
+    "final_equity": 1014.15,
+    "return_pct": 1.41,
+    "max_drawdown_pct": -2.3,
+    "buy_hold_pct": 42.48,
+    "buy_hold_spot_share_pct": 25.49,
+    "time_in_market_pct": 61.6,
+    "grid_tp_sells": 63,
+    "grid_tp_pnl": 32.75,
+    "forced_exit_pnl": -15.03,
+    "hedge_pnl": 0.48,
+    "hedge_closes": {
+      "RECENTER": 1
+    },
+    "buy_fees": 4.05,
+    "unrealized": 0,
+    "grid_buys": 72,
+    "full_recenters": 3,
+    "down_recenters": 1,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_up.csv",
+    "period": [
+      "2025-04-08",
+      "2025-06-10"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 19.0,
+    "price_change_pct": 42.48,
+    "final_equity": 1014.0,
+    "return_pct": 1.4,
+    "max_drawdown_pct": -1.03,
+    "buy_hold_pct": 42.48,
+    "buy_hold_spot_share_pct": 16.99,
+    "time_in_market_pct": 47.2,
+    "grid_tp_sells": 22,
+    "grid_tp_pnl": 14.14,
+    "forced_exit_pnl": 0.85,
+    "hedge_pnl": 0,
+    "hedge_closes": {},
+    "buy_fees": 0.89,
+    "unrealized": -0.1,
+    "grid_buys": 24,
+    "full_recenters": 2,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_up.csv",
+    "period": [
+      "2025-04-08",
+      "2025-06-10"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.8,
+    "price_change_pct": 42.48,
+    "final_equity": 1012.0,
+    "return_pct": 1.2,
+    "max_drawdown_pct": -2.74,
+    "buy_hold_pct": 42.48,
+    "buy_hold_spot_share_pct": 25.49,
+    "time_in_market_pct": 56.2,
+    "grid_tp_sells": 31,
+    "grid_tp_pnl": 48.4,
+    "forced_exit_pnl": -16.32,
+    "hedge_pnl": -6.26,
+    "hedge_closes": {
+      "MAX_LOSS": 3,
+      "RECENTER": 1
+    },
+    "buy_fees": 4.51,
+    "unrealized": 0,
+    "grid_buys": 39,
+    "full_recenters": 3,
+    "down_recenters": 2,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_up.csv",
+    "period": [
+      "2025-04-08",
+      "2025-06-10"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 21.7,
+    "price_change_pct": 42.48,
+    "final_equity": 1009.43,
+    "return_pct": 0.94,
+    "max_drawdown_pct": -1.55,
+    "buy_hold_pct": 42.48,
+    "buy_hold_spot_share_pct": 16.99,
+    "time_in_market_pct": 61.6,
+    "grid_tp_sells": 63,
+    "grid_tp_pnl": 21.83,
+    "forced_exit_pnl": -10.01,
+    "hedge_pnl": 0.32,
+    "hedge_closes": {
+      "RECENTER": 1
+    },
+    "buy_fees": 2.7,
+    "unrealized": 0,
+    "grid_buys": 72,
+    "full_recenters": 3,
+    "down_recenters": 1,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_up.csv",
+    "period": [
+      "2025-04-08",
+      "2025-06-10"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.8,
+    "price_change_pct": 42.48,
+    "final_equity": 1008.0,
+    "return_pct": 0.8,
+    "max_drawdown_pct": -1.85,
+    "buy_hold_pct": 42.48,
+    "buy_hold_spot_share_pct": 16.99,
+    "time_in_market_pct": 56.2,
+    "grid_tp_sells": 31,
+    "grid_tp_pnl": 32.27,
+    "forced_exit_pnl": -10.88,
+    "hedge_pnl": -4.18,
+    "hedge_closes": {
+      "MAX_LOSS": 3,
+      "RECENTER": 1
+    },
+    "buy_fees": 3.0,
+    "unrealized": 0,
+    "grid_buys": 39,
+    "full_recenters": 3,
+    "down_recenters": 2,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_up.csv",
+    "period": [
+      "2025-04-08",
+      "2025-06-10"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 20.3,
+    "price_change_pct": 42.48,
+    "final_equity": 998.69,
+    "return_pct": -0.13,
+    "max_drawdown_pct": -1.69,
+    "buy_hold_pct": 42.48,
+    "buy_hold_spot_share_pct": 16.99,
+    "time_in_market_pct": 59.2,
+    "grid_tp_sells": 32,
+    "grid_tp_pnl": 16.47,
+    "forced_exit_pnl": -13.19,
+    "hedge_pnl": -2.98,
+    "hedge_closes": {
+      "MAX_LOSS": 1
+    },
+    "buy_fees": 1.62,
+    "unrealized": 0,
+    "grid_buys": 41,
+    "full_recenters": 4,
+    "down_recenters": 1,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_up.csv",
+    "period": [
+      "2025-04-08",
+      "2025-06-10"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 20.2,
+    "price_change_pct": 42.48,
+    "final_equity": 998.03,
+    "return_pct": -0.2,
+    "max_drawdown_pct": -2.52,
+    "buy_hold_pct": 42.48,
+    "buy_hold_spot_share_pct": 25.49,
+    "time_in_market_pct": 59.2,
+    "grid_tp_sells": 32,
+    "grid_tp_pnl": 24.71,
+    "forced_exit_pnl": -19.79,
+    "hedge_pnl": -4.47,
+    "hedge_closes": {
+      "MAX_LOSS": 1
+    },
+    "buy_fees": 2.43,
+    "unrealized": 0,
+    "grid_buys": 41,
+    "full_recenters": 4,
+    "down_recenters": 1,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_up.csv",
+    "period": [
+      "2025-04-08",
+      "2025-06-10"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 26.1,
+    "price_change_pct": 42.48,
+    "final_equity": 994.27,
+    "return_pct": -0.57,
+    "max_drawdown_pct": -2.26,
+    "buy_hold_pct": 42.48,
+    "buy_hold_spot_share_pct": 16.99,
+    "time_in_market_pct": 62.7,
+    "grid_tp_sells": 113,
+    "grid_tp_pnl": 30.2,
+    "forced_exit_pnl": -21.49,
+    "hedge_pnl": -1.67,
+    "hedge_closes": {
+      "MAX_LOSS": 3,
+      "RECENTER": 1
+    },
+    "buy_fees": 5.95,
+    "unrealized": 0,
+    "grid_buys": 149,
+    "full_recenters": 10,
+    "down_recenters": 5,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_up.csv",
+    "period": [
+      "2025-04-08",
+      "2025-06-10"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 25.9,
+    "price_change_pct": 42.48,
+    "final_equity": 991.41,
+    "return_pct": -0.86,
+    "max_drawdown_pct": -3.36,
+    "buy_hold_pct": 42.48,
+    "buy_hold_spot_share_pct": 25.49,
+    "time_in_market_pct": 62.7,
+    "grid_tp_sells": 113,
+    "grid_tp_pnl": 45.3,
+    "forced_exit_pnl": -32.23,
+    "hedge_pnl": -2.51,
+    "hedge_closes": {
+      "MAX_LOSS": 3,
+      "RECENTER": 1
+    },
+    "buy_fees": 8.93,
+    "unrealized": 0,
+    "grid_buys": 149,
+    "full_recenters": 10,
+    "down_recenters": 5,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_up.csv",
+    "period": [
+      "2025-04-08",
+      "2025-06-10"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 20.9,
+    "price_change_pct": 42.48,
+    "final_equity": 989.96,
+    "return_pct": -1.0,
+    "max_drawdown_pct": -2.28,
+    "buy_hold_pct": 42.48,
+    "buy_hold_spot_share_pct": 16.99,
+    "time_in_market_pct": 52.5,
+    "grid_tp_sells": 39,
+    "grid_tp_pnl": 31.12,
+    "forced_exit_pnl": -27.65,
+    "hedge_pnl": -5.48,
+    "hedge_closes": {
+      "MAX_LOSS": 5,
+      "RECENTER": 3
+    },
+    "buy_fees": 4.73,
+    "unrealized": 0,
+    "grid_buys": 61,
+    "full_recenters": 7,
+    "down_recenters": 5,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_up.csv",
+    "period": [
+      "2025-04-08",
+      "2025-06-10"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 26.1,
+    "price_change_pct": 42.48,
+    "final_equity": 989.31,
+    "return_pct": -1.07,
+    "max_drawdown_pct": -2.54,
+    "buy_hold_pct": 42.48,
+    "buy_hold_spot_share_pct": 16.99,
+    "time_in_market_pct": 51.7,
+    "grid_tp_sells": 85,
+    "grid_tp_pnl": 42.49,
+    "forced_exit_pnl": -41.68,
+    "hedge_pnl": -0.62,
+    "hedge_closes": {
+      "MAX_LOSS": 3,
+      "RECENTER": 4
+    },
+    "buy_fees": 10.89,
+    "unrealized": 0,
+    "grid_buys": 147,
+    "full_recenters": 29,
+    "down_recenters": 4,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_up.csv",
+    "period": [
+      "2025-04-08",
+      "2025-06-10"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 20.9,
+    "price_change_pct": 42.48,
+    "final_equity": 984.94,
+    "return_pct": -1.51,
+    "max_drawdown_pct": -3.39,
+    "buy_hold_pct": 42.48,
+    "buy_hold_spot_share_pct": 25.49,
+    "time_in_market_pct": 52.5,
+    "grid_tp_sells": 39,
+    "grid_tp_pnl": 46.68,
+    "forced_exit_pnl": -41.48,
+    "hedge_pnl": -8.22,
+    "hedge_closes": {
+      "MAX_LOSS": 5,
+      "RECENTER": 3
+    },
+    "buy_fees": 7.09,
+    "unrealized": 0,
+    "grid_buys": 61,
+    "full_recenters": 7,
+    "down_recenters": 5,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "BTCUSDT_up.csv",
+    "period": [
+      "2025-04-08",
+      "2025-06-10"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 26.0,
+    "price_change_pct": 42.48,
+    "final_equity": 983.96,
+    "return_pct": -1.6,
+    "max_drawdown_pct": -3.79,
+    "buy_hold_pct": 42.48,
+    "buy_hold_spot_share_pct": 25.49,
+    "time_in_market_pct": 51.7,
+    "grid_tp_sells": 85,
+    "grid_tp_pnl": 63.74,
+    "forced_exit_pnl": -62.51,
+    "hedge_pnl": -0.93,
+    "hedge_closes": {
+      "MAX_LOSS": 3,
+      "RECENTER": 4
+    },
+    "buy_fees": 16.33,
+    "unrealized": 0,
+    "grid_buys": 147,
+    "full_recenters": 29,
+    "down_recenters": 4,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.7,
+    "price_change_pct": -48.5,
+    "final_equity": 937.07,
+    "return_pct": -6.29,
+    "max_drawdown_pct": -7.28,
+    "buy_hold_pct": -48.5,
+    "buy_hold_spot_share_pct": -19.4,
+    "time_in_market_pct": 48.8,
+    "grid_tp_sells": 14,
+    "grid_tp_pnl": 25.3,
+    "forced_exit_pnl": -80.7,
+    "hedge_pnl": -5.39,
+    "hedge_closes": {
+      "TP": 3,
+      "RECENTER": 6,
+      "MAX_LOSS": 2
+    },
+    "buy_fees": 3.17,
+    "unrealized": 1.03,
+    "grid_buys": 40,
+    "full_recenters": 7,
+    "down_recenters": 12,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 19.6,
+    "price_change_pct": -48.5,
+    "final_equity": 935.73,
+    "return_pct": -6.43,
+    "max_drawdown_pct": -8.11,
+    "buy_hold_pct": -48.5,
+    "buy_hold_spot_share_pct": -19.4,
+    "time_in_market_pct": 87.5,
+    "grid_tp_sells": 50,
+    "grid_tp_pnl": 33.5,
+    "forced_exit_pnl": -80.72,
+    "hedge_pnl": -6.99,
+    "hedge_closes": {
+      "RECENTER": 4,
+      "MAX_LOSS": 3
+    },
+    "buy_fees": 3.63,
+    "unrealized": -6.43,
+    "grid_buys": 89,
+    "full_recenters": 4,
+    "down_recenters": 7,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 19.0,
+    "price_change_pct": -48.5,
+    "final_equity": 918.48,
+    "return_pct": -8.15,
+    "max_drawdown_pct": -8.36,
+    "buy_hold_pct": -48.5,
+    "buy_hold_spot_share_pct": -19.4,
+    "time_in_market_pct": 71.5,
+    "grid_tp_sells": 27,
+    "grid_tp_pnl": 20.57,
+    "forced_exit_pnl": -106.9,
+    "hedge_pnl": 7.16,
+    "hedge_closes": {
+      "RECENTER": 4,
+      "MAX_LOSS": 1
+    },
+    "buy_fees": 2.34,
+    "unrealized": 0,
+    "grid_buys": 62,
+    "full_recenters": 6,
+    "down_recenters": 5,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 21.6,
+    "price_change_pct": -48.5,
+    "final_equity": 906.15,
+    "return_pct": -9.39,
+    "max_drawdown_pct": -10.7,
+    "buy_hold_pct": -48.5,
+    "buy_hold_spot_share_pct": -19.4,
+    "time_in_market_pct": 70.5,
+    "grid_tp_sells": 56,
+    "grid_tp_pnl": 25.52,
+    "forced_exit_pnl": -104.81,
+    "hedge_pnl": -3.96,
+    "hedge_closes": {
+      "RECENTER": 6,
+      "TP": 2,
+      "MAX_LOSS": 3
+    },
+    "buy_fees": 4.87,
+    "unrealized": -5.74,
+    "grid_buys": 117,
+    "full_recenters": 10,
+    "down_recenters": 11,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.7,
+    "price_change_pct": -48.5,
+    "final_equity": 905.61,
+    "return_pct": -9.44,
+    "max_drawdown_pct": -10.92,
+    "buy_hold_pct": -48.5,
+    "buy_hold_spot_share_pct": -29.1,
+    "time_in_market_pct": 48.8,
+    "grid_tp_sells": 14,
+    "grid_tp_pnl": 37.96,
+    "forced_exit_pnl": -121.06,
+    "hedge_pnl": -8.09,
+    "hedge_closes": {
+      "TP": 3,
+      "RECENTER": 6,
+      "MAX_LOSS": 2
+    },
+    "buy_fees": 4.76,
+    "unrealized": 1.55,
+    "grid_buys": 40,
+    "full_recenters": 7,
+    "down_recenters": 12,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 19.6,
+    "price_change_pct": -48.5,
+    "final_equity": 903.59,
+    "return_pct": -9.64,
+    "max_drawdown_pct": -12.16,
+    "buy_hold_pct": -48.5,
+    "buy_hold_spot_share_pct": -29.1,
+    "time_in_market_pct": 87.5,
+    "grid_tp_sells": 50,
+    "grid_tp_pnl": 50.25,
+    "forced_exit_pnl": -121.09,
+    "hedge_pnl": -10.48,
+    "hedge_closes": {
+      "RECENTER": 4,
+      "MAX_LOSS": 3
+    },
+    "buy_fees": 5.44,
+    "unrealized": -9.65,
+    "grid_buys": 89,
+    "full_recenters": 4,
+    "down_recenters": 7,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 21.3,
+    "price_change_pct": -48.5,
+    "final_equity": 897.2,
+    "return_pct": -10.28,
+    "max_drawdown_pct": -10.74,
+    "buy_hold_pct": -48.5,
+    "buy_hold_spot_share_pct": -19.4,
+    "time_in_market_pct": 54.5,
+    "grid_tp_sells": 27,
+    "grid_tp_pnl": 30.86,
+    "forced_exit_pnl": -135.24,
+    "hedge_pnl": 4.21,
+    "hedge_closes": {
+      "RECENTER": 10,
+      "MAX_LOSS": 6,
+      "TP": 3
+    },
+    "buy_fees": 6.17,
+    "unrealized": 3.54,
+    "grid_buys": 79,
+    "full_recenters": 19,
+    "down_recenters": 20,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.9,
+    "price_change_pct": -48.5,
+    "final_equity": 877.72,
+    "return_pct": -12.23,
+    "max_drawdown_pct": -12.54,
+    "buy_hold_pct": -48.5,
+    "buy_hold_spot_share_pct": -29.1,
+    "time_in_market_pct": 71.5,
+    "grid_tp_sells": 27,
+    "grid_tp_pnl": 30.85,
+    "forced_exit_pnl": -160.36,
+    "hedge_pnl": 10.74,
+    "hedge_closes": {
+      "RECENTER": 4,
+      "MAX_LOSS": 1
+    },
+    "buy_fees": 3.51,
+    "unrealized": 0,
+    "grid_buys": 62,
+    "full_recenters": 6,
+    "down_recenters": 5,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 23.9,
+    "price_change_pct": -48.5,
+    "final_equity": 874.69,
+    "return_pct": -12.53,
+    "max_drawdown_pct": -12.58,
+    "buy_hold_pct": -48.5,
+    "buy_hold_spot_share_pct": -19.4,
+    "time_in_market_pct": 69.9,
+    "grid_tp_sells": 83,
+    "grid_tp_pnl": 29.13,
+    "forced_exit_pnl": -141.35,
+    "hedge_pnl": -6.71,
+    "hedge_closes": {
+      "MAX_LOSS": 4,
+      "RECENTER": 8
+    },
+    "buy_fees": 6.38,
+    "unrealized": 0,
+    "grid_buys": 172,
+    "full_recenters": 18,
+    "down_recenters": 17,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 23.3,
+    "price_change_pct": -48.5,
+    "final_equity": 873.8,
+    "return_pct": -12.62,
+    "max_drawdown_pct": -13.1,
+    "buy_hold_pct": -48.5,
+    "buy_hold_spot_share_pct": -19.4,
+    "time_in_market_pct": 47.6,
+    "grid_tp_sells": 34,
+    "grid_tp_pnl": 26.7,
+    "forced_exit_pnl": -152.33,
+    "hedge_pnl": 5.12,
+    "hedge_closes": {
+      "TP": 5,
+      "MAX_LOSS": 10,
+      "RECENTER": 14
+    },
+    "buy_fees": 8.05,
+    "unrealized": 2.37,
+    "grid_buys": 109,
+    "full_recenters": 29,
+    "down_recenters": 32,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 25.2,
+    "price_change_pct": -48.5,
+    "final_equity": 862.31,
+    "return_pct": -13.77,
+    "max_drawdown_pct": -14.5,
+    "buy_hold_pct": -48.5,
+    "buy_hold_spot_share_pct": -19.4,
+    "time_in_market_pct": 61.7,
+    "grid_tp_sells": 68,
+    "grid_tp_pnl": 40.79,
+    "forced_exit_pnl": -175.18,
+    "hedge_pnl": 7.38,
+    "hedge_closes": {
+      "RECENTER": 15,
+      "TP": 6,
+      "MAX_LOSS": 8
+    },
+    "buy_fees": 12.11,
+    "unrealized": 1.43,
+    "grid_buys": 173,
+    "full_recenters": 38,
+    "down_recenters": 40,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 21.6,
+    "price_change_pct": -48.5,
+    "final_equity": 859.22,
+    "return_pct": -14.08,
+    "max_drawdown_pct": -16.05,
+    "buy_hold_pct": -48.5,
+    "buy_hold_spot_share_pct": -29.1,
+    "time_in_market_pct": 70.5,
+    "grid_tp_sells": 56,
+    "grid_tp_pnl": 38.29,
+    "forced_exit_pnl": -157.21,
+    "hedge_pnl": -5.94,
+    "hedge_closes": {
+      "RECENTER": 6,
+      "TP": 2,
+      "MAX_LOSS": 3
+    },
+    "buy_fees": 7.3,
+    "unrealized": -8.61,
+    "grid_buys": 117,
+    "full_recenters": 10,
+    "down_recenters": 11,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 20.4,
+    "price_change_pct": -48.5,
+    "final_equity": 857.71,
+    "return_pct": -14.23,
+    "max_drawdown_pct": -14.94,
+    "buy_hold_pct": -48.5,
+    "buy_hold_spot_share_pct": -29.1,
+    "time_in_market_pct": 60.6,
+    "grid_tp_sells": 24,
+    "grid_tp_pnl": 41.98,
+    "forced_exit_pnl": -187.02,
+    "hedge_pnl": 4.65,
+    "hedge_closes": {
+      "RECENTER": 10,
+      "MAX_LOSS": 5,
+      "TP": 2
+    },
+    "buy_fees": 7.36,
+    "unrealized": 5.47,
+    "grid_buys": 68,
+    "full_recenters": 17,
+    "down_recenters": 16,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 23.8,
+    "price_change_pct": -48.5,
+    "final_equity": 812.03,
+    "return_pct": -18.8,
+    "max_drawdown_pct": -18.87,
+    "buy_hold_pct": -48.5,
+    "buy_hold_spot_share_pct": -29.1,
+    "time_in_market_pct": 69.9,
+    "grid_tp_sells": 83,
+    "grid_tp_pnl": 43.7,
+    "forced_exit_pnl": -212.03,
+    "hedge_pnl": -10.07,
+    "hedge_closes": {
+      "MAX_LOSS": 4,
+      "RECENTER": 8
+    },
+    "buy_fees": 9.58,
+    "unrealized": 0,
+    "grid_buys": 172,
+    "full_recenters": 18,
+    "down_recenters": 17,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 23.3,
+    "price_change_pct": -48.5,
+    "final_equity": 810.71,
+    "return_pct": -18.93,
+    "max_drawdown_pct": -19.65,
+    "buy_hold_pct": -48.5,
+    "buy_hold_spot_share_pct": -29.1,
+    "time_in_market_pct": 47.6,
+    "grid_tp_sells": 34,
+    "grid_tp_pnl": 40.06,
+    "forced_exit_pnl": -228.5,
+    "hedge_pnl": 7.68,
+    "hedge_closes": {
+      "TP": 5,
+      "MAX_LOSS": 10,
+      "RECENTER": 14
+    },
+    "buy_fees": 12.08,
+    "unrealized": 3.55,
+    "grid_buys": 109,
+    "full_recenters": 29,
+    "down_recenters": 32,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_down.csv",
+    "period": [
+      "2026-10-04",
+      "2026-12-06"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 25.3,
+    "price_change_pct": -48.5,
+    "final_equity": 793.46,
+    "return_pct": -20.65,
+    "max_drawdown_pct": -21.73,
+    "buy_hold_pct": -48.5,
+    "buy_hold_spot_share_pct": -29.1,
+    "time_in_market_pct": 61.7,
+    "grid_tp_sells": 68,
+    "grid_tp_pnl": 61.18,
+    "forced_exit_pnl": -262.78,
+    "hedge_pnl": 11.07,
+    "hedge_closes": {
+      "RECENTER": 15,
+      "TP": 6,
+      "MAX_LOSS": 8
+    },
+    "buy_fees": 18.16,
+    "unrealized": 2.14,
+    "grid_buys": 173,
+    "full_recenters": 38,
+    "down_recenters": 40,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_sideways.csv",
+    "period": [
+      "2026-08-21",
+      "2026-10-23"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 17.3,
+    "price_change_pct": -0.15,
+    "final_equity": 1019.36,
+    "return_pct": 1.94,
+    "max_drawdown_pct": -2.8,
+    "buy_hold_pct": -0.15,
+    "buy_hold_spot_share_pct": -0.09,
+    "time_in_market_pct": 92.9,
+    "grid_tp_sells": 21,
+    "grid_tp_pnl": 21.0,
+    "forced_exit_pnl": 19.75,
+    "hedge_pnl": 0,
+    "hedge_closes": {},
+    "buy_fees": 1.92,
+    "unrealized": -19.46,
+    "grid_buys": 33,
+    "full_recenters": 0,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_sideways.csv",
+    "period": [
+      "2026-08-21",
+      "2026-10-23"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 17.3,
+    "price_change_pct": -0.15,
+    "final_equity": 1012.91,
+    "return_pct": 1.29,
+    "max_drawdown_pct": -1.88,
+    "buy_hold_pct": -0.15,
+    "buy_hold_spot_share_pct": -0.06,
+    "time_in_market_pct": 92.9,
+    "grid_tp_sells": 21,
+    "grid_tp_pnl": 14.0,
+    "forced_exit_pnl": 13.17,
+    "hedge_pnl": 0,
+    "hedge_closes": {},
+    "buy_fees": 1.28,
+    "unrealized": -12.98,
+    "grid_buys": 33,
+    "full_recenters": 0,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_sideways.csv",
+    "period": [
+      "2026-08-21",
+      "2026-10-23"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 19.3,
+    "price_change_pct": -0.15,
+    "final_equity": 1009.15,
+    "return_pct": 0.92,
+    "max_drawdown_pct": -3.33,
+    "buy_hold_pct": -0.15,
+    "buy_hold_spot_share_pct": -0.09,
+    "time_in_market_pct": 87.1,
+    "grid_tp_sells": 49,
+    "grid_tp_pnl": 34.78,
+    "forced_exit_pnl": -16.5,
+    "hedge_pnl": -4.24,
+    "hedge_closes": {
+      "MAX_LOSS": 1,
+      "RECENTER": 1
+    },
+    "buy_fees": 4.03,
+    "unrealized": -0.85,
+    "grid_buys": 65,
+    "full_recenters": 2,
+    "down_recenters": 2,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_sideways.csv",
+    "period": [
+      "2026-08-21",
+      "2026-10-23"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 19.3,
+    "price_change_pct": -0.15,
+    "final_equity": 1006.1,
+    "return_pct": 0.61,
+    "max_drawdown_pct": -2.24,
+    "buy_hold_pct": -0.15,
+    "buy_hold_spot_share_pct": -0.06,
+    "time_in_market_pct": 87.1,
+    "grid_tp_sells": 49,
+    "grid_tp_pnl": 23.19,
+    "forced_exit_pnl": -11.0,
+    "hedge_pnl": -2.83,
+    "hedge_closes": {
+      "MAX_LOSS": 1,
+      "RECENTER": 1
+    },
+    "buy_fees": 2.69,
+    "unrealized": -0.57,
+    "grid_buys": 65,
+    "full_recenters": 2,
+    "down_recenters": 2,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_sideways.csv",
+    "period": [
+      "2026-08-21",
+      "2026-10-23"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.1,
+    "price_change_pct": -0.15,
+    "final_equity": 995.95,
+    "return_pct": -0.4,
+    "max_drawdown_pct": -3.19,
+    "buy_hold_pct": -0.15,
+    "buy_hold_spot_share_pct": -0.06,
+    "time_in_market_pct": 61.7,
+    "grid_tp_sells": 21,
+    "grid_tp_pnl": 12.93,
+    "forced_exit_pnl": -12.14,
+    "hedge_pnl": 0.09,
+    "hedge_closes": {
+      "TP": 1,
+      "MAX_LOSS": 1,
+      "RECENTER": 1
+    },
+    "buy_fees": 1.55,
+    "unrealized": -3.38,
+    "grid_buys": 41,
+    "full_recenters": 4,
+    "down_recenters": 3,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_sideways.csv",
+    "period": [
+      "2026-08-21",
+      "2026-10-23"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.2,
+    "price_change_pct": -0.15,
+    "final_equity": 993.93,
+    "return_pct": -0.61,
+    "max_drawdown_pct": -4.75,
+    "buy_hold_pct": -0.15,
+    "buy_hold_spot_share_pct": -0.09,
+    "time_in_market_pct": 61.7,
+    "grid_tp_sells": 21,
+    "grid_tp_pnl": 19.4,
+    "forced_exit_pnl": -18.21,
+    "hedge_pnl": 0.13,
+    "hedge_closes": {
+      "TP": 1,
+      "MAX_LOSS": 1,
+      "RECENTER": 1
+    },
+    "buy_fees": 2.33,
+    "unrealized": -5.07,
+    "grid_buys": 41,
+    "full_recenters": 4,
+    "down_recenters": 3,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_sideways.csv",
+    "period": [
+      "2026-08-21",
+      "2026-10-23"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.1,
+    "price_change_pct": -0.15,
+    "final_equity": 988.9,
+    "return_pct": -1.11,
+    "max_drawdown_pct": -1.99,
+    "buy_hold_pct": -0.15,
+    "buy_hold_spot_share_pct": -0.06,
+    "time_in_market_pct": 52.5,
+    "grid_tp_sells": 14,
+    "grid_tp_pnl": 15.53,
+    "forced_exit_pnl": -26.33,
+    "hedge_pnl": 2.17,
+    "hedge_closes": {
+      "TP": 2,
+      "RECENTER": 3
+    },
+    "buy_fees": 2.34,
+    "unrealized": -0.12,
+    "grid_buys": 30,
+    "full_recenters": 7,
+    "down_recenters": 5,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_sideways.csv",
+    "period": [
+      "2026-08-21",
+      "2026-10-23"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.0,
+    "price_change_pct": -0.15,
+    "final_equity": 983.35,
+    "return_pct": -1.66,
+    "max_drawdown_pct": -2.98,
+    "buy_hold_pct": -0.15,
+    "buy_hold_spot_share_pct": -0.09,
+    "time_in_market_pct": 52.5,
+    "grid_tp_sells": 14,
+    "grid_tp_pnl": 23.3,
+    "forced_exit_pnl": -39.5,
+    "hedge_pnl": 3.25,
+    "hedge_closes": {
+      "TP": 2,
+      "RECENTER": 3
+    },
+    "buy_fees": 3.52,
+    "unrealized": -0.18,
+    "grid_buys": 30,
+    "full_recenters": 7,
+    "down_recenters": 5,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_sideways.csv",
+    "period": [
+      "2026-08-21",
+      "2026-10-23"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.7,
+    "price_change_pct": -0.15,
+    "final_equity": 979.61,
+    "return_pct": -2.04,
+    "max_drawdown_pct": -2.88,
+    "buy_hold_pct": -0.15,
+    "buy_hold_spot_share_pct": -0.06,
+    "time_in_market_pct": 59.9,
+    "grid_tp_sells": 22,
+    "grid_tp_pnl": 21.93,
+    "forced_exit_pnl": -39.68,
+    "hedge_pnl": 2.62,
+    "hedge_closes": {
+      "MAX_LOSS": 2,
+      "RECENTER": 3
+    },
+    "buy_fees": 3.65,
+    "unrealized": -1.62,
+    "grid_buys": 46,
+    "full_recenters": 9,
+    "down_recenters": 4,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_sideways.csv",
+    "period": [
+      "2026-08-21",
+      "2026-10-23"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 20.1,
+    "price_change_pct": -0.15,
+    "final_equity": 975.07,
+    "return_pct": -2.49,
+    "max_drawdown_pct": -4.39,
+    "buy_hold_pct": -0.15,
+    "buy_hold_spot_share_pct": -0.06,
+    "time_in_market_pct": 54.5,
+    "grid_tp_sells": 32,
+    "grid_tp_pnl": 29.74,
+    "forced_exit_pnl": -52.81,
+    "hedge_pnl": 4.68,
+    "hedge_closes": {
+      "RECENTER": 5,
+      "TP": 1
+    },
+    "buy_fees": 5.51,
+    "unrealized": -1.03,
+    "grid_buys": 65,
+    "full_recenters": 13,
+    "down_recenters": 4,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_sideways.csv",
+    "period": [
+      "2026-08-21",
+      "2026-10-23"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 23.6,
+    "price_change_pct": -0.15,
+    "final_equity": 971.41,
+    "return_pct": -2.86,
+    "max_drawdown_pct": -3.69,
+    "buy_hold_pct": -0.15,
+    "buy_hold_spot_share_pct": -0.06,
+    "time_in_market_pct": 79.3,
+    "grid_tp_sells": 85,
+    "grid_tp_pnl": 23.62,
+    "forced_exit_pnl": -43.13,
+    "hedge_pnl": -1.7,
+    "hedge_closes": {
+      "RECENTER": 4,
+      "MAX_LOSS": 2
+    },
+    "buy_fees": 5.05,
+    "unrealized": -2.32,
+    "grid_buys": 131,
+    "full_recenters": 7,
+    "down_recenters": 6,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_sideways.csv",
+    "period": [
+      "2026-08-21",
+      "2026-10-23"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.7,
+    "price_change_pct": -0.15,
+    "final_equity": 969.42,
+    "return_pct": -3.06,
+    "max_drawdown_pct": -4.31,
+    "buy_hold_pct": -0.15,
+    "buy_hold_spot_share_pct": -0.09,
+    "time_in_market_pct": 59.9,
+    "grid_tp_sells": 22,
+    "grid_tp_pnl": 32.9,
+    "forced_exit_pnl": -59.52,
+    "hedge_pnl": 3.93,
+    "hedge_closes": {
+      "MAX_LOSS": 2,
+      "RECENTER": 3
+    },
+    "buy_fees": 5.47,
+    "unrealized": -2.43,
+    "grid_buys": 46,
+    "full_recenters": 9,
+    "down_recenters": 4,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_sideways.csv",
+    "period": [
+      "2026-08-21",
+      "2026-10-23"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 20.1,
+    "price_change_pct": -0.15,
+    "final_equity": 962.61,
+    "return_pct": -3.74,
+    "max_drawdown_pct": -6.56,
+    "buy_hold_pct": -0.15,
+    "buy_hold_spot_share_pct": -0.09,
+    "time_in_market_pct": 54.5,
+    "grid_tp_sells": 32,
+    "grid_tp_pnl": 44.61,
+    "forced_exit_pnl": -79.22,
+    "hedge_pnl": 7.03,
+    "hedge_closes": {
+      "RECENTER": 5,
+      "TP": 1
+    },
+    "buy_fees": 8.26,
+    "unrealized": -1.55,
+    "grid_buys": 65,
+    "full_recenters": 13,
+    "down_recenters": 4,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_sideways.csv",
+    "period": [
+      "2026-08-21",
+      "2026-10-23"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 23.6,
+    "price_change_pct": -0.15,
+    "final_equity": 957.12,
+    "return_pct": -4.29,
+    "max_drawdown_pct": -5.52,
+    "buy_hold_pct": -0.15,
+    "buy_hold_spot_share_pct": -0.09,
+    "time_in_market_pct": 79.3,
+    "grid_tp_sells": 85,
+    "grid_tp_pnl": 35.42,
+    "forced_exit_pnl": -64.69,
+    "hedge_pnl": -2.56,
+    "hedge_closes": {
+      "RECENTER": 4,
+      "MAX_LOSS": 2
+    },
+    "buy_fees": 7.57,
+    "unrealized": -3.48,
+    "grid_buys": 131,
+    "full_recenters": 7,
+    "down_recenters": 6,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_sideways.csv",
+    "period": [
+      "2026-08-21",
+      "2026-10-23"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 26.3,
+    "price_change_pct": -0.15,
+    "final_equity": 932.59,
+    "return_pct": -6.74,
+    "max_drawdown_pct": -7.59,
+    "buy_hold_pct": -0.15,
+    "buy_hold_spot_share_pct": -0.06,
+    "time_in_market_pct": 58.0,
+    "grid_tp_sells": 69,
+    "grid_tp_pnl": 40.25,
+    "forced_exit_pnl": -100.5,
+    "hedge_pnl": 4.94,
+    "hedge_closes": {
+      "RECENTER": 11,
+      "MAX_LOSS": 5,
+      "TP": 3
+    },
+    "buy_fees": 11.76,
+    "unrealized": -0.35,
+    "grid_buys": 160,
+    "full_recenters": 40,
+    "down_recenters": 22,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_sideways.csv",
+    "period": [
+      "2026-08-21",
+      "2026-10-23"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 26.2,
+    "price_change_pct": -0.15,
+    "final_equity": 898.89,
+    "return_pct": -10.11,
+    "max_drawdown_pct": -11.35,
+    "buy_hold_pct": -0.15,
+    "buy_hold_spot_share_pct": -0.09,
+    "time_in_market_pct": 58.0,
+    "grid_tp_sells": 69,
+    "grid_tp_pnl": 60.38,
+    "forced_exit_pnl": -150.75,
+    "hedge_pnl": 7.42,
+    "hedge_closes": {
+      "RECENTER": 11,
+      "MAX_LOSS": 5,
+      "TP": 3
+    },
+    "buy_fees": 17.64,
+    "unrealized": -0.52,
+    "grid_buys": 160,
+    "full_recenters": 40,
+    "down_recenters": 22,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_up.csv",
+    "period": [
+      "2025-06-22",
+      "2025-08-24"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 19.6,
+    "price_change_pct": 118.0,
+    "final_equity": 1045.81,
+    "return_pct": 4.58,
+    "max_drawdown_pct": -2.24,
+    "buy_hold_pct": 118.0,
+    "buy_hold_spot_share_pct": 70.8,
+    "time_in_market_pct": 53.9,
+    "grid_tp_sells": 34,
+    "grid_tp_pnl": 41.71,
+    "forced_exit_pnl": 6.2,
+    "hedge_pnl": 0,
+    "hedge_closes": {},
+    "buy_fees": 2.1,
+    "unrealized": 0,
+    "grid_buys": 37,
+    "full_recenters": 2,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_up.csv",
+    "period": [
+      "2025-06-22",
+      "2025-08-24"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 24.5,
+    "price_change_pct": 118.0,
+    "final_equity": 1031.35,
+    "return_pct": 3.14,
+    "max_drawdown_pct": -2.86,
+    "buy_hold_pct": 118.0,
+    "buy_hold_spot_share_pct": 70.8,
+    "time_in_market_pct": 64.8,
+    "grid_tp_sells": 90,
+    "grid_tp_pnl": 70.1,
+    "forced_exit_pnl": -32.35,
+    "hedge_pnl": 0.21,
+    "hedge_closes": {
+      "RECENTER": 1
+    },
+    "buy_fees": 6.51,
+    "unrealized": -0.1,
+    "grid_buys": 112,
+    "full_recenters": 7,
+    "down_recenters": 1,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_up.csv",
+    "period": [
+      "2025-06-22",
+      "2025-08-24"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 19.6,
+    "price_change_pct": 118.0,
+    "final_equity": 1030.54,
+    "return_pct": 3.05,
+    "max_drawdown_pct": -1.5,
+    "buy_hold_pct": 118.0,
+    "buy_hold_spot_share_pct": 47.2,
+    "time_in_market_pct": 53.9,
+    "grid_tp_sells": 34,
+    "grid_tp_pnl": 27.81,
+    "forced_exit_pnl": 4.13,
+    "hedge_pnl": 0,
+    "hedge_closes": {},
+    "buy_fees": 1.4,
+    "unrealized": 0,
+    "grid_buys": 37,
+    "full_recenters": 2,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_up.csv",
+    "period": [
+      "2025-06-22",
+      "2025-08-24"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.9,
+    "price_change_pct": 118.0,
+    "final_equity": 1029.16,
+    "return_pct": 2.92,
+    "max_drawdown_pct": -2.04,
+    "buy_hold_pct": 118.0,
+    "buy_hold_spot_share_pct": 70.8,
+    "time_in_market_pct": 45.9,
+    "grid_tp_sells": 23,
+    "grid_tp_pnl": 58.28,
+    "forced_exit_pnl": -24.85,
+    "hedge_pnl": -0.04,
+    "hedge_closes": {
+      "TP": 1,
+      "RECENTER": 1,
+      "MAX_LOSS": 1
+    },
+    "buy_fees": 4.22,
+    "unrealized": 0,
+    "grid_buys": 34,
+    "full_recenters": 5,
+    "down_recenters": 3,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_up.csv",
+    "period": [
+      "2025-06-22",
+      "2025-08-24"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 17.6,
+    "price_change_pct": 118.0,
+    "final_equity": 1024.01,
+    "return_pct": 2.4,
+    "max_drawdown_pct": -1.4,
+    "buy_hold_pct": 118.0,
+    "buy_hold_spot_share_pct": 70.8,
+    "time_in_market_pct": 34.8,
+    "grid_tp_sells": 14,
+    "grid_tp_pnl": 24.79,
+    "forced_exit_pnl": 0.0,
+    "hedge_pnl": 0,
+    "hedge_closes": {},
+    "buy_fees": 0.77,
+    "unrealized": 0,
+    "grid_buys": 14,
+    "full_recenters": 3,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_up.csv",
+    "period": [
+      "2025-06-22",
+      "2025-08-24"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 24.6,
+    "price_change_pct": 118.0,
+    "final_equity": 1020.9,
+    "return_pct": 2.09,
+    "max_drawdown_pct": -1.93,
+    "buy_hold_pct": 118.0,
+    "buy_hold_spot_share_pct": 47.2,
+    "time_in_market_pct": 64.8,
+    "grid_tp_sells": 90,
+    "grid_tp_pnl": 46.73,
+    "forced_exit_pnl": -21.57,
+    "hedge_pnl": 0.14,
+    "hedge_closes": {
+      "RECENTER": 1
+    },
+    "buy_fees": 4.34,
+    "unrealized": -0.07,
+    "grid_buys": 112,
+    "full_recenters": 7,
+    "down_recenters": 1,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_up.csv",
+    "period": [
+      "2025-06-22",
+      "2025-08-24"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 2.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 18.9,
+    "price_change_pct": 118.0,
+    "final_equity": 1019.44,
+    "return_pct": 1.94,
+    "max_drawdown_pct": -1.38,
+    "buy_hold_pct": 118.0,
+    "buy_hold_spot_share_pct": 47.2,
+    "time_in_market_pct": 45.9,
+    "grid_tp_sells": 23,
+    "grid_tp_pnl": 38.85,
+    "forced_exit_pnl": -16.56,
+    "hedge_pnl": -0.03,
+    "hedge_closes": {
+      "TP": 1,
+      "RECENTER": 1,
+      "MAX_LOSS": 1
+    },
+    "buy_fees": 2.82,
+    "unrealized": 0,
+    "grid_buys": 34,
+    "full_recenters": 5,
+    "down_recenters": 3,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_up.csv",
+    "period": [
+      "2025-06-22",
+      "2025-08-24"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 17.4,
+    "price_change_pct": 118.0,
+    "final_equity": 1016.01,
+    "return_pct": 1.6,
+    "max_drawdown_pct": -0.93,
+    "buy_hold_pct": 118.0,
+    "buy_hold_spot_share_pct": 47.2,
+    "time_in_market_pct": 34.8,
+    "grid_tp_sells": 14,
+    "grid_tp_pnl": 16.52,
+    "forced_exit_pnl": 0.0,
+    "hedge_pnl": 0,
+    "hedge_closes": {},
+    "buy_fees": 0.52,
+    "unrealized": 0,
+    "grid_buys": 14,
+    "full_recenters": 3,
+    "down_recenters": 0,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_up.csv",
+    "period": [
+      "2025-06-22",
+      "2025-08-24"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 17.9,
+    "price_change_pct": 118.0,
+    "final_equity": 1007.75,
+    "return_pct": 0.77,
+    "max_drawdown_pct": -4.25,
+    "buy_hold_pct": 118.0,
+    "buy_hold_spot_share_pct": 70.8,
+    "time_in_market_pct": 27.5,
+    "grid_tp_sells": 10,
+    "grid_tp_pnl": 37.18,
+    "forced_exit_pnl": -28.15,
+    "hedge_pnl": 0.29,
+    "hedge_closes": {
+      "TP": 1,
+      "MAX_LOSS": 1,
+      "RECENTER": 1
+    },
+    "buy_fees": 1.57,
+    "unrealized": 0,
+    "grid_buys": 14,
+    "full_recenters": 5,
+    "down_recenters": 3,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_up.csv",
+    "period": [
+      "2025-06-22",
+      "2025-08-24"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 3.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 17.9,
+    "price_change_pct": 118.0,
+    "final_equity": 1005.16,
+    "return_pct": 0.52,
+    "max_drawdown_pct": -2.85,
+    "buy_hold_pct": 118.0,
+    "buy_hold_spot_share_pct": 47.2,
+    "time_in_market_pct": 27.5,
+    "grid_tp_sells": 10,
+    "grid_tp_pnl": 24.79,
+    "forced_exit_pnl": -18.77,
+    "hedge_pnl": 0.19,
+    "hedge_closes": {
+      "TP": 1,
+      "MAX_LOSS": 1,
+      "RECENTER": 1
+    },
+    "buy_fees": 1.04,
+    "unrealized": 0,
+    "grid_buys": 14,
+    "full_recenters": 5,
+    "down_recenters": 3,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_up.csv",
+    "period": [
+      "2025-06-22",
+      "2025-08-24"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 21.7,
+    "price_change_pct": 118.0,
+    "final_equity": 990.12,
+    "return_pct": -0.99,
+    "max_drawdown_pct": -3.19,
+    "buy_hold_pct": 118.0,
+    "buy_hold_spot_share_pct": 47.2,
+    "time_in_market_pct": 51.1,
+    "grid_tp_sells": 38,
+    "grid_tp_pnl": 25.38,
+    "forced_exit_pnl": -29.33,
+    "hedge_pnl": -3.77,
+    "hedge_closes": {
+      "MAX_LOSS": 2,
+      "RECENTER": 1
+    },
+    "buy_fees": 2.16,
+    "unrealized": 0,
+    "grid_buys": 57,
+    "full_recenters": 7,
+    "down_recenters": 3,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_up.csv",
+    "period": [
+      "2025-06-22",
+      "2025-08-24"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 20.5,
+    "price_change_pct": 118.0,
+    "final_equity": 987.84,
+    "return_pct": -1.22,
+    "max_drawdown_pct": -4.35,
+    "buy_hold_pct": 118.0,
+    "buy_hold_spot_share_pct": 47.2,
+    "time_in_market_pct": 41.3,
+    "grid_tp_sells": 32,
+    "grid_tp_pnl": 41.24,
+    "forced_exit_pnl": -46.82,
+    "hedge_pnl": -2.13,
+    "hedge_closes": {
+      "MAX_LOSS": 3,
+      "RECENTER": 5
+    },
+    "buy_fees": 4.46,
+    "unrealized": 0,
+    "grid_buys": 55,
+    "full_recenters": 12,
+    "down_recenters": 3,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_up.csv",
+    "period": [
+      "2025-06-22",
+      "2025-08-24"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 10,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 21.7,
+    "price_change_pct": 118.0,
+    "final_equity": 985.17,
+    "return_pct": -1.48,
+    "max_drawdown_pct": -4.74,
+    "buy_hold_pct": 118.0,
+    "buy_hold_spot_share_pct": 70.8,
+    "time_in_market_pct": 51.1,
+    "grid_tp_sells": 38,
+    "grid_tp_pnl": 38.07,
+    "forced_exit_pnl": -44.0,
+    "hedge_pnl": -5.66,
+    "hedge_closes": {
+      "MAX_LOSS": 2,
+      "RECENTER": 1
+    },
+    "buy_fees": 3.25,
+    "unrealized": 0,
+    "grid_buys": 57,
+    "full_recenters": 7,
+    "down_recenters": 3,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_up.csv",
+    "period": [
+      "2025-06-22",
+      "2025-08-24"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.5,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 20.5,
+    "price_change_pct": 118.0,
+    "final_equity": 981.75,
+    "return_pct": -1.82,
+    "max_drawdown_pct": -6.45,
+    "buy_hold_pct": 118.0,
+    "buy_hold_spot_share_pct": 70.8,
+    "time_in_market_pct": 41.3,
+    "grid_tp_sells": 32,
+    "grid_tp_pnl": 61.87,
+    "forced_exit_pnl": -70.23,
+    "hedge_pnl": -3.2,
+    "hedge_closes": {
+      "MAX_LOSS": 3,
+      "RECENTER": 5
+    },
+    "buy_fees": 6.69,
+    "unrealized": 0,
+    "grid_buys": 55,
+    "full_recenters": 12,
+    "down_recenters": 3,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_up.csv",
+    "period": [
+      "2025-06-22",
+      "2025-08-24"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.3,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 23.3,
+    "price_change_pct": 118.0,
+    "final_equity": 981.31,
+    "return_pct": -1.87,
+    "max_drawdown_pct": -4.23,
+    "buy_hold_pct": 118.0,
+    "buy_hold_spot_share_pct": 47.2,
+    "time_in_market_pct": 44.1,
+    "grid_tp_sells": 58,
+    "grid_tp_pnl": 62.04,
+    "forced_exit_pnl": -62.37,
+    "hedge_pnl": 0.45,
+    "hedge_closes": {
+      "RECENTER": 6,
+      "TP": 1,
+      "MAX_LOSS": 2
+    },
+    "buy_fees": 7.73,
+    "unrealized": 0,
+    "grid_buys": 102,
+    "full_recenters": 20,
+    "down_recenters": 4,
+    "recovery_entries": 0,
+    "errors": 0
+  },
+  {
+    "dataset": "ETHUSDT_up.csv",
+    "period": [
+      "2025-06-22",
+      "2025-08-24"
+    ],
+    "bars": 1500,
+    "params": {
+      "initial_capital": 1000.0,
+      "grid_levels": 5,
+      "atr_multiplier": 1.0,
+      "reserve_ratio": 0.2,
+      "order_size_usdt": 0.0
+    },
+    "elapsed_s": 23.2,
+    "price_change_pct": 118.0,
+    "final_equity": 971.96,
+    "return_pct": -2.8,
+    "max_drawdown_pct": -6.28,
+    "buy_hold_pct": 118.0,
+    "buy_hold_spot_share_pct": 70.8,
+    "time_in_market_pct": 44.1,
+    "grid_tp_sells": 58,
+    "grid_tp_pnl": 93.06,
+    "forced_exit_pnl": -93.56,
+    "hedge_pnl": 0.67,
+    "hedge_closes": {
+      "RECENTER": 6,
+      "TP": 1,
+      "MAX_LOSS": 2
+    },
+    "buy_fees": 11.6,
+    "unrealized": 0,
+    "grid_buys": 102,
+    "full_recenters": 20,
+    "down_recenters": 4,
+    "recovery_entries": 0,
+    "errors": 0
+  }
+]

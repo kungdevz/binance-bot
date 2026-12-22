@@ -21,6 +21,7 @@ Spec: `.kiro/specs/stabilize-and-deploy/` (`requirements.md`, `design.md`, `task
 - Phase 1 (engine/backtest correctness): done, accepted 2026-12-22 (D1, D2 confirmed). Branch `feat/dynamodb-phase1-fixes`.
 - Phase 2 (live readiness): code complete 2026-12-22 (D4 cap, D10 MARKET orders, D11 env guard). The authenticated testnet run ≥ 24 h is **handed off to another machine** (`docs/TESTNET_RUNBOOK.md`); waiting for its results, then user acceptance.
 - This development Mac must not connect to the Binance testnet/mainnet (user instruction). Do not run `bot-live`, `preflight` or other exchange calls from here.
+- Strategy study 2026-12-22 (`reports/README.md`): losses come from forced recenter sells; the hedge barely offsets them; perp/funding data changes little; Option A (`recenter_mode`) helps sideways/up, hurts down. Default stays `liquidate`. Next strategy step (D13) is open.
 - Phase 3 (AWS ECS Fargate) needs D5–D9.
 - Each phase starts only after the user accepts the previous one.
 

@@ -189,10 +189,20 @@ class TestHedgeFixes(unittest.TestCase):
         strat.available_capital = 0.0
         strat.positions = [pos(100.0), pos(95.0)]
         strat._rebalance_spot_after_hedge(timestamp_ms=0, hedge_pnl=12.0, price=90.0)
-        # buffer 12 covers the 100-entry loss (10) only
+        # buffer 12 covers the 100-entry loss (10) only; paper sell fee 0.1% of 90 = 0.09
         self.assertEqual([p.entry_price for p in strat.positions], [95.0])
-        self.assertAlmostEqual(strat.available_capital, 90.0)
-        self.assertAlmostEqual(strat.realized_grid_profit, -10.0)
+        self.assertAlmostEqual(strat.available_capital, 90.0 - 0.09)
+        self.assertAlmostEqual(strat.realized_grid_profit, -10.0 - 0.09)
+
+    def test_paper_sell_fee_charged(self):
+        strat = FakeStrategy()
+        strat.available_capital = 0.0
+        strat.positions = [pos(100.0, qty=2.0)]
+        strat.grid_filled = {100.0: True}
+        strat._process_sell_grid(timestamp_ms=0, price=110.0)
+        fee = 2.0 * 110.0 * strat.spot_fee_rate
+        self.assertAlmostEqual(strat.available_capital, 220.0 - fee)
+        self.assertAlmostEqual(strat.realized_grid_profit, 20.0 - fee)
 
     def test_f10_backtest_mock_hedge_sides(self):
         bt = make_backtest()
