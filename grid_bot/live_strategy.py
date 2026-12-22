@@ -78,25 +78,18 @@ class LiveGridStrategy(BaseGridStrategy):
     def _io_open_hedge_short(self, timestamp_ms: int, qty: float, price: float, reason: str) -> Optional[float]:
         self.logger.log(f"[HEDGE_IO] open short live_strategy qty={qty:.4f} @ {price:.4f}, reason={reason}", level="DEBUG")
         try:
+            # persistence is done once in BaseGridStrategy._record_hedge_open
             resp = self.exchange.place_futures_short(self.symbol_future, price, qty, leverage=self.hedge_leverage, exchange=True)
             avg_price = float(resp.get("info", {}).get("price", price)) if isinstance(resp, dict) else price
-            self.futures_db.create_hedge_open(symbol=self.symbol_future, qty=qty, price=avg_price, leverage=self.hedge_leverage)
             return avg_price
         except Exception as e:
             self.logger.log(f"[Live] open hedge error: {e}", level="ERROR")
             return None
 
     def _io_close_hedge(self, timestamp_ms: int, qty: float, price: float, reason: str) -> None:
+        # persistence (CLOSED + PnL per leg) is done in BaseGridStrategy._record_hedge_close
         try:
-            resp = self.exchange.close_futures_position(self.symbol_future, qty=qty, price=price, exchange=True)
-            pnl = 0.0
-            try:
-                info = resp.get("info", {})
-                entry = float(info.get("price", price))
-                pnl = (entry - price) * qty
-            except Exception:
-                pnl = 0.0
-            self.futures_db.close_hedge_order(order_id=resp.get("info", {}).get("orderId", 0), close_price=price, realized_pnl=pnl)
+            self.exchange.close_futures_position(self.symbol_future, qty=qty, price=price, exchange=True)
         except Exception as e:
             self.logger.log(f"[Live] close hedge error: {e}", level="ERROR")
 
@@ -164,8 +157,8 @@ class LiveGridStrategy(BaseGridStrategy):
 
         equity = spot_total + futures_total
         try:
-            self.acc_balance_db.insert_balance_with_type("SPOT", symbol=self.symbol, balance_usdt=spot_total, available_usdt=spot_free, notes=notes)
-            self.acc_balance_db.insert_balance_with_type("FUTURES", symbol=self.symbol_future, balance_usdt=futures_total, available_usdt=futures_avail, notes=notes)
+            self.acc_balance_db.insert_balance_with_type("SPOT", symbol=self.symbol, side="N/A", balance_usdt=spot_total, available_usdt=spot_free, notes=notes)
+            self.acc_balance_db.insert_balance_with_type("FUTURES", symbol=self.symbol_future, side="N/A", balance_usdt=futures_total, available_usdt=futures_avail, notes=notes)
             self.acc_balance_db.insert_balance(
                 {
                     "account_type": "COMBINED",

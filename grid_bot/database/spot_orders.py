@@ -1,231 +1,183 @@
-import mysql.connector
+from datetime import datetime
 from typing import Any, Dict, List, Optional
-from grid_bot.database.base_database import BaseMySQLRepo
+
+from boto3.dynamodb.conditions import Attr, Key
+
+from grid_bot.database.base_database import BaseDynamoRepo, clean_item, from_dynamo
+
+SPOT_COLS = [
+    "grid_id",
+    "symbol",
+    "order_id",
+    "order_list_id",
+    "client_order_id",
+    "price",
+    "orig_qty",
+    "executed_qty",
+    "cummulative_quote_qty",
+    "status",
+    "time_in_force",
+    "type",
+    "side",
+    "stop_price",
+    "iceberg_qty",
+    "binance_time",
+    "binance_update_time",
+    "working_time",
+    "is_working",
+    "orig_quote_order_qty",
+    "self_trade_prevention_mode",
+]
+DECIMAL_COLS = ["price", "orig_qty", "executed_qty", "cummulative_quote_qty", "stop_price", "iceberg_qty", "orig_quote_order_qty"]
+INT_COLS = ["order_list_id", "binance_time", "binance_update_time", "working_time", "is_working"]
+
+GSI_GRID = "grid_id-binance_time-index"
+GSI_SYMBOL = "symbol-binance_time-index"
 
 
-class SpotOrders(BaseMySQLRepo):
+class SpotOrders(BaseDynamoRepo):
     """
-    CRUD operations for spot_orders table.
+    CRUD operations for spot orders.
+
+    Table <prefix>spot_orders
+      PK order_id (S)
+      GSI grid_id-binance_time-index (grid_id, binance_time)
+      GSI symbol-binance_time-index  (symbol,  binance_time)
     """
 
-    def __init__(self) -> None:
-        super().__init__()
+    TABLE_SUFFIX = "spot_orders"
+
+    def table_definition(self) -> Dict[str, Any]:
+        return {
+            "KeySchema": [{"AttributeName": "order_id", "KeyType": "HASH"}],
+            "AttributeDefinitions": [
+                {"AttributeName": "order_id", "AttributeType": "S"},
+                {"AttributeName": "grid_id", "AttributeType": "S"},
+                {"AttributeName": "symbol", "AttributeType": "S"},
+                {"AttributeName": "binance_time", "AttributeType": "N"},
+            ],
+            "GlobalSecondaryIndexes": [
+                {
+                    "IndexName": GSI_GRID,
+                    "KeySchema": [
+                        {"AttributeName": "grid_id", "KeyType": "HASH"},
+                        {"AttributeName": "binance_time", "KeyType": "RANGE"},
+                    ],
+                    "Projection": {"ProjectionType": "ALL"},
+                },
+                {
+                    "IndexName": GSI_SYMBOL,
+                    "KeySchema": [
+                        {"AttributeName": "symbol", "KeyType": "HASH"},
+                        {"AttributeName": "binance_time", "KeyType": "RANGE"},
+                    ],
+                    "Projection": {"ProjectionType": "ALL"},
+                },
+            ],
+        }
+
+    @staticmethod
+    def _now_str() -> str:
+        return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    @staticmethod
+    def _to_row(item: Dict[str, Any]) -> Dict[str, Any]:
+        row = from_dynamo(item)
+        for c in DECIMAL_COLS:
+            if row.get(c) is not None:
+                row[c] = float(row[c])
+        row["id"] = row.get("order_id")
+        return row
+
+    @staticmethod
+    def _num(value: Any, default: float = 0.0) -> float:
         try:
-            conn = self._get_conn()
-            cursor = conn.cursor()
+            return float(value)
+        except (TypeError, ValueError):
+            return default
 
-            # Create spot_orders table if not exists
-            cursor.execute(
-                """
-                CREATE TABLE IF NOT EXISTS spot_orders (
-                    id      BIGINT AUTO_INCREMENT PRIMARY KEY,
-                    -- key ของ bot เอง
-                    grid_id VARCHAR(64) NOT NULL,
-
-                    -- จาก Binance /api/v3/order (FULL / RESULT response)
-                    symbol    VARCHAR(32)  NOT NULL,              -- เช่น BTCUSDT
-                    order_id  VARCHAR(255) NOT NULL,              -- orderId (long) ตาม spec
-                    order_list_id BIGINT   NOT NULL DEFAULT -1,   -- -1 ถ้าไม่ใช่ OCO
-                    client_order_id VARCHAR(64) NOT NULL,         -- clientOrderId (Binance จะใส่ให้ถ้าเราไม่ส่ง)
-
-                    price                 DECIMAL(18, 8) NOT NULL DEFAULT '0.00000000',
-                    orig_qty              DECIMAL(18, 8) NOT NULL DEFAULT '0.00000000',
-                    executed_qty          DECIMAL(18, 8) NOT NULL DEFAULT '0.00000000',
-                    cummulative_quote_qty DECIMAL(18, 8) NOT NULL DEFAULT '0.00000000',
-
-                    status        VARCHAR(32) NOT NULL,   -- NEW, PARTIALLY_FILLED, FILLED, CANCELED ...
-                    time_in_force VARCHAR(16) NOT NULL,   -- GTC, IOC, FOK
-                    type          VARCHAR(32) NOT NULL,   -- LIMIT, MARKET, STOP_LOSS_LIMIT ...
-                    side          VARCHAR(8)  NOT NULL,   -- BUY / SELL
-
-                    stop_price    DECIMAL(18, 8) NOT NULL DEFAULT '0.00000000',
-                    iceberg_qty   DECIMAL(18, 8) NOT NULL DEFAULT '0.00000000',
-
-                    -- timestamp จาก Binance (ms)
-                    binance_time        BIGINT NOT NULL,     -- time
-                    binance_update_time BIGINT NOT NULL,     -- updateTime
-                    working_time        BIGINT NULL,         -- workingTime (บางเคสอาจไม่มี/เปลี่ยน spec เลยเผื่อ NULL)
-
-                    is_working TINYINT(1) NOT NULL,          -- isWorking: true/false -> 1/0
-
-                    orig_quote_order_qty        DECIMAL(18, 8) NOT NULL DEFAULT '0.00000000',
-                    self_trade_prevention_mode  VARCHAR(32) NULL,  -- EXPIRE_MAKER, NONE ... เผื่ออนาคต
-
-                    -- timestamp ของ DB เอง
-                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-
-                    INDEX idx_spot_orders_symbol (symbol),
-                    INDEX idx_spot_orders_grid_id (grid_id),
-                    INDEX idx_spot_orders_order_id (order_id),
-                    INDEX idx_spot_orders_created_at (created_at)
-                )
-            """
-            )
-
-            conn.commit()
-        finally:
-            cursor.close()
-            conn.close()
-
-    def create_order(self, data: Dict[str, Any]) -> int:
-        """
-        Insert a new spot order (RAW Binance fields only). Returns the internal row id.
-        """
-        cols = [
-            "grid_id",
-            "symbol",
-            "order_id",
-            "order_list_id",
-            "client_order_id",
-            "price",
-            "orig_qty",
-            "executed_qty",
-            "cummulative_quote_qty",
-            "status",
-            "time_in_force",
-            "type",
-            "side",
-            "stop_price",
-            "iceberg_qty",
-            "binance_time",
-            "binance_update_time",
-            "working_time",
-            "is_working",
-            "orig_quote_order_qty",
-            "self_trade_prevention_mode",
-        ]
-
-        placeholders = ", ".join("%s" for _ in cols)
-        values = [data.get(col) for col in cols]
-
-        conn = self._get_conn()
-        cursor = conn.cursor()
+    @staticmethod
+    def _int(value: Any, default: Optional[int] = None) -> Optional[int]:
         try:
-            cursor.execute(
-                f"INSERT INTO spot_orders ({', '.join(cols)}) VALUES ({placeholders})",
-                values
-            )
-            row_id = cursor.lastrowid
-            conn.commit()
-            return row_id
-        finally:
-            cursor.close()
-            conn.close()
+            return int(value)
+        except (TypeError, ValueError):
+            return default
 
+    def create_order(self, data: Dict[str, Any]) -> str:
+        """
+        Insert a new spot order (RAW Binance fields only). Returns the order_id.
+        """
+        if data.get("order_id") in (None, ""):
+            raise ValueError("order_id is required")
+
+        item: Dict[str, Any] = {c: data.get(c) for c in SPOT_COLS}
+        item["order_id"] = str(item["order_id"])
+        item["grid_id"] = str(item["grid_id"]) if item.get("grid_id") not in (None, "") else "NONE"
+        for c in DECIMAL_COLS:
+            item[c] = self._num(item.get(c))
+        for c in INT_COLS:
+            item[c] = self._int(item.get(c), default=None if c == "working_time" else 0)
+        if item.get("order_list_id") is None:
+            item["order_list_id"] = -1
+        now = self._now_str()
+        item["created_at"] = now
+        item["updated_at"] = now
+
+        self.table.put_item(Item=clean_item(item))
+        return item["order_id"]
 
     def get_order(self, order_id: str) -> Optional[Dict[str, Any]]:
         """Fetch a single spot order by Binance order_id."""
-
-        conn = self._get_conn()
-        cursor = conn.cursor()
-        try:
-            cursor.execute(
-                "SELECT * FROM spot_orders WHERE order_id = %s", (order_id,)
-            )
-            row = cursor.fetchone()
-            if not row:
-                return None
-
-            columns = [col[0] for col in cursor.description]
-        
-            return dict(zip(columns, row))
-        finally:
-            cursor.close()
-            conn.close()
+        resp = self.table.get_item(Key={"order_id": str(order_id)})
+        item = resp.get("Item")
+        return self._to_row(item) if item else None
 
     def get_order_by_grid_id_and_price(self, grid_id: str, price: Any) -> Optional[Dict[str, Any]]:
-        """Fetch a single spot order by Binance grid_id and price."""
-
-        conn = self._get_conn()
-        cursor = conn.cursor()
-        try:
-            cursor.execute(
-                "SELECT * FROM spot_orders WHERE grid_id = %s AND price = %s", (grid_id, price),
-            )
-            row = cursor.fetchone()
-            if not row:
-                return None
-
-            columns = [col[0] for col in cursor.description]
-            
-            return dict(zip(columns, row))
-        finally:
-            cursor.close()
-            conn.close()
+        """Fetch a single spot order by grid_id and price."""
+        items = self._query_all(
+            IndexName=GSI_GRID,
+            KeyConditionExpression=Key("grid_id").eq(str(grid_id)),
+        )
+        target = float(price)
+        for it in items:
+            row = self._to_row(it)
+            if row.get("price") is not None and abs(float(row["price"]) - target) < 1e-8:
+                return row
+        return None
 
     def list_orders(self, symbol: Optional[str] = None) -> List[Dict[str, Any]]:
-        """List all spot orders, optionally filtered by symbol."""
-        
-        conn = self._get_conn()
-        cursor = conn.cursor()
-        try: 
-            if symbol:
-                cursor.execute(
-                    "SELECT * FROM spot_orders WHERE symbol = %s ORDER BY binance_time",
-                    (symbol,),
-                )
-            else:
-                cursor.execute("SELECT * FROM spot_orders ORDER BY binance_time")
-
-            rows = cursor.fetchall()
-            columns = [col[0] for col in cursor.description]
-            return [dict(zip(columns, row)) for row in rows]
-        finally:
-            cursor.close()
-            conn.close()
+        """List all spot orders, optionally filtered by symbol, ordered by binance_time."""
+        if symbol:
+            items = self._query_all(IndexName=GSI_SYMBOL, KeyConditionExpression=Key("symbol").eq(symbol))
+        else:
+            items = self._scan_all()
+        rows = [self._to_row(i) for i in items]
+        rows.sort(key=lambda r: r.get("binance_time") or 0)
+        return rows
 
     def update_order(self, order_id: str, updates: Dict[str, Any]) -> None:
         """Update fields of a spot order by Binance order_id."""
         if not updates:
             return
-
-        set_clause = ", ".join(f"{k} = %s" for k in updates.keys())
-        values = list(updates.values()) + [order_id]
-
-        conn = self._get_conn()
-        cursor = conn.cursor()
-        cursor.execute(
-            f"UPDATE spot_orders SET {set_clause} WHERE order_id = %s",
-            values,
-        )
-        conn.commit()
-        cursor.close()
-        conn.close()
+        upd = dict(updates)
+        upd["updated_at"] = self._now_str()
+        self._update_fields({"order_id": str(order_id)}, upd)
 
     def close_open_orders_by_group(self, symbol: str, grid_id: str, reason: str = "RECENTER") -> int:
         """
         Logical cancel: mark open orders in a grid group as CANCELED and not working.
-        Schema has no reason column; reason is informational for logging.
+        `reason` is informational only.
         """
-        conn = self._get_conn()
-        cursor = conn.cursor()
-        try:
-            cursor.execute(
-                """
-                UPDATE spot_orders
-                   SET status = 'CANCELED',
-                       is_working = 0,
-                       updated_at = CURRENT_TIMESTAMP
-                 WHERE symbol = %s
-                   AND grid_id = %s
-                   AND status IN ('NEW', 'PARTIALLY_FILLED')
-                """,
-                (symbol, grid_id),
-            )
-            conn.commit()
-            return cursor.rowcount
-        finally:
-            cursor.close()
-            conn.close()
+        items = self._query_all(
+            IndexName=GSI_GRID,
+            KeyConditionExpression=Key("grid_id").eq(str(grid_id)),
+            FilterExpression=Attr("symbol").eq(symbol) & Attr("status").is_in(["NEW", "PARTIALLY_FILLED"]),
+        )
+        now = self._now_str()
+        for it in items:
+            self._update_fields({"order_id": it["order_id"]}, {"status": "CANCELED", "is_working": 0, "updated_at": now})
+        return len(items)
 
     def delete_order(self, order_id: str) -> None:
         """Delete a spot order by Binance order_id."""
-        conn = self._get_conn()
-        cursor = conn.cursor()
-        cursor.execute(
-            "DELETE FROM spot_orders WHERE order_id = %s", (order_id,)
-        )
-        conn.commit()
-        cursor.close()
-        conn.close()
+        self.table.delete_item(Key={"order_id": str(order_id)})

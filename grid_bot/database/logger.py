@@ -1,49 +1,49 @@
 import os
-import mysql.connector
+import time
 from datetime import datetime
-from grid_bot.database.base_database import BaseMySQLRepo
+from typing import Any, Dict
 
-class Logger(BaseMySQLRepo):
+from grid_bot.database.base_database import BaseDynamoRepo
+
+
+class Logger(BaseDynamoRepo):
     """
-    Simple logger: prints to console in dev, saves to DB in production.
+    Simple logger: prints to console in development, saves to DynamoDB otherwise.
+
+    Table <prefix>logs
+      PK log_date (S) = YYYY-MM-DD, SK log_id (S) = zero-padded time_ns
     """
+
+    TABLE_SUFFIX = "logs"
+
     def __init__(self):
-        super().__init__()       # initializes connection pool
-        self._ensure_table()     # safe place to use DB (open/close)
         self.env = os.getenv("ENVIRONMENT", "development")
-    
-    def _ensure_table(self):
-        conn = self._get_conn()  # ✅ use _get_conn(), not super()._get_conn()
-        cursor = conn.cursor()
-        try:
-            cursor.execute(
-                '''
-                CREATE TABLE IF NOT EXISTS logs (
-                    timestamp TEXT,
-                    level TEXT,
-                    message TEXT
-                )
-                '''
-            )
-            conn.commit()
-        finally:
-            cursor.close()
-            conn.close()
+        super().__init__()
 
-       
+    def table_definition(self) -> Dict[str, Any]:
+        return {
+            "KeySchema": [
+                {"AttributeName": "log_date", "KeyType": "HASH"},
+                {"AttributeName": "log_id", "KeyType": "RANGE"},
+            ],
+            "AttributeDefinitions": [
+                {"AttributeName": "log_date", "AttributeType": "S"},
+                {"AttributeName": "log_id", "AttributeType": "S"},
+            ],
+        }
 
     def log(self, message: str, level: str = "INFO", env: str = None):
-        ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        now = datetime.now()
+        ts = now.strftime("%Y-%m-%d %H:%M:%S")
         if self.env == "development":
-            print(f"[{ts}] [{level}] {message}")
+            print(f"[{ts}] [{level}] {message}", flush=True)
         else:
-            conn = self._get_conn()
-            cursor = conn.cursor()
-            try:
-                cursor.execute(
-                    "INSERT INTO logs (timestamp, level, message) VALUES (%s, %s, %s)", (ts, level, message)
-                )
-                conn.commit()
-            finally:
-                cursor.close()
-                conn.close()
+            self.table.put_item(
+                Item={
+                    "log_date": now.strftime("%Y-%m-%d"),
+                    "log_id": f"{time.time_ns():020d}",
+                    "timestamp": ts,
+                    "level": level,
+                    "message": message,
+                }
+            )

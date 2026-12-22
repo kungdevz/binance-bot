@@ -1,0 +1,13 @@
+.git
+.kiro
+.agents
+.venv
+venv
+data
+tests
+__pycache__
+*.pyc
+*.csv
+*.log
+.env
+.env.*

@@ -45,9 +45,9 @@ class BacktestGridStrategy(BaseGridStrategy):
         resp = self.util._mock_spot_order(
             symbol=position.symbol,
             side="SELL",
-            price=position.entry_price,
+            price=sell_price,
             qty=position.qty,
-            timestamp_ms=position.opened_at,
+            timestamp_ms=timestamp_ms,
             grid_id=position.group_id,
         )
         data = self.util._build_spot_order_data(resp, grid_id=position.group_id)
@@ -83,13 +83,22 @@ class BacktestGridStrategy(BaseGridStrategy):
         if not file_path or not os.path.exists(file_path):
             raise ValueError("OHLCV_FILE must be set in env or config for backtest and point to an existing file")
 
+        self._reset_backtest_tables()
+
         self.logger.log(f"Loading OHLCV data from {file_path}", level="INFO")
         df = pd.read_csv(file_path, parse_dates=["Time"])
         df.rename(columns={"Time": "time", "Open": "open", "High": "high", "Low": "low", "Close": "close", "Volume": "volume"}, inplace=True)
         df.set_index("time", inplace=True)
-        df_history = df.iloc[:100]
 
-        for idx, row in df.iloc[100:].iterrows():
+        # first `warmup_bars` rows only seed indicators; every later bar sees a rolling
+        # window of the previous `history_bars` rows (enough for EMA200 warm-up)
+        warmup_bars = 100
+        history_bars = int(os.getenv("BACKTEST_HISTORY_BARS", "250"))
+
+        for i in range(warmup_bars, len(df)):
+            idx = df.index[i]
+            row = df.iloc[i]
+            df_history = df.iloc[max(0, i - history_bars) : i]
             ts = int(idx.value // 10**6)  # Timestamp → ms
             self.on_bar(ts, float(row["open"]), float(row["high"]), float(row["low"]), float(row["close"]), float(row["volume"]), df_history)
         return None
@@ -101,38 +110,47 @@ class BacktestGridStrategy(BaseGridStrategy):
         """
         self.logger.log(f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [HEDGE_IO] open short backtest_strategy qty={qty:.4f} @ {price:.4f}, reason={reason}", level="INFO")
         try:
-            resp = self.util._mock_futures_order(self.symbol_future, "BUY", price, qty, leverage=self.hedge_leverage)
-            avg_price = float(resp.get("info", {}).get("price", price)) if isinstance(resp, dict) else price
-            self.futures_db.create_hedge_open(symbol=self.symbol_future, qty=qty, price=avg_price, leverage=self.hedge_leverage)
-            return avg_price
+            # short open = SELL; persistence is done once in BaseGridStrategy._record_hedge_open
+            resp = self.util._mock_futures_order(self.symbol_future, "SELL", price, qty, leverage=self.hedge_leverage)
+            return float(resp.get("info", {}).get("price", price))
         except Exception as e:
             self.logger.log(f"[BACKTEST] open hedge error: {e}", level="ERROR")
-        return price
+            return None
 
     def _io_close_hedge(self, timestamp_ms: int, qty: float, price: float, reason: str) -> None:
         """
-        ปิด short futures จริง (BACKTEST) หรือ mock (backtest)
+        จำลองปิด short futures (BACKTEST). Persistence is done in BaseGridStrategy._record_hedge_close.
         """
         self.logger.log(
-            f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [HEDGE_IO] close backtest_strategy stub qty={qty:.4f} @ {price:.4f}, reason={reason}",
+            f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [HEDGE_IO] close backtest_strategy qty={qty:.4f} @ {price:.4f}, reason={reason}",
             level="INFO",
         )
         try:
-            resp = self.util._mock_futures_order(self.symbol_future, "SELL", price, qty, leverage=self.hedge_leverage)
-            pnl = 0.0
-            try:
-                info = resp.get("info", {})
-                entry = float(info.get("price", price))
-                pnl = (entry - price) * qty
-            except Exception:
-                pnl = 0.0
-            self.futures_db.close_hedge_order(order_id=resp.get("info", {}).get("orderId", 0), close_price=price, realized_pnl=pnl)
+            # short close = reduce-only BUY
+            self.util._mock_futures_order(self.symbol_future, "BUY", price, qty, leverage=self.hedge_leverage)
         except Exception as e:
             self.logger.log(f"[BACKTEST] close hedge error: {e}", level="ERROR")
 
     def _io_refresh_balances(self) -> None:
-        # backtest/forward ใช้ snapshot จาก DB
-        try:
-            self._refresh_balances_from_db_snapshot()
-        except Exception as e:
-            self.logger.log(f"[BAL][BACKTEST] refresh balances from DB error: {e}", level="ERROR")
+        # backtest/forward: in-memory capital is the source of truth.
+        # Reading DB snapshots here could pick up rows from live or earlier runs.
+        return None
+
+    def _reset_backtest_tables(self) -> None:
+        """
+        Clear this run's tables before a backtest so old grids/positions/candles are not reloaded.
+        Only runs when BACKTEST_RESET is true (default) and the table prefix starts with 'backtest'.
+        """
+        if os.getenv("BACKTEST_RESET", "true").lower() not in ("1", "true", "yes"):
+            return
+        repos = [self.grid_db, self.ohlcv_db, self.spot_orders_db, self.futures_db, self.acc_balance_db]
+        for repo in repos:
+            prefix = getattr(repo, "table_prefix", "")
+            if not str(prefix).startswith("backtest"):
+                self.logger.log(f"[Backtest] skip reset of {getattr(repo, 'table_name', repo)}: prefix '{prefix}' is not a backtest prefix", level="WARN")
+                continue
+            try:
+                n = repo.delete_all_items()
+                self.logger.log(f"[Backtest] reset {repo.table_name}: deleted {n} items", level="INFO")
+            except Exception as e:
+                self.logger.log(f"[Backtest] reset {getattr(repo, 'table_name', repo)} error: {e}", level="ERROR")
