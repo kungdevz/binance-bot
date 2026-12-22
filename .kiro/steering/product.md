@@ -19,7 +19,9 @@ Capital is 100% USDT. The bot builds a lower-only grid (BUY levels below the cur
 Spec: `.kiro/specs/stabilize-and-deploy/` (`requirements.md`, `design.md`, `tasks.md`). Change history: `CHANGELOG.md`.
 - Phase 0 (DynamoDB + podman stack): done.
 - Phase 1 (engine/backtest correctness): done, accepted 2026-12-22 (D1, D2 confirmed). Branch `feat/dynamodb-phase1-fixes`.
-- Next: Phase 2 (live readiness), needs decision D4. Phase 3 (AWS ECS Fargate) needs D5–D9.
+- Phase 2 (live readiness): code complete 2026-12-22 (D4 cap, D10 MARKET orders, D11 env guard). The authenticated testnet run ≥ 24 h is **handed off to another machine** (`docs/TESTNET_RUNBOOK.md`); waiting for its results, then user acceptance.
+- This development Mac must not connect to the Binance testnet/mainnet (user instruction). Do not run `bot-live`, `preflight` or other exchange calls from here.
+- Phase 3 (AWS ECS Fargate) needs D5–D9.
 - Each phase starts only after the user accepts the previous one.
 
 ## Change tracking (always apply)

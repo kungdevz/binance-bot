@@ -1,10 +1,7 @@
 import asyncio
-import json
 import os
-import pandas as pd
-import websockets
+
 from grid_bot.backtest_strategy import BacktestGridStrategy
-from grid_bot.live_strategy import LiveGridStrategy
 from grid_bot.database.logger import Logger
 
 
@@ -24,52 +21,39 @@ async def main():
             atr_multiplier=float(os.getenv("ATR_MULTIPLIER", 1.0)),
             reserve_ratio=float(os.getenv("RESERVE_RATIO", 0.3)),
             logger=logger,
+            order_size_usdt=float(os.getenv("ORDER_SIZE_USDT", 0) or 0),
         )
         file_path = os.getenv("OHLCV_FILE")
         if not file_path or not os.path.exists(file_path):
             raise ValueError("OHLCV_FILE must be set in env or config for backtest and point to an existing file")
         bt._run(file_path)
-    else:
-        lg = LiveGridStrategy(
-            symbol_spot=spot_symbol,
-            symbol_future=futures_symbol,
-            initial_capital=float(os.getenv("INITIAL_CAPITAL", 0) or 0),
-            grid_levels=int(os.getenv("GRID_LEVELS", 5)),
-            atr_multiplier=float(os.getenv("ATR_MULTIPLIER", 1.0)),
-            order_size_usdt=float(os.getenv("ORDER_SIZE_USDT", 10)),
-            reserve_ratio=float(os.getenv("RESERVE_RATIO", 0.3)),
-            logger=logger,
-        )
-        logger.log("✅ Bot initialized for live mode (feed candles via on_bar/on_candle)", level="INFO")
-        # Example websocket usage (not auto-started):
-        # ws_symbol = os.getenv("WS_SYMBOL", "").replace("/", "").lower()
-        # if ws_symbol:
-        #     uri = f"wss://stream.binance.com:9443/ws/{ws_symbol}@kline_{os.getenv('ws_timeframe', '1h')}"
-        #     await connect_and_listen(uri, lg)
+        return
 
+    # ---------------- live (Binance testnet by default; mainnet needs ALLOW_MAINNET=true) ----------------
+    from grid_bot.exchange import resolve_binance_env
+    from grid_bot.live_runner import install_stop_signals, run_live, ws_url
+    from grid_bot.live_strategy import LiveGridStrategy
 
-async def connect_and_listen(uri, strat):
-    """
-    Connect to the WS URI, listen for messages,
-    dispatch closed 1h candles to strat.on_candle().
-    Reconnects automatically on drop.
-    """
-    while True:
-        try:
-            async with websockets.connect(uri) as ws:
-                print(f"Connected to {uri}")
-                async for message in ws:
-                    data = json.loads(message)
-                    k = data.get("k", {})
-                    if k.get("x"):  # candle is closed
-                        ts = k["T"]  # close time (ms)
-                        o, h, l, c = map(float, (k["o"], k["h"], k["l"], k["c"]))
-                        v = float(k["v"])
-                        row = strat.on_candle(ts, o, h, l, c, v)
-                        strat._process_tick(row)
-        except Exception as e:
-            print(f"WebSocket error: {e}. Reconnecting in 5s…")
-            await asyncio.sleep(5)
+    binance_env = resolve_binance_env()
+    timeframe = os.getenv("TIMEFRAME", "1h")
+
+    lg = LiveGridStrategy(
+        symbol_spot=spot_symbol,
+        symbol_future=futures_symbol,
+        initial_capital=float(os.getenv("INITIAL_CAPITAL", 0) or 0),
+        grid_levels=int(os.getenv("GRID_LEVELS", 5)),
+        atr_multiplier=float(os.getenv("ATR_MULTIPLIER", 1.0)),
+        order_size_usdt=float(os.getenv("ORDER_SIZE_USDT", 10)),
+        reserve_ratio=float(os.getenv("RESERVE_RATIO", 0.3)),
+        logger=logger,
+        binance_env=binance_env,
+    )
+
+    stop = asyncio.Event()
+    install_stop_signals(stop)
+    url = ws_url(spot_symbol, timeframe, binance_env)
+    logger.log(f"✅ Live bot env={binance_env} symbol={spot_symbol} timeframe={timeframe}", level="INFO")
+    await run_live(lg, lg.exchange, spot_symbol, timeframe, url, stop=stop)
 
 
 if __name__ == "__main__":

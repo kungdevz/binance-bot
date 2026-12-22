@@ -40,6 +40,9 @@ podman-compose down
 
 ## Coding conventions
 - Keep the I/O split: strategy logic in `BaseGridStrategy`; exchange/mock side effects only in `_io_*` methods of `BacktestGridStrategy` / `LiveGridStrategy`.
-- Paper accounting (`available_capital`, `realized_grid_profit`, futures margin) is updated in the base class only when `mode in ("backtest", "forward_test")`.
+- Budget accounting (`available_capital`, `realized_grid_profit`, `futures_available_margin`) is tracked in the base class in all modes from fills. Live clamps it to exchange free balances at use time (`_spendable_spot` / `_spendable_futures`); never overwrite the budget with a balance refresh.
+- I/O contract: `_io_place_spot_*` return the order record with `executed_qty` etc. (`{}` = no fill); `_io_open_hedge_short` returns a price or `{"price","qty"}`; `_io_close_hedge` returns the close price or `None` (failure → keep hedge). All spot sells go through `_execute_spot_sell`.
+- Live orders are MARKET orders. Default `BINANCE_ENV=testnet`; never set `ALLOW_MAINNET=true` without explicit user approval.
+- Python HTTPS to Binance on this Mac: append the Krungsri CA to the certifi bundle (the Krungsri bundle alone fails verification).
 - Each bug fix gets a regression test in `tests/` using the fakes in `tests/fakes.py` (no DB, no network).
 - Comments in the existing code are partly Thai; keep them. New code and docs in English.

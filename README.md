@@ -32,9 +32,9 @@ Core engine containing:
 - Reads a CSV file: `Time,Open,High,Low,Close,Volume`.
 
 #### `LiveGridStrategy`
-- Executes real trades via `ExchangeSync`.  
-- Syncs spot/futures balances into DB.  
-- Converts Binance response into internal DB schema.
+- Executes real MARKET orders via `ExchangeSync`; positions come from confirmed fills (avg price, fees).  
+- Syncs spot/futures balances into DB; the bot budget is clamped to exchange free balances.  
+- Persists state (`strategy_state`) and reconciles it with the exchange on start.
 
 ---
 
@@ -54,11 +54,10 @@ Concrete classes implement them for backtest or live.
 
 ### 2.3 Exchange Layer — `ExchangeSync`
 
-- Spot: limit buy/sell  
-- Futures: open/close shorts  
+- Spot: market buy by cost, market sell by quantity (rounded to step size, min-notional checked)  
+- Futures: market short / reduce-only close on the USDT-M perpetual  
 - Fetch spot/futures balances  
-- Sync open orders with DB  
-- Supports Binance testnet and demo via environment variables
+- `BINANCE_ENV=testnet|mainnet` (mainnet needs `ALLOW_MAINNET=true`)
 
 ---
 
@@ -127,7 +126,7 @@ Selects mode via environment:
 | `backtest` | Run simulation with OHLCV CSV |
 | other | Live trading mode |
 
-Includes a Binance WebSocket example to feed closed candles to strategy.
+Live mode runs `grid_bot/live_runner.py`: REST backfill + kline WebSocket, one `on_bar` per closed candle.
 
 ---
 
@@ -160,19 +159,35 @@ API_TEST_SECRET_FUTURE
 
 ### Strategy
 ```
-INITIAL_CAPITAL
+INITIAL_CAPITAL        # trading budget in USDT; must be > 0 in live mode
 GRID_LEVELS
 ATR_MULTIPLIER
-ORDER_SIZE_USDT
-RESERVE_RATIO
-SYMBOL
-FUTURES_SYMBOL
-OHLCV_FILE
+ORDER_SIZE_USDT        # per-order cap on top of dynamic sizing (0 = no cap)
+RESERVE_RATIO          # reserve and futures-margin share, each = INITIAL_CAPITAL * ratio
+SYMBOL                 # e.g. BNB/USDT
+FUTURES_SYMBOL         # e.g. BNB/USDT (resolved to the USDT-M perpetual BNB/USDT:USDT)
+OHLCV_FILE             # backtest CSV
+BACKTEST_HISTORY_BARS  # rolling indicator window per bar (default 250)
+BACKTEST_RESET         # true (default): clear this run's backtest* tables at start
 ```
+
+### Live trading
+```
+BINANCE_ENV     # testnet (default) | mainnet
+ALLOW_MAINNET   # must be true to use mainnet (real money)
+TIMEFRAME       # kline interval, default 1h
+BINANCE_WS_URL  # optional WebSocket base override
+```
+Live mode uses MARKET orders, builds positions from confirmed fills, saves its state
+(positions, hedge, budgets) in the `strategy_state` table after every bar, and reconciles with
+exchange balances/positions on start. Fund the spot wallet with the spot budget + reserve and the
+futures wallet with the futures margin share; the bot never uses more than its budget even if the
+wallets hold more.
 
 ### Logging
 ```
 ENVIRONMENT = development | production
+LOG_SINK    = stdout | dynamodb   # default: stdout in development, dynamodb otherwise; use stdout on ECS
 ```
 
 ---
@@ -204,14 +219,23 @@ export OHLCV_FILE="/mnt/data/ohlcv.csv"
 python app_runner.py
 ```
 
-### Live Example
+### Live Example (Binance testnet)
 ```bash
 export MODE=live
+export BINANCE_ENV=testnet
 export SYMBOL="BNB/USDT"
 export FUTURES_SYMBOL="BNB/USDT"
 export INITIAL_CAPITAL=1000
+export DYNAMODB_TABLE_PREFIX=testnet_
+# testnet keys: API_SPOT_KEY_TEST / API_SPOT_SECRET_TEST, API_TEST_KEY_FUTURE / API_TEST_SECRET_FUTURE
 python app_runner.py
 ```
+The runner backfills indicator history, then trades on each closed candle from the kline WebSocket.
+SIGTERM / Ctrl-C finishes the current bar, saves state and exits.
+
+In containers: `cp .env.example .env`, fill in the testnet keys, then
+`podman-compose run --rm bot-live python -m grid_bot.tools.preflight` and `podman-compose up -d dynamodb bot-live`.
+Full procedure: [docs/TESTNET_RUNBOOK.md](docs/TESTNET_RUNBOOK.md).
 
 ---
 
@@ -222,9 +246,11 @@ python app_runner.py
 | `base_strategy.py` | Core grid & hedge engine |
 | `backtest_strategy.py` | Backtest runner |
 | `live_strategy.py` | Live trading |
-| `exchange.py` | ccxt wrapper |
+| `exchange.py` | ccxt wrapper (MARKET orders, precision, min notional, env guard) |
+| `live_runner.py` | WebSocket candle loop, REST backfill, SIGTERM handling |
+| `strategy_state.py` | Live state persistence |
 | `io_interface.py` | Abstract I/O |
-| `app_runner.py` | Entry point + WS example |
+| `app_runner.py` | Entry point (backtest / live) |
 | `grid_states.py` | Grid DB repo |
 | `ohlcv_data.py` | OHLCV DB repo |
 | `spot_orders.py` | Spot DB repo |

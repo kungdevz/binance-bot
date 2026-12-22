@@ -34,5 +34,39 @@ services:
     volumes:
       - ./data:/data:ro,Z
 
+  # Live trading on Binance TESTNET (see docs/TESTNET_RUNBOOK.md).
+  #   podman-compose up -d dynamodb bot-live
+  # Keys come from ./.env (gitignored), read by compose for ${...} interpolation.
+  bot-live:
+    image: localhost/binance-grid-bot:local
+    depends_on:
+      - dynamodb
+    restart: unless-stopped
+    stop_grace_period: 60s
+    environment:
+      MODE: live
+      BINANCE_ENV: testnet
+      ALLOW_MAINNET: "false"
+      SYMBOL: ${SYMBOL:-BNB/USDT}
+      FUTURES_SYMBOL: ${FUTURES_SYMBOL:-BNB/USDT}
+      TIMEFRAME: ${TIMEFRAME:-1h}
+      INITIAL_CAPITAL: ${INITIAL_CAPITAL:-1000}
+      GRID_LEVELS: ${GRID_LEVELS:-5}
+      ATR_MULTIPLIER: ${ATR_MULTIPLIER:-1.0}
+      ORDER_SIZE_USDT: ${ORDER_SIZE_USDT:-50}
+      RESERVE_RATIO: ${RESERVE_RATIO:-0.3}
+      ENVIRONMENT: development
+      LOG_SINK: stdout
+      AWS_REGION: ap-southeast-1
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: local
+      DYNAMODB_ENDPOINT_URL: http://dynamodb:8000
+      DYNAMODB_TABLE_PREFIX: ${LIVE_TABLE_PREFIX:-testnet_}
+      DYNAMODB_AUTO_CREATE: "true"
+      API_SPOT_KEY_TEST: ${API_SPOT_KEY_TEST:-}
+      API_SPOT_SECRET_TEST: ${API_SPOT_SECRET_TEST:-}
+      API_TEST_KEY_FUTURE: ${API_TEST_KEY_FUTURE:-}
+      API_TEST_SECRET_FUTURE: ${API_TEST_SECRET_FUTURE:-}
+
 volumes:
   dynamodb-data:
