@@ -106,7 +106,7 @@ class BaseGridStrategy(IGridIO):
         self.futures_db = FuturesOrders()
         self.acc_balance_db = AccountBalance()
 
-        self.logger = Logger()
+        self.logger = logger if logger is not None else Logger()
         self.util = Util()
         self.logger.log(
             f"[BaseGridStrategy] Init mode={mode}, symbol={symbol}, capital={self.total_capital}, reserve capital= {self.reserve_capital}, intial margin={self.futures_available_margin}, grid_levels={grid_levels}, atr_multiplier={atr_multiplier}, reserve_ratio={reserve_ratio}",
@@ -203,7 +203,12 @@ class BaseGridStrategy(IGridIO):
                     if c in hist.columns:
                         hist[c] = hist[c].astype(float)
 
-                df_src = pd.concat([hist, current_row], axis=0)
+                # DB returns newest-first: sort oldest-first and drop a stored copy of the
+                # current bar so TR/ATR/EMA run on a correctly ordered series
+                if "timestamp" in hist.columns:
+                    hist = hist[hist["timestamp"] != int(timestamp)].sort_values("timestamp").set_index("timestamp")
+
+                df_src = pd.concat([hist[["open", "high", "low", "close", "volume"]], current_row], axis=0)
             else:
                 df_src = current_row
 
@@ -254,6 +259,11 @@ class BaseGridStrategy(IGridIO):
         if not self.grid_prices:
             return
 
+        # a downtrend recenter is already waiting for the hedge (see _manage_hedge_exit);
+        # do not start another one (it would sell half of the remaining spot every bar)
+        if self.pending_recenter is not None:
+            return
+
         spacing = self.grid_spacing
         if spacing <= 0 and len(self.grid_prices) >= 2:
             spacing = float(self.grid_prices[1] - self.grid_prices[0])
@@ -295,13 +305,22 @@ class BaseGridStrategy(IGridIO):
         if trend == "down":
             self._recenter_downtrend(timestamp_ms, price, atr_14, atr_28, row)
 
+            if self.hedge_position is None:
+                # D1: no hedge could be opened (no spot left / no margin / notional too small)
+                # → nothing to wait for; keep the current grid
+                self.logger.log(
+                    f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [GRID] recenter DOWN: no hedge open, keep current grid",
+                    level="INFO",
+                )
+                return
+
             # mark ว่ามี recenter รออยู่ ให้ hedge เป็นคน trigger ทีหลัง
             self.pending_recenter = {
                 "initiated_at": timestamp_ms,
                 "reason": "DOWN_TREND",
             }
             self.logger.log(
-                f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [GRID] recenter DOWN pending (wait hedge PnL >= 0)",
+                f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [GRID] recenter DOWN pending (wait hedge PnL > 0)",
                 level="INFO",
             )
             return
@@ -384,9 +403,11 @@ class BaseGridStrategy(IGridIO):
         self.grid_group_id = self.util.generate_order_id(action="INIT")
         self.grid_filled = {p: False for p in self.grid_prices}
 
-        now_date = datetime.now().strftime("%Y-%m-%d")
-        now_time = datetime.now().strftime("%H:%M:%S")
-        now_dt = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        # bar time (UTC), not wall clock, so backtest rows carry the simulated date
+        bar_dt = datetime.fromtimestamp(timestamp_ms / 1000, tz=timezone.utc)
+        now_date = bar_dt.strftime("%Y-%m-%d")
+        now_time = bar_dt.strftime("%H:%M:%S")
+        now_dt = bar_dt.strftime("%Y-%m-%d %H:%M:%S")
         for price in self.grid_prices:
             item = {
                 "symbol": self.symbol,
@@ -497,12 +518,8 @@ class BaseGridStrategy(IGridIO):
                 new_positions.append(p)
                 continue
 
+            pnl = self._paper_settle_sell(p.entry_price, sell_qty, price)
             if is_paper:
-                notional = price * sell_qty
-                pnl = (price - p.entry_price) * sell_qty
-                self.available_capital += notional
-                self.realized_grid_profit += pnl
-
                 self.logger.log(
                     f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - "
                     f"[RECENTER_DOWN][PAPER] partial SELL qty={sell_qty:.4f} @ {price:.4f}, "
@@ -607,12 +624,8 @@ class BaseGridStrategy(IGridIO):
                     new_positions.append(p)
                     continue
 
+                pnl = self._paper_settle_sell(p.entry_price, p.qty, price)
                 if is_paper:
-                    notional = price * p.qty
-                    pnl = unreal
-                    self.available_capital += notional
-                    self.realized_grid_profit += pnl
-
                     self.logger.log(
                         f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - "
                         f"[RECENTER_UP][PAPER] SELL profitable pos entry={p.entry_price:.4f}, "
@@ -729,15 +742,10 @@ class BaseGridStrategy(IGridIO):
 
         # -------- Force close remaining spot --------
         remaining_positions: List[Position] = []
-        is_paper_mode = self.mode in ("backtest", "forward_test")
         for pos in self.positions:
             try:
                 self._io_place_spot_sell(timestamp_ms=timestamp_ms, position=pos, sell_price=price)
-                if is_paper_mode:
-                    notional = price * pos.qty
-                    pnl = (price - pos.entry_price) * pos.qty
-                    self.available_capital += notional
-                    self.realized_grid_profit += pnl
+                self._paper_settle_sell(pos.entry_price, pos.qty, price)
             except Exception as e:
                 self.logger.log(f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [RECENTER] spot sell error entry={pos.entry_price}: {e}", level="ERROR")
                 remaining_positions.append(pos)
@@ -986,16 +994,11 @@ class BaseGridStrategy(IGridIO):
                 sell_price=price,
             )
 
-            # คำนวณ notional / fee / pnl แบบ generic
-            notional = price * pos.qty
+            # คำนวณ fee / pnl แบบ generic (backtest/forward_test → สมมติ fill ทันที)
             fee = 0.0  # TODO: จะไปดึงจาก order_info หรือ self.spot_fee ภายหลังได้
-            pnl = (price - pos.entry_price) * pos.qty - fee
+            pnl = self._paper_settle_sell(pos.entry_price, pos.qty, price, fee=fee)
 
             if is_paper_mode:
-                # backtest/forward_test → สมมติ fill ทันที
-                self.available_capital += notional - fee
-                self.realized_grid_profit += pnl
-
                 self.logger.log(
                     f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [PAPER] Grid SELL: entry={pos.entry_price}, "
                     f"target={pos.target_price}, sell={price}, "
@@ -1027,6 +1030,18 @@ class BaseGridStrategy(IGridIO):
         # เก็บเฉพาะ positions ที่ยังไม่ถึงเป้าหมาย
         self.positions = remaining_positions
 
+    def _paper_settle_sell(self, entry_price: float, qty: float, price: float, fee: float = 0.0) -> float:
+        """
+        Paper accounting for any spot sell (grid TP, recenter, rebalance, emergency cut).
+        backtest/forward_test: cash += notional - fee, realized += pnl. live: no-op (exchange is the source of truth).
+        Returns the pnl of the sold quantity.
+        """
+        pnl = (float(price) - float(entry_price)) * float(qty) - float(fee)
+        if self.mode in ("backtest", "forward_test"):
+            self.available_capital += float(price) * float(qty) - float(fee)
+            self.realized_grid_profit += pnl
+        return pnl
+
     def _calc_unrealized_pnl(self, current_price: float) -> float:
         """
         รวม unrealized PnL ของ spot positions ทั้งหมด ณ ราคา current_price
@@ -1038,13 +1053,31 @@ class BaseGridStrategy(IGridIO):
 
     def _calc_equity(self, current_price: float) -> float:
         """
-        Equity = เงินสด (available + reserve) + มูลค่าตลาดของ position ทั้งหมด
+        Equity = เงินสด (available + reserve) + มูลค่าตลาดของ position ทั้งหมด + futures wallet
         """
         cash = float(self.available_capital + self.reserve_capital)
         pos_value = 0.0
         for p in self.positions:
             pos_value += p.qty * current_price
-        return cash + pos_value
+        return cash + pos_value + self._calc_futures_wallet(current_price)
+
+    def _hedge_locked_margin(self) -> float:
+        if not self.hedge_position:
+            return 0.0
+        h = self.hedge_position
+        return float(h["entry"]) * float(h["qty"]) / max(self.hedge_leverage, 1)
+
+    def _hedge_unrealized(self, current_price: float) -> float:
+        if not self.hedge_position:
+            return 0.0
+        h = self.hedge_position
+        return (float(h["entry"]) - float(current_price)) * float(h["qty"])
+
+    def _calc_futures_wallet(self, current_price: float) -> float:
+        """
+        Futures wallet value = free margin + margin locked in the hedge + unrealized hedge PnL
+        """
+        return float(self.futures_available_margin) + self._hedge_locked_margin() + self._hedge_unrealized(current_price)
 
     # ==================================================================
     #   HEDGE LOGIC (EMA + ZONE)
@@ -1177,9 +1210,11 @@ class BaseGridStrategy(IGridIO):
             # เปิด hedge ไม่สำเร็จ
             return
 
+        # persist this leg once (the _io_* layer does not write futures_orders)
+        leg_order_id = self._record_hedge_open(qty=add_qty, price=hedge_entry_price)
+
         if self.hedge_position is None:
-            self.hedge_position = {"qty": add_qty, "entry": hedge_entry_price, "timestamp": ts}
-            self.hedge_position["order_id"] = self._record_hedge_open(qty=add_qty, price=hedge_entry_price)
+            self.hedge_position = {"qty": add_qty, "entry": hedge_entry_price, "timestamp": ts, "order_ids": []}
         else:
             # ถ้าเดิมมี hedge อยู่ → เฉลี่ยต้นทุน
             old = self.hedge_position
@@ -1187,7 +1222,10 @@ class BaseGridStrategy(IGridIO):
             new_entry = (old["entry"] * old["qty"] + hedge_entry_price * add_qty) / new_qty
             self.hedge_position["qty"] = new_qty
             self.hedge_position["entry"] = new_entry
-            self.hedge_position["order_id"] = self._record_hedge_open(qty=add_qty, price=hedge_entry_price)
+        legs = self.hedge_position.setdefault("order_ids", [])
+        if leg_order_id is not None:
+            legs.append({"order_id": leg_order_id, "qty": add_qty, "entry": hedge_entry_price})
+        self.hedge_position["order_id"] = leg_order_id
         # consume margin for backtest/paper tracking
         self.futures_available_margin = max(0.0, self.futures_available_margin - required_margin)
 
@@ -1227,8 +1265,10 @@ class BaseGridStrategy(IGridIO):
 
         # ----------------------------------------------------------
         # A) pending_recenter: use positive hedge PnL to run full recenter
+        #    only on a later bar than the one that opened it, and only with real profit
+        #    (on the opening bar hedge_pnl is exactly 0)
         # ----------------------------------------------------------
-        if self.pending_recenter is not None and hedge_pnl >= 0:
+        if self.pending_recenter is not None and timestamp_ms > int(self.pending_recenter.get("initiated_at", 0)) and hedge_pnl > 0:
             try:
                 last = self.ohlcv_db.get_recent_ohlcv(self.symbol, 1)
                 if last is not None and not last.empty:
@@ -1412,12 +1452,8 @@ class BaseGridStrategy(IGridIO):
                     level="ERROR",
                 )
 
+            pnl = self._paper_settle_sell(p.entry_price, sell_qty, price)
             if is_paper:
-                notional = price * sell_qty
-                pnl = (price - p.entry_price) * sell_qty
-                self.available_capital += notional
-                self.realized_grid_profit += pnl
-
                 self.logger.log(
                     f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - "
                     f"[RECOVERY][PAPER] emergency SELL qty={sell_qty:.4f} @ {price:.4f}, "
@@ -1483,16 +1519,21 @@ class BaseGridStrategy(IGridIO):
         )
 
         if self.mode in ("backtest", "forward_test"):
-            self.available_capital += pnl
+            # spot and futures are separate wallets: hedge PnL stays in the futures wallet
             self.futures_available_margin = max(0.0, self.futures_available_margin + locked_margin + pnl)
 
+        # persist the close while the leg order ids are still known, then clear state
+        try:
+            self._record_hedge_close(close_price=price, realized_pnl=pnl, hedge=h)
+        except Exception as e:
+            self.logger.log(f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [HEDGE] record close error: {e}", level="ERROR")
+
         self.hedge_position = None
+        # a pending downtrend recenter can only be fulfilled by an open hedge
+        self.pending_recenter = None
 
         try:
-
-            self._record_hedge_close(close_price=price, realized_pnl=pnl)
             self.record_hedge_balance(timestamp_ms=timestamp_ms, current_price=price, notes="hedge_close")
-
         except Exception as e:
             self.logger.log(f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [HEDGE] close error: {e}", level="ERROR")
 
@@ -1537,6 +1578,7 @@ class BaseGridStrategy(IGridIO):
                     position=p,
                     sell_price=price,
                 )
+                self._paper_settle_sell(p.entry_price, p.qty, price)
                 buffer -= loss_if_sell
                 self.logger.log(
                     f"Date {self.util.timemstamp_ms_to_date(timestamp_ms)} - [REBAL] cut spot entry={p.entry_price:.4f}, qty={p.qty:.4f}, " f"loss={pos_unreal:.4f}, buffer_left={buffer:.4f}",
@@ -1568,16 +1610,30 @@ class BaseGridStrategy(IGridIO):
             self.logger.log(f"[HEDGE] create_hedge_open error: {e}", level="ERROR")
             return None
 
-    def _record_hedge_close(self, close_price: float, realized_pnl: float) -> None:
+    def _record_hedge_close(self, close_price: float, realized_pnl: float, hedge: Optional[dict] = None) -> None:
+        """
+        Mark every leg of the hedge as CLOSED with its own realized PnL.
+        Falls back to the single `order_id`, then to a symbol-wide close.
+        """
         if not hasattr(self, "futures_db") or self.futures_db is None:
             return
-        order_id = None
-        try:
-            order_id = self.hedge_position.get("order_id") if self.hedge_position else None
-        except Exception:
-            order_id = None
+        h = hedge if hedge is not None else self.hedge_position
+        legs = list((h or {}).get("order_ids") or [])
 
-        if order_id:
+        if legs:
+            failed = False
+            for leg in legs:
+                leg_pnl = (float(leg["entry"]) - float(close_price)) * float(leg["qty"])
+                try:
+                    self.futures_db.close_hedge_order(order_id=leg["order_id"], close_price=close_price, realized_pnl=leg_pnl)
+                except Exception as e:
+                    failed = True
+                    self.logger.log(f"[HEDGE] close_hedge_order error order_id={leg['order_id']}: {e}", level="ERROR")
+            if not failed:
+                return
+
+        order_id = (h or {}).get("order_id")
+        if order_id and not legs:
             try:
                 self.futures_db.close_hedge_order(order_id=order_id, close_price=close_price, realized_pnl=realized_pnl)
                 return
@@ -1617,7 +1673,7 @@ class BaseGridStrategy(IGridIO):
         if not hasattr(self, "acc_balance_db") or self.acc_balance_db is None:
             return
 
-        dt = datetime.fromtimestamp(timestamp_ms / 1000)
+        dt = datetime.fromtimestamp(timestamp_ms / 1000, tz=timezone.utc)
         record_date = dt.strftime("%Y-%m-%d")
         record_time = dt.strftime("%H:%M:%S")
 
@@ -1655,19 +1711,9 @@ class BaseGridStrategy(IGridIO):
 
         dt = datetime.fromtimestamp(timestamp_ms / 1000, tz=timezone.utc)
         spot_unreal = self._calc_unrealized_pnl(current_price)
-        spot_value = sum(p.qty * current_price for p in self.positions)
+        hedge_unreal = self._hedge_unrealized(current_price)  # 0 when no hedge is open
 
-        if notes == "hedge_close":
-            hedge_unreal = 0.0
-
-        try:
-            if self.hedge_position:
-                h = self.hedge_position
-                hedge_unreal = (float(h["entry"]) - float(current_price)) * float(h["qty"])
-        except Exception:
-            hedge_unreal = 0.0
-
-        combined_equity = float(self.available_capital + self.reserve_capital + spot_value + hedge_unreal)
+        combined_equity = float(self._calc_equity(current_price))
         try:
             # combined snapshot
             self.acc_balance_db.insert_balance(

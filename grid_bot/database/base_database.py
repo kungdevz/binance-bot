@@ -183,6 +183,13 @@ class BaseDynamoRepo:
                 return items
             kwargs["ExclusiveStartKey"] = lek
 
+    def delete_all_items(self) -> int:
+        """Delete every item in the table (keeps the table). Use with caution."""
+        keys = self._key_names()
+        names = {f"#k{i}": k for i, k in enumerate(keys)}
+        items = self._scan_all(ProjectionExpression=", ".join(names.keys()), ExpressionAttributeNames=names)
+        return self._batch_delete(items)
+
     def _key_names(self) -> List[str]:
         return [k["AttributeName"] for k in self.table_definition()["KeySchema"]]
 

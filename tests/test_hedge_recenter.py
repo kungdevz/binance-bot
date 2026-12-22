@@ -48,13 +48,14 @@ class HedgeTests(unittest.TestCase):
 
     def test_buy_skips_when_insufficient_capital(self):
         strat = FakeStrategy()
-        strat.available_capital = 10.0
+        # dynamic sizing has a 5 USDT minimum order; 4 USDT cannot cover it (+ fee)
+        strat.available_capital = 4.0
         strat.grid_prices = [100.0]
         strat.grid_filled = {100.0: False}
-        strat.order_size_usdt = 100.0
         strat._process_buy_grid(timestamp_ms=0, price=100.0)
-        self.assertEqual(len(strat.spot_orders_db.rows), 0)
-        self.assertEqual(strat.available_capital, 10.0)
+        self.assertEqual(len(strat.positions), 0)
+        self.assertFalse(strat.grid_filled[100.0])
+        self.assertEqual(strat.available_capital, 4.0)
 
     def test_hedge_not_opened_without_margin(self):
         strat = FakeStrategy()
@@ -83,9 +84,18 @@ class HedgeTests(unittest.TestCase):
         strat.hedge_min_hold_ms = 0
         strat.positions = [Position(symbol="BTCUSDT", side="LONG", entry_price=100.0, qty=1.0, grid_price=95.0, target_price=105.0, opened_at=0, group_id="G1")]
         strat.hedge_position = {"qty": 1.0, "entry": 100.0, "timestamp": 0}
-        strat._manage_hedge_exit(timestamp_ms=1000, price=105.0, spot_unrealized=5.0, ema_fast=104.0, ema_mid=103.0)
+        # hedge loss 5 stays below SL (0.3*50=15) and MAX_LOSS (50) thresholds -> only the reversal cut applies
+        strat._manage_hedge_exit(timestamp_ms=1000, price=105.0, spot_unrealized=-50.0, ema_fast=104.0, ema_mid=103.0)
         self.assertIsNone(strat.hedge_position)
         self.assertEqual(strat.closed_reason, "REVERSAL_CUT")
+
+    @staticmethod
+    def _seed_sideways_row(strat, price):
+        # EMAs equal to price -> _get_trend_direction returns "sideways"
+        strat.ohlcv_db.insert_ohlcv_data(
+            symbol=strat.symbol, timestamp=0, open=price, high=price, low=price, close=price, volume=1.0,
+            tr=1.0, atr_14=1.0, atr_28=1.0, ema_14=price, ema_28=price, ema_50=price, ema_100=price, ema_200=price,
+        )
 
     def test_recenter_skips_when_hedge_pnl_negative(self):
         strat = FakeStrategy()
@@ -93,7 +103,9 @@ class HedgeTests(unittest.TestCase):
         strat.grid_group_id = "GOLD"
         strat.grid_spacing = 5.0
         strat.hedge_position = {"qty": 1.0, "entry": 90.0}
-        strat._maybe_recenter_grid(timestamp_ms=0, price=100.0, atr_14=1.0, atr_28=1.0)
+        # drift trigger: price > highest + drift_k * spacing = 102.5
+        self._seed_sideways_row(strat, 103.0)
+        strat._maybe_recenter_grid(timestamp_ms=0, price=103.0, atr_14=1.0, atr_28=1.0)
         # grid should remain unchanged
         self.assertEqual(strat.grid_group_id, "GOLD")
         self.assertEqual(len(strat.grid_db.rows), 0)
@@ -103,9 +115,10 @@ class HedgeTests(unittest.TestCase):
         strat.grid_prices = [80.0, 85.0, 90.0]
         strat.grid_group_id = "GOLD"
         strat.grid_spacing = 5.0
-        strat.hedge_position = {"qty": 1.0, "entry": 100.0, "order_id": 999}
+        strat.hedge_position = {"qty": 1.0, "entry": 110.0, "order_id": 999}
         strat.positions = [Position(symbol="BTCUSDT", side="LONG", entry_price=85.0, qty=1.0, grid_price=85.0, target_price=90.0, opened_at=0, group_id="GOLD")]
-        strat._maybe_recenter_grid(timestamp_ms=0, price=90.0, atr_14=1.0, atr_28=1.0)
+        self._seed_sideways_row(strat, 103.0)
+        strat._maybe_recenter_grid(timestamp_ms=0, price=103.0, atr_14=1.0, atr_28=1.0)
         # hedge closed, new grid created
         self.assertIsNone(strat.hedge_position)
         self.assertNotEqual(strat.grid_group_id, "GOLD")
@@ -121,7 +134,7 @@ class HedgeTests(unittest.TestCase):
         strat.acc_balance_db.insert_balance_with_type("FUTURES", balance_usdt=5000.0, available_usdt=3000.0)
         strat.available_capital = 0.0
         strat.futures_available_margin = 0.0
-        strat._refresh_balances_from_db()
+        strat._refresh_balances_from_db_snapshot()
         self.assertEqual(strat.available_capital, 8000.0)
         self.assertEqual(strat.futures_available_margin, 3000.0)
 
@@ -137,6 +150,8 @@ class HedgeTests(unittest.TestCase):
         # Build lightweight live strategy stub to reuse sync_balances_to_db
         from grid_bot.live_strategy import LiveGridStrategy
         live = object.__new__(LiveGridStrategy)
+        live.symbol = "BTCUSDT"
+        live.symbol_future = "BTCUSDT"
         live.acc_balance_db = FakeAccountBalance()
         live.logger = FakeLogger()
         class Ex:

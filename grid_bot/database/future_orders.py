@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from boto3.dynamodb.conditions import Attr, Key
+from botocore.exceptions import ClientError
 
 from grid_bot.database.base_database import BaseDynamoRepo, clean_item, from_dynamo
 
@@ -174,6 +175,14 @@ class FuturesOrders(BaseDynamoRepo):
             "margin_asset": "USDT",
             "leverage": leverage,
         }
+        # order_id is time-based; two legs opened within the same millisecond would collide
+        for _ in range(10):
+            try:
+                return self.create_order(data)
+            except ClientError as e:
+                if e.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                    raise
+                data["order_id"] += 1
         return self.create_order(data)
 
     def close_hedge_order(self, order_id: int, close_price: float, realized_pnl: float) -> None:

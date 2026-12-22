@@ -4,6 +4,7 @@ from typing import Any, Dict, List, Optional
 
 from grid_bot.base_strategy import BaseGridStrategy
 from grid_bot.datas.position import Position
+from grid_bot.utils.util import Util
 
 
 class FakeLogger:
@@ -84,10 +85,11 @@ class FakeAccountBalance:
     def __init__(self):
         self.rows: List[Dict[str, Any]] = []
 
-    def insert_balance_with_type(self, account_type: str, symbol: str = "", balance_usdt: float = 0.0, available_usdt: float = 0.0, notes: str = ""):
+    def insert_balance_with_type(self, account_type: str, symbol: str = "", side: str = "N/A", balance_usdt: float = 0.0, available_usdt: float = 0.0, notes: str = ""):
         row = {
             "account_type": account_type.upper(),
             "symbol": symbol,
+            "side": side.upper(),
             "record_date": datetime.now().strftime("%Y-%m-%d"),
             "record_time": datetime.now().strftime("%H:%M:%S"),
             "start_balance_usdt": balance_usdt,
@@ -116,8 +118,9 @@ class FakeOhlcvData:
         self.rows: List[Dict[str, Any]] = []
 
     def get_recent_ohlcv(self, symbol: str, limit: int):
-        df = pd.DataFrame(self.rows[-limit:])
-        return df
+        # newest-first, like the real OhlcvData repo
+        rows = sorted((r for r in self.rows if r.get("symbol") == symbol), key=lambda r: r.get("timestamp", 0), reverse=True)
+        return pd.DataFrame(rows[:limit])
 
     def insert_ohlcv_data(self, *args, **kwargs):
         from grid_bot.database.ohlcv_data import OhlcvData
@@ -178,6 +181,15 @@ class FakeStrategy(BaseGridStrategy):
         self.drift_k = 2.5
         self.vol_up_ratio = 1.5
         self.vol_down_ratio = 0.7
+        # same defaults as BaseGridStrategy.__init__
+        self.futures_symbol = self.symbol_future
+        self.pending_recenter = None
+        self.recovery_drawdown_trigger_ratio = 0.15
+        self.recovery_drawdown_exit_ratio = 0.05
+        self.recovery_mode = False
+        self.hedge_max_loss_ratio = 1.0
+        self.hedge_min_hold_ms = 5 * 60 * 1000
+        self.util = Util()
         # fakes
         self.grid_db = FakeGridState()
         self.spot_orders_db = FakeSpotOrders()
@@ -203,6 +215,10 @@ class FakeStrategy(BaseGridStrategy):
 
     def _run(self, timestamp_ms: int) -> None:
         # No-op for tests; required by abstract interface
+        return
+
+    def _io_refresh_balances(self) -> None:
+        # in-memory balances are the source of truth in tests
         return
 
     # convenience wrapper for legacy tests

@@ -19,10 +19,10 @@ async def main():
         bt = BacktestGridStrategy(
             symbol=spot_symbol,
             symbol_future=futures_symbol,
-            initial_capital=1000,
-            grid_levels=10,
-            atr_multiplier=1.0,
-            reserve_ratio=0.3,
+            initial_capital=float(os.getenv("INITIAL_CAPITAL", 1000) or 1000),
+            grid_levels=int(os.getenv("GRID_LEVELS", 10)),
+            atr_multiplier=float(os.getenv("ATR_MULTIPLIER", 1.0)),
+            reserve_ratio=float(os.getenv("RESERVE_RATIO", 0.3)),
             logger=logger,
         )
         file_path = os.getenv("OHLCV_FILE")
