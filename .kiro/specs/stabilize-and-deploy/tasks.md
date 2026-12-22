@@ -65,15 +65,8 @@ Rule: every completed task gets a `CHANGELOG.md` entry (what, why, files, verifi
 - [ ] Review the testnet results; fix findings (e.g. futures testnet keys unavailable → ccxt upgrade for demo trading)
 - [ ] User accepts Phase 2
 
-## Strategy study (2026-12-22, `reports/README.md`)
-- [x] Paper sell fee = `spot_fee_rate` + test
-- [x] Backtest tools: `fetch_ohlcv` (spot + `--futures`), `backtest_report run|windows|sweep`
-- [x] Regime windows (up/down/sideways × BNB/BTC/ETH) and 144-run parameter sweep
-- [x] Futures data in backtests (perp-priced hedge + funding) + tests; impact −0.02 pp on average
-- [x] Option A `recenter_mode=liquidate|carry|carry_all` + tests; 108-run comparison
-- [x] Re-test on 72 non-overlapping 30-day blocks with fixed labels (`reports/tiles-30d-perp/`)
-- [x] Order-flow step 1: candle Volume Profile + taker pressure gate `of_gate=off|buy|exit` + tests; 414-run comparison (`reports/order-flow-gate/`)
-- [ ] **Decide the next strategy step**: tick-level footprint (order-flow step 2), Option B (protective hedge), adopt `liquidate + gate:buy` / `carry_all` as default, or stop tuning (defaults stay `liquidate`, gate `off`)
+## Strategy research → moved to its own spec
+Tracked in #[[file:.kiro/specs/strategy-research/tasks.md]] (R1–R6 done 2026-12-22; D13 next step open). Phase 3 starts after the user decides D13 or chooses to go ahead with the current defaults.
 
 ## Phase 3 – AWS ECS Fargate (needs D5–D9) — Req 10
 - [ ] IaC: ECR, DynamoDB tables (+PITR for live), S3 for CSVs, IAM roles, log group, VPC/subnets/SG + DynamoDB gateway endpoint

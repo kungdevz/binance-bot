@@ -5,6 +5,18 @@ USDT-only spot grid bot with a short-futures hedge and ATR-based spacing.
 ## Strategy in one paragraph
 Capital is 100% USDT. The bot builds a lower-only grid (BUY levels below the current price), spaced by `ATR14 * atr_multiplier`. When price hits a level it buys; each position sells at `entry + spacing`. When price falls into the danger zone or breaks below the lowest grid while EMAs confirm a downtrend, it opens a short futures hedge and uses hedge profit to cut losing spot positions. The grid recenters on drift (> `drift_k` spacings) or when > 70% of levels are filled, with different paths for up / down / sideways trends. A recovery mode stops new buys after a hedge stop-loss with deep drawdown.
 
+## Strategy options (opt-in; defaults keep the original behavior)
+- `recenter_mode` = `liquidate` (default) | `carry` (full recenter keeps losing spot) | `carry_all` (also no downtrend half-sell).
+- `of_gate` = `off` (default) | `buy` (buy only while price is in the Volume Profile value area with balanced taker pressure) | `exit` (also sell all spot on a breakdown).
+- Backtests can price the hedge from perpetual candles and settle funding (`FUTURES_OHLCV_FILE`, `FUNDING_FILE`).
+- Do not change these defaults without explicit user approval.
+
+## What the research found (details: `.kiro/specs/strategy-research/`, `reports/README.md`)
+- No tested variant is profitable on average over 72 non-overlapping 30-day blocks (BNB/BTC/ETH, 2024-12 → 2026-12).
+- Losses come from forced spot sells on recenter; the hedge is too small and closes too early to offset them; the grid's own take-profits are small.
+- Best average: `carry_all` (−1.67%, worst −13.98%). Lowest risk: `liquidate + gate:buy` (−1.75%, worst −6.41%). Candle-level order-flow exits lose.
+- Perpetual basis and funding are not material at the current hedge size.
+
 ## Modes
 - `backtest`: CSV OHLCV, simulated fills, in-memory capital is the source of truth.
 - `live`: real orders via ccxt (Binance spot + USDT-M futures), exchange balances are the source of truth.
@@ -16,12 +28,12 @@ Capital is 100% USDT. The bot builds a lower-only grid (BUY levels below the cur
 - API keys come from env / secret store only. Never log, print, or commit them.
 
 ## Current plan and status
-Spec: `.kiro/specs/stabilize-and-deploy/` (`requirements.md`, `design.md`, `tasks.md`). Change history: `CHANGELOG.md`.
+Specs: `.kiro/specs/stabilize-and-deploy/` (engineering phases 0–3) and `.kiro/specs/strategy-research/` (backtest study, R1–R7). Each has `requirements.md`, `design.md`, `tasks.md`. Change history: `CHANGELOG.md`.
 - Phase 0 (DynamoDB + podman stack): done.
 - Phase 1 (engine/backtest correctness): done, accepted 2026-12-22 (D1, D2 confirmed). Branch `feat/dynamodb-phase1-fixes`.
 - Phase 2 (live readiness): code complete 2026-12-22 (D4 cap, D10 MARKET orders, D11 env guard). The authenticated testnet run ≥ 24 h is **handed off to another machine** (`docs/TESTNET_RUNBOOK.md`); waiting for its results, then user acceptance.
 - This development Mac must not connect to the Binance testnet/mainnet (user instruction). Do not run `bot-live`, `preflight` or other exchange calls from here.
-- Strategy study 2026-12-22 (`reports/README.md`): losses come from forced recenter sells; the hedge barely offsets them; perp/funding data changes little; Option A (`recenter_mode`) helps sideways/up, hurts down. Default stays `liquidate`. Next strategy step (D13) is open.
+- Strategy research (`.kiro/specs/strategy-research/`): R1–R6 done 2026-12-22 (sell fees, loss attribution, futures data, Option A, unbiased block test, candle order-flow gate). **Open: D13 next step** – tick-level footprint (order-flow step 2), Option B protective hedge, or adopt a default and go to Phase 3.
 - Phase 3 (AWS ECS Fargate) needs D5–D9.
 - Each phase starts only after the user accepts the previous one.
 

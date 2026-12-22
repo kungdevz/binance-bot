@@ -216,8 +216,8 @@ Backtest CSVs: S3 bucket, downloaded at task start (OHLCV_FILE=s3://...)
 | D4 | `ORDER_SIZE_USDT` meaning | Cap per order (**applied 2026-12-22**) |
 | D10 | Live order type | MARKET orders (**applied**) |
 | D11 | Exchange environment | `testnet` default; `mainnet` needs `ALLOW_MAINNET=true`; `demo` unsupported (**applied**) |
-| D12 | Recenter treatment of losing spot (Option A) | `recenter_mode` added; default stays `liquidate` until the user picks (study: `reports/README.md`) |
-| D13 | Next strategy step | open: Option B (protective hedge) / `carry` default / stop tuning |
+| D12 | Recenter treatment of losing spot (Option A) | `recenter_mode` added; default stays `liquidate` (see `.kiro/specs/strategy-research/design.md`) |
+| D13 | Next strategy step | open – tracked in `.kiro/specs/strategy-research/design.md` §5 |
 | D5 | Secret store | SSM SecureString |
 | D6 | AWS account/profile | – |
 | D7 | Region | `ap-southeast-1` |

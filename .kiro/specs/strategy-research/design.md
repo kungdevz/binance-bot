@@ -1,0 +1,79 @@
+# Design: Strategy research (backtest study)
+
+Requirements: #[[file:.kiro/specs/strategy-research/requirements.md]] · Tasks: #[[file:.kiro/specs/strategy-research/tasks.md]] · Results: #[[file:reports/README.md]]
+
+Status 2026-12-22: R1–R6 done, R7 (next step) open. Branch `feat/dynamodb-phase1-fixes`, latest commit `cc58441`.
+
+## 1. Tooling
+
+| Piece | File | Purpose |
+|---|---|---|
+| Data fetch | `grid_bot/tools/fetch_ohlcv.py` | Spot 1h klines from `data-api.binance.vision` (incl. `TakerBuyVolume`); `--futures`: USDT-M perpetual klines + funding from `data.binance.vision` archive files (monthly, else daily) |
+| Backtest runner | `grid_bot/tools/backtest_report.py run` | One run with per-bar equity curve → `summary.json`, `equity.svg` |
+| Extreme windows | `... windows` | Strongest up / down / flattest 1,500-bar window per symbol (first study only; biased, see §3.5) |
+| Non-overlapping blocks | `... tile` | Back-to-back blocks, fixed labels, EMA-rule share per block → `tiles.json` |
+| Sweep | `... sweep` | Parallel grid over params / `--modes` / `--gates` / `--futures` / `--warmup`; each run uses a unique `backtest_<id>_` table prefix and drops it after |
+| Summary | `... summarize` | Per label × variant stats, paired deltas vs `liquidate`, per-date table → `summary.md` |
+
+Run time: ~7–18 s per run against DynamoDB Local; sweeps use 4 worker processes.
+
+Data on disk (gitignored, recreate with `fetch_ohlcv`):
+- `data/<SYM>_1h_730d.csv` (spot, 2024-12-22 → 2026-12-22, BNB/BTC/ETH)
+- `data/<SYM>_PERP_1h_730d.csv`, `data/<SYM>_FUNDING_730d.csv`
+- `data/windows/` (extreme windows), `data/tiles/` (720 + 100 warm-up), `data/tiles_of/` (720 + 720 warm-up)
+
+## 2. Strategy changes (all opt-in; defaults unchanged)
+
+| Option | Values | Where | Notes |
+|---|---|---|---|
+| Paper sell fee | always on | `_execute_spot_sell` | `spot_fee_rate` (0.1%) on paper sells; live uses real fees |
+| `recenter_mode` (D12) | `liquidate` (default) / `carry` / `carry_all` | `BaseGridStrategy` → backtest, live, `RECENTER_MODE` | `carry`: full recenter keeps positions with `price ≤ entry`; `carry_all`: also `target_sl_qty = 0` in `_recenter_downtrend` |
+| Hedge price hook | `_hedge_price(spot)` | base returns spot; backtest returns perp close of `_bar_ts` | used by hedge sizing, orders, PnL guard checks, equity |
+| Futures data | `futures_file`, `funding_file` | `BacktestGridStrategy`, `FUTURES_OHLCV_FILE`, `FUNDING_FILE` | funding events with `ts ≤ bar open` settle before the bar trades |
+| `of_gate` | `off` (default) / `buy` / `exit` | `grid_bot/strategy/order_flow.py`, base, `OF_GATE` | reading per bar in `_on_bar`; buy gate at top of `_process_buy_grid`; `_of_exit` before buys/sells |
+| Taker volume | `on_bar(..., taker_buy_volume=None)` | base, backtest (`TakerBuyVolume` column), live runner (kline `V`) | |
+| Warm-up bars | `BACKTEST_WARMUP_BARS` (default 100) | backtest `_run` | warm-up rows also feed the order-flow gate |
+
+Order-flow gate details (`OrderFlowGate`):
+- Volume Profile over the last 336 bars (14 days), 50 bins, each candle's volume spread evenly over [low, high]; POC = densest bin; value area grows from the POC until it holds 70% of volume → VAL, VAH.
+- Pressure = (2 × taker buy − volume) / volume summed over the last 6 bars.
+- States: `balanced` (VAL ≤ price ≤ VAH and |p| ≤ 0.10), `breakdown` (price < VAL and p ≤ −0.10), `breakout` (price > VAH and p ≥ 0.10), `outside`, `warmup`. Without taker data the pressure is 0 (range-only gate).
+
+## 3. Experiments and results
+
+All: 1,000 USDT, 10 levels, ATR × 1.0, reserve 0.3 unless stated; 1h candles; fills at close; 0.1% fees both sides (from R1 on).
+
+### 3.1 Baseline (R1, R2) – `reports/bnb-1h-baseline/`
+BNB 2026-10-25 → 12-22 (−40.5%): −10.17% with sell fees (−9.66% before), max DD −10.39%. Grid TP +25.89, forced exits −121.46, hedge −0.13.
+
+### 3.2 Extreme windows + parameter sweep (R2) – `reports/regimes-baseline/`, `reports/param-sweep/` (144 runs)
+Down 0/48 profitable, sideways 16/48, up 32/48. Forced exits dominate (−136.8 avg in down). Hedge covered 2.4% of forced-exit losses; hedge closes: RECENTER 630, MAX_LOSS 363, TP 161.
+
+### 3.3 Futures data (R3) – `reports/option-a-perp/` vs `param-sweep/`
+Perp-priced hedge + funding vs spot-priced: −0.02 pp mean, max 0.43 pp; funding +0.015 USDT per run. A premium-index funding estimate over-estimated Nov-2026 BNB ~4× and was dropped; unpublished months use the mean of the last 90 published rates (`Estimated=True`).
+
+### 3.4 Option A on extreme windows (R4) – `reports/option-a-perp/` (108 runs)
+All-regime mean: liquidate −3.45%, carry −3.61%, carry_all −5.70% (worst −30.16%). `carry`/`carry_all` help sideways/up, hurt down (carried positions are never cut).
+
+### 3.5 Unbiased blocks (R5) – `reports/tiles-30d-perp/` (216 runs, 72 blocks)
+The extreme-window study was biased: all three "down" windows were the same crash (2026-10-04 → 12-06). On 72 labeled 30-day blocks: liquidate −2.25%, carry −1.90%, carry_all −1.79% (29/72 profitable, worst −10.93%). `carry_all` better than liquidate in 19/23 drift, 12/17 sideways, 9/12 up blocks; worse in 13/20 down (−1.42 pp). Down blocks come from 9 distinct dates. In blocks that fell ≥ 10%, the strategy's EMA rule flags only 39% of bars as down (late signal). Caveat: blocks start flat, so long-drawdown risk of carrying is understated.
+
+### 3.6 Order-flow gate (R6) – `reports/order-flow-gate/` (414 runs, 69 blocks, 720 warm-up)
+All-block mean (worst block): liquidate −2.25% (−8.61%), **liquidate + gate:buy −1.75% (−6.41%)**, liquidate + gate:exit −2.63%, **carry_all −1.67% (−13.98%)**, carry_all + gate:buy −1.75%, carry_all + gate:exit −2.90%. The buy gate is a risk filter (down blocks +1.08 pp, 16/19 better; blocks buys on 55% of bars). Candle-level exits fire near local lows and lose. No variant is profitable on average.
+
+## 4. Conclusions so far
+1. The grid's own profit (TP at entry + 1 spacing on ≤ 40% of capital) is too small to cover fees and forced exits, even in sideways markets.
+2. Losses come from forced spot sells on recenter; the hedge is too small and closes too early to offset them.
+3. Carrying losers (`carry_all`) gives the best average but the worst tails; it needs real downside protection.
+4. A candle-level order-flow buy gate lowers risk; candle-level exits do not work.
+5. Perp basis and funding are not material at the current hedge size.
+
+## 5. Open decisions
+
+| ID | Question | Options |
+|---|---|---|
+| D13 | Next strategy step | (1) order-flow step 2: tick footprint (absorption, stacked imbalances) from aggTrades, start with BNB (~3.4 GB / 2 years); (2) Option B: protective hedge + `carry_all`; (3) adopt a default (`liquidate + gate:buy` for risk, `carry_all` for average) and go to Phase 3 |
+| D3 | Fill model | close-only today; high/low intrabar fills needed for a limit-order range grid (guide §3) |
+| – | Defaults | stay `recenter_mode=liquidate`, `of_gate=off` until the user decides |
+
+Not testable with public history: order-book heatmap (spot has no archive; futures `bookDepth` is coarse ±% snapshots).
