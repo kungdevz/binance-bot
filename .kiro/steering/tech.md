@@ -46,6 +46,11 @@ $UV python -m grid_bot.tools.backtest_report tile data/BNBUSDT_1h_730d_fp.csv --
 $UV python -m grid_bot.tools.backtest_report sweep data/tiles_fp/BNBUSDT_t*.csv --name <name> \
     --modes liquidate carry_all --gates off fp_buy --futures on --warmup 720
 ```
+```bash
+# spot-only / value-area spacing / take-profit variants (mode:gate[:spacing[:hedge on|off[:tp]]])
+$UV python -m grid_bot.tools.backtest_report sweep data/tiles_of/*_t*.csv --name <name> --futures on --warmup 720 \
+    --variants liquidate:off carry_all:off:atr:off:2 carry_all:buy:vp:off:2
+```
 - Long sweeps: start them with the background process tool and poll the log; one run takes ~7–18 s.
 - Data sources: public market data only (`data-api.binance.vision`, `data.binance.vision` archive). Never call account/order endpoints from this Mac.
 - Methodology rules: evaluate on non-overlapping blocks with labels fixed before the run (down ≤ −10%, up ≥ +10%, sideways ±3%, else drift); never pick extreme windows; fix thresholds up front (no fitting to test data); report paired differences on the same block and distinct dates per label; copy `tiles.json` into the report folder.
@@ -73,7 +78,7 @@ $UV python -m grid_bot.tools.backtest_report sweep data/tiles_fp/BNBUSDT_t*.csv 
 - Live orders are MARKET orders. Default `BINANCE_ENV=testnet`; never set `ALLOW_MAINNET=true` without explicit user approval.
 - Python HTTPS to Binance on this Mac: append the Krungsri CA to the certifi bundle (the Krungsri bundle alone fails verification).
 - Each bug fix gets a regression test in `tests/` using the fakes in `tests/fakes.py` (no DB, no network).
-- New strategy options are opt-in with the old behavior as default (`recenter_mode`, `of_gate`); add the attribute to `FakeStrategy` and accept extra `on_bar` keywords (`taker_buy_volume`) in test stubs.
+- New strategy options are opt-in with the old behavior as default (`recenter_mode`, `of_gate`, `hedge_enabled`, `spacing_mode`, `tp_spacings`); read env in `app_runner._strategy_options()`; add the attribute to `FakeStrategy` and accept extra `on_bar` keywords (`taker_buy_volume`) in test stubs.
 - Hedge prices go through `_hedge_price()`; never compute hedge PnL from the spot price directly.
 - `grid_bot/base_strategy.py` may fail to save through the editor right after a script edited it; apply larger edits with a Python patch script that asserts each replacement matches once, then run the tests.
 - Comments in the existing code are partly Thai; keep them. New code and docs in English.

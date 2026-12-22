@@ -33,6 +33,9 @@ class LiveGridStrategy(BaseGridStrategy):
         binance_env: Optional[str] = None,
         recenter_mode: str = "liquidate",
         of_gate: str = "off",
+        hedge_enabled: bool = True,
+        spacing_mode: str = "atr",
+        tp_spacings: float = 1.0,
     ) -> None:
         if str(of_gate).startswith("fp_"):
             raise ValueError("of_gate fp_buy/fp_exit needs tick footprint features (aggTrade stream); backtest only for now")
@@ -51,6 +54,9 @@ class LiveGridStrategy(BaseGridStrategy):
             order_size_usdt=order_size_usdt,
             recenter_mode=recenter_mode,
             of_gate=of_gate,
+            hedge_enabled=hedge_enabled,
+            spacing_mode=spacing_mode,
+            tp_spacings=tp_spacings,
         )
 
         self.exchange = exchange or ExchangeSync(symbol_spot=symbol_spot, symbol_future=symbol_future, binance_env=binance_env)

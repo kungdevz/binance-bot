@@ -31,11 +31,20 @@ Rule: every task that changes code or results gets a `CHANGELOG.md` entry and a 
   - [x] 23 BNB blocks × 7 variants = 161 runs `reports/footprint-gate-bnb/`
   - [x] Placebo: features shifted 7/14/21 days, 138 runs `reports/footprint-placebo-shift*/`, `placebo.md`
 
+- [x] R9 Grid's own edge (D14 option 1, user: spot-only + order flow + no ATR) — 2026-12-23
+  - [x] `hedge_enabled`, `spacing_mode=atr|vp`, `tp_spacings` (base, backtest, live, `app_runner._strategy_options`)
+  - [x] Spot-only downtrend recenter rebuilds the grid (`_rebuild_grid`); default mode unchanged
+  - [x] `backtest_report --variants mode:gate[:spacing[:hedge[:tp]]]`
+  - [x] 9 tests (`tests/test_spot_vp_grid.py`); suite 98 passed
+  - [x] 69 blocks × 9 variants = 621 runs `reports/spot-vp-grid/`
+
 ## Open
-- [ ] **D14 – user decision on the next step** (design §5)
-  - [ ] Option 1: improve the grid's own edge (TP distance, capital share, fees), re-test with the best gate
-  - [ ] Option 2: footprint on BTC/ETH (≈ 20 GB BTC) and/or 15m bars, with placebo
+- [ ] **D15 – user decision on the next step** (design §5)
+  - [ ] Option 1: best gate + tp2 with the hedge on, same spot capital
+  - [ ] Option 2: spot-only with a 40% spot share (separate capital effect from hedge effect)
   - [ ] Option 3: Option B protective hedge + `carry_all`
-  - [ ] Option 4: adopt a default and continue with Phase 3 (AWS) in `.kiro/specs/stabilize-and-deploy/`
+  - [ ] Option 4: footprint on BTC/ETH (≈ 20 GB BTC) and/or 15m bars, with placebo
+  - [ ] Option 5: adopt a default and continue with Phase 3 (AWS) in `.kiro/specs/stabilize-and-deploy/`
+- [ ] D1-repeat – user decision: apply the downtrend `_rebuild_grid` fix to the default (hedge) mode
 - [ ] D3 – intrabar fill model (high/low) if a limit-order range grid is tested
 - [ ] Live footprint: aggTrade WebSocket stream + per-candle feature builder (only if a footprint mode is adopted)

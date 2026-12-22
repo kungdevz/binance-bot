@@ -195,6 +195,10 @@ class FakeStrategy(BaseGridStrategy):
         self._of_reading = None
         self.of_blocked_bars = 0
         self.of_exits = 0
+        self.hedge_enabled = True
+        self.spacing_mode = "atr"
+        self.tp_spacings = 1.0
+        self._grid_va = None
         self.fp_edge_frac = 0.25
         self.fp_stack_min = 3
         self._fp_active = False

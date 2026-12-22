@@ -2,7 +2,7 @@
 
 Requirements: #[[file:.kiro/specs/strategy-research/requirements.md]] · Tasks: #[[file:.kiro/specs/strategy-research/tasks.md]] · Results: #[[file:reports/README.md]]
 
-Status 2026-12-23: R1–R6 and R8 done, R9 (next step, D14) open. Branch `feat/dynamodb-phase1-fixes`.
+Status 2026-12-23: R1–R6, R8 and R9 done, R10 (next step, D15) open. Branch `feat/dynamodb-phase1-fixes`.
 
 ## 1. Tooling
 
@@ -35,6 +35,10 @@ Data on disk (gitignored, recreate with `fetch_ohlcv`):
 | `of_gate` | `off` (default) / `buy` / `exit` | `grid_bot/strategy/order_flow.py`, base, `OF_GATE` | reading per bar in `_on_bar`; buy gate at top of `_process_buy_grid`; `_of_exit` before buys/sells |
 | Taker volume | `on_bar(..., taker_buy_volume=None)` | base, backtest (`TakerBuyVolume` column), live runner (kline `V`) | |
 | Footprint gate | `of_gate=fp_buy` / `fp_exit`, `on_bar(..., bar_features=None)` | `_fp_update` in base; backtest passes `fp_*` columns | backtest only (live raises) |
+| `hedge_enabled` | `true` (default) / `false` | base, backtest, live, `HEDGE_ENABLED` | `false`: `futures_available_margin = 0` (spot gets 70% instead of 40%), `_process_hedge` / `_ensure_hedge_ratio` return early; downtrend recenter → `_rebuild_grid` |
+| `spacing_mode` | `atr` (default) / `vp` | `_init_lower_grid` → `_vp_grid_levels`, `_vp_moved`, `SPACING_MODE` | `vp` uses the `OrderFlowGate` reading even with `of_gate=off`; no ATR soft re-spacing |
+| `tp_spacings` | `1` (default) / any > 0 | `_process_buy_grid` target, `TP_SPACINGS` | |
+| Sweep variants | `--variants mode:gate[:spacing[:hedge on\|off[:tp]]]` | `backtest_report.parse_variant`, `variant_name` | e.g. `carry_all:buy:vp:off:2` |
 | Warm-up bars | `BACKTEST_WARMUP_BARS` (default 100) | backtest `_run` | warm-up rows also feed the order-flow gate |
 
 Order-flow gate details (`OrderFlowGate`):
@@ -71,6 +75,11 @@ Features from 4.3 GB of BNB aggTrades (0.05% levels, median 12 per 1h candle; st
 
 Placebo (features shifted 7/14/21 days): liquidate + fp_buy −1.07% / −0.96% / −1.53%. Real minus placebo +0.37 pp (14/23 blocks) for liquidate, +0.07 pp for carry_all. The gate is off on 81% of bars; most of the gain is from trading less, the timing adds little (within noise at this sample size). `fp_exit` sells near lows and hurts.
 
+### 3.8 Spot-only, value-area spacing, wider TP (R9) – `reports/spot-vp-grid/` (621 runs, 69 blocks)
+Mean (worst), paired vs default: liquidate −2.25% (−8.61%); liquidate + nohedge −3.53% (−19.14%), −1.28 pp; liquidate + gate:buy + nohedge −2.68%; carry_all + nohedge −2.98% (−27.19%, median −0.40%, 32/69 profitable); carry_all + nohedge + tp2 −2.63%; liquidate + vp + nohedge −5.03% (4/69 profitable); carry_all + vp + nohedge −2.78%; carry_all + vp + nohedge + tp2 −2.56%; **carry_all + gate:buy + vp + nohedge + tp2 −2.30% (−24.35%), −0.04 pp, better in 46/69**.
+
+Down blocks: −4.61% with the hedge vs −8.46% (liquidate) and −10% to −12% (carry_all) without it. The no-hedge runs also have 70% instead of 40% of capital in spot, so the hedge and capital effects are mixed. `vp` ≈ ATR with `carry_all`; with `liquidate` value-area moves cause many full recenters with forced sells. `tp2` adds +0.2 to +0.35 pp.
+
 ## 4. Conclusions so far
 1. The grid's own profit (TP at entry + 1 spacing on ≤ 40% of capital) is too small to cover fees and forced exits, even in sideways markets.
 2. Losses come from forced spot sells on recenter; the hedge is too small and closes too early to offset them.
@@ -79,13 +88,17 @@ Placebo (features shifted 7/14/21 days): liquidate + fp_buy −1.07% / −0.96% 
 5. Perp basis and funding are not material at the current hedge size.
 6. The tick footprint gate gives the smallest loss and worst case so far (BNB, `liquidate + fp_buy` −0.82% / −2.54%), but a placebo with shifted signals gets most of that: the benefit is mainly "trade less". Footprint exits (stacked sell imbalances) sell near lows.
 7. Every gate so far reduces losses by staying out of the market; none makes the grid itself profitable. The grid's per-trade edge (TP at entry + 1 spacing, fees 0.1% each side, ≤ 40% of capital) is the binding problem.
+8. Spot-only (no hedge) does not fix it: the best spot-only variant ties the default on the mean (−2.30% vs −2.25%), wins more blocks (46/69), and has about 3× the worst case (−24% vs −8.6%). Value-area spacing is not better than ATR spacing; a 2-spacing take profit helps only slightly. The hedge, small as it is, is what limits down-market losses.
 
 ## 5. Open decisions
 
 | ID | Question | Options |
 |---|---|---|
 | D13 | Next strategy step | **Decided 2026-12-23: option 1 (tick footprint, BNB)** → done as R8 |
-| D14 | Next strategy step after R8 | (1) improve the grid's own edge: wider TP (e.g. 2 spacings), more capital in the grid, maker fees / BNB fee discount, then re-test with the best gate; (2) extend the footprint test to BTC/ETH and shorter bars (15m) to see if the +0.37 pp timing edge holds; (3) Option B protective hedge; (4) adopt `liquidate + fp_buy`-like "trade less" filter or `liquidate + gate:buy` (live-capable) as default and go to Phase 3 |
+| D14 (options as offered) | Next strategy step after R8 | (1) improve the grid's own edge: wider TP (e.g. 2 spacings), more capital in the grid, maker fees / BNB fee discount, then re-test with the best gate; (2) extend the footprint test to BTC/ETH and shorter bars (15m) to see if the +0.37 pp timing edge holds; (3) Option B protective hedge; (4) adopt `liquidate + fp_buy`-like "trade less" filter or `liquidate + gate:buy` (live-capable) as default and go to Phase 3 |
+| D14 | Next strategy step after R8 | **Decided 2026-12-23: option 1 (grid's own edge)**, reframed by the user as spot-only + order flow + no ATR → done as R9 |
+| D15 | Next strategy step after R9 | (1) best gate + tp2 with the hedge on (`liquidate + gate:buy + tp2`, `liquidate + fp_buy + tp2`), equal spot capital; (2) spot-only with a 40% spot share to separate the capital effect from the hedge effect; (3) Option B protective hedge + `carry_all`; (4) footprint on BTC/ETH / 15m; (5) adopt a default and go to Phase 3 |
+| D1-repeat | Default mode: downtrend recenter with no hedge opened keeps the grid, so the half-sell can repeat on the next bar | apply `_rebuild_grid` to all modes (changes default backtest results) or keep as is; needs user approval |
 | D3 | Fill model | close-only today; high/low intrabar fills needed for a limit-order range grid (guide §3) |
 | – | Defaults | stay `recenter_mode=liquidate`, `of_gate=off` until the user decides |
 

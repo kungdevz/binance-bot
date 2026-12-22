@@ -7,6 +7,39 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-23 – Spot-only grid, Volume-Profile spacing, wider take-profit (D14 option 1)
+
+### Added
+- **`hedge_enabled`** (`HEDGE_ENABLED`, default `true`; base, backtest, live, `app_runner.py`):
+  - `false` = spot-only. No futures wallet: the futures margin share (30%) goes to the spot grid, so the grid gets 70% of capital instead of 40%.
+  - `_process_hedge` and `_ensure_hedge_ratio` return early, so no short is ever opened.
+- **`spacing_mode`** (`SPACING_MODE`, default `atr`):
+  - `vp`: spacing = (VAH − VAL) / `grid_levels` from the 14-day candle Volume Profile (`OrderFlowGate`).
+  - Buy levels are `VAL + k·spacing` strictly below price (`_vp_grid_levels`). ATR spacing is the fallback while the profile warms up.
+  - The grid recenters when VAL or VAH moves by more than one spacing (`_vp_moved`). The ATR soft re-spacing is skipped in `vp` mode.
+- **`tp_spacings`** (`TP_SPACINGS`, default `1`): take profit at `entry + tp_spacings × spacing`.
+- **`_strategy_options()`** in `app_runner.py`: one place that reads `RECENTER_MODE`, `OF_GATE`, `HEDGE_ENABLED`, `SPACING_MODE`, `TP_SPACINGS` for backtest and live.
+- **`backtest_report sweep --variants mode:gate[:spacing[:hedge on|off[:tp]]]`** (`parse_variant`, `variant_name`), e.g. `carry_all:buy:vp:off:2` → `carry_all+gate:buy+vp+nohedge+tp2`.
+- **Report** `reports/spot-vp-grid/`: 69 blocks × 9 variants = 621 runs, 0 errors.
+
+### Fixed (spot-only mode only)
+- Downtrend recenter with no hedge: the old path (D1) keeps the current grid, so the same trigger fires again on the next bar and sells half of the remaining spot again.
+- In spot-only mode the grid is now rebuilt at the current price (`_rebuild_grid`, reason `RECENTER_DOWN_NO_HEDGE`). Positions are kept.
+- **Default mode is unchanged.** The same repeat can happen there when no hedge opens (no margin / notional too small). Changing it needs user approval.
+
+### Findings (details in `reports/README.md` §7)
+- No variant is profitable on average. The best spot-only variant, `carry_all + gate:buy + vp + nohedge + tp2`, has a mean of −2.30%, the same as the default (−2.25%). It wins 46/69 paired blocks but its worst block is −24.35% (default −8.61%).
+- Removing the hedge hurts in down blocks: `liquidate` goes from −4.61% to −8.46%. Part of this is the larger spot share (70% vs 40%), so the hedge effect and the capital effect are mixed.
+- `vp` spacing ≈ ATR spacing with `carry_all` (−2.78% vs −2.98%). It is much worse with `liquidate` (−5.03%, 4/69 profitable), because value-area moves trigger more recenters and forced sells.
+- `tp2` helps slightly: +0.2 to +0.35 pp, with fewer buys.
+
+### Tests
+- `tests/test_spot_vp_grid.py`: 9 tests (capital split, no hedge ever opened, invalid options, vp levels inside the value area, warm-up ATR fallback, recenter on value-area move, `tp_spacings`, downtrend rebuild happens once, variant parse/name).
+- `tests/fakes.py`: `FakeStrategy` gets `hedge_enabled`, `spacing_mode`, `tp_spacings`.
+- Result: **98 passed**.
+
+---
+
 ## [Unreleased] – 2026-12-23 – Tick-level footprint gate, BNB (step 2 of docs/Grid-Order-Flow.md)
 
 ### Added

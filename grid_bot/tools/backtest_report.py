@@ -30,7 +30,22 @@ from typing import Any, Dict, List
 
 import pandas as pd
 
-DEFAULTS = {"initial_capital": 1000.0, "grid_levels": 10, "atr_multiplier": 1.0, "reserve_ratio": 0.3, "order_size_usdt": 0.0, "recenter_mode": "liquidate", "futures": False, "of_gate": "off", "warmup_bars": 100}
+DEFAULTS = {"initial_capital": 1000.0, "grid_levels": 10, "atr_multiplier": 1.0, "reserve_ratio": 0.3, "order_size_usdt": 0.0, "recenter_mode": "liquidate", "futures": False, "of_gate": "off", "warmup_bars": 100, "hedge": True, "spacing_mode": "atr", "tp_spacings": 1.0}
+
+VARIANT_KEYS = ("recenter_mode", "of_gate", "spacing_mode", "hedge", "tp_spacings")
+
+
+def parse_variant(spec: str) -> dict:
+    """mode:gate[:spacing[:hedge on|off[:tp]]] e.g. carry_all:buy:vp:off:2"""
+    parts = spec.split(":")
+    out = {"recenter_mode": parts[0], "of_gate": parts[1] if len(parts) > 1 else "off"}
+    if len(parts) > 2:
+        out["spacing_mode"] = parts[2]
+    if len(parts) > 3:
+        out["hedge"] = parts[3] == "on"
+    if len(parts) > 4:
+        out["tp_spacings"] = float(parts[4])
+    return out
 
 
 def futures_files(csv_path: str) -> tuple:
@@ -72,7 +87,7 @@ def run_backtest(csv_path: str, params: Dict[str, Any] | None = None, keep_table
     fut, fnd = futures_files(csv_path) if p["futures"] else (None, None)
     bt = Recorder(
         symbol="BNB/USDT", symbol_future="BNB/USDT", initial_capital=p["initial_capital"], grid_levels=int(p["grid_levels"]), atr_multiplier=p["atr_multiplier"],
-        reserve_ratio=p["reserve_ratio"], logger=lg, order_size_usdt=p["order_size_usdt"], recenter_mode=p["recenter_mode"], futures_file=fut, funding_file=fnd, of_gate=p["of_gate"],
+        reserve_ratio=p["reserve_ratio"], logger=lg, order_size_usdt=p["order_size_usdt"], recenter_mode=p["recenter_mode"], futures_file=fut, funding_file=fnd, of_gate=p["of_gate"], hedge_enabled=bool(p["hedge"]), spacing_mode=p["spacing_mode"], tp_spacings=float(p["tp_spacings"]),
     )
     bt.curve = []
     t0 = time.time()
@@ -137,7 +152,7 @@ def _metrics(csv_path, p, bt, lg, elapsed) -> Dict[str, Any]:
         "unrealized": round(unreal, 2),
         "grid_buys": count(r"Grid BUY filled"),
         "full_recenters": count(r"\[GRID\] recentered"),
-        "down_recenters": count(r"recenter DOWN pending") + count(r"recenter DOWN: no hedge open"),
+        "down_recenters": count(r"recenter DOWN pending|recenter DOWN: no hedge open|recenter DOWN \(spot-only\)"),
         "recovery_entries": count(r"ENTER recovery_mode"),
         "errors": sum(1 for lvl, _ in lg.lines if lvl == "ERROR"),
         "_curve": curve[["ts", "close", "equity"]].values.tolist(),
@@ -270,12 +285,25 @@ def tile_windows(csv_path: str, bars: int, out_dir: str, warmup: int = 100) -> L
     return out
 
 
+def variant_name(p: Dict[str, Any]) -> str:
+    """Readable variant label; only non-default parts are shown (defaults: hedge on, atr spacing, tp 1)."""
+    name = p["recenter_mode"]
+    if p.get("of_gate", "off") != "off":
+        name += f"+gate:{p['of_gate']}"
+    if p.get("spacing_mode", "atr") != "atr":
+        name += f"+{p['spacing_mode']}"
+    if not p.get("hedge", True):
+        name += "+nohedge"
+    if float(p.get("tp_spacings", 1.0)) != 1.0:
+        name += f"+tp{float(p['tp_spacings']):g}"
+    return name
+
+
 def regime_summary(results: List[Dict[str, Any]], tiles: List[Dict[str, Any]]) -> str:
     """Markdown: per label × mode statistics, paired mode deltas, and per-date-block view."""
     meta = {t["dataset"]: t for t in tiles}
     def variant(r):
-        g = r["params"].get("of_gate", "off")
-        return r["params"]["recenter_mode"] if g == "off" else f'{r["params"]["recenter_mode"]}+gate:{g}'
+        return variant_name(r["params"])
 
     rows = [dict(r, **{k: meta[r["dataset"]][k] for k in ("label", "block", "start", "symbol", "ema_down_share_pct")}, variant=variant(r)) for r in results if r["dataset"] in meta]
     order = ["liquidate", "carry", "carry_all"]
@@ -343,10 +371,11 @@ def _job(args):
 def sweep(csvs: List[str], grid: Dict[str, List[Any]], workers: int = 4, pairs=None) -> List[Dict[str, Any]]:
     keys = list(grid)
     combos = [dict(zip(keys, vals)) for vals in itertools.product(*(grid[k] for k in keys))]
-    if pairs:  # explicit (recenter_mode, of_gate) variants instead of the full product
-        combos = [c for c in combos if (c["recenter_mode"], c["of_gate"]) in set(pairs)]
-        seen = set()
-        combos = [c for c in combos if not (tuple(sorted(c.items())) in seen or seen.add(tuple(sorted(c.items()))))]
+    if pairs:  # explicit variants (dicts from parse_variant) instead of the full product of modes × gates
+        base = [{k: v for k, v in c.items() if k not in ("recenter_mode", "of_gate")} for c in combos]
+        uniq = [dict(t) for t in {tuple(sorted(b.items())) for b in base}]
+        combos = [{**DEFAULTS, **b, **v} for b in uniq for v in pairs]
+        combos = [{k: c[k] for k in DEFAULTS if k in c} for c in combos]
     jobs = [(c, params) for c in csvs for params in combos]
     results = []
     with ProcessPoolExecutor(max_workers=workers) as ex:
@@ -355,7 +384,7 @@ def sweep(csvs: List[str], grid: Dict[str, List[Any]], workers: int = 4, pairs=N
             r = f.result()
             results.append(r)
             pp = r["params"]
-            print(f"done {r['dataset']} {pp['recenter_mode']} gate={pp.get('of_gate', 'off')} fut={pp['futures']} {pp['atr_multiplier']}/{pp['grid_levels']}/{pp['reserve_ratio']} → {r['return_pct']}%", flush=True)
+            print(f"done {r['dataset']} {variant_name(pp)} fut={pp['futures']} {pp['atr_multiplier']}/{pp['grid_levels']}/{pp['reserve_ratio']} → {r['return_pct']}%", flush=True)
     return sorted(results, key=lambda r: (r["dataset"], -r["return_pct"]))
 
 
@@ -401,7 +430,7 @@ def main() -> None:
     a_sw.add_argument("--futures", nargs="+", default=["off"], choices=["off", "on"], help="hedge priced from perp data + funding")
     a_sw.add_argument("--gates", nargs="+", default=["off"], choices=["off", "buy", "exit", "fp_buy", "fp_exit"], help="order-flow gate (fp_* need *_fp.csv inputs)")
     a_sw.add_argument("--warmup", type=int, default=100, help="warm-up bars at the start of each CSV")
-    a_sw.add_argument("--variants", nargs="*", default=None, help="explicit mode:gate pairs, e.g. liquidate:off carry_all:exit (overrides --modes/--gates)")
+    a_sw.add_argument("--variants", nargs="*", default=None, help="explicit variants mode:gate[:spacing[:hedge on|off[:tp]]], e.g. liquidate:off carry_all:buy:vp:off:2 (overrides --modes/--gates)")
     a_sw.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
 
@@ -429,7 +458,7 @@ def main() -> None:
             print(w)
     else:
         grid = {"atr_multiplier": a.atr, "grid_levels": a.levels, "reserve_ratio": a.reserve, "recenter_mode": a.modes, "futures": [f == "on" for f in a.futures], "of_gate": a.gates, "warmup_bars": [a.warmup]}
-        pairs = [tuple(v.split(":")) for v in a.variants] if a.variants else None
+        pairs = [parse_variant(v) for v in a.variants] if a.variants else None
         res = sweep(a.csvs, grid, workers=a.workers, pairs=pairs)
         out = os.path.join("reports", a.name)
         os.makedirs(out, exist_ok=True)

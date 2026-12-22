@@ -15,7 +15,8 @@ After Phase 1 made the backtest correct, the first result (BNB/USDT 1h, −9.66%
 | R5 | Unbiased regime test | Done |
 | R6 | Order-flow step 1 (candles): range + pressure gate | Done |
 | R8 | Order-flow step 2 (tick footprint, BNB) | Done |
-| R9 | Next step (D14) | **Open – user decision** |
+| R9 | D14 option 1: grid's own edge (spot-only, value-area spacing, wider TP) | Done |
+| R10 | Next step (D15) | **Open – user decision** |
 
 ## Requirement R1 – Realistic costs
 1. Paper sells SHALL pay `spot_fee_rate` like paper buys.
@@ -55,9 +56,16 @@ After Phase 1 made the backtest correct, the first result (BNB/USDT 1h, −9.66%
 4. Live mode SHALL reject `fp_*` modes until an aggTrade stream exists.
 5. A **placebo control** SHALL be run: the same features shifted in time (same frequency, wrong timing). A signal only counts as informative if it beats the placebo.
 
+## Requirement R9 – Grid's own edge: spot-only, value-area spacing, wider take-profit
+1. `hedge_enabled=true` (default) SHALL keep the old behavior. `false` SHALL never open a short, and the futures margin share SHALL go to the spot grid.
+2. `spacing_mode=atr` (default) SHALL keep the old behavior. `vp` SHALL place buy levels inside the Volume Profile value area (`VAL + k·(VAH − VAL)/levels`, below price), fall back to ATR during warm-up, and recenter when VAL or VAH moves by more than one spacing.
+3. `tp_spacings` (default 1) SHALL set the take profit to `entry + tp_spacings × spacing`.
+4. In spot-only mode a downtrend recenter SHALL rebuild the grid at the current price, so the half-sell does not repeat on the next bar.
+5. Invalid values SHALL raise an error. The variants SHALL be tested on the same 69 blocks as R6 with paired differences against the default.
+
 ## Requirement R7 – Research hygiene (all steps)
 1. Only public market data SHALL be downloaded (no keys, no account or order calls) from `data-api.binance.vision` / `data.binance.vision`.
 2. Each tested change SHALL have regression tests with fakes; the full suite SHALL pass before commit.
 3. Each result set SHALL be saved under `reports/<name>/` with its inputs (block list) and summarized in `reports/README.md` and `CHANGELOG.md`.
 4. A filter that blocks trading SHALL be compared with a placebo of the same activity level, so "trades less" is not mistaken for "trades better".
-4. Defaults SHALL NOT change without explicit user approval.
+5. Defaults SHALL NOT change without explicit user approval.

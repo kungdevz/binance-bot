@@ -33,6 +33,9 @@ class BacktestGridStrategy(BaseGridStrategy):
         futures_file: Optional[str] = None,
         funding_file: Optional[str] = None,
         of_gate: str = "off",
+        hedge_enabled: bool = True,
+        spacing_mode: str = "atr",
+        tp_spacings: float = 1.0,
     ) -> None:
         super().__init__(
             symbol=symbol,
@@ -46,6 +49,9 @@ class BacktestGridStrategy(BaseGridStrategy):
             order_size_usdt=order_size_usdt,
             recenter_mode=recenter_mode,
             of_gate=of_gate,
+            hedge_enabled=hedge_enabled,
+            spacing_mode=spacing_mode,
+            tp_spacings=tp_spacings,
         )
         # optional USDT-M perpetual data: hedge prices from the perp close, funding every 8h
         self.futures_file = futures_file

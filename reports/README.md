@@ -27,6 +27,7 @@ Funding for December 2026 is not published yet; those slots use the mean of the 
 | `order-flow-gate/` | 69 non-overlapping 30-day blocks (720 warm-up bars) × {liquidate, carry_all} × order-flow gate {off, buy, exit} = 414 runs |
 | `footprint-gate-bnb/` | 23 BNB blocks × 7 variants (tick footprint gate `fp_buy` / `fp_exit` vs off / candle gate) = 161 runs; `placebo.md` |
 | `footprint-placebo-shift{168,336,504}/` | placebo: footprint features shifted 7 / 14 / 21 days, 23 blocks × {liquidate, carry_all} × fp_buy = 46 runs each |
+| `spot-vp-grid/` | 69 blocks × 9 variants (spot-only `nohedge`, Volume-Profile spacing `vp`, take profit 2 spacings `tp2`, vs default) = 621 runs |
 
 ## Findings
 
@@ -142,6 +143,36 @@ Real minus placebo mean: **+0.37 pp per block for liquidate (better in 14/23 blo
 - **The real timing adds a little for `liquidate`** (+0.37 pp, 14/23 blocks, smaller worst case than every placebo); with 23 blocks of one symbol this is within noise. For `carry_all` it adds nothing.
 - **`fp_exit` hurts** (2/23 profitable): exiting on stacked sell imbalances sells near lows, like the candle exit in §5.
 - **Still not profitable on average.** `liquidate + fp_buy` has the smallest loss (−0.82%) and the smallest worst case (−2.54%) of everything tested, but mostly because capital sits idle.
+
+### 7. Spot-only grid, Volume-Profile spacing, wider take-profit (`spot-vp-grid/`, 621 runs) — D14 option 1
+Question: does the grid work better without the futures hedge, with spacing from the order-flow value area instead of ATR, and with a wider take-profit?
+
+New options (all opt-in, defaults unchanged):
+- `hedge_enabled=false`: no short ever; the futures share (30%) goes to the spot grid (70% of capital instead of 40%).
+- `spacing_mode=vp`: spacing = (VAH − VAL) / 10 from the 14-day candle profile; buy levels `VAL + k·spacing` below price; recenter when VAL or VAH moves by more than one spacing.
+- `tp_spacings=2`: take profit at entry + 2 spacings.
+
+Same 69 blocks as §5 (`data/tiles_of/`, 720 warm-up bars, perp prices + funding where a hedge exists).
+
+| Variant | Mean | Median | Worst | Profitable | Down (19) | Drift (25) | Sideways (9) | Up (16) | Paired vs default |
+|---|---|---|---|---|---|---|---|---|---|
+| liquidate (default, hedge on) | −2.25% | −1.63% | −8.61% | 13/69 | −4.61% | −2.21% | −1.63% | +0.12% | – |
+| liquidate + nohedge | −3.53% | −2.56% | −19.14% | 16/69 | −8.46% | −2.66% | −2.70% | +0.48% | −1.28 pp (26/69) |
+| liquidate + gate:buy + nohedge | −2.68% | −1.77% | −15.29% | 16/69 | −5.93% | −2.33% | −1.91% | +0.20% | −0.43 pp (32/69) |
+| carry_all + nohedge | −2.98% | −0.40% | −27.19% | 32/69 | −12.44% | −0.13% | +0.15% | +2.04% | −0.73 pp (47/69) |
+| carry_all + nohedge + tp2 | −2.63% | −0.03% | −27.13% | 34/69 | −12.42% | +0.28% | +0.49% | +2.67% | −0.38 pp (49/69) |
+| liquidate + vp + nohedge | −5.03% | −4.28% | −15.77% | 4/69 | −9.06% | −4.58% | −5.24% | −0.85% | −2.78 pp (5/69) |
+| carry_all + vp + nohedge | −2.78% | −0.44% | −25.74% | 32/69 | −11.26% | −0.60% | +0.37% | +2.14% | −0.52 pp (42/69) |
+| carry_all + vp + nohedge + tp2 | −2.56% | −0.54% | −25.74% | 33/69 | −11.22% | −0.42% | +0.60% | +2.61% | −0.30 pp (44/69) |
+| **carry_all + gate:buy + vp + nohedge + tp2** | **−2.30%** | −0.32% | −24.35% | 32/69 | −9.95% | −0.40% | +0.86% | +2.05% | −0.04 pp (46/69) |
+
+PnL parts per block (USDT): `liquidate` grid TP +14.4, forced exits −32.9; `carry_all + nohedge + tp2` grid TP +14.8, forced exits +9.5, 11 positions carried at the end.
+
+- **Removing the hedge makes down blocks much worse** (`liquidate` −4.61% → −8.46%, worst −8.61% → −19.14%). The spot share also rises from 40% to 70%, so this mixes "no hedge" with "more spot exposure"; the higher grid TP (+24.7 vs +14.4) shows the capital effect.
+- **Spot-only + `carry_all` wins more often but loses big in down markets.** Median block ≈ 0%, about half the blocks profitable, small gains in drift/sideways/up, and −10% to −12% in down blocks (worst −24% to −27%). This is buy-and-hold-like exposure, not a grid edge.
+- **Value-area spacing does not beat ATR spacing.** With `carry_all` it is within 0.2–0.4 pp of ATR. With `liquidate` it is the worst variant (−5.03%, 4/69 profitable): each value-area move triggers a full recenter with forced sells.
+- **A wider TP helps a little** (+0.2 to +0.35 pp, fewer buys); it does not change the sign.
+- **No variant is profitable on average.** The best spot-only variant ties the default on the mean (−2.30% vs −2.25%) with about 3× the worst-case loss.
 
 ### Limits
 Fills at candle close, no slippage, no liquidation model for the short (margin use stayed far below the futures wallet). 62-day study: one window per regime and symbol. 30-day blocks: each block starts flat (no carried positions from the previous block). Order-flow gate: candle approximation (volume spread evenly over each candle's range; aggressor split per candle, not per price level); heatmap / order-book signals are not testable with public history. Footprint gate: one symbol (BNB), 23 blocks (only 4 down, 1 sideways), 1h candles (footprint signals are usually read on shorter bars).

@@ -1,10 +1,13 @@
 # Project structure
 
 ```
-app_runner.py                 entry point; MODE=backtest | live (env: RECENTER_MODE, OF_GATE, FUTURES_OHLCV_FILE, FUNDING_FILE, ...)
+app_runner.py                 entry point; MODE=backtest | live (env via _strategy_options: RECENTER_MODE, OF_GATE, HEDGE_ENABLED,
+                              SPACING_MODE, TP_SPACINGS; FUTURES_OHLCV_FILE, FUNDING_FILE, ...)
 grid_bot/
   base_strategy.py            engine: indicators, grid, buy/sell, recenter (recenter_mode), hedge (_hedge_price),
-                              order-flow gate (of_gate), recovery, state snapshot
+                              order-flow gate (of_gate), spot-only (hedge_enabled, _rebuild_grid),
+                              value-area grid (spacing_mode=vp: _vp_grid_levels, _vp_moved), tp_spacings,
+                              recovery, state snapshot
   backtest_strategy.py        IGridIO for backtest (mock fills, CSV loop, warm-up, perp prices + funding)
   live_strategy.py            IGridIO for live (MARKET orders from fills, exchange balances, state + reconcile)
   live_runner.py              live loop: REST backfill, kline WebSocket (passes taker volume V), gap fill, SIGTERM
@@ -21,6 +24,7 @@ grid_bot/
   tools/status.py             run summary from DynamoDB
   tools/fetch_ohlcv.py        public spot klines (+TakerBuyVolume); --futures: perp klines + funding
   tools/backtest_report.py    run | windows | tile | sweep | summarize → reports/<name>/
+                              (sweep --variants mode:gate[:spacing[:hedge on|off[:tp]]])
   tools/footprint.py          aggTrades download | per-candle footprint features (fp_*) | merge into spot CSV
 tests/
   fakes.py                    in-memory repos + FakeStrategy (no DB, no network)
@@ -29,6 +33,7 @@ tests/
   test_option_a_futures.py    recenter modes, perp hedge price, funding
   test_order_flow.py          volume profile, pressure, gate, runner taker volume
   test_footprint.py           footprint features (stacked imbalance, absorption), fp gate state machine
+  test_spot_vp_grid.py        spot-only, value-area spacing, tp_spacings, variant parse/name
   (+ legacy test_db, test_grid_init, test_hedge_recenter, test_on_candle, test_spacing_size, test_exchange)
 Containerfile, compose.yaml   image + local stack (DynamoDB Local, bot backtest, bot-live testnet)
 .env.example                  key/strategy template (copy to .env, never commit)
@@ -38,16 +43,17 @@ docs/TESTNET_RUNBOOK.md       hand-off: ≥ 24 h testnet run on another machine
 docs/Grid-Order-Flow.md       user's research note on order-flow grids (input to strategy research R6/D13)
 CHANGELOG.md                  change log (what, why, files, verification) per step
 .kiro/specs/stabilize-and-deploy/   phases 0–3: DynamoDB/podman, fixes, live readiness, AWS
-.kiro/specs/strategy-research/      backtest study R1–R7: fees, attribution, futures, Option A, blocks, order flow
+.kiro/specs/strategy-research/      backtest study R1–R10: fees, attribution, futures, Option A, blocks,
+                                    order flow, footprint, spot-only / vp spacing
 ```
 
 ## Per-bar flow (`BaseGridStrategy.on_bar` → `_on_bar`, then `_persist_state`)
-1. `_calc_atr_ema` → upsert `ohlcv_data`; order-flow gate update + reading (if `of_gate != off`); `_fp_update` with `bar_features` (fp modes)
+1. `_calc_atr_ema` → upsert `ohlcv_data`; order-flow gate update + reading (if `of_gate != off` or `spacing_mode=vp`); `_fp_update` with `bar_features` (fp modes)
 2. read latest indicator row, `_maybe_exit_recovery_mode`
 3. load active grid from DB if memory is empty (levels held by open positions stay filled)
 4. init grid, or `_recalc_spacing_if_needed` + `_maybe_recenter_grid` (path depends on `recenter_mode`)
 5. `_of_exit` on breakdown (`of_gate=exit`: candle breakdown; `fp_exit`: stacked sell imbalances)
 6. `_process_buy_grid` (buy gate first), `_process_sell_grid`
-7. `_process_hedge` → `_ensure_hedge_ratio` / `_manage_hedge_exit` (prices via `_hedge_price`)
+7. `_process_hedge` (skipped when `hedge_enabled=false`) → `_ensure_hedge_ratio` / `_manage_hedge_exit` (prices via `_hedge_price`)
 
 Backtest only: `BacktestGridStrategy.on_bar` sets `_bar_ts` and settles funding before step 1.

@@ -8,6 +8,9 @@ Capital is 100% USDT. The bot builds a lower-only grid (BUY levels below the cur
 ## Strategy options (opt-in; defaults keep the original behavior)
 - `recenter_mode` = `liquidate` (default) | `carry` (full recenter keeps losing spot) | `carry_all` (also no downtrend half-sell).
 - `of_gate` = `off` (default) | `buy` (buy only while price is in the Volume Profile value area with balanced taker pressure) | `exit` (also sell all spot on a breakdown) | `fp_buy` / `fp_exit` (tick footprint: on after absorption near VAL, off on stacked imbalances; **backtest only**, needs `fp_*` columns).
+- `hedge_enabled` = `true` (default) | `false` (spot-only: never opens a short; the futures share goes to the spot grid, 70% instead of 40% of capital).
+- `spacing_mode` = `atr` (default) | `vp` (levels inside the Volume Profile value area, spacing = (VAH − VAL) / levels, recenter when the value area moves).
+- `tp_spacings` = `1` (default): take profit at `entry + tp_spacings × spacing`.
 - Backtests can price the hedge from perpetual candles and settle funding (`FUTURES_OHLCV_FILE`, `FUNDING_FILE`).
 - Do not change these defaults without explicit user approval.
 
@@ -18,6 +21,7 @@ Capital is 100% USDT. The bot builds a lower-only grid (BUY levels below the cur
 - Perpetual basis and funding are not material at the current hedge size.
 - Tick footprint (BNB only): `liquidate + fp_buy` −0.82%, worst −2.54% (best so far), but a time-shifted placebo gets most of that — the gain is mainly from trading less (gate off on 81% of bars). Footprint exits sell near lows.
 - Every gate reduces losses by staying out; none makes the grid itself profitable. The grid's per-trade edge is the binding problem.
+- Spot-only (no hedge) does not help: best spot-only variant `carry_all + gate:buy + vp + nohedge + tp2` −2.30% vs default −2.25%, worst −24.35% vs −8.61%. Value-area spacing ≈ ATR spacing (much worse with `liquidate`); a 2-spacing take profit adds only +0.2 to +0.35 pp. The hedge limits down-market losses.
 
 ## Modes
 - `backtest`: CSV OHLCV, simulated fills, in-memory capital is the source of truth.
@@ -35,7 +39,7 @@ Specs: `.kiro/specs/stabilize-and-deploy/` (engineering phases 0–3) and `.kiro
 - Phase 1 (engine/backtest correctness): done, accepted 2026-12-22 (D1, D2 confirmed). Branch `feat/dynamodb-phase1-fixes`.
 - Phase 2 (live readiness): code complete 2026-12-22 (D4 cap, D10 MARKET orders, D11 env guard). The authenticated testnet run ≥ 24 h is **handed off to another machine** (`docs/TESTNET_RUNBOOK.md`); waiting for its results, then user acceptance.
 - This development Mac must not connect to the Binance testnet/mainnet (user instruction). Do not run `bot-live`, `preflight` or other exchange calls from here.
-- Strategy research (`.kiro/specs/strategy-research/`): R1–R6 done 2026-12-22, R8 (tick footprint, BNB) done 2026-12-23. **Open: D14 next step** – improve the grid's own edge, extend footprint to BTC/ETH / 15m, Option B protective hedge, or adopt a default and go to Phase 3.
+- Strategy research (`.kiro/specs/strategy-research/`): R1–R6 done 2026-12-22, R8 (tick footprint, BNB) and R9 (spot-only, value-area spacing, wider TP) done 2026-12-23. **Open: D15 next step** (design §5) and **D1-repeat** (apply the spot-only downtrend grid rebuild to the default mode; changes default results).
 - Phase 3 (AWS ECS Fargate) needs D5–D9.
 - Each phase starts only after the user accepts the previous one.
 
