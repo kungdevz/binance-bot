@@ -7,6 +7,32 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-22 – Testnet hand-off package
+
+The development Mac must not be used to reach the Binance testnet. The authenticated ≥ 24 h testnet run is handed off to another machine.
+
+### Added
+- `docs/TESTNET_RUNBOOK.md`: step-by-step run on another machine. It covers keys, funding, One-way futures mode, build, preflight, start, the restart and reconnect tests, how to collect results, troubleshooting by Binance error code, and safety rules. The "done" table maps to Requirement 9.7.
+- `compose.yaml`, new service `bot-live`:
+  - `MODE=live` with `BINANCE_ENV=testnet` and `ALLOW_MAINNET=false` fixed.
+  - Keys and strategy settings come from `.env` via compose interpolation.
+  - `restart: unless-stopped`, 60 s stop grace, table prefix `testnet_`, `LOG_SINK=stdout`.
+- `.env.example`: template for the 4 testnet key variables and the strategy settings (no secrets).
+- `grid_bot/tools/preflight.py`: read-only checks before a run; places no orders. Checks the environment guard, that keys are present, market rules, spot and futures balances against the bot budget, futures One-way mode, futures position read, and DynamoDB. Exit code 1 on any FAIL.
+- `grid_bot/tools/status.py`: run summary from DynamoDB (last candle, saved positions/hedge/budget, order counts, latest balances; `STATUS_JSON=1` dumps the state).
+
+### Changed
+- `.gitignore`: `venv/` → `.venv/`.
+
+### Verification
+- `pytest`: 62 passed.
+- `podman-compose config` renders `bot-live` with testnet fixed.
+- `podman-compose run --rm bot-live python -m grid_bot.tools.status` works inside the rebuilt image (checked against the local backtest tables).
+- Preflight logic checked against a fake exchange (no network): an underfunded futures wallet and Hedge Mode are both reported as FAIL with exit code 1.
+- Not run here against the testnet, by request.
+
+---
+
 ## [Unreleased] – 2026-12-22 – Phase 2: live readiness (code complete, testnet run pending)
 
 Branch `feat/dynamodb-phase1-fixes`. Decisions: **D4** `ORDER_SIZE_USDT` = per-order cap (recommended, applied); **D10** live uses MARKET orders; **D11** `BINANCE_ENV=testnet|mainnet`, default testnet, mainnet needs `ALLOW_MAINNET=true`.

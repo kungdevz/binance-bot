@@ -233,6 +233,10 @@ python app_runner.py
 The runner backfills indicator history, then trades on each closed candle from the kline WebSocket.
 SIGTERM / Ctrl-C finishes the current bar, saves state and exits.
 
+In containers: `cp .env.example .env`, fill in the testnet keys, then
+`podman-compose run --rm bot-live python -m grid_bot.tools.preflight` and `podman-compose up -d dynamodb bot-live`.
+Full procedure: [docs/TESTNET_RUNBOOK.md](docs/TESTNET_RUNBOOK.md).
+
 ---
 
 ## 7. File Structure

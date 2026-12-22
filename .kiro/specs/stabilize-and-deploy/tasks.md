@@ -60,7 +60,9 @@ Rule: every completed task gets a `CHANGELOG.md` entry (what, why, files, verifi
 - [x] L10 `LOG_SINK=stdout|dynamodb` + test
 - [x] L11 Emergency cut keeps the position when the sell fails + test
 - [x] Backtest results unchanged after the refactor (equity 903.4306, realized −90.3662)
-- [ ] **Authenticated testnet run ≥ 24 h with a restart** — needs testnet API keys from the user
+- [x] Hand-off package for another machine (this Mac must not reach the testnet): `docs/TESTNET_RUNBOOK.md`, `bot-live` compose service, `.env.example`, `grid_bot/tools/preflight.py`, `grid_bot/tools/status.py`
+- [ ] **Authenticated testnet run ≥ 24 h with a restart** — handed off; follow `docs/TESTNET_RUNBOOK.md`, send back `testnet-status.txt`, `testnet-run.log` and the §0 table
+- [ ] Review the testnet results; fix findings (e.g. futures testnet keys unavailable → ccxt upgrade for demo trading)
 - [ ] User accepts Phase 2
 
 ## Phase 3 – AWS ECS Fargate (needs D5–D9) — Req 10

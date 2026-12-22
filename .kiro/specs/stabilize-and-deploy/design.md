@@ -19,7 +19,7 @@ Status: **Phase 1 accepted 2026-12-22. Phase 2 code complete 2026-12-22**; the a
 | L9 / D11 | `BINANCE_ENV` + `ALLOW_MAINNET` | Done | `test_d11_env_guard` |
 | L10 | `LOG_SINK` | Done | `test_l10_*` |
 | L11 | Emergency cut keeps position on failure | Done | `test_l11_*` |
-| – | Authenticated testnet run ≥ 24 h with restart | **Pending (needs keys)** | – |
+| – | Authenticated testnet run ≥ 24 h with restart | **Handed off** to another machine (`docs/TESTNET_RUNBOOK.md`; read-only `preflight` + `status` tools, `bot-live` compose service) | – |
 
 Phase 2 implementation notes:
 - `on_bar` is a thin wrapper: it sets `_current_bar_ts`, runs `_on_bar`, and always calls `_persist_state()` (no-op outside live).

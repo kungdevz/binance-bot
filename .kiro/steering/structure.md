@@ -23,6 +23,10 @@ tests/test_phase1_fixes.py    regression tests for Phase 1 fixes (F1–F16)
 tests/test_phase2_live.py     live-readiness tests (fake exchange / ccxt client / WebSocket)
 grid_bot/live_runner.py       live loop: REST backfill, kline WebSocket, gap fill, SIGTERM
 grid_bot/database/strategy_state.py   live state snapshot per symbol
+grid_bot/tools/preflight.py   read-only testnet checks (no orders)
+grid_bot/tools/status.py      run summary from DynamoDB
+docs/TESTNET_RUNBOOK.md       hand-off: ≥ 24 h testnet run on another machine
+.env.example                  key/strategy template (copy to gitignored .env)
 ```
 
 ## Per-bar flow (`BaseGridStrategy.on_bar`)
