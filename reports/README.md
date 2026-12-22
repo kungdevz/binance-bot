@@ -23,6 +23,7 @@ Funding for December 2026 is not published yet; those slots use the mean of the 
 | `regimes-baseline/` | 9 windows, default params |
 | `param-sweep/` | 9 windows × ATR {1, 1.5, 2, 3} × levels {5, 10} × reserve {0.2, 0.3} = 144 runs, spot-priced hedge |
 | `option-a-perp/` | 9 windows × ATR {1, 2} × reserve {0.2, 0.3} × levels 10 × mode {liquidate, carry, carry_all} = 108 runs, perp-priced hedge + funding |
+| `tiles-30d-perp/` | 72 non-overlapping 30-day blocks (3 symbols × 24) labeled by fixed thresholds × 3 modes = 216 runs, default params, perp-priced hedge + funding |
 
 ## Findings
 
@@ -59,5 +60,25 @@ All-regime mean return: liquidate −3.45%, carry −3.61%, carry_all −5.70% (
 - **carry_all** (also no downtrend half-sell): best in sideways and up, but in down markets the losses move from realized to unrealized and grow (≈ 26 carried positions, −21.75% average, −30% worst) because nothing protects the carried spot.
 - Option A alone does not make the strategy profitable overall. It removes the sideways/up losses only if something else limits the downside — that is Option B (a hedge that actually protects).
 
+### 4. Re-test on 72 non-overlapping 30-day blocks with fixed labels (`tiles-30d-perp/`, 216 runs)
+Why: the windows above pick the single most extreme period per symbol, and all three "down" windows were the **same** crash (2026-10-04 → 12-06). Here the 2 years are cut into back-to-back blocks (720 traded bars + 100 warm-up, traded periods do not overlap), 24 per symbol, and **every** block is labeled by its net change:
+**down ≤ −10%, up ≥ +10%, sideways within ±3%, otherwise drift**. Default params (ATR 1.0, 10 levels, reserve 0.3), perp-priced hedge + funding. Block list: `tiles-30d-perp/tiles.json`; full tables: `tiles-30d-perp/summary.md`.
+
+| Label | Blocks (distinct dates) | Avg price Δ | Strategy EMA rule says "down" | liquidate | carry | carry_all |
+|---|---|---|---|---|---|---|
+| Down | 20 (9) | −22.2% | 39% of bars | −4.63% (0/20) | −4.76% (0/20) | −6.05% (0/20) |
+| Drift | 23 (16) | +2.7% | 19% | −2.02% (5/23) | −1.28% (9/23) | −0.54% (12/23) |
+| Sideways | 17 (11) | −0.3% | 19% | −1.38% (0/17) | −1.21% (1/17) | −0.54% (5/17) |
+| Up | 12 (6) | +22.6% | 6% | +0.05% (5/12) | +0.70% (10/12) | +1.18% (12/12) |
+| **All 72** | | | | **−2.25%** (10/72), worst −9.15% | **−1.90%** (20/72), worst −8.35% | **−1.79%** (29/72), worst −10.93% |
+
+Mean return per block (profitable blocks in brackets). Paired with liquidate on the same block, `carry_all` is better in 19/23 drift, 12/17 sideways and 9/12 up blocks (3 ties), and worse in 13/20 down blocks (−1.42 pp).
+
+- **The result holds with an unbiased block set:** carrying losing positions helps in every non-down label, and hurts only in down blocks.
+- **The down penalty is smaller than the 62-day test suggested** (−1.42 pp vs liquidate here; the −21.75% before came from one long crash). It grows with the length of the drawdown, because carried positions are never cut — 30-day blocks restart flat, so they **understate** that tail.
+- **No mode makes money on average**, and sideways blocks — where a grid should earn most — are still negative in all modes. Over 30 days the grid take-profits (entry + 1 spacing, 40% of capital) do not cover fees and forced exits.
+- **"Down" is clustered in time:** 15 of the 20 down blocks come from 5 dates where all three symbols fell together (blocks 10, 13, 17, 22, 23), so the down results are about 9 independent events, not 20.
+- **The strategy's own trend rule is slow:** in blocks that fell ≥ 10%, only 39% of the bars meet `price < EMA14 < EMA50 < EMA200`, so the downtrend recenter and the strong-downtrend hedge fire late.
+
 ### Limits
-Fills at candle close, no slippage, no liquidation model for the short (margin use stayed far below the futures wallet), one 62-day window per regime and symbol.
+Fills at candle close, no slippage, no liquidation model for the short (margin use stayed far below the futures wallet). 62-day study: one window per regime and symbol. 30-day blocks: each block starts flat (no carried positions from the previous block).

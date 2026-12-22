@@ -210,6 +210,117 @@ def pick_windows(csv_path: str, bars: int, out_dir: str, warmup: int = 100) -> L
 
 
 # ----------------------------------------------------------------------
+# non-overlapping tiles with threshold labels
+# ----------------------------------------------------------------------
+TILE_RULES = {"down": -10.0, "up": 10.0, "sideways": 3.0}  # % net change over the traded bars
+
+
+def label_change(chg_pct: float) -> str:
+    if chg_pct <= TILE_RULES["down"]:
+        return "down"
+    if chg_pct >= TILE_RULES["up"]:
+        return "up"
+    if abs(chg_pct) <= TILE_RULES["sideways"]:
+        return "sideways"
+    return "drift"
+
+
+def tile_windows(csv_path: str, bars: int, out_dir: str, warmup: int = 100) -> List[Dict[str, Any]]:
+    """
+    Cut back-to-back blocks whose TRADED bars do not overlap (each block = previous `warmup` bars + `bars`).
+    Every block is labeled by net change (TILE_RULES) and by the strategy's own EMA trend rule
+    (share of bars with price<EMA14<EMA50<EMA200 = down, price>EMA14>EMA50 = up; EMAs on the full history).
+    """
+    df = pd.read_csv(csv_path)
+    close = df["Close"].astype(float)
+    e14, e50, e200 = (close.ewm(span=s, adjust=False).mean() for s in (14, 50, 200))
+    ema_down = (close < e14) & (e14 < e50) & (e50 < e200)
+    ema_up = (close > e14) & (e14 > e50)
+    sym = os.path.basename(csv_path).split("_")[0]
+    os.makedirs(out_dir, exist_ok=True)
+    out, i, k = [], warmup, 0
+    while i + bars <= len(df):
+        seg = close.iloc[i : i + bars]
+        chg = (seg.iloc[-1] / seg.iloc[0] - 1) * 100
+        rng = (seg.max() - seg.min()) / seg.mean() * 100
+        path = os.path.join(out_dir, f"{sym}_t{k:02d}.csv")
+        df.iloc[i - warmup : i + bars].to_csv(path, index=False)
+        out.append(
+            {
+                "file": path,
+                "dataset": os.path.basename(path),
+                "symbol": sym,
+                "block": k,
+                "start": str(df["Time"].iloc[i]),
+                "end": str(df["Time"].iloc[i + bars - 1]),
+                "change_pct": round(float(chg), 2),
+                "range_pct": round(float(rng), 2),
+                "label": label_change(float(chg)),
+                "ema_down_share_pct": round(float(ema_down.iloc[i : i + bars].mean()) * 100, 1),
+                "ema_up_share_pct": round(float(ema_up.iloc[i : i + bars].mean()) * 100, 1),
+            }
+        )
+        i += bars
+        k += 1
+    return out
+
+
+def regime_summary(results: List[Dict[str, Any]], tiles: List[Dict[str, Any]]) -> str:
+    """Markdown: per label × mode statistics, paired mode deltas, and per-date-block view."""
+    meta = {t["dataset"]: t for t in tiles}
+    rows = [dict(r, **{k: meta[r["dataset"]][k] for k in ("label", "block", "start", "symbol", "ema_down_share_pct")}) for r in results if r["dataset"] in meta]
+    modes = sorted({r["params"]["recenter_mode"] for r in rows}, key=["liquidate", "carry", "carry_all"].index)
+    labels = ["down", "drift", "sideways", "up"]
+
+    def med(v):
+        v = sorted(v)
+        n = len(v)
+        return (v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2) if n else float("nan")
+
+    md = [f"Rules (net change over 720 traded bars): down ≤ {TILE_RULES['down']}%, up ≥ +{TILE_RULES['up']}%, sideways within ±{TILE_RULES['sideways']}%, otherwise drift.\n"]
+    md.append("| Label | Blocks | Distinct dates | Avg price Δ | Avg EMA-down share | Mode | Mean return | Median | Profitable | Worst | Mean max DD |\n|---|---|---|---|---|---|---|---|---|---|---|\n")
+    for lb in labels:
+        sel = [r for r in rows if r["label"] == lb]
+        if not sel:
+            continue
+        blocks = {(r["symbol"], r["block"]) for r in sel}
+        dates = {r["block"] for r in sel}
+        tl = [meta[d] for d in meta if meta[d]["label"] == lb]
+        for m in modes:
+            xs = [r["return_pct"] for r in sel if r["params"]["recenter_mode"] == m]
+            dds = [r["max_drawdown_pct"] for r in sel if r["params"]["recenter_mode"] == m]
+            md.append(
+                f"| {lb} | {len(blocks)} | {len(dates)} | {sum(t['change_pct'] for t in tl)/len(tl):+.1f}% | {sum(t['ema_down_share_pct'] for t in tl)/len(tl):.0f}% | {m} | **{sum(xs)/len(xs):+.2f}%** | {med(xs):+.2f}% | {sum(1 for x in xs if x > 0)}/{len(xs)} | {min(xs):+.2f}% | {sum(dds)/len(dds):+.2f}% |\n"
+            )
+    # paired deltas vs liquidate
+    by = {(r["dataset"], r["params"]["recenter_mode"]): r for r in rows}
+    md.append("\nPaired difference vs `liquidate` (same block):\n\n| Label | Mode | Mean Δ return | Blocks better | Blocks worse |\n|---|---|---|---|---|\n")
+    for lb in labels:
+        ds = sorted({r["dataset"] for r in rows if r["label"] == lb})
+        for m in modes:
+            if m == "liquidate":
+                continue
+            d = [by[(x, m)]["return_pct"] - by[(x, "liquidate")]["return_pct"] for x in ds if (x, m) in by and (x, "liquidate") in by]
+            if d:
+                md.append(f"| {lb} | {m} | {sum(d)/len(d):+.2f} pp | {sum(1 for v in d if v > 0)} | {sum(1 for v in d if v < 0)} |\n")
+    # overall
+    md.append("\nAll 72 blocks:\n\n| Mode | Mean return | Median | Profitable | Worst | Best |\n|---|---|---|---|---|---|\n")
+    for m in modes:
+        xs = [r["return_pct"] for r in rows if r["params"]["recenter_mode"] == m]
+        md.append(f"| {m} | **{sum(xs)/len(xs):+.2f}%** | {med(xs):+.2f}% | {sum(1 for x in xs if x > 0)}/{len(xs)} | {min(xs):+.2f}% | {max(xs):+.2f}% |\n")
+    # per date block (correlation view)
+    md.append("\nPer date block (mean over the 3 symbols):\n\n| Block | Start | Labels (BNB/BTC/ETH) | Avg price Δ | " + " | ".join(modes) + " |\n|---|---|---|---|" + "---|" * len(modes) + "\n")
+    for b in sorted({r["block"] for r in rows}):
+        bt = sorted([t for t in tiles if t["block"] == b], key=lambda t: t["symbol"])
+        cells = []
+        for m in modes:
+            xs = [r["return_pct"] for r in rows if r["block"] == b and r["params"]["recenter_mode"] == m]
+            cells.append(f"{sum(xs)/len(xs):+.2f}%" if xs else "-")
+        md.append(f"| {b:02d} | {bt[0]['start'][:10]} | {'/'.join(t['label'] for t in bt)} | {sum(t['change_pct'] for t in bt)/len(bt):+.1f}% | " + " | ".join(cells) + " |\n")
+    return "".join(md)
+
+
+# ----------------------------------------------------------------------
 # sweep
 # ----------------------------------------------------------------------
 def _job(args):
@@ -258,6 +369,13 @@ def main() -> None:
     a_win.add_argument("csvs", nargs="+")
     a_win.add_argument("--bars", type=int, default=1500)
     a_win.add_argument("--out", default="data/windows")
+    a_tile = sub.add_parser("tile")
+    a_tile.add_argument("csvs", nargs="+")
+    a_tile.add_argument("--bars", type=int, default=720)
+    a_tile.add_argument("--out", default="data/tiles")
+    a_sum = sub.add_parser("summarize")
+    a_sum.add_argument("--results", required=True, help="reports/<name>/results.json from sweep")
+    a_sum.add_argument("--tiles", default="data/tiles/tiles.json")
     a_sw = sub.add_parser("sweep")
     a_sw.add_argument("csvs", nargs="+")
     a_sw.add_argument("--name", required=True)
@@ -277,6 +395,15 @@ def main() -> None:
         r.pop("_curve")
         json.dump(r, open(os.path.join(out, "summary.json"), "w"), indent=2)
         print(json.dumps(r, indent=2))
+    elif a.cmd == "tile":
+        allt = [t for c in a.csvs for t in tile_windows(c, a.bars, a.out)]
+        json.dump(allt, open(os.path.join(a.out, "tiles.json"), "w"), indent=2)
+        print(dict(Counter(t["label"] for t in allt)), f"{len(allt)} blocks")
+    elif a.cmd == "summarize":
+        md = regime_summary(json.load(open(a.results)), json.load(open(a.tiles)))
+        out = os.path.join(os.path.dirname(a.results), "summary.md")
+        open(out, "w").write(md)
+        print(md)
     elif a.cmd == "windows":
         allw = [w for c in a.csvs for w in pick_windows(c, a.bars, a.out)]
         json.dump(allw, open(os.path.join(a.out, "windows.json"), "w"), indent=2)

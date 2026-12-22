@@ -41,6 +41,15 @@ Full write-up: `reports/README.md`.
 - **Perpetual prices + funding change returns by −0.02 pp on average (max 0.43 pp)**, so the conclusion stands.
 - **Option A:** `carry` helps sideways/up (up 12/12 profitable) and hurts down; overall it matches `liquidate`. `carry_all` is best sideways/up but −21.75% average and −30% worst in down markets. Option A only pays off with a real downside hedge (Option B).
 
+### Added (re-test with fixed regime labels)
+- **`backtest_report tile`:** back-to-back blocks whose traded periods don't overlap (default 720 bars + 100 warm-up). Every block is labeled by net change (down ≤ −10%, up ≥ +10%, sideways ±3%, otherwise drift), and the tool records the share of bars the strategy's EMA rule calls down or up.
+- **`backtest_report summarize`:** per-label × per-mode statistics, paired deltas against `liquidate`, and a per-date-block table.
+- **`reports/tiles-30d-perp/`:** 72 blocks × 3 modes = 216 runs (perp + funding, default params, 0 errors).
+  - Mean return: liquidate −2.25%, carry −1.90%, carry_all −1.79%.
+  - `carry_all` is better in non-down blocks and worse in 13/20 down blocks (−1.42 pp).
+  - No mode is profitable on average.
+  - The down blocks come from 9 distinct dates.
+
 ### Tests
 - `tests/test_option_a_futures.py`: 8 tests (recenter modes, invalid mode, perpetual hedge price, gap fallback, funding sign and timing).
 - `test_paper_sell_fee_charged`; the F9 test was updated for the sell fee.
