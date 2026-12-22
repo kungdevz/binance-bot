@@ -16,7 +16,8 @@ After Phase 1 made the backtest correct, the first result (BNB/USDT 1h, −9.66%
 | R6 | Order-flow step 1 (candles): range + pressure gate | Done |
 | R8 | Order-flow step 2 (tick footprint, BNB) | Done |
 | R9 | D14 option 1: grid's own edge (spot-only, value-area spacing, wider TP) | Done |
-| R10 | Next step (D15) | **Open – user decision** |
+| R10 | D15 option 1: hedge on + tp2 on the lowest-risk gates | Done |
+| R11 | Next step (D16) | **Open – user decision** |
 
 ## Requirement R1 – Realistic costs
 1. Paper sells SHALL pay `spot_fee_rate` like paper buys.
@@ -62,6 +63,11 @@ After Phase 1 made the backtest correct, the first result (BNB/USDT 1h, −9.66%
 3. `tp_spacings` (default 1) SHALL set the take profit to `entry + tp_spacings × spacing`.
 4. In spot-only mode a downtrend recenter SHALL rebuild the grid at the current price, so the half-sell does not repeat on the next bar.
 5. Invalid values SHALL raise an error. The variants SHALL be tested on the same 69 blocks as R6 with paired differences against the default.
+
+## Requirement R10 – Wider take profit with the hedge on
+1. The tp value (2 spacings) SHALL be fixed before the run; no other values are tried on the same blocks.
+2. Each tp2 variant SHALL be paired with the same mode + gate at tp1 on the same blocks, with results per label.
+3. The footprint variant SHALL get its own placebo (shifted features) with tp2.
 
 ## Requirement R7 – Research hygiene (all steps)
 1. Only public market data SHALL be downloaded (no keys, no account or order calls) from `data-api.binance.vision` / `data.binance.vision`.

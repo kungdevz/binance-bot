@@ -27,6 +27,9 @@ Funding for December 2026 is not published yet; those slots use the mean of the 
 | `order-flow-gate/` | 69 non-overlapping 30-day blocks (720 warm-up bars) × {liquidate, carry_all} × order-flow gate {off, buy, exit} = 414 runs |
 | `footprint-gate-bnb/` | 23 BNB blocks × 7 variants (tick footprint gate `fp_buy` / `fp_exit` vs off / candle gate) = 161 runs; `placebo.md` |
 | `footprint-placebo-shift{168,336,504}/` | placebo: footprint features shifted 7 / 14 / 21 days, 23 blocks × {liquidate, carry_all} × fp_buy = 46 runs each |
+| `hedge-tp2/` | 69 blocks × {liquidate, liquidate + gate:buy, carry_all} × tp {1, 2} + carry_all + gate:buy + tp2 = 483 runs, hedge on; `paired.md` |
+| `footprint-tp2-bnb/` | 23 BNB blocks × {liquidate, liquidate + fp_buy} × tp {1, 2} + carry_all + fp_buy + tp2 = 115 runs; `paired.md` |
+| `footprint-tp2-placebo-shift{168,336,504}/` | placebo for `liquidate + fp_buy + tp2`, 23 runs each |
 | `spot-vp-grid/` | 69 blocks × 9 variants (spot-only `nohedge`, Volume-Profile spacing `vp`, take profit 2 spacings `tp2`, vs default) = 621 runs |
 
 ## Findings
@@ -173,6 +176,40 @@ PnL parts per block (USDT): `liquidate` grid TP +14.4, forced exits −32.9; `ca
 - **Value-area spacing does not beat ATR spacing.** With `carry_all` it is within 0.2–0.4 pp of ATR. With `liquidate` it is the worst variant (−5.03%, 4/69 profitable): each value-area move triggers a full recenter with forced sells.
 - **A wider TP helps a little** (+0.2 to +0.35 pp, fewer buys); it does not change the sign.
 - **No variant is profitable on average.** The best spot-only variant ties the default on the mean (−2.30% vs −2.25%) with about 3× the worst-case loss.
+
+### 8. Hedge on + take profit at 2 spacings (`hedge-tp2/`, `footprint-tp2-bnb/`, 667 runs + 69 placebo runs) — D15 option 1
+Question: does a wider take profit improve the lowest-risk variants when the hedge stays on (same 40% spot share as the default)? The threshold (2 spacings) was fixed before the run; no other values were tried.
+
+69 blocks (`data/tiles_of/`, same as §5 and §7):
+
+| Variant | Mean | Median | Worst | Profitable | Down (19) | Drift (25) | Sideways (9) | Up (16) | Paired vs default | Buys |
+|---|---|---|---|---|---|---|---|---|---|---|
+| liquidate (default) | −2.25% | −1.63% | −8.61% | 13/69 | −4.61% | −2.21% | −1.63% | +0.12% | – | 71 |
+| liquidate + tp2 | −2.02% | −1.48% | −8.49% | 16/69 | −4.63% | −1.86% | −1.35% | +0.46% | +0.24 pp (54/69) | 57 |
+| liquidate + gate:buy | −1.75% | −1.39% | −6.41% | 15/69 | −3.53% | −1.64% | −1.33% | −0.04% | +0.51 pp (44/69) | 45 |
+| **liquidate + gate:buy + tp2** | **−1.57%** | −1.37% | **−6.23%** | 16/69 | −3.50% | −1.43% | −1.12% | +0.27% | +0.69 pp (49/69) | 37 |
+| carry_all | −1.67% | −0.23% | −13.98% | 32/69 | −6.57% | −0.14% | −0.45% | +1.07% | +0.58 pp (46/69) | 71 |
+| **carry_all + tp2** | **−1.49%** | +0.03% | −13.94% | 35/69 | −6.57% | +0.05% | −0.29% | +1.45% | +0.76 pp (49/69) | 56 |
+| carry_all + gate:buy + tp2 | −1.57% | −0.59% | −11.78% | 28/69 | −5.58% | −0.50% | −0.48% | +0.91% | +0.68 pp (49/69) | 36 |
+
+tp2 vs tp1 on the same block: `liquidate` +0.24 pp (54/69 better), `liquidate + gate:buy` +0.18 pp (62/69), `carry_all` +0.18 pp (55/69). By label: down −0.02…+0.02 pp, drift +0.19…+0.34, sideways +0.16…+0.29, up +0.30…+0.38.
+
+23 BNB blocks with the tick footprint gate (`data/tiles_fp/`):
+
+| Variant | Mean | Worst | Profitable | Paired vs liquidate |
+|---|---|---|---|---|
+| liquidate | −2.22% | −8.15% | 7/23 | – |
+| liquidate + tp2 | −1.72% | −7.40% | 8/23 | +0.49 pp (20/23) |
+| liquidate + fp_buy | −0.82% | −2.54% | 7/23 | +1.40 pp (15/23) |
+| **liquidate + fp_buy + tp2** | **−0.73%** | −2.73% | 7/23 | +1.48 pp (16/23) |
+| carry_all + fp_buy + tp2 | −0.96% | −10.92% | 12/23 | +1.26 pp (15/23) |
+
+Placebo for `liquidate + fp_buy + tp2` (features shifted 7/14/21 days): −1.03% / −0.85% / −1.41%; real minus mean placebo **+0.36 pp (13/23)**, the same as without tp2 (§6).
+
+- **tp2 is a small, consistent gain.** It wins in most blocks, but only adds about 0.2 pp per 30 days. It does nothing in down blocks, where the losses are.
+- **Where the gain comes from:** fewer round trips. Buys fall by about 20%, so fees and forced-exit losses shrink (`liquidate`: forced exits −32.9 → −29.7 USDT, buy fees lower). Take-profit income is slightly *lower* (+14.4 → +12.9). The wider target does not earn more per trade on net; it trades less.
+- **Best so far:** mean `carry_all + tp2` −1.49% (worst −13.94%); risk `liquidate + gate:buy + tp2` −1.57% (worst −6.23%, live-capable); BNB only `liquidate + fp_buy + tp2` −0.73% (worst −2.73%, backtest only, mostly trading less).
+- **Still no variant is profitable on average.** Down blocks (−3.5% to −6.6%) decide the result, and no grid setting so far changes them.
 
 ### Limits
 Fills at candle close, no slippage, no liquidation model for the short (margin use stayed far below the futures wallet). 62-day study: one window per regime and symbol. 30-day blocks: each block starts flat (no carried positions from the previous block). Order-flow gate: candle approximation (volume spread evenly over each candle's range; aggressor split per candle, not per price level); heatmap / order-book signals are not testable with public history. Footprint gate: one symbol (BNB), 23 blocks (only 4 down, 1 sideways), 1h candles (footprint signals are usually read on shorter bars).

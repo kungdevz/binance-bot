@@ -2,7 +2,7 @@
 
 Requirements: #[[file:.kiro/specs/strategy-research/requirements.md]] · Tasks: #[[file:.kiro/specs/strategy-research/tasks.md]] · Results: #[[file:reports/README.md]]
 
-Status 2026-12-23: R1–R6, R8 and R9 done, R10 (next step, D15) open. Branch `feat/dynamodb-phase1-fixes`.
+Status 2026-12-23: R1–R6 and R8–R10 done, R11 (next step, D16) open. Branch `feat/dynamodb-phase1-fixes`.
 
 ## 1. Tooling
 
@@ -80,6 +80,11 @@ Mean (worst), paired vs default: liquidate −2.25% (−8.61%); liquidate + nohe
 
 Down blocks: −4.61% with the hedge vs −8.46% (liquidate) and −10% to −12% (carry_all) without it. The no-hedge runs also have 70% instead of 40% of capital in spot, so the hedge and capital effects are mixed. `vp` ≈ ATR with `carry_all`; with `liquidate` value-area moves cause many full recenters with forced sells. `tp2` adds +0.2 to +0.35 pp.
 
+### 3.9 Hedge on + tp2 (R10) – `reports/hedge-tp2/` (483 runs, 69 blocks), `reports/footprint-tp2-bnb/` (115 runs) + placebo (69 runs)
+Mean (worst), paired vs default: liquidate + tp2 −2.02% (−8.49%), +0.24 pp; liquidate + gate:buy + tp2 **−1.57% (−6.23%)**, +0.69 pp; carry_all + tp2 **−1.49% (−13.94%)**, +0.76 pp, 35/69 profitable; carry_all + gate:buy + tp2 −1.57% (−11.78%). tp2 vs tp1 on the same mode + gate: +0.18 to +0.24 pp, better in 54–62/69 blocks; down blocks ±0.02 pp. Buys −20%, forced exits and fees smaller, TP income slightly lower.
+
+BNB footprint: liquidate + fp_buy + tp2 −0.73% (−2.73%) vs fp_buy −0.82%; placebo −0.85…−1.41%, real minus mean placebo +0.36 pp (13/23), unchanged by tp2.
+
 ## 4. Conclusions so far
 1. The grid's own profit (TP at entry + 1 spacing on ≤ 40% of capital) is too small to cover fees and forced exits, even in sideways markets.
 2. Losses come from forced spot sells on recenter; the hedge is too small and closes too early to offset them.
@@ -89,6 +94,7 @@ Down blocks: −4.61% with the hedge vs −8.46% (liquidate) and −10% to −12
 6. The tick footprint gate gives the smallest loss and worst case so far (BNB, `liquidate + fp_buy` −0.82% / −2.54%), but a placebo with shifted signals gets most of that: the benefit is mainly "trade less". Footprint exits (stacked sell imbalances) sell near lows.
 7. Every gate so far reduces losses by staying out of the market; none makes the grid itself profitable. The grid's per-trade edge (TP at entry + 1 spacing, fees 0.1% each side, ≤ 40% of capital) is the binding problem.
 8. Spot-only (no hedge) does not fix it: the best spot-only variant ties the default on the mean (−2.30% vs −2.25%), wins more blocks (46/69), and has about 3× the worst case (−24% vs −8.6%). Value-area spacing is not better than ATR spacing; a 2-spacing take profit helps only slightly. The hedge, small as it is, is what limits down-market losses.
+9. A 2-spacing take profit is a small, consistent improvement (+0.2 pp per block, most blocks better) that works by trading less, not by earning more per trade. It does not touch down-block losses, which decide the average. Best variants now: `carry_all + tp2` (mean −1.49%) and `liquidate + gate:buy + tp2` (−1.57%, worst −6.23%, live-capable).
 
 ## 5. Open decisions
 
@@ -97,7 +103,9 @@ Down blocks: −4.61% with the hedge vs −8.46% (liquidate) and −10% to −12
 | D13 | Next strategy step | **Decided 2026-12-23: option 1 (tick footprint, BNB)** → done as R8 |
 | D14 (options as offered) | Next strategy step after R8 | (1) improve the grid's own edge: wider TP (e.g. 2 spacings), more capital in the grid, maker fees / BNB fee discount, then re-test with the best gate; (2) extend the footprint test to BTC/ETH and shorter bars (15m) to see if the +0.37 pp timing edge holds; (3) Option B protective hedge; (4) adopt `liquidate + fp_buy`-like "trade less" filter or `liquidate + gate:buy` (live-capable) as default and go to Phase 3 |
 | D14 | Next strategy step after R8 | **Decided 2026-12-23: option 1 (grid's own edge)**, reframed by the user as spot-only + order flow + no ATR → done as R9 |
-| D15 | Next strategy step after R9 | (1) best gate + tp2 with the hedge on (`liquidate + gate:buy + tp2`, `liquidate + fp_buy + tp2`), equal spot capital; (2) spot-only with a 40% spot share to separate the capital effect from the hedge effect; (3) Option B protective hedge + `carry_all`; (4) footprint on BTC/ETH / 15m; (5) adopt a default and go to Phase 3 |
+| D15 (options as offered) | Next strategy step after R9 | (1) best gate + tp2 with the hedge on (`liquidate + gate:buy + tp2`, `liquidate + fp_buy + tp2`), equal spot capital; (2) spot-only with a 40% spot share to separate the capital effect from the hedge effect; (3) Option B protective hedge + `carry_all`; (4) footprint on BTC/ETH / 15m; (5) adopt a default and go to Phase 3 |
+| D15 | Next strategy step after R9 | **Decided 2026-12-23: option 1 (hedge on + tp2 on the lowest-risk gates)** → done as R10 |
+| D16 | Next strategy step after R10 | (1) adopt `liquidate + gate:buy + tp2` (live-capable, lowest risk) or `carry_all + tp2` (best mean) as default, then Phase 3; (2) protect down blocks: Option B protective hedge (larger, earlier, held longer) with `carry_all + tp2`; (3) spot-only at a 40% spot share to separate capital from hedge; (4) footprint on BTC/ETH / 15m |
 | D1-repeat | Default mode: downtrend recenter with no hedge opened keeps the grid, so the half-sell can repeat on the next bar | apply `_rebuild_grid` to all modes (changes default backtest results) or keep as is; needs user approval |
 | D3 | Fill model | close-only today; high/low intrabar fills needed for a limit-order range grid (guide §3) |
 | – | Defaults | stay `recenter_mode=liquidate`, `of_gate=off` until the user decides |

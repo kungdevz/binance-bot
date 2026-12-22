@@ -7,6 +7,26 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-23 – Hedge on + take profit 2 spacings on the lowest-risk gates (D15 option 1)
+
+No code change; new result sets only. Defaults unchanged.
+
+### Added
+- `reports/hedge-tp2/`: 69 blocks × 7 variants = 483 runs, 0 errors (`liquidate`, `carry_all`, `gate:buy`, each with tp 1 and 2).
+- `reports/footprint-tp2-bnb/`: 23 BNB blocks × 5 variants = 115 runs (`liquidate`, `fp_buy`, each with tp 1 and 2, plus `carry_all + fp_buy + tp2`).
+- `reports/footprint-tp2-placebo-shift{168,336,504}/`: `liquidate + fp_buy + tp2` with features shifted 7/14/21 days, 69 runs.
+- `paired.md` in both main folders: paired differences per block and label.
+- Check: the tp1 baselines reproduce the earlier runs exactly (`liquidate` −2.25%, `liquidate + gate:buy` −1.75%, `carry_all` −1.67%).
+
+### Findings (details in `reports/README.md` §8)
+- tp2 helps every hedged variant by a small, consistent amount: +0.18 to +0.24 pp per block, better in 54–62 of 69 blocks. The gain is in drift/sideways/up; down blocks are unchanged (−0.02 to +0.02 pp).
+- Mechanism: about 20% fewer buys (e.g. 71 → 57 per block), so fewer fees and smaller forced exits (−32.9 → −29.7 USDT); grid TP income is slightly lower (+14.4 → +12.9).
+- New best results: `carry_all + tp2` −1.49% mean (worst −13.94%, 35/69 profitable, median +0.03%); `liquidate + gate:buy + tp2` −1.57% (worst −6.23%); BNB `liquidate + fp_buy + tp2` −0.73% (worst −2.73%).
+- Footprint placebo with tp2: real minus mean placebo +0.36 pp (13/23 blocks), the same as without tp2. The footprint gain is still mainly from trading less.
+- No variant is profitable on average.
+
+---
+
 ## [Unreleased] – 2026-12-23 – Spot-only grid, Volume-Profile spacing, wider take-profit (D14 option 1)
 
 ### Added

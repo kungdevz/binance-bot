@@ -22,6 +22,7 @@ Capital is 100% USDT. The bot builds a lower-only grid (BUY levels below the cur
 - Tick footprint (BNB only): `liquidate + fp_buy` −0.82%, worst −2.54% (best so far), but a time-shifted placebo gets most of that — the gain is mainly from trading less (gate off on 81% of bars). Footprint exits sell near lows.
 - Every gate reduces losses by staying out; none makes the grid itself profitable. The grid's per-trade edge is the binding problem.
 - Spot-only (no hedge) does not help: best spot-only variant `carry_all + gate:buy + vp + nohedge + tp2` −2.30% vs default −2.25%, worst −24.35% vs −8.61%. Value-area spacing ≈ ATR spacing (much worse with `liquidate`); a 2-spacing take profit adds only +0.2 to +0.35 pp. The hedge limits down-market losses.
+- Take profit at 2 spacings with the hedge on: +0.2 pp per block (most blocks better, down blocks unchanged) by trading less. Best: `carry_all + tp2` −1.49% (worst −13.94%); `liquidate + gate:buy + tp2` −1.57% (worst −6.23%, live-capable); BNB `liquidate + fp_buy + tp2` −0.73%.
 
 ## Modes
 - `backtest`: CSV OHLCV, simulated fills, in-memory capital is the source of truth.
@@ -39,7 +40,7 @@ Specs: `.kiro/specs/stabilize-and-deploy/` (engineering phases 0–3) and `.kiro
 - Phase 1 (engine/backtest correctness): done, accepted 2026-12-22 (D1, D2 confirmed). Branch `feat/dynamodb-phase1-fixes`.
 - Phase 2 (live readiness): code complete 2026-12-22 (D4 cap, D10 MARKET orders, D11 env guard). The authenticated testnet run ≥ 24 h is **handed off to another machine** (`docs/TESTNET_RUNBOOK.md`); waiting for its results, then user acceptance.
 - This development Mac must not connect to the Binance testnet/mainnet (user instruction). Do not run `bot-live`, `preflight` or other exchange calls from here.
-- Strategy research (`.kiro/specs/strategy-research/`): R1–R6 done 2026-12-22, R8 (tick footprint, BNB) and R9 (spot-only, value-area spacing, wider TP) done 2026-12-23. **Open: D15 next step** (design §5) and **D1-repeat** (apply the spot-only downtrend grid rebuild to the default mode; changes default results).
+- Strategy research (`.kiro/specs/strategy-research/`): R1–R6 done 2026-12-22, R8 (tick footprint, BNB), R9 (spot-only, value-area spacing, wider TP) and R10 (hedge on + tp2) done 2026-12-23. **Open: D16 next step** (design §5) and **D1-repeat** (apply the spot-only downtrend grid rebuild to the default mode; changes default results).
 - Phase 3 (AWS ECS Fargate) needs D5–D9.
 - Each phase starts only after the user accepts the previous one.
 
