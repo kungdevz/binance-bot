@@ -62,20 +62,20 @@ Concrete classes implement them for backtest or live.
 
 ---
 
-### 2.4 Database Layer (MySQL)
+### 2.4 Database Layer (DynamoDB)
 
-All repos inherit from `BaseMySQLRepo`:
+All repos inherit from `BaseDynamoRepo` (boto3). Table names are `<DYNAMODB_TABLE_PREFIX><table>`; all tables use on-demand billing.
 
-| Repository | Table | Purpose |
-|-----------|--------|---------|
-| `GridState` | `grid_state` | Active grid levels and spacing |
-| `OhlcvData` | `ohlcv_data` | OHLCV + indicator storage |
-| `SpotOrders` | `spot_orders` | Spot trade history |
-| `FuturesOrders` | `futures_orders` | Hedge orders & PnL |
-| `AccountBalance` | `account_balance` | Equity snapshots |
-| `Logger` | `logs` | Application logging |
+| Repository | Table | Keys | Purpose |
+|-----------|--------|------|---------|
+| `GridState` | `grid_state` | PK `symbol`, SK `grid_key` (`<group_id>#<price>`) | Active grid levels and spacing |
+| `OhlcvData` | `ohlcv_data` | PK `symbol`, SK `timestamp` | OHLCV + indicator storage |
+| `SpotOrders` | `spot_orders` | PK `order_id`; GSIs `grid_id-binance_time-index`, `symbol-binance_time-index` | Spot trade history |
+| `FuturesOrders` | `futures_orders` | PK `order_id` (N); GSI `symbol-time-index` | Hedge orders & PnL |
+| `AccountBalance` | `account_balance` | PK `account_key` (`<TYPE>#<symbol>`), SK `record_id` | Equity snapshots |
+| `Logger` | `logs` | PK `log_date`, SK `log_id` | Application logging (non-development only) |
 
-Schema is created automatically.
+Missing tables are created automatically when `DYNAMODB_AUTO_CREATE=true` (default). Set it to `false` when tables are managed by IaC.
 
 ---
 
@@ -133,14 +133,12 @@ Includes a Binance WebSocket example to feed closed candles to strategy.
 
 ## 5. Environment Variables
 
-### DB
+### DB (DynamoDB)
 ```
-DB_HOST
-DB_USER
-DB_PASSWORD
-DB_NAME
-DB_PORT
-DB_POOL_SIZE
+AWS_REGION              # default ap-southeast-1
+DYNAMODB_ENDPOINT_URL   # e.g. http://localhost:8000 for DynamoDB Local; unset on AWS
+DYNAMODB_TABLE_PREFIX   # default gridbot_; use different prefixes to isolate backtest/live
+DYNAMODB_AUTO_CREATE    # true (default) | false
 ```
 
 ### Binance Keys
@@ -183,7 +181,18 @@ ENVIRONMENT = development | production
 
 ### Install
 ```bash
-pip install ccxt mysql-connector-python pandas numpy websockets python-dotenv
+pip install -r requirements.txt        # runtime
+pip install -r requirements-dev.txt    # + pytest, notebook deps
+```
+
+### Local stack (podman)
+DynamoDB Local + the bot image. Put the OHLCV CSV in `./data/` (gitignored).
+```bash
+podman build --platform linux/arm64 -t localhost/binance-grid-bot:local -f Containerfile .
+# behind a TLS-intercepting proxy, add: --secret id=ca,src=/path/to/ca-bundle.crt
+podman-compose up -d dynamodb
+OHLCV_CSV=BNBUSDT_1h.csv podman-compose run --rm bot   # backtest, tables prefixed backtest_
+podman-compose down                                    # data persists in volume dynamodb-data
 ```
 
 ### Backtest Example
@@ -222,4 +231,5 @@ python app_runner.py
 | `future_orders.py` | Futures/hedge DB repo |
 | `account_balance.py` | Balance snapshots |
 | `logger.py` | Logging to DB |
-| `base_database.py` | MySQL pool |
+| `base_database.py` | DynamoDB base repo (boto3) |
+| `Containerfile`, `compose.yaml` | Image + local stack |

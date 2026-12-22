@@ -1,61 +1,76 @@
-import mysql.connector
+import itertools
+import threading
+import time
 from datetime import datetime
 from typing import Any, Dict, Optional
 
-from grid_bot.database.base_database import BaseMySQLRepo
+from boto3.dynamodb.conditions import Attr, Key
+
+from grid_bot.database.base_database import BaseDynamoRepo, clean_item, from_dynamo
+
+BALANCE_COLS = [
+    "account_type",
+    "symbol",
+    "side",
+    "record_date",
+    "record_time",
+    "start_balance_usdt",
+    "net_flow_usdt",
+    "realized_pnl_usdt",
+    "unrealized_pnl_usdt",
+    "fees_usdt",
+    "end_balance_usdt",
+    "notes",
+]
+DECIMAL_COLS = ["start_balance_usdt", "net_flow_usdt", "realized_pnl_usdt", "unrealized_pnl_usdt", "fees_usdt", "end_balance_usdt"]
 
 
-class AccountBalance(BaseMySQLRepo):
+class AccountBalance(BaseDynamoRepo):
     """
-    Handles persistence of account balances using Mysql.
+    Handles persistence of account balance snapshots.
+
+    Table <prefix>account_balance
+      PK account_key (S) = "<ACCOUNT_TYPE>#<symbol>"
+      SK record_id   (S) = zero-padded time_ns + sequence (monotonic, replaces AUTO_INCREMENT id)
     """
 
-    def __init__(self):
-        super().__init__()  # initializes connection pool
-        self._ensure_table()  # safe place to use DB (open/close)
+    TABLE_SUFFIX = "account_balance"
 
-    def _ensure_table(self):
-        conn = self._get_conn()  # use _get_conn(), not super()._get_conn()
-        cursor = conn.cursor()
-        try:
-            cursor.execute(
-                """
-                CREATE TABLE IF NOT EXISTS `account_balance` (
-                    `id` INT AUTO_INCREMENT PRIMARY KEY,              -- ไอดีอัตโนมัติ
-                    `account_type` VARCHAR(20) DEFAULT NULL,          -- ประเภทบัญชี (SPOT/FUTURES)
-                    `symbol` VARCHAR(20) DEFAULT NULL,                -- สัญลักษณ์ (เช่น BTCUSDT)
-                    `side` VARCHAR(10) DEFAULT NULL,                  -- ฝั่ง (BUY/SELL/OPEN/CLOSE)
-                    `record_date` DATE NOT NULL,                      -- วันที่บันทึก (YYYY-MM-DD)
-                    `record_time` TIME NOT NULL,                      -- เวลาบันทึก (HH:MM:SS)
-                    `start_balance_usdt` DECIMAL(18,6) NOT NULL,      -- ยอดเงินเริ่มต้น (USDT)
-                    `net_flow_usdt` DECIMAL(18,6) DEFAULT 0,          -- ฝาก–ถอนสุทธิ (USDT)
-                    `realized_pnl_usdt` DECIMAL(18,6) DEFAULT 0,      -- กำไร/ขาดทุนที่ปิดแล้ว (USDT)
-                    `unrealized_pnl_usdt` DECIMAL(18,6) DEFAULT 0,    -- กำไร/ขาดทุนที่ลอยตัว (USDT)
-                    `fees_usdt` DECIMAL(18,6) DEFAULT 0,              -- ค่าธรรมเนียมทั้งหมด (USDT)
-                    `end_balance_usdt` DECIMAL(18,6) NOT NULL,        -- ยอดเงินสุดท้าย (USDT)
-                    `notes` TEXT                                      -- หมายเหตุ (เช่น เปิด/ปิด hedge, ปรับ grid spacing)
-                )
-                """
-            )
+    _seq = itertools.count()
+    _seq_lock = threading.Lock()
 
-            cursor.execute(
-                """
-                SELECT COUNT(1) FROM INFORMATION_SCHEMA.STATISTICS
-                WHERE TABLE_SCHEMA = DATABASE()
-                AND TABLE_NAME = 'account_balance'
-                AND INDEX_NAME = 'ux_asset';
-            """
-            )
+    def table_definition(self) -> Dict[str, Any]:
+        return {
+            "KeySchema": [
+                {"AttributeName": "account_key", "KeyType": "HASH"},
+                {"AttributeName": "record_id", "KeyType": "RANGE"},
+            ],
+            "AttributeDefinitions": [
+                {"AttributeName": "account_key", "AttributeType": "S"},
+                {"AttributeName": "record_id", "AttributeType": "S"},
+            ],
+        }
 
-            if cursor.fetchone()[0] == 0:
-                cursor.execute("CREATE INDEX ux_asset ON account_balance(id, record_date, record_time)")
+    @staticmethod
+    def _account_key(account_type: Optional[str], symbol: Optional[str]) -> str:
+        return f"{(account_type or '').upper()}#{symbol or ''}"
 
-            conn.commit()
-        finally:
-            cursor.close()
-            conn.close()
+    @classmethod
+    def _next_record_id(cls) -> str:
+        with cls._seq_lock:
+            seq = next(cls._seq) % 1_000_000
+            return f"{time.time_ns():020d}{seq:06d}"
 
-    def insert_balance_with_type(self, account_type: str, symbol: str, side: str, balance_usdt: float, available_usdt: float, notes: str = "") -> int:
+    @staticmethod
+    def _to_row(item: Dict[str, Any]) -> Dict[str, Any]:
+        row = from_dynamo(item)
+        for c in DECIMAL_COLS:
+            if row.get(c) is not None:
+                row[c] = float(row[c])
+        row["id"] = row.get("record_id")
+        return row
+
+    def insert_balance_with_type(self, account_type: str, symbol: str, side: str, balance_usdt: float, available_usdt: float, notes: str = "") -> str:
         """
         Convenience helper to insert a snapshot tagged by account_type (SPOT/FUTURES/COMBINED).
         - start_balance_usdt: total balance
@@ -78,113 +93,53 @@ class AccountBalance(BaseMySQLRepo):
         }
         return self.insert_balance(data)
 
-    def insert_balance(self, data: Dict[str, Any]) -> int:
+    def insert_balance(self, data: Dict[str, Any]) -> str:
         """
-        Insert a new Account Balance. Returns the internal row id.
+        Insert a new account balance snapshot. Returns the record id.
         """
-        cols = [
-            "account_type",
-            "symbol",
-            "side",
-            "record_date",
-            "record_time",
-            "start_balance_usdt",
-            "net_flow_usdt",
-            "realized_pnl_usdt",
-            "unrealized_pnl_usdt",
-            "fees_usdt",
-            "end_balance_usdt",
-            "notes",
-        ]
+        item: Dict[str, Any] = {c: data.get(c) for c in BALANCE_COLS}
+        for c in DECIMAL_COLS:
+            v = item.get(c)
+            item[c] = float(v) if v is not None else 0.0
+        if item.get("account_type"):
+            item["account_type"] = str(item["account_type"]).upper()
+        item["account_key"] = self._account_key(item.get("account_type"), item.get("symbol"))
+        item["record_id"] = self._next_record_id()
 
-        placeholders = ", ".join(["%s" for _ in cols])  # ✅ MySQL ใช้ %s
-        values = [data.get(col) for col in cols]
+        self.table.put_item(Item=clean_item(item))
+        return item["record_id"]
 
-        conn = self._get_conn()
-        cursor = conn.cursor()
-        sql = f"INSERT INTO account_balance ({', '.join(cols)}) VALUES ({placeholders})"
-
-        try:
-            cursor.execute(sql, values)
-            row_id = cursor.lastrowid
-            conn.commit()
-            return row_id
-        finally:
-            cursor.close()
-            conn.close()
-
-    def delete_balance(self, record_id: int) -> None:
+    def delete_balance(self, record_id: str) -> None:
         """
-        Deletes an account balance record by its ID.
+        Deletes an account balance record by its id.
         """
-        conn = self._get_conn()
-        cursor = conn.cursor()
-        try:
-            cursor.execute("DELETE FROM account_balance WHERE id = %s", (record_id,))
-            conn.commit()
-        finally:
-            cursor.close()
-            conn.close()
+        items = self._scan_all(FilterExpression=Attr("record_id").eq(str(record_id)), ProjectionExpression="account_key, record_id")
+        self._batch_delete(items)
 
     def delete_balances_older_than(self, cutoff_date: str) -> None:
         """
         Deletes account balance records older than the specified date.
         :param cutoff_date: Date in 'YYYY-MM-DD' format
         """
-        conn = self._get_conn()
-        cursor = conn.cursor()
-        try:
-            cursor.execute("DELETE FROM account_balance WHERE record_date < %s", (cutoff_date,))
-            conn.commit()
-        finally:
-            cursor.close()
-            conn.close()
+        items = self._scan_all(FilterExpression=Attr("record_date").lt(cutoff_date), ProjectionExpression="account_key, record_id")
+        self._batch_delete(items)
 
     def delete_all_balances(self) -> None:
         """
         Deletes all account balance records.
         """
-        conn = self._get_conn()
-        cursor = conn.cursor()
-        try:
-            cursor.execute("DELETE FROM account_balance")
-            conn.commit()
-        finally:
-            cursor.close()
-            conn.close()
-
-    def drop_table(self) -> None:
-        """
-        Drops the account_balance table. Use with caution.
-        """
-        conn = self._get_conn()
-        cursor = conn.cursor()
-        try:
-            cursor.execute("DROP TABLE IF EXISTS account_balance")
-            conn.commit()
-        finally:
-            cursor.close()
-            conn.close()
+        items = self._scan_all(ProjectionExpression="account_key, record_id")
+        self._batch_delete(items)
 
     def get_latest_balance_by_type(self, account_type: str, symbol: str) -> Optional[Dict[str, Any]]:
         """
-        Fetch latest balance row filtered by account_type in notes.
+        Fetch latest balance row for account_type + symbol.
         """
-        conn = self._get_conn()
-        cursor = conn.cursor(dictionary=True)
-        try:
-            cursor.execute(
-                """
-                SELECT * FROM account_balance
-                 WHERE account_type = %s
-                 AND symbol = %s
-                 ORDER BY id DESC
-                 LIMIT 1
-                """,
-                (f"{account_type.upper()}", f"{symbol}"),
-            )
-            row = cursor.fetchone()
-            return row
-        finally:
-            cursor.close()
-            conn.close()
+        resp = self.table.query(
+            KeyConditionExpression=Key("account_key").eq(self._account_key(account_type, symbol)),
+            ScanIndexForward=False,
+            Limit=1,
+            ConsistentRead=True,
+        )
+        items = resp.get("Items", [])
+        return self._to_row(items[0]) if items else None

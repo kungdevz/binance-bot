@@ -1,193 +1,113 @@
-from typing import Dict, List, Any
-from grid_bot.database.base_database import BaseMySQLRepo
+from datetime import datetime
+from typing import Any, Dict, List
 
-class GridState(BaseMySQLRepo):
+from boto3.dynamodb.conditions import Attr, Key
+
+from grid_bot.database.base_database import BaseDynamoRepo, clean_item, from_dynamo
+
+
+class GridState(BaseDynamoRepo):
     """
-    Handles persistence of grid state using Mysql, with statuses and timestamps.
+    Handles persistence of grid state, with statuses and timestamps.
+
+    Table <prefix>grid_state
+      PK symbol (S), SK grid_key (S) = "<group_id>#<grid_price>"
+      One item per (symbol, group_id, grid_price) -> save_state is a real upsert.
     """
 
-    def __init__(self):
-        super().__init__()
-        conn = self._get_conn()
-        cursor = conn.cursor()
-        # Create table without 'filled' column
-        try:
-            cursor.execute(
-                """
-                CREATE TABLE IF NOT EXISTS `grid_state` (
-                    `id` INT AUTO_INCREMENT PRIMARY KEY,
-                    `symbol` varchar(255) NOT NULL,
-                    `grid_price` decimal(18, 8) NOT NULL,
-                    `use_status` varchar(1) NOT NULL DEFAULT 'N',
-                    `group_id` varchar(64) NOT NULL,
-                    `date` date DEFAULT(curdate()),
-                    `time` time DEFAULT NULL,
-                    `base_price` decimal(18, 8) NOT NULL DEFAULT '0.00000000',
-                    `spacing` decimal(18, 8) NOT NULL DEFAULT '0.00000000',
-                    `create_date` datetime DEFAULT CURRENT_TIMESTAMP,
-                    `update_date` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP            
-                )
-                """
-            )
+    TABLE_SUFFIX = "grid_state"
 
-            cursor.execute("""
-                SELECT COUNT(1) FROM INFORMATION_SCHEMA.STATISTICS
-                WHERE TABLE_SCHEMA = DATABASE()
-                AND TABLE_NAME = 'grid_state'
-                AND INDEX_NAME = 'ux_grid_group_price';
-            """)
-            
-            if cursor.fetchone()[0] == 0:
-                cursor.execute("CREATE INDEX ux_grid_group_price ON grid_state(group_id, grid_price)")
+    def table_definition(self) -> Dict[str, Any]:
+        return {
+            "KeySchema": [
+                {"AttributeName": "symbol", "KeyType": "HASH"},
+                {"AttributeName": "grid_key", "KeyType": "RANGE"},
+            ],
+            "AttributeDefinitions": [
+                {"AttributeName": "symbol", "AttributeType": "S"},
+                {"AttributeName": "grid_key", "AttributeType": "S"},
+            ],
+        }
 
-        finally:
-            conn.commit()
-            conn.close()
+    @staticmethod
+    def _grid_key(group_id: str, grid_price: Any) -> str:
+        return f"{group_id}#{float(grid_price):.8f}"
 
-    def load_state_with_use_flgs(self, symbol,  use_flgs: str = "Y") -> List[Dict[str, Any]]:
-        conn = self._get_conn()
-        cursor = conn.cursor(dictionary=True)
-        try:
-            cursor.execute(
-                "SELECT * FROM grid_state WHERE symbol = %s and use_status = %s ORDER BY grid_price ASC",
-                (symbol, use_flgs),
-            )
-            rows = cursor.fetchall()
-            return rows
-        finally:
-            cursor.close()
-            conn.close()
+    @staticmethod
+    def _now_str() -> str:
+        return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    @staticmethod
+    def _to_row(item: Dict[str, Any]) -> Dict[str, Any]:
+        row = from_dynamo(item)
+        for c in ("grid_price", "base_price", "spacing"):
+            if row.get(c) is not None:
+                row[c] = float(row[c])
+        row["id"] = row.get("grid_key")
+        return row
+
+    def load_state_with_use_flgs(self, symbol, use_flgs: str = "Y") -> List[Dict[str, Any]]:
+        items = self._query_all(
+            KeyConditionExpression=Key("symbol").eq(symbol),
+            FilterExpression=Attr("use_status").eq(use_flgs),
+        )
+        rows = [self._to_row(i) for i in items]
+        rows.sort(key=lambda r: r["grid_price"])
+        return rows
 
     def save_state(self, entry: dict) -> int:
         """
-        Upsert grid entries:
-        - New entries are inserted with status as given.
-        - Existing entries have their status and update_date updated.
+        Upsert a grid level keyed by (symbol, group_id, grid_price).
         """
-        conn = self._get_conn()
-        cursor = conn.cursor()
+        now = self._now_str()
+        item = {
+            "symbol": entry["symbol"],
+            "grid_key": self._grid_key(entry["group_id"], entry["grid_price"]),
+            "grid_price": float(entry["grid_price"]),
+            "use_status": entry.get("use_status", "N"),
+            "group_id": entry["group_id"],
+            "base_price": float(entry.get("base_price", 0.0) or 0.0),
+            "spacing": float(entry.get("spacing", 0.0) or 0.0),
+            "date": entry.get("date") or datetime.now().strftime("%Y-%m-%d"),
+            "time": entry.get("time"),
+            "create_date": entry.get("create_date") or now,
+            "update_date": now,
+        }
+        self.table.put_item(Item=clean_item(item))
+        return 1
 
-        try:
-            cursor.execute(
-                """
-                    INSERT INTO grid_state (
-                        symbol,
-                        grid_price,
-                        use_status,
-                        group_id,
-                        base_price,
-                        spacing,
-                        date,
-                        time,
-                        create_date
-                    ) VALUES ( %(symbol)s, %(grid_price)s, %(use_status)s, %(group_id)s, %(base_price)s, %(spacing)s, %(date)s, %(time)s, %(create_date)s )
-                    ON DUPLICATE KEY UPDATE
-                        symbol       = VALUES(symbol),
-                        use_status   = VALUES(use_status),
-                        base_price   = VALUES(base_price),
-                        spacing      = VALUES(spacing),
-                        date         = VALUES(date),
-                        time         = VALUES(time),
-                        group_id     = VALUES(group_id),
-                        create_date  = VALUES(create_date);
-                """,
-                entry
-            )
-
-            id = cursor.lastrowid
-            conn.commit()
-            return id
-        finally:
-            cursor.close()
-            conn.close()
-        
+    def _touch_items(self, items: List[Dict[str, Any]]) -> int:
+        now = self._now_str()
+        for it in items:
+            self._update_fields({"symbol": it["symbol"], "grid_key": it["grid_key"]}, {"update_date": now})
+        return len(items)
 
     def mark_filled(self, price: float) -> int:
-        conn = self._get_conn()
-        cursor = conn.cursor()
-        try:
-            cursor.execute(
-                """
-                UPDATE grid_state
-                   SET update_date = CURRENT_TIMESTAMP
-                 WHERE grid_price = %s
-                """,
-                (price,),
-            )
-            conn.commit()
-            return cursor.rowcount
-        finally:
-            cursor.close()
-            conn.close()
-
-        
+        items = self._scan_all(FilterExpression=Attr("grid_price").eq(clean_item({"p": float(price)})["p"]))
+        return self._touch_items(items)
 
     def mark_open(self, price: float) -> int:
-        conn = self._get_conn()
-        cursor = conn.cursor()
-        try:
-            cursor.execute(
-                """
-                UPDATE grid_state
-                   SET update_date = CURRENT_TIMESTAMP
-                 WHERE grid_price = %s
-                """,
-                (price,),
-            )
-            conn.commit()
-            return cursor.rowcount
-        finally:
-            cursor.close()
-            conn.close()
-
+        items = self._scan_all(FilterExpression=Attr("grid_price").eq(clean_item({"p": float(price)})["p"]))
+        return self._touch_items(items)
 
     def cancel_all_open(self) -> int:
-        conn = self._get_conn()
-        cursor = conn.cursor()
-        try:
-            cursor.execute(
-                """
-                UPDATE grid_state
-                   SET update_date = CURRENT_TIMESTAMP
-                """
-            )
-            conn.commit()
-            return cursor.rowcount
-        finally:
-            cursor.close()
-            conn.close()
-
+        items = self._scan_all(ProjectionExpression="symbol, grid_key")
+        return self._touch_items(items)
 
     def delete_all_states(self) -> int:
-        conn = self._get_conn()
-        cursor = conn.cursor()
-        try:
-            cursor.execute("DELETE FROM grid_state")
-            conn.commit()
-            return cursor.rowcount
-        finally:
-            cursor.close()
-            conn.close()
+        items = self._scan_all(ProjectionExpression="symbol, grid_key")
+        return self._batch_delete(items)
 
     def deactivate_group(self, symbol: str, group_id: str, reason: str = "RECENTER") -> int:
         """
         Mark all rows of a grid group as inactive (use_status='N').
-        Schema has no reason column, so `reason` is informational only.
+        `reason` is informational only.
         """
-        conn = self._get_conn()
-        cursor = conn.cursor()
-        try:
-            cursor.execute(
-                """
-                UPDATE grid_state
-                   SET use_status = 'N',
-                       update_date = CURRENT_TIMESTAMP
-                 WHERE symbol = %s AND group_id = %s
-                """,
-                (symbol, group_id),
-            )
-            conn.commit()
-            return cursor.rowcount
-        finally:
-            cursor.close()
-            conn.close()
+        items = self._query_all(
+            KeyConditionExpression=Key("symbol").eq(symbol) & Key("grid_key").begins_with(f"{group_id}#"),
+            ProjectionExpression="symbol, grid_key",
+        )
+        now = self._now_str()
+        for it in items:
+            self._update_fields({"symbol": it["symbol"], "grid_key": it["grid_key"]}, {"use_status": "N", "update_date": now})
+        return len(items)
