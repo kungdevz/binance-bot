@@ -9,7 +9,7 @@ Format per entry: what changed, why, files, verification.
 
 ## [Unreleased] – 2026-12-22 – Phase 1: engine and backtest correctness
 
-Base commit: `5438513`. Branch `feat/dynamodb-phase1-fixes` (not pushed). D1 and D2 confirmed by the user on 2026-12-22.
+Base commit: `5438513`. Branch `feat/dynamodb-phase1-fixes`, pushed to GitHub `origin` (not merged). D1 and D2 confirmed by the user on 2026-12-22.
 
 ### Behavior changes (backtest results are different)
 Backtest numbers before and after the fixes are **not comparable**: the old engine computed indicators from stale history and mis-counted equity. Same CSV (`BNBUSDT_1h.csv`, 1400 traded bars, BNB 760 → 443), same parameters (capital 1000, 10 levels, ATR × 1.0, reserve 0.3):

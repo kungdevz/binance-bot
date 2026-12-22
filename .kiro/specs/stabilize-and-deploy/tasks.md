@@ -44,7 +44,7 @@ Rule: every completed task gets a `CHANGELOG.md` entry (what, why, files, verifi
   - [x] 7.1 All unit tests green (37 passed)
   - [x] 7.2 Re-run local backtest; DB rows and equity invariants hold; container run twice gives identical trades
   - [x] 7.3 User reviewed metrics and confirmed D1, D2
-  - [x] 7.4 Commit Phase 0 + Phase 1 on branch `feat/dynamodb-phase1-fixes` (not pushed)
+  - [x] 7.4 Commit Phase 0 + Phase 1 on branch `feat/dynamodb-phase1-fixes`, pushed to GitHub (PR not opened, not merged)
 
 ## Phase 2 – Live readiness (after Phase 1 is accepted) — Req 9
 - [ ] L1 Order response parsing without KeyError
