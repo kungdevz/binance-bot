@@ -2,7 +2,29 @@
 
 Requirements: #[[file:.kiro/specs/stabilize-and-deploy/requirements.md]] · Tasks: #[[file:.kiro/specs/stabilize-and-deploy/tasks.md]] · Change log: #[[file:CHANGELOG.md]]
 
-Status: **Phase 1 accepted 2026-12-22** (branch `feat/dynamodb-phase1-fixes`). Next: Phase 2, which needs decision D4.
+Status: **Phase 1 accepted 2026-12-22. Phase 2 code complete 2026-12-22**; the authenticated testnet run (≥ 24 h with restart) is pending testnet API keys. Branch `feat/dynamodb-phase1-fixes`.
+
+### Phase 2 implementation status
+
+| ID | Item | Status | Tests (`tests/test_phase2_live.py`) |
+|---|---|---|---|
+| L1 | Order parsing without KeyError | Done | `test_l1_*` (2) |
+| L2 / D10 | Market orders, positions from fills, failed/partial sells | Done | `test_d10_*`, `test_l2_*` (3), `test_dust_remainder_dropped` |
+| L3 | Precision, min notional, futures symbol | Done | `test_l3_*`, `test_futures_symbol_resolves_to_linear` |
+| L4 | State persistence + reconcile | Done | `test_l4_*`, `test_on_bar_persists_state`, `test_reconcile_*` (2) |
+| L5 | WebSocket runner, backfill, gaps, SIGTERM | Done | `test_l5_*` (3), `test_timeframe_ms` |
+| L6 / D4 | Budget clamp, order-size cap | Done | `test_l6_*`, `test_d4_*`, `test_live_requires_initial_capital` |
+| L7 | Balance throttle | Done | `test_l7_*` |
+| L8 | Hedge from real fills, close failure keeps hedge | Done | `test_l8_*` |
+| L9 / D11 | `BINANCE_ENV` + `ALLOW_MAINNET` | Done | `test_d11_env_guard` |
+| L10 | `LOG_SINK` | Done | `test_l10_*` |
+| L11 | Emergency cut keeps position on failure | Done | `test_l11_*` |
+| – | Authenticated testnet run ≥ 24 h with restart | **Pending (needs keys)** | – |
+
+Phase 2 implementation notes:
+- `on_bar` is a thin wrapper: it sets `_current_bar_ts`, runs `_on_bar`, and always calls `_persist_state()` (no-op outside live).
+- `_settle_sell` (renamed from `_paper_settle_sell`) updates the budget in all modes; live budget is clamped at use time, not overwritten by balance refreshes.
+- Verified on the public testnet: spot and futures min notional 5 USDT, step 0.001 spot / 0.01 futures; `BNB/USDT` futures resolves to `BNB/USDT:USDT` (swap, linear).
 Last updated: 2026-12-22
 
 ## 0. Implementation status
@@ -131,6 +153,14 @@ Results (2026-12-22):
 
 ## 3. Phase 2 – Live readiness (Binance testnet/demo)
 
+### 3.0 Phase 2 decisions (2026-12-22)
+- **D4 – `ORDER_SIZE_USDT` is a per-order cap** on top of dynamic sizing (`0` = no cap). Recommended and applied.
+- **D10 – Live orders are MARKET orders** (spot buy by quote cost, spot sell / futures by base quantity). Reason: the bot acts on closed candles; a limit order at a level the price has already crossed fills immediately as a taker anyway. Market orders give the same execution without resting orders, so no open-order tracking or cancel logic is needed. Positions are created from the confirmed fill (executed qty, average price, fees).
+- **D11 – Exchange environment** `BINANCE_ENV=testnet|mainnet`, default `testnet`. `mainnet` also requires `ALLOW_MAINNET=true` (safety rule). `demo` is rejected: ccxt 4.4.90 has no Binance demo URLs; it needs a ccxt upgrade.
+- **Fill contract.** Every `_io_place_spot_*` returns the order record (DB format). The base class reads `executed_qty`, `cummulative_quote_qty`, `status` and the extra `fee_quote` / `fee_base` keys. Paper modes without fill fields are treated as filled at the requested price/qty; live without a fill means no fill. `_io_open_hedge_short` returns a price or `{"price", "qty"}`; `_io_close_hedge` returns the close price, or `None` on failure (live keeps the hedge state then).
+- **Accounting in live** uses the same budget tracking as paper (spot budget cash, futures budget margin, realized PnL), updated from real fills; `_io_refresh_balances` clamps the budget to the exchange free balance. `INITIAL_CAPITAL` must be > 0 in live.
+- **State persistence** – one item per symbol in table `strategy_state` (positions, hedge, pending recenter, recovery flag, budgets, realized PnL), saved after every live bar and loaded at start, then reconciled against exchange balances/positions.
+
 - **L1 Order response parsing.** `_build_spot_order_data` indexes keys (`stopPrice`, `icebergQty`, `time`, `updateTime`) that a Binance create-order response does not always include → KeyError after the order exists. Use `.get` with defaults, `transactTime` as time; never raise after an order was placed.
 - **L2 Fill tracking.** Today a placed limit order is treated as filled. Track order ids; each bar poll `fetch_order` / `fetch_open_orders`; create the position only on fill; cancel stale orders on recenter (real cancel, not only DB status).
 - **L3 Precision and limits.** Round qty/price with ccxt `amount_to_precision` / `price_to_precision`; skip orders below `minNotional`.
@@ -183,7 +213,9 @@ Backtest CSVs: S3 bucket, downloaded at task start (OHLCV_FILE=s3://...)
 | D1 | Downtrend recenter without a hedge | Clear pending, keep grid (**confirmed 2026-12-22**) |
 | D2 | Backtest isolation | Reset tables of the current `backtest*` prefix at start; keep a run by giving it its own prefix, e.g. `DYNAMODB_TABLE_PREFIX=backtest_atr15_` (**confirmed 2026-12-22**) |
 | D3 | Fill model (close vs high/low) | Keep close (document) |
-| D4 | `ORDER_SIZE_USDT` meaning | Cap per order |
+| D4 | `ORDER_SIZE_USDT` meaning | Cap per order (**applied 2026-12-22**) |
+| D10 | Live order type | MARKET orders (**applied**) |
+| D11 | Exchange environment | `testnet` default; `mainnet` needs `ALLOW_MAINNET=true`; `demo` unsupported (**applied**) |
 | D5 | Secret store | SSM SecureString |
 | D6 | AWS account/profile | – |
 | D7 | Region | `ap-southeast-1` |

@@ -9,7 +9,7 @@ grid_bot/
   exchange.py                 ExchangeSync: ccxt binance spot + futures clients
   interface/io_interface.py   IGridIO abstract methods
   database/                   DynamoDB repos (grid_state, ohlcv_data, spot_orders,
-                              futures_orders, account_balance, logs)
+                              futures_orders, account_balance, logs, strategy_state)
   datas/position.py           Position dataclass (used)
   datas/strategy.py, datas/exchange.py, strategy/spacing_calculator.py   unused today
   strategy/atr_calculator.py  TR series helper
@@ -20,6 +20,9 @@ data/                         backtest CSVs (gitignored)
 CHANGELOG.md                  change log (what, why, files, verification) per phase
 .kiro/specs/stabilize-and-deploy/   requirements.md + design.md + tasks.md (current plan)
 tests/test_phase1_fixes.py    regression tests for Phase 1 fixes (F1–F16)
+tests/test_phase2_live.py     live-readiness tests (fake exchange / ccxt client / WebSocket)
+grid_bot/live_runner.py       live loop: REST backfill, kline WebSocket, gap fill, SIGTERM
+grid_bot/database/strategy_state.py   live state snapshot per symbol
 ```
 
 ## Per-bar flow (`BaseGridStrategy.on_bar`)

@@ -7,6 +7,85 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-22 – Phase 2: live readiness (code complete, testnet run pending)
+
+Branch `feat/dynamodb-phase1-fixes`. Decisions: **D4** `ORDER_SIZE_USDT` = per-order cap (recommended, applied); **D10** live uses MARKET orders; **D11** `BINANCE_ENV=testnet|mainnet`, default testnet, mainnet needs `ALLOW_MAINNET=true`.
+
+### Behavior changes
+- **Backtest results unchanged.** Same CSV and parameters as Phase 1: 160 BUY / 171 SELL records, realized −90.3662, equity 903.4306 (engine = independent count), 0 WARN/ERROR lines.
+- **Live mode is a different program than before.**
+  - Orders are MARKET orders, and positions come from confirmed fills.
+  - State survives restarts.
+  - The bot runs a WebSocket loop instead of exiting after init.
+  - It refuses mainnet unless `ALLOW_MAINNET=true`.
+  - `INITIAL_CAPITAL` must be > 0.
+
+### Added
+- **L1 – Robust order parsing.** `Util._build_spot_order_data` no longer raises on a real Binance create-order response, which has no `stopPrice`/`icebergQty`/`time`/`updateTime`. It uses `transactTime` and the average fill price for MARKET orders (`price` is "0"), falls back to ccxt unified fields, and returns `fee_quote` / `fee_base` from ccxt `fees` or Binance `fills`.
+  Files: `grid_bot/utils/util.py`.
+- **L2 / D10 – Fill contract.** The base class creates a position only from a confirmed fill (`_spot_fill`). Live entry = average fill price; qty = executed − base-asset fee; cost = quote + quote fee. If nothing filled, the level stays open and the budget is untouched. Paper modes keep the old fee model, so backtests are unchanged.
+  Files: `grid_bot/base_strategy.py`, `grid_bot/live_strategy.py`.
+- **L2 / L11 – One sell executor.** `_execute_spot_sell` + `_remaining_after_sell` are used by all 6 sell paths (grid TP, recenter up/down/full, rebalance, emergency cut). A failed or unfilled sell keeps the position; a partial fill keeps the remainder; a remainder below the exchange minimum notional is dropped as dust.
+  Files: `grid_bot/base_strategy.py`.
+- **L3 – Exchange rules.** `ExchangeSync` rewritten:
+  - Market buy by cost and market sell by quantity, rounded down with `amount_to_precision`.
+  - Minimum-notional checks before sending.
+  - Futures market short / reduce-only close.
+  - `fetch_futures_short`, `fetch_ohlcv`.
+  - `FUTURES_SYMBOL=BNB/USDT` resolves to the perpetual `BNB/USDT:USDT`. The futures client also lists the spot pair; verified on the testnet.
+  - Removed the unused limit-order helpers.
+  Files: `grid_bot/exchange.py`.
+- **L4 – State persistence.**
+  - New `strategy_state` table (`grid_bot/database/strategy_state.py`) holds one JSON snapshot per symbol: positions, hedge legs, pending recenter, recovery flag, budgets, realized PnL, grid group/spacing.
+  - Live saves after every bar, fill and hedge change, and loads at start.
+  - Reconcile on start: spot positions are scaled down if the account holds less base asset; a hedge is adopted, resized or dropped to match the exchange short.
+  - After a grid reload, levels held by an open position are marked filled, so a restart does not re-buy them.
+  Files: `grid_bot/live_strategy.py`, `grid_bot/base_strategy.py`.
+- **L5 – Live runner.** New `grid_bot/live_runner.py`:
+  - REST backfill of indicator history (no trading); the still-open candle is skipped.
+  - Kline WebSocket with one `on_bar` per closed candle (candle open time, same as backtest/ccxt). Duplicates are ignored; gaps are backfilled before trading the new bar.
+  - Reconnect with exponential backoff (max 60 s).
+  - `on_bar` runs in an executor so WebSocket pings keep flowing.
+  - SIGTERM/SIGINT finish the current bar, save state and exit.
+  `app_runner.py` live mode now starts it. The old `connect_and_listen` / `_process_tick` code is removed.
+  Files: `grid_bot/live_runner.py`, `app_runner.py`.
+- **L6 / D4 – Capital.**
+  - The bot tracks its own budget in all modes. In live, `_spendable_spot` / `_spendable_futures` clamp the budget to the exchange free balances, so the bot never uses the whole wallet.
+  - `ORDER_SIZE_USDT` caps each order (0 = no cap); the backtest reads it too (default 0).
+  Files: `grid_bot/base_strategy.py`, `grid_bot/backtest_strategy.py`, `app_runner.py`.
+- **L7 – Balance throttle.** Live fetches exchange balances at most once per bar, plus again after its own fills.
+  Files: `grid_bot/live_strategy.py`.
+- **L8 – Real hedge fills.** `_io_open_hedge_short` may return `{"price", "qty"}` (live market fill); margin and leg records use the fill. `_io_close_hedge` returns the close price or `None`; on `None` the hedge is kept (no untracked short) and a full recenter aborts.
+  Files: `grid_bot/base_strategy.py`, `grid_bot/live_strategy.py`, `grid_bot/backtest_strategy.py`, `grid_bot/interface/io_interface.py`.
+- **L9 / D11 – Environment guard.** `resolve_binance_env()`: testnet default, mainnet only with `ALLOW_MAINNET=true`. `demo` is rejected because ccxt 4.4.90 has no Binance demo URLs.
+  Files: `grid_bot/exchange.py`.
+- **L10 – `LOG_SINK=stdout|dynamodb`.** `stdout` creates no logs table; use it on ECS (CloudWatch). Default is unchanged.
+  Files: `grid_bot/database/logger.py`.
+
+### Fixed
+- `_emergency_partial_cut` called `_snapshot_account_balance` without the required `side` (TypeError). It now passes `side="SELL"`.
+- Partial-sell loops (downtrend half, emergency cut) tried to sell a float residue (`2e-17`) after the target was met. They now stop at `1e-12`.
+
+### Tests
+- New `tests/test_phase2_live.py`: 25 tests with a fake exchange, fake ccxt client and fake WebSocket. They cover L1–L11, D4, D10, D11, the runner (open/duplicate/gap candles, backfill bounds, stop + save) and the logger sink.
+- `FakeStrategy._io_close_hedge` returns the close price (new contract).
+- Result: **62 passed**.
+
+### Verification
+- `pytest`: 62 passed.
+- Backtest (host, DynamoDB Local): identical to Phase 1 (see above).
+- Container backtest (rebuilt arm64 image, `podman-compose run --rm bot`): exit 0, 0 ERROR, 0 WARN, 160 buys, 12 hedge closes (same as Phase 1).
+- Public Binance testnet, no API keys:
+  - Markets load for spot and futures. Min notional is 5 USDT on both. Step size is 0.001 on spot and 0.01 on futures.
+  - `fetch_ohlcv` returns 1h candles.
+  - The kline WebSocket `wss://stream.testnet.binance.vision/ws/bnbusdt@kline_1m` delivers messages.
+- **Not done yet:** an authenticated testnet run (orders, balances, futures position) and the ≥ 24 h run with a restart. Both need testnet API keys from the user.
+
+### Notes
+- On this Mac, Python HTTPS to Binance needs the corporate CA added to the certifi bundle (`REQUESTS_CA_BUNDLE` with the Krungsri bundle alone fails). Not needed on AWS.
+
+---
+
 ## [Unreleased] – 2026-12-22 – Phase 1: engine and backtest correctness
 
 Base commit: `5438513`. Branch `feat/dynamodb-phase1-fixes`, pushed to GitHub `origin` (not merged). D1 and D2 confirmed by the user on 2026-12-22.

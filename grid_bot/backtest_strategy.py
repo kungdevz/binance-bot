@@ -19,7 +19,17 @@ class BacktestGridStrategy(BaseGridStrategy):
     - DB ใช้เป็น log / record เท่านั้น
     """
 
-    def __init__(self, symbol: str, symbol_future: str, initial_capital: float, grid_levels: int, atr_multiplier: float, reserve_ratio: float, logger: Optional[Logger] = None) -> None:
+    def __init__(
+        self,
+        symbol: str,
+        symbol_future: str,
+        initial_capital: float,
+        grid_levels: int,
+        atr_multiplier: float,
+        reserve_ratio: float,
+        logger: Optional[Logger] = None,
+        order_size_usdt: float = 0.0,
+    ) -> None:
         super().__init__(
             symbol=symbol,
             symbol_future=symbol_future,
@@ -29,6 +39,7 @@ class BacktestGridStrategy(BaseGridStrategy):
             reserve_ratio=reserve_ratio,
             mode="backtest",
             logger=logger,
+            order_size_usdt=order_size_usdt,
         )
 
         self.logger.log("[BacktestGridStrategy] initialized", level="INFO")
@@ -117,9 +128,10 @@ class BacktestGridStrategy(BaseGridStrategy):
             self.logger.log(f"[BACKTEST] open hedge error: {e}", level="ERROR")
             return None
 
-    def _io_close_hedge(self, timestamp_ms: int, qty: float, price: float, reason: str) -> None:
+    def _io_close_hedge(self, timestamp_ms: int, qty: float, price: float, reason: str) -> Optional[float]:
         """
         จำลองปิด short futures (BACKTEST). Persistence is done in BaseGridStrategy._record_hedge_close.
+        return: close price, None on failure
         """
         self.logger.log(
             f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [HEDGE_IO] close backtest_strategy qty={qty:.4f} @ {price:.4f}, reason={reason}",
@@ -127,9 +139,11 @@ class BacktestGridStrategy(BaseGridStrategy):
         )
         try:
             # short close = reduce-only BUY
-            self.util._mock_futures_order(self.symbol_future, "BUY", price, qty, leverage=self.hedge_leverage)
+            resp = self.util._mock_futures_order(self.symbol_future, "BUY", price, qty, leverage=self.hedge_leverage)
+            return float(resp.get("info", {}).get("price", price))
         except Exception as e:
             self.logger.log(f"[BACKTEST] close hedge error: {e}", level="ERROR")
+            return None
 
     def _io_refresh_balances(self) -> None:
         # backtest/forward: in-memory capital is the source of truth.

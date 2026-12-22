@@ -9,7 +9,7 @@ The grid bot (USDT-only lower grid + short futures hedge, ATR spacing) must be m
 |---|---|---|
 | 0 | Database on DynamoDB, local podman stack | Done |
 | 1 | Engine and backtest correctness | Done, accepted 2026-12-22 |
-| 2 | Live readiness on Binance testnet/demo | Not started |
+| 2 | Live readiness on Binance testnet | Code complete; authenticated testnet run pending (needs keys) |
 | 3 | AWS ECS Fargate | Not started (needs decisions D5–D9) |
 
 ## Requirement 1 – Free, managed-friendly database (Phase 0)
@@ -80,16 +80,16 @@ Acceptance criteria:
 4. Grid rows and balance snapshots SHALL use the bar time in UTC.
 5. Backtest SHALL read `INITIAL_CAPITAL`, `GRID_LEVELS`, `ATR_MULTIPLIER`, `RESERVE_RATIO` from env, with the previous hardcoded values as defaults.
 
-## Requirement 9 – Live readiness (Phase 2, not started)
+## Requirement 9 – Live readiness (Phase 2, code complete; criterion 7 pending)
 **User story:** As the bot owner, I want live mode to run safely on Binance testnet/demo, so that I can trust it before using real money.
 
 Acceptance criteria (summary, detailed in design §3):
 1. Order responses SHALL be parsed without raising after an order has been placed.
-2. Positions SHALL be created only from confirmed fills; stale orders SHALL be cancelled on the exchange.
+2. Positions SHALL be created only from confirmed fills. With MARKET orders (D10) no orders rest on the book, so there is nothing to cancel.
 3. Quantities and prices SHALL respect exchange precision and minimum notional.
 4. Positions and hedge state SHALL survive a restart.
 5. Live mode SHALL run a WebSocket candle loop and stop cleanly on SIGTERM.
-6. The exchange environment SHALL be selectable (`testnet` / `demo` / `mainnet`); mainnet SHALL require explicit user approval.
+6. The exchange environment SHALL be selectable (`testnet` / `mainnet`, default testnet); mainnet SHALL require `ALLOW_MAINNET=true` and explicit user approval. (`demo` needs a newer ccxt.)
 7. A testnet/demo run SHALL last ≥ 24 h without crash, including a restart.
 
 ## Requirement 10 – AWS ECS Fargate (Phase 3, not started)

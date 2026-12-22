@@ -46,19 +46,22 @@ Rule: every completed task gets a `CHANGELOG.md` entry (what, why, files, verifi
   - [x] 7.3 User reviewed metrics and confirmed D1, D2
   - [x] 7.4 Commit Phase 0 + Phase 1 on branch `feat/dynamodb-phase1-fixes`, pushed to GitHub (PR not opened, not merged)
 
-## Phase 2 – Live readiness (after Phase 1 is accepted) — Req 9
-- [ ] L1 Order response parsing without KeyError
-- [ ] L2 Fill tracking and real cancels
-- [ ] L3 Precision / minNotional
-- [ ] L4 Persist positions + hedge state, reconcile on start
-- [ ] L5 WebSocket runner, history backfill, SIGTERM handling
-- [ ] L6 Capital split on exchange balances, `ORDER_SIZE_USDT` (D4)
-- [ ] L7 Throttle balance calls
-- [ ] L8 Hedge PnL from real fills
-- [ ] L9 `BINANCE_ENV=testnet|demo|mainnet`, verify ccxt demo/sandbox support
-- [ ] L10 `LOG_SINK=stdout|dynamodb`
-- [ ] L11 Emergency cut keeps the position when the sell fails
-- [ ] Testnet/demo run ≥ 24 h with restart test
+## Phase 2 – Live readiness (code complete 2026-12-22) — Req 9
+- [x] D4 `ORDER_SIZE_USDT` = per-order cap; D10 MARKET orders; D11 env guard (design §3.0)
+- [x] L1 Order response parsing without KeyError + tests
+- [x] L2 Positions only from confirmed fills; failed/partial sells keep the position (MARKET orders → no resting orders to cancel) + tests
+- [x] L3 Precision / minNotional / futures symbol resolution + tests (rules checked on public testnet)
+- [x] L4 Persist positions + hedge state (`strategy_state`), reconcile on start + tests
+- [x] L5 WebSocket runner, history backfill, gap fill, SIGTERM handling + tests (WebSocket checked on public testnet)
+- [x] L6 Budget clamped to exchange balances, `ORDER_SIZE_USDT` cap + tests
+- [x] L7 Throttle balance calls + test
+- [x] L8 Hedge from real fills; close failure keeps the hedge + test
+- [x] L9 `BINANCE_ENV=testnet|mainnet` + `ALLOW_MAINNET`; ccxt 4.4.90 has no demo URLs → demo rejected + test
+- [x] L10 `LOG_SINK=stdout|dynamodb` + test
+- [x] L11 Emergency cut keeps the position when the sell fails + test
+- [x] Backtest results unchanged after the refactor (equity 903.4306, realized −90.3662)
+- [ ] **Authenticated testnet run ≥ 24 h with a restart** — needs testnet API keys from the user
+- [ ] User accepts Phase 2
 
 ## Phase 3 – AWS ECS Fargate (needs D5–D9) — Req 10
 - [ ] IaC: ECR, DynamoDB tables (+PITR for live), S3 for CSVs, IAM roles, log group, VPC/subnets/SG + DynamoDB gateway endpoint

@@ -163,30 +163,86 @@ class Util:
             }
         }
 
+    @staticmethod
+    def _num(value, default: float = 0.0) -> float:
+        try:
+            if value is None or value == "":
+                return default
+            return float(value)
+        except (TypeError, ValueError):
+            return default
+
+    _CCXT_STATUS = {"open": "NEW", "closed": "FILLED", "canceled": "CANCELED", "expired": "EXPIRED", "rejected": "REJECTED"}
+
     def _build_spot_order_data(self, resp, grid_id):
-        i = resp["info"]
+        """
+        Map a Binance order response (raw `info` from ccxt, or a mock) to the spot_orders schema.
+        Never raises on missing keys: a Binance create-order response has no stopPrice/icebergQty/
+        time/updateTime, and MARKET orders return price "0". Falls back to ccxt unified fields.
+
+        Extra keys (not stored in DB) for fill handling:
+          fee_quote: fee paid in the quote asset (e.g. USDT)
+          fee_base:  fee paid in the base asset (reduces the bought quantity)
+        """
+        resp = resp or {}
+        i = resp.get("info") or {}
+        if not isinstance(i, dict):
+            i = {}
+
+        unified_symbol = resp.get("symbol") or ""
+        symbol = i.get("symbol") or unified_symbol.replace("/", "")
+        executed = self._num(i.get("executedQty"), self._num(resp.get("filled")))
+        quote = self._num(i.get("cummulativeQuoteQty"), self._num(resp.get("cost")))
+        price = self._num(i.get("price"), self._num(resp.get("price")))
+        if price <= 0 and executed > 0 and quote > 0:
+            price = quote / executed  # MARKET order: use the average fill price
+        ts = i.get("transactTime") or i.get("time") or resp.get("timestamp") or int(datetime.now().timestamp() * 1000)
+        status = i.get("status") or self._CCXT_STATUS.get(str(resp.get("status") or "").lower(), "NEW")
+
+        # fees: ccxt unified `fees`/`fee` first, else Binance `fills`
+        base_asset, quote_asset = (unified_symbol.split("/") + [""])[:2] if "/" in unified_symbol else ("", "")
+        quote_asset = quote_asset.split(":")[0]
+        fee_quote, fee_base = 0.0, 0.0
+        fees = resp.get("fees") or ([resp["fee"]] if resp.get("fee") else [])
+        if fees:
+            for f in fees:
+                cur, cost = (f or {}).get("currency"), self._num((f or {}).get("cost"))
+                if cur and cur == base_asset:
+                    fee_base += cost
+                elif cur and cur == quote_asset:
+                    fee_quote += cost
+        else:
+            for f in i.get("fills") or []:
+                cur, cost = f.get("commissionAsset"), self._num(f.get("commission"))
+                if base_asset and cur == base_asset:
+                    fee_base += cost
+                elif quote_asset and cur == quote_asset:
+                    fee_quote += cost
+
         return {
             "grid_id": grid_id,
-            "symbol": i["symbol"],
-            "order_id": i["orderId"],
+            "symbol": symbol,
+            "order_id": i.get("orderId") or resp.get("id"),
             "order_list_id": i.get("orderListId", "-1"),
-            "client_order_id": i["clientOrderId"],
-            "price": i["price"],
-            "orig_qty": i["origQty"],
-            "executed_qty": i["executedQty"],
-            "cummulative_quote_qty": i["cummulativeQuoteQty"],
-            "status": i["status"],
-            "time_in_force": i["timeInForce"],
-            "type": i["type"],
-            "side": i["side"],
-            "stop_price": i["stopPrice"],
-            "iceberg_qty": i["icebergQty"],
-            "binance_time": i["time"],
-            "binance_update_time": i["updateTime"],
+            "client_order_id": i.get("clientOrderId") or resp.get("clientOrderId") or "",
+            "price": f"{price:.8f}",
+            "orig_qty": i.get("origQty") or f"{self._num(resp.get('amount')):.8f}",
+            "executed_qty": f"{executed:.8f}",
+            "cummulative_quote_qty": f"{quote:.8f}",
+            "status": status,
+            "time_in_force": i.get("timeInForce") or resp.get("timeInForce") or "GTC",
+            "type": i.get("type") or str(resp.get("type") or "").upper() or "MARKET",
+            "side": i.get("side") or str(resp.get("side") or "").upper(),
+            "stop_price": i.get("stopPrice", "0.00000000"),
+            "iceberg_qty": i.get("icebergQty", "0.00000000"),
+            "binance_time": ts,
+            "binance_update_time": i.get("updateTime") or ts,
             "working_time": i.get("workingTime"),
-            "is_working": int(i.get("isWorking", True)),
+            "is_working": int(bool(i.get("isWorking", True))),
             "orig_quote_order_qty": i.get("origQuoteOrderQty", "0.00000000"),
             "self_trade_prevention_mode": i.get("selfTradePreventionMode"),
+            "fee_quote": fee_quote,
+            "fee_base": fee_base,
         }
 
     def _build_futures_order_data(self, resp):

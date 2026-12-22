@@ -2,7 +2,7 @@
 # Abstract “I/O” methods – ให้ subclass ไป implement
 # ------------------------------------------------------------------
 from abc import ABC, abstractmethod
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Union
 
 from grid_bot.datas.position import Position
 
@@ -17,9 +17,10 @@ class IGridIO(ABC):
     def _io_place_spot_buy(self, timestamp_ms: int, price: float, qty: float, grid_id: str) -> Dict[str, Any]:
         """
         ให้ subclass live/backtest ไป implement:
-        - live: เรียก ExchangeSync.place_limit_buy + เขียน DB
+        - live: เรียก ExchangeSync.market_buy_cost (MARKET, cost = price * qty) + เขียน DB
         - backtest: จำลอง fill ทันที + เขียน DB (ถ้าต้องการ)
-        return: ข้อมูล order ที่อยากเก็บ (order_id ฯลฯ)
+        return: order record (spot_orders format) incl. executed_qty / cummulative_quote_qty /
+                fee_quote / fee_base; {} when nothing was filled
         """
         raise NotImplementedError
 
@@ -33,17 +34,18 @@ class IGridIO(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    def _io_open_hedge_short(self, timestamp_ms: int, qty: float, price: float, reason: str) -> Optional[float]:
+    def _io_open_hedge_short(self, timestamp_ms: int, qty: float, price: float, reason: str) -> Optional[Union[float, Dict[str, float]]]:
         """
         เปิด short futures จริง (live) หรือ mock (backtest)
-        return: entry_price ถ้าสำเร็จ, None ถ้า fail
+        return: entry price, or {"price": avg_fill, "qty": filled_qty} when the fill differs; None ถ้า fail
         """
         raise NotImplementedError
 
     @abstractmethod
-    def _io_close_hedge(self, timestamp_ms: int, qty: float, price: float, reason: str) -> None:
+    def _io_close_hedge(self, timestamp_ms: int, qty: float, price: float, reason: str) -> Optional[float]:
         """
         ปิด short futures จริง (live) หรือ mock (backtest)
+        return: close fill price; None if the close failed (the base class then keeps the hedge)
         """
         raise NotImplementedError
 

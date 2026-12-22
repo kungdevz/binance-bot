@@ -211,7 +211,8 @@ class FakeStrategy(BaseGridStrategy):
         return price
 
     def _io_close_hedge(self, timestamp_ms: int, qty: float, price: float, reason: str):
-        return None
+        # contract: return the close fill price, None on failure
+        return price
 
     def _run(self, timestamp_ms: int) -> None:
         # No-op for tests; required by abstract interface
