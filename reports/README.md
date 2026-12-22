@@ -24,6 +24,7 @@ Funding for December 2026 is not published yet; those slots use the mean of the 
 | `param-sweep/` | 9 windows × ATR {1, 1.5, 2, 3} × levels {5, 10} × reserve {0.2, 0.3} = 144 runs, spot-priced hedge |
 | `option-a-perp/` | 9 windows × ATR {1, 2} × reserve {0.2, 0.3} × levels 10 × mode {liquidate, carry, carry_all} = 108 runs, perp-priced hedge + funding |
 | `tiles-30d-perp/` | 72 non-overlapping 30-day blocks (3 symbols × 24) labeled by fixed thresholds × 3 modes = 216 runs, default params, perp-priced hedge + funding |
+| `order-flow-gate/` | 69 non-overlapping 30-day blocks (720 warm-up bars) × {liquidate, carry_all} × order-flow gate {off, buy, exit} = 414 runs |
 
 ## Findings
 
@@ -80,5 +81,30 @@ Mean return per block (profitable blocks in brackets). Paired with liquidate on 
 - **"Down" is clustered in time:** 15 of the 20 down blocks come from 5 dates where all three symbols fell together (blocks 10, 13, 17, 22, 23), so the down results are about 9 independent events, not 20.
 - **The strategy's own trend rule is slow:** in blocks that fell ≥ 10%, only 39% of the bars meet `price < EMA14 < EMA50 < EMA200`, so the downtrend recenter and the strong-downtrend hedge fire late.
 
+### 5. Order-flow gate from candles (`order-flow-gate/`, 414 runs) — step 1 of `docs/Grid-Order-Flow.md`
+Candle approximation of the guide (no tick data), `grid_bot/strategy/order_flow.py`:
+- **Range:** 14-day (336 bars) Volume Profile from candles; Value Area = 70% of volume around the POC → VAL / VAH.
+- **Pressure:** (taker buy − taker sell) / volume over the last 6 candles, from the kline `taker_buy_volume` field.
+- **Gate `buy`:** grid buys only while VAL ≤ price ≤ VAH and |pressure| ≤ 0.10 ("balanced").
+- **Gate `exit`:** `buy` + sell all spot when price < VAL and pressure ≤ −0.10 ("breakdown").
+- Thresholds were fixed up front (round numbers; |p| ≤ 0.10 holds on 70–78% of bars), not tuned.
+
+Blocks: 69 non-overlapping 30-day blocks (720 traded bars after 720 warm-up bars so the profile and EMA200 are ready; labels as in §4: down 19, drift 25, sideways 9, up 16). Default params, perp-priced hedge + funding. Full tables: `order-flow-gate/summary.md`.
+
+| Label | liquidate | liquidate + gate:buy | liquidate + gate:exit | carry_all | carry_all + gate:buy | carry_all + gate:exit |
+|---|---|---|---|---|---|---|
+| Down (19) | −4.61% | **−3.53%** | −4.26% | −6.57% | −5.61% | −5.18% |
+| Drift (25) | −2.21% | −1.64% | −2.83% | **−0.14%** | −0.73% | −2.98% |
+| Sideways (9) | −1.63% | −1.33% | −2.85% | **−0.45%** | −0.65% | −2.90% |
+| Up (16) | +0.12% | −0.04% | −0.22% | **+1.07%** | +0.61% | −0.09% |
+| **All 69** | −2.25% (13/69), worst −8.61% | **−1.75%** (15/69), worst **−6.41%** | −2.63% (8/69), worst −10.01% | **−1.67%** (32/69), worst −13.98% | −1.75% (26/69), worst −11.81% | −2.90% (11/69), worst −12.48% |
+
+Mean return per block (profitable blocks, worst block). Gate activity: buys blocked on 55% of bars; `exit` fired ~3 times per block.
+
+- **`gate:buy` is a risk filter, not a profit source.** With `liquidate` it improves down blocks by +1.08 pp (16/19 better) and the worst block from −8.61% to −6.41%, helps drift/sideways slightly, and costs a little in up markets (−0.15 pp). Buys fall from ~71 to ~45 per block.
+- **With `carry_all` the gate only helps in down blocks** (+0.95 pp vs `carry_all`) and gives back more in the other labels, so overall it is flat (−1.67% → −1.75%).
+- **`gate:exit` hurts almost everywhere** (overall −2.63% / −2.90%). Candle-level "breakdowns" fire near local lows and the price often returns to the value area: the exits are stop-losses at bad prices (forced-exit PnL ≈ −30 USDT per block). A candle proxy is not a substitute for the guide's tick-level stacked imbalances.
+- **Still no variant is profitable on average.** Best mean: `carry_all` (−1.67%) and `liquidate + gate:buy` (−1.75%); the latter has less than half the worst-case loss (−6.41% vs −13.98%).
+
 ### Limits
-Fills at candle close, no slippage, no liquidation model for the short (margin use stayed far below the futures wallet). 62-day study: one window per regime and symbol. 30-day blocks: each block starts flat (no carried positions from the previous block).
+Fills at candle close, no slippage, no liquidation model for the short (margin use stayed far below the futures wallet). 62-day study: one window per regime and symbol. 30-day blocks: each block starts flat (no carried positions from the previous block). Order-flow gate: candle approximation (volume spread evenly over each candle's range; aggressor split per candle, not per price level); heatmap / order-book signals are not testable with public history.

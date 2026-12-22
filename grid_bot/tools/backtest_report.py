@@ -30,7 +30,7 @@ from typing import Any, Dict, List
 
 import pandas as pd
 
-DEFAULTS = {"initial_capital": 1000.0, "grid_levels": 10, "atr_multiplier": 1.0, "reserve_ratio": 0.3, "order_size_usdt": 0.0, "recenter_mode": "liquidate", "futures": False}
+DEFAULTS = {"initial_capital": 1000.0, "grid_levels": 10, "atr_multiplier": 1.0, "reserve_ratio": 0.3, "order_size_usdt": 0.0, "recenter_mode": "liquidate", "futures": False, "of_gate": "off", "warmup_bars": 100}
 
 
 def futures_files(csv_path: str) -> tuple:
@@ -59,19 +59,20 @@ def run_backtest(csv_path: str, params: Dict[str, Any] | None = None, keep_table
     prefix = f"backtest_{uuid.uuid4().hex[:8]}_"
     os.environ["DYNAMODB_TABLE_PREFIX"] = prefix
     os.environ.setdefault("BACKTEST_RESET", "true")
+    os.environ["BACKTEST_WARMUP_BARS"] = str(int(p["warmup_bars"]))
 
     from grid_bot.backtest_strategy import BacktestGridStrategy
 
     class Recorder(BacktestGridStrategy):
-        def on_bar(self, timestamp_ms, open_price, high, low, close, volume, hist_df=None):
-            super().on_bar(timestamp_ms, open_price, high, low, close, volume, hist_df)
+        def on_bar(self, timestamp_ms, open_price, high, low, close, volume, hist_df=None, taker_buy_volume=None):
+            super().on_bar(timestamp_ms, open_price, high, low, close, volume, hist_df, taker_buy_volume)
             self.curve.append((timestamp_ms, close, self._calc_equity(close), len(self.positions) > 0))
 
     lg = _RecLogger()
     fut, fnd = futures_files(csv_path) if p["futures"] else (None, None)
     bt = Recorder(
         symbol="BNB/USDT", symbol_future="BNB/USDT", initial_capital=p["initial_capital"], grid_levels=int(p["grid_levels"]), atr_multiplier=p["atr_multiplier"],
-        reserve_ratio=p["reserve_ratio"], logger=lg, order_size_usdt=p["order_size_usdt"], recenter_mode=p["recenter_mode"], futures_file=fut, funding_file=fnd,
+        reserve_ratio=p["reserve_ratio"], logger=lg, order_size_usdt=p["order_size_usdt"], recenter_mode=p["recenter_mode"], futures_file=fut, funding_file=fnd, of_gate=p["of_gate"],
     )
     bt.curve = []
     t0 = time.time()
@@ -127,6 +128,8 @@ def _metrics(csv_path, p, bt, lg, elapsed) -> Dict[str, Any]:
         "funding_pnl": round(float(getattr(bt, "funding_pnl", 0.0)), 2),
         "funding_events": int(getattr(bt, "funding_events", 0)),
         "carried_positions_end": len(bt.positions),
+        "of_blocked_bar_pct": round(100 * getattr(bt, "of_blocked_bars", 0) / max(1, len(curve)), 1),
+        "of_exits": int(getattr(bt, "of_exits", 0)),
         "hedge_closes": dict(Counter(re.search(r"reason=(\w+)", m).group(1) for m in hedge)),
         "buy_fees": round(buy_fees, 2),
         "unrealized": round(unreal, 2),
@@ -268,8 +271,13 @@ def tile_windows(csv_path: str, bars: int, out_dir: str, warmup: int = 100) -> L
 def regime_summary(results: List[Dict[str, Any]], tiles: List[Dict[str, Any]]) -> str:
     """Markdown: per label × mode statistics, paired mode deltas, and per-date-block view."""
     meta = {t["dataset"]: t for t in tiles}
-    rows = [dict(r, **{k: meta[r["dataset"]][k] for k in ("label", "block", "start", "symbol", "ema_down_share_pct")}) for r in results if r["dataset"] in meta]
-    modes = sorted({r["params"]["recenter_mode"] for r in rows}, key=["liquidate", "carry", "carry_all"].index)
+    def variant(r):
+        g = r["params"].get("of_gate", "off")
+        return r["params"]["recenter_mode"] if g == "off" else f'{r["params"]["recenter_mode"]}+gate:{g}'
+
+    rows = [dict(r, **{k: meta[r["dataset"]][k] for k in ("label", "block", "start", "symbol", "ema_down_share_pct")}, variant=variant(r)) for r in results if r["dataset"] in meta]
+    order = ["liquidate", "carry", "carry_all"]
+    modes = sorted({r["variant"] for r in rows}, key=lambda v: (order.index(v.split("+")[0]), v))
     labels = ["down", "drift", "sideways", "up"]
 
     def med(v):
@@ -277,7 +285,7 @@ def regime_summary(results: List[Dict[str, Any]], tiles: List[Dict[str, Any]]) -
         n = len(v)
         return (v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2) if n else float("nan")
 
-    md = [f"Rules (net change over 720 traded bars): down ≤ {TILE_RULES['down']}%, up ≥ +{TILE_RULES['up']}%, sideways within ±{TILE_RULES['sideways']}%, otherwise drift.\n"]
+    md = [f"Rules (net change over the traded bars of each block): down ≤ {TILE_RULES['down']}%, up ≥ +{TILE_RULES['up']}%, sideways within ±{TILE_RULES['sideways']}%, otherwise drift.\n"]
     md.append("| Label | Blocks | Distinct dates | Avg price Δ | Avg EMA-down share | Mode | Mean return | Median | Profitable | Worst | Mean max DD |\n|---|---|---|---|---|---|---|---|---|---|---|\n")
     for lb in labels:
         sel = [r for r in rows if r["label"] == lb]
@@ -287,13 +295,13 @@ def regime_summary(results: List[Dict[str, Any]], tiles: List[Dict[str, Any]]) -
         dates = {r["block"] for r in sel}
         tl = [meta[d] for d in meta if meta[d]["label"] == lb]
         for m in modes:
-            xs = [r["return_pct"] for r in sel if r["params"]["recenter_mode"] == m]
-            dds = [r["max_drawdown_pct"] for r in sel if r["params"]["recenter_mode"] == m]
+            xs = [r["return_pct"] for r in sel if r["variant"] == m]
+            dds = [r["max_drawdown_pct"] for r in sel if r["variant"] == m]
             md.append(
                 f"| {lb} | {len(blocks)} | {len(dates)} | {sum(t['change_pct'] for t in tl)/len(tl):+.1f}% | {sum(t['ema_down_share_pct'] for t in tl)/len(tl):.0f}% | {m} | **{sum(xs)/len(xs):+.2f}%** | {med(xs):+.2f}% | {sum(1 for x in xs if x > 0)}/{len(xs)} | {min(xs):+.2f}% | {sum(dds)/len(dds):+.2f}% |\n"
             )
     # paired deltas vs liquidate
-    by = {(r["dataset"], r["params"]["recenter_mode"]): r for r in rows}
+    by = {(r["dataset"], r["variant"]): r for r in rows}
     md.append("\nPaired difference vs `liquidate` (same block):\n\n| Label | Mode | Mean Δ return | Blocks better | Blocks worse |\n|---|---|---|---|---|\n")
     for lb in labels:
         ds = sorted({r["dataset"] for r in rows if r["label"] == lb})
@@ -304,9 +312,9 @@ def regime_summary(results: List[Dict[str, Any]], tiles: List[Dict[str, Any]]) -
             if d:
                 md.append(f"| {lb} | {m} | {sum(d)/len(d):+.2f} pp | {sum(1 for v in d if v > 0)} | {sum(1 for v in d if v < 0)} |\n")
     # overall
-    md.append("\nAll 72 blocks:\n\n| Mode | Mean return | Median | Profitable | Worst | Best |\n|---|---|---|---|---|---|\n")
+    md.append("\nAll blocks:\n\n| Mode | Mean return | Median | Profitable | Worst | Best |\n|---|---|---|---|---|---|\n")
     for m in modes:
-        xs = [r["return_pct"] for r in rows if r["params"]["recenter_mode"] == m]
+        xs = [r["return_pct"] for r in rows if r["variant"] == m]
         md.append(f"| {m} | **{sum(xs)/len(xs):+.2f}%** | {med(xs):+.2f}% | {sum(1 for x in xs if x > 0)}/{len(xs)} | {min(xs):+.2f}% | {max(xs):+.2f}% |\n")
     # per date block (correlation view)
     md.append("\nPer date block (mean over the 3 symbols):\n\n| Block | Start | Labels (BNB/BTC/ETH) | Avg price Δ | " + " | ".join(modes) + " |\n|---|---|---|---|" + "---|" * len(modes) + "\n")
@@ -314,7 +322,7 @@ def regime_summary(results: List[Dict[str, Any]], tiles: List[Dict[str, Any]]) -
         bt = sorted([t for t in tiles if t["block"] == b], key=lambda t: t["symbol"])
         cells = []
         for m in modes:
-            xs = [r["return_pct"] for r in rows if r["block"] == b and r["params"]["recenter_mode"] == m]
+            xs = [r["return_pct"] for r in rows if r["block"] == b and r["variant"] == m]
             cells.append(f"{sum(xs)/len(xs):+.2f}%" if xs else "-")
         md.append(f"| {b:02d} | {bt[0]['start'][:10]} | {'/'.join(t['label'] for t in bt)} | {sum(t['change_pct'] for t in bt)/len(bt):+.1f}% | " + " | ".join(cells) + " |\n")
     return "".join(md)
@@ -330,9 +338,13 @@ def _job(args):
     return r
 
 
-def sweep(csvs: List[str], grid: Dict[str, List[Any]], workers: int = 4) -> List[Dict[str, Any]]:
+def sweep(csvs: List[str], grid: Dict[str, List[Any]], workers: int = 4, pairs=None) -> List[Dict[str, Any]]:
     keys = list(grid)
     combos = [dict(zip(keys, vals)) for vals in itertools.product(*(grid[k] for k in keys))]
+    if pairs:  # explicit (recenter_mode, of_gate) variants instead of the full product
+        combos = [c for c in combos if (c["recenter_mode"], c["of_gate"]) in set(pairs)]
+        seen = set()
+        combos = [c for c in combos if not (tuple(sorted(c.items())) in seen or seen.add(tuple(sorted(c.items()))))]
     jobs = [(c, params) for c in csvs for params in combos]
     results = []
     with ProcessPoolExecutor(max_workers=workers) as ex:
@@ -341,7 +353,7 @@ def sweep(csvs: List[str], grid: Dict[str, List[Any]], workers: int = 4) -> List
             r = f.result()
             results.append(r)
             pp = r["params"]
-            print(f"done {r['dataset']} {pp['recenter_mode']} fut={pp['futures']} {pp['atr_multiplier']}/{pp['grid_levels']}/{pp['reserve_ratio']} → {r['return_pct']}%", flush=True)
+            print(f"done {r['dataset']} {pp['recenter_mode']} gate={pp.get('of_gate', 'off')} fut={pp['futures']} {pp['atr_multiplier']}/{pp['grid_levels']}/{pp['reserve_ratio']} → {r['return_pct']}%", flush=True)
     return sorted(results, key=lambda r: (r["dataset"], -r["return_pct"]))
 
 
@@ -373,6 +385,7 @@ def main() -> None:
     a_tile.add_argument("csvs", nargs="+")
     a_tile.add_argument("--bars", type=int, default=720)
     a_tile.add_argument("--out", default="data/tiles")
+    a_tile.add_argument("--warmup", type=int, default=100)
     a_sum = sub.add_parser("summarize")
     a_sum.add_argument("--results", required=True, help="reports/<name>/results.json from sweep")
     a_sum.add_argument("--tiles", default="data/tiles/tiles.json")
@@ -384,6 +397,9 @@ def main() -> None:
     a_sw.add_argument("--reserve", type=float, nargs="+", default=[0.3])
     a_sw.add_argument("--modes", nargs="+", default=["liquidate"], choices=["liquidate", "carry", "carry_all"])
     a_sw.add_argument("--futures", nargs="+", default=["off"], choices=["off", "on"], help="hedge priced from perp data + funding")
+    a_sw.add_argument("--gates", nargs="+", default=["off"], choices=["off", "buy", "exit"], help="order-flow gate")
+    a_sw.add_argument("--warmup", type=int, default=100, help="warm-up bars at the start of each CSV")
+    a_sw.add_argument("--variants", nargs="*", default=None, help="explicit mode:gate pairs, e.g. liquidate:off carry_all:exit (overrides --modes/--gates)")
     a_sw.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
 
@@ -396,7 +412,7 @@ def main() -> None:
         json.dump(r, open(os.path.join(out, "summary.json"), "w"), indent=2)
         print(json.dumps(r, indent=2))
     elif a.cmd == "tile":
-        allt = [t for c in a.csvs for t in tile_windows(c, a.bars, a.out)]
+        allt = [t for c in a.csvs for t in tile_windows(c, a.bars, a.out, warmup=a.warmup)]
         json.dump(allt, open(os.path.join(a.out, "tiles.json"), "w"), indent=2)
         print(dict(Counter(t["label"] for t in allt)), f"{len(allt)} blocks")
     elif a.cmd == "summarize":
@@ -410,8 +426,9 @@ def main() -> None:
         for w in allw:
             print(w)
     else:
-        grid = {"atr_multiplier": a.atr, "grid_levels": a.levels, "reserve_ratio": a.reserve, "recenter_mode": a.modes, "futures": [f == "on" for f in a.futures]}
-        res = sweep(a.csvs, grid, workers=a.workers)
+        grid = {"atr_multiplier": a.atr, "grid_levels": a.levels, "reserve_ratio": a.reserve, "recenter_mode": a.modes, "futures": [f == "on" for f in a.futures], "of_gate": a.gates, "warmup_bars": [a.warmup]}
+        pairs = [tuple(v.split(":")) for v in a.variants] if a.variants else None
+        res = sweep(a.csvs, grid, workers=a.workers, pairs=pairs)
         out = os.path.join("reports", a.name)
         os.makedirs(out, exist_ok=True)
         json.dump(res, open(os.path.join(out, "results.json"), "w"), indent=2)

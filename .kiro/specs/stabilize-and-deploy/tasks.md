@@ -71,7 +71,9 @@ Rule: every completed task gets a `CHANGELOG.md` entry (what, why, files, verifi
 - [x] Regime windows (up/down/sideways × BNB/BTC/ETH) and 144-run parameter sweep
 - [x] Futures data in backtests (perp-priced hedge + funding) + tests; impact −0.02 pp on average
 - [x] Option A `recenter_mode=liquidate|carry|carry_all` + tests; 108-run comparison
-- [ ] **Decide the next strategy step**: Option B (hedge that protects carried spot), adopt `carry` as default, or stop tuning (default stays `liquidate`)
+- [x] Re-test on 72 non-overlapping 30-day blocks with fixed labels (`reports/tiles-30d-perp/`)
+- [x] Order-flow step 1: candle Volume Profile + taker pressure gate `of_gate=off|buy|exit` + tests; 414-run comparison (`reports/order-flow-gate/`)
+- [ ] **Decide the next strategy step**: tick-level footprint (order-flow step 2), Option B (protective hedge), adopt `liquidate + gate:buy` / `carry_all` as default, or stop tuning (defaults stay `liquidate`, gate `off`)
 
 ## Phase 3 – AWS ECS Fargate (needs D5–D9) — Req 10
 - [ ] IaC: ECR, DynamoDB tables (+PITR for live), S3 for CSVs, IAM roles, log group, VPC/subnets/SG + DynamoDB gateway endpoint

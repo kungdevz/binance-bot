@@ -15,6 +15,7 @@ from grid_bot.database.account_balance import AccountBalance
 from grid_bot.database.logger import Logger
 
 from grid_bot.strategy.atr_calculator import ATRCalculator as atr_calc
+from grid_bot.strategy.order_flow import OrderFlowGate
 from grid_bot.datas.position import Position
 from grid_bot.utils.util import Util
 
@@ -37,6 +38,7 @@ class BaseGridStrategy(IGridIO):
         logger: Optional[Logger] = None,
         order_size_usdt: float = 0.0,
         recenter_mode: str = "liquidate",
+        of_gate: str = "off",
     ) -> None:
         self.symbol = symbol
         self.symbol_future = symbol_future
@@ -57,6 +59,18 @@ class BaseGridStrategy(IGridIO):
         if recenter_mode not in ("liquidate", "carry", "carry_all"):
             raise ValueError(f"recenter_mode must be liquidate|carry|carry_all, got {recenter_mode!r}")
         self.recenter_mode = recenter_mode
+
+        # Order-flow gate (candle Volume Profile + taker pressure, grid_bot/strategy/order_flow.py)
+        #   off  – no gate (default, unchanged behavior)
+        #   buy  – grid buys only while the market is "balanced" (price in value area, pressure balanced)
+        #   exit – buy gate + sell all spot on a "breakdown" (price < VAL with selling pressure)
+        if of_gate not in ("off", "buy", "exit"):
+            raise ValueError(f"of_gate must be off|buy|exit, got {of_gate!r}")
+        self.of_gate = of_gate
+        self._of = OrderFlowGate() if of_gate != "off" else None
+        self._of_reading = None
+        self.of_blocked_bars = 0
+        self.of_exits = 0
 
         # D4: per-order cap on top of dynamic sizing (0 = no cap)
         self.order_size_usdt = float(order_size_usdt or 0.0)
@@ -788,14 +802,14 @@ class BaseGridStrategy(IGridIO):
             return None
         return last.iloc[-1].to_dict()
 
-    def on_bar(self, timestamp_ms: int, open_price: float, high: float, low: float, close: float, volume: float, hist_df: Optional[pd.DataFrame] = None) -> None:
+    def on_bar(self, timestamp_ms: int, open_price: float, high: float, low: float, close: float, volume: float, hist_df: Optional[pd.DataFrame] = None, taker_buy_volume: Optional[float] = None) -> None:
         self._current_bar_ts = int(timestamp_ms)
         try:
-            self._on_bar(timestamp_ms, open_price, high, low, close, volume, hist_df)
+            self._on_bar(timestamp_ms, open_price, high, low, close, volume, hist_df, taker_buy_volume)
         finally:
             self._persist_state()
 
-    def _on_bar(self, timestamp_ms: int, open_price: float, high: float, low: float, close: float, volume: float, hist_df: Optional[pd.DataFrame] = None) -> None:
+    def _on_bar(self, timestamp_ms: int, open_price: float, high: float, low: float, close: float, volume: float, hist_df: Optional[pd.DataFrame] = None, taker_buy_volume: Optional[float] = None) -> None:
 
         # ===============================================================
         # 1) Update OHLCV + ATR/EMA → INSERT into DB
@@ -811,6 +825,12 @@ class BaseGridStrategy(IGridIO):
         )
 
         price = float(close)
+
+        # order-flow gate reading for this bar (no-op when of_gate == "off")
+        of = getattr(self, "_of", None)
+        if of is not None:
+            of.update(high, low, volume, taker_buy_volume)
+            self._of_reading = of.read(price)
 
         # ===============================================================
         # 2) Load latest indicator row
@@ -865,6 +885,10 @@ class BaseGridStrategy(IGridIO):
             # ตรวจสอบ drift/fill → recenter แบบเต็มรูปแบบ
             self._maybe_recenter_grid(timestamp_ms=timestamp_ms, price=price, atr_14=atr_14, atr_28=atr_28)
 
+        # order-flow exit: price fell out of the value area with selling pressure → leave the grid
+        if getattr(self, "of_gate", "off") == "exit" and self._of_reading is not None and self._of_reading.state == "breakdown" and self.positions:
+            self._of_exit(timestamp_ms, price)
+
         # ===============================================================
         # 5) Process BUY / SELL
         # ===============================================================
@@ -883,6 +907,13 @@ class BaseGridStrategy(IGridIO):
         """
         ถ้าราคาลงมาชน grid และมีทุน → เปิด position
         """
+        # order-flow gate: buy only while the market is balanced
+        if getattr(self, "of_gate", "off") != "off":
+            reading = getattr(self, "_of_reading", None)
+            if reading is None or reading.state != "balanced":
+                self.of_blocked_bars += 1
+                return
+
         # If we are in recovery_mode, do not open new BUYs
         if getattr(self, "recovery_mode", False):
             self.logger.log(
@@ -1218,6 +1249,29 @@ class BaseGridStrategy(IGridIO):
     def warmup_bar(self, timestamp_ms: int, open_price: float, high: float, low: float, close: float, volume: float) -> None:
         """Store a historical candle with indicators, without any trading (live backfill)."""
         self._calc_atr_ema(timestamp=timestamp_ms, open=open_price, close=close, high=high, low=low, volume=volume, hist_df=None)
+
+    def _of_exit(self, timestamp_ms: int, price: float) -> None:
+        """Sell all spot positions on an order-flow breakdown (of_gate=exit). Failed sells keep the position."""
+        r = self._of_reading
+        kept: List[Position] = []
+        for p in self.positions:
+            result = self._execute_spot_sell(timestamp_ms, p, p.qty, price, tag="OF_EXIT")
+            if result is None:
+                kept.append(p)
+                continue
+            leftover = self._remaining_after_sell(p, result[0], price)
+            if leftover is not None:
+                kept.append(leftover)
+            else:
+                self.grid_filled[p.grid_price] = False
+        sold = len(self.positions) - len(kept)
+        self.positions = kept
+        self.of_exits += 1
+        self.logger.log(
+            f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [OF_EXIT] breakdown price={price:.4f} < VAL={r.val:.4f}, pressure={r.pressure:+.3f}; sold {sold} position(s)",
+            level="INFO",
+        )
+        self._persist_state()
 
     def _calc_unrealized_pnl(self, current_price: float) -> float:
         """

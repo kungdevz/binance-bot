@@ -25,6 +25,7 @@ async def main():
             recenter_mode=os.getenv("RECENTER_MODE", "liquidate"),
             futures_file=os.getenv("FUTURES_OHLCV_FILE") or None,
             funding_file=os.getenv("FUNDING_FILE") or None,
+            of_gate=os.getenv("OF_GATE", "off"),
         )
         file_path = os.getenv("OHLCV_FILE")
         if not file_path or not os.path.exists(file_path):
@@ -51,6 +52,7 @@ async def main():
         logger=logger,
         binance_env=binance_env,
         recenter_mode=os.getenv("RECENTER_MODE", "liquidate"),
+        of_gate=os.getenv("OF_GATE", "off"),
     )
 
     stop = asyncio.Event()

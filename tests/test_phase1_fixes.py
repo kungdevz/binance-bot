@@ -47,7 +47,7 @@ class TestIndicatorFixes(unittest.TestCase):
     def test_f1_backtest_history_window_rolls(self):
         bt = make_backtest()
         seen = []
-        bt.on_bar = lambda ts, o, h, l, c, v, hist: seen.append((ts, len(hist), int(hist.index[-1].value // 10**6)))
+        bt.on_bar = lambda ts, o, h, l, c, v, hist, **kw: seen.append((ts, len(hist), int(hist.index[-1].value // 10**6)))
 
         times = pd.date_range("2026-01-01", periods=400, freq="h")
         df = pd.DataFrame({"Time": times, "Open": 1.0, "High": 2.0, "Low": 0.5, "Close": 1.0, "Volume": 1.0})

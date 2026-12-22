@@ -50,7 +50,8 @@ def fetch(symbol: str, interval: str, start_ms: int, end_ms: int) -> pd.DataFram
             break
         cursor = nxt
         time.sleep(0.1)  # be polite to the public endpoint
-    df = pd.DataFrame([[pd.to_datetime(k[0], unit="ms"), *map(float, k[1:6])] for k in rows], columns=["Time", "Open", "High", "Low", "Close", "Volume"])
+    # kline fields: 0 open time, 1-5 OHLCV, 9 taker buy base volume (aggressive buys)
+    df = pd.DataFrame([[pd.to_datetime(k[0], unit="ms"), *map(float, k[1:6]), float(k[9])] for k in rows], columns=["Time", "Open", "High", "Low", "Close", "Volume", "TakerBuyVolume"])
     return df.drop_duplicates("Time").sort_values("Time").reset_index(drop=True)
 
 

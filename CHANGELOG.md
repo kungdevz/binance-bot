@@ -7,6 +7,40 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-22 – Order-flow gate from candles (step 1 of docs/Grid-Order-Flow.md)
+
+### Added
+- **`grid_bot/strategy/order_flow.py`:**
+  - `volume_profile` (VAL/POC/VAH from candles; each candle's volume is spread over its range; 70% value area).
+  - `pressure` ((taker buy − taker sell) / volume).
+  - `OrderFlowGate`, which returns one of the states balanced / breakdown / breakout / outside / warmup, using a 14-day profile, 6-bar pressure and thresholds of 0.10.
+- **`of_gate` option** (`OF_GATE` env; base, backtest and live strategies, `app_runner.py`):
+  - `off` (default, unchanged);
+  - `buy`: grid buys only while balanced;
+  - `exit`: same as `buy`, plus sell all spot on a breakdown (`_of_exit`).
+  New counters `of_blocked_bars` and `of_exits`.
+- **Taker buy volume plumbing:**
+  - `on_bar(..., taker_buy_volume=None)`.
+  - Backtest CSVs may carry `TakerBuyVolume`.
+  - `fetch_ohlcv` now stores kline field 9.
+  - The live runner forwards the kline `V` field.
+  - `BACKTEST_WARMUP_BARS` (default 100); warm-up rows also feed the gate.
+- **`backtest_report`:** `--gates`, `--warmup`, `--variants`; `tile --warmup`; summaries group by recenter mode + gate.
+- **`reports/order-flow-gate/`:** 69 blocks × 6 variants = 414 runs, 0 errors.
+
+### Findings (details in `reports/README.md` §5)
+- **`liquidate + gate:buy`:** mean −2.25% → −1.75%, worst block −8.61% → −6.41%; down blocks +1.08 pp (16/19 better).
+- **With `carry_all`:** about flat (−1.67% → −1.75%).
+- **`gate:exit`:** worse overall (−2.63% / −2.90%). Candle breakdowns fire near local lows.
+- No variant is profitable on average.
+
+### Tests
+- `tests/test_order_flow.py`: 9 tests (profile, pressure, gate states, range-only fallback, buy gate, gate off, exit, runner forwards `V`).
+- Two test stubs accept the new `on_bar` keyword.
+- Result: **80 passed**.
+
+---
+
 ## [Unreleased] – 2026-12-22 – Backtest study: sell fees, regimes, futures data, Option A
 
 Full write-up: `reports/README.md`.
