@@ -2,7 +2,7 @@
 
 Requirements: #[[file:.kiro/specs/strategy-research/requirements.md]] · Tasks: #[[file:.kiro/specs/strategy-research/tasks.md]] · Results: #[[file:reports/README.md]]
 
-Status 2026-12-22: R1–R6 done, R7 (next step) open. Branch `feat/dynamodb-phase1-fixes`, latest commit `cc58441`.
+Status 2026-12-23: R1–R6 and R8 done, R9 (next step, D14) open. Branch `feat/dynamodb-phase1-fixes`.
 
 ## 1. Tooling
 
@@ -14,6 +14,7 @@ Status 2026-12-22: R1–R6 done, R7 (next step) open. Branch `feat/dynamodb-phas
 | Non-overlapping blocks | `... tile` | Back-to-back blocks, fixed labels, EMA-rule share per block → `tiles.json` |
 | Sweep | `... sweep` | Parallel grid over params / `--modes` / `--gates` / `--futures` / `--warmup`; each run uses a unique `backtest_<id>_` table prefix and drops it after |
 | Summary | `... summarize` | Per label × variant stats, paired deltas vs `liquidate`, per-date table → `summary.md` |
+| Footprint | `grid_bot/tools/footprint.py download|build|merge` | aggTrades zips → per-candle `fp_*` features → merged into the spot CSV (`*_fp.csv`) |
 
 Run time: ~7–18 s per run against DynamoDB Local; sweeps use 4 worker processes.
 
@@ -21,6 +22,7 @@ Data on disk (gitignored, recreate with `fetch_ohlcv`):
 - `data/<SYM>_1h_730d.csv` (spot, 2024-12-22 → 2026-12-22, BNB/BTC/ETH)
 - `data/<SYM>_PERP_1h_730d.csv`, `data/<SYM>_FUNDING_730d.csv`
 - `data/windows/` (extreme windows), `data/tiles/` (720 + 100 warm-up), `data/tiles_of/` (720 + 720 warm-up)
+- `data/aggtrades/` (BNBUSDT aggTrades zips, 4.3 GB), `data/BNBUSDT_FOOTPRINT_1h.csv`, `data/BNBUSDT_1h_730d_fp.csv`, `data/tiles_fp/`, `data/tiles_fp_shift{168,336,504}/` (placebo)
 
 ## 2. Strategy changes (all opt-in; defaults unchanged)
 
@@ -32,6 +34,7 @@ Data on disk (gitignored, recreate with `fetch_ohlcv`):
 | Futures data | `futures_file`, `funding_file` | `BacktestGridStrategy`, `FUTURES_OHLCV_FILE`, `FUNDING_FILE` | funding events with `ts ≤ bar open` settle before the bar trades |
 | `of_gate` | `off` (default) / `buy` / `exit` | `grid_bot/strategy/order_flow.py`, base, `OF_GATE` | reading per bar in `_on_bar`; buy gate at top of `_process_buy_grid`; `_of_exit` before buys/sells |
 | Taker volume | `on_bar(..., taker_buy_volume=None)` | base, backtest (`TakerBuyVolume` column), live runner (kline `V`) | |
+| Footprint gate | `of_gate=fp_buy` / `fp_exit`, `on_bar(..., bar_features=None)` | `_fp_update` in base; backtest passes `fp_*` columns | backtest only (live raises) |
 | Warm-up bars | `BACKTEST_WARMUP_BARS` (default 100) | backtest `_run` | warm-up rows also feed the order-flow gate |
 
 Order-flow gate details (`OrderFlowGate`):
@@ -61,18 +64,28 @@ The extreme-window study was biased: all three "down" windows were the same cras
 ### 3.6 Order-flow gate (R6) – `reports/order-flow-gate/` (414 runs, 69 blocks, 720 warm-up)
 All-block mean (worst block): liquidate −2.25% (−8.61%), **liquidate + gate:buy −1.75% (−6.41%)**, liquidate + gate:exit −2.63%, **carry_all −1.67% (−13.98%)**, carry_all + gate:buy −1.75%, carry_all + gate:exit −2.90%. The buy gate is a risk filter (down blocks +1.08 pp, 16/19 better; blocks buys on 55% of bars). Candle-level exits fire near local lows and lose. No variant is profitable on average.
 
+### 3.7 Tick footprint gate, BNB (R8) – `reports/footprint-gate-bnb/` (161 runs) + placebo (138 runs)
+Features from 4.3 GB of BNB aggTrades (0.05% levels, median 12 per 1h candle; stacked buy/sell imbalance on 4.2% / 4.5% of candles; bullish/bearish absorption 7.8% / 7.5%). `_fp_update`: on after bullish absorption within 25% of the VA width from VAL; off on stacked buy near VAH, stacked sell near VAL (breakdown), or price > 25% of width outside the VA.
+
+23 BNB blocks (down 4, drift 12, sideways 1, up 6), mean (worst): liquidate −2.22% (−8.15%), liquidate + candle gate:buy −1.62%, **liquidate + fp_buy −0.82% (−2.54%)**, liquidate + fp_exit −1.61%, carry_all −1.28% (−13.23%), carry_all + fp_buy −1.01% (−10.95%), carry_all + fp_exit −1.69%.
+
+Placebo (features shifted 7/14/21 days): liquidate + fp_buy −1.07% / −0.96% / −1.53%. Real minus placebo +0.37 pp (14/23 blocks) for liquidate, +0.07 pp for carry_all. The gate is off on 81% of bars; most of the gain is from trading less, the timing adds little (within noise at this sample size). `fp_exit` sells near lows and hurts.
+
 ## 4. Conclusions so far
 1. The grid's own profit (TP at entry + 1 spacing on ≤ 40% of capital) is too small to cover fees and forced exits, even in sideways markets.
 2. Losses come from forced spot sells on recenter; the hedge is too small and closes too early to offset them.
 3. Carrying losers (`carry_all`) gives the best average but the worst tails; it needs real downside protection.
 4. A candle-level order-flow buy gate lowers risk; candle-level exits do not work.
 5. Perp basis and funding are not material at the current hedge size.
+6. The tick footprint gate gives the smallest loss and worst case so far (BNB, `liquidate + fp_buy` −0.82% / −2.54%), but a placebo with shifted signals gets most of that: the benefit is mainly "trade less". Footprint exits (stacked sell imbalances) sell near lows.
+7. Every gate so far reduces losses by staying out of the market; none makes the grid itself profitable. The grid's per-trade edge (TP at entry + 1 spacing, fees 0.1% each side, ≤ 40% of capital) is the binding problem.
 
 ## 5. Open decisions
 
 | ID | Question | Options |
 |---|---|---|
-| D13 | Next strategy step | (1) order-flow step 2: tick footprint (absorption, stacked imbalances) from aggTrades, start with BNB (~3.4 GB / 2 years); (2) Option B: protective hedge + `carry_all`; (3) adopt a default (`liquidate + gate:buy` for risk, `carry_all` for average) and go to Phase 3 |
+| D13 | Next strategy step | **Decided 2026-12-23: option 1 (tick footprint, BNB)** → done as R8 |
+| D14 | Next strategy step after R8 | (1) improve the grid's own edge: wider TP (e.g. 2 spacings), more capital in the grid, maker fees / BNB fee discount, then re-test with the best gate; (2) extend the footprint test to BTC/ETH and shorter bars (15m) to see if the +0.37 pp timing edge holds; (3) Option B protective hedge; (4) adopt `liquidate + fp_buy`-like "trade less" filter or `liquidate + gate:buy` (live-capable) as default and go to Phase 3 |
 | D3 | Fill model | close-only today; high/low intrabar fills needed for a limit-order range grid (guide §3) |
 | – | Defaults | stay `recenter_mode=liquidate`, `of_gate=off` until the user decides |
 

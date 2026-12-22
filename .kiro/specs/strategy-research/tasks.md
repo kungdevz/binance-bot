@@ -23,9 +23,19 @@ Rule: every task that changes code or results gets a `CHANGELOG.md` entry and a 
   - [x] 9 tests (`tests/test_order_flow.py`); suite 80 passed
   - [x] 414-run comparison, 69 blocks with 720 warm-up `reports/order-flow-gate/` (commit `cc58441`)
 
+- [x] R8 Order-flow step 2 (tick footprint, BNB) — D13 decided 2026-12-23
+  - [x] `grid_bot/tools/footprint.py download|build|merge`; BNB aggTrades 2024-12 → 2026-12-21 (4.3 GB), retry on 5xx
+  - [x] Data check: footprint volume / taker-buy volume = klines (ratio 1.0, corr 1.0)
+  - [x] `of_gate=fp_buy|fp_exit`, `bar_features` plumbing, live rejects `fp_*`; bucket-edge float fix
+  - [x] 9 tests (`tests/test_footprint.py`); suite 89 passed
+  - [x] 23 BNB blocks × 7 variants = 161 runs `reports/footprint-gate-bnb/`
+  - [x] Placebo: features shifted 7/14/21 days, 138 runs `reports/footprint-placebo-shift*/`, `placebo.md`
+
 ## Open
-- [ ] **D13 – user decision on the next step** (design §5)
-  - [ ] Option 1: order-flow step 2 – download BNB aggTrades, build per-candle footprint (price buckets, bid/ask volume), detect absorption + stacked imbalances, re-run the block test
-  - [ ] Option 2: Option B – protective hedge for carried spot (size ≈ 100% of spot, hold until reversal, no early TP/RECENTER close), faster down signal, test with `carry_all`
-  - [ ] Option 3: adopt a default variant, then continue with Phase 3 (AWS) in `.kiro/specs/stabilize-and-deploy/`
+- [ ] **D14 – user decision on the next step** (design §5)
+  - [ ] Option 1: improve the grid's own edge (TP distance, capital share, fees), re-test with the best gate
+  - [ ] Option 2: footprint on BTC/ETH (≈ 20 GB BTC) and/or 15m bars, with placebo
+  - [ ] Option 3: Option B protective hedge + `carry_all`
+  - [ ] Option 4: adopt a default and continue with Phase 3 (AWS) in `.kiro/specs/stabilize-and-deploy/`
 - [ ] D3 – intrabar fill model (high/low) if a limit-order range grid is tested
+- [ ] Live footprint: aggTrade WebSocket stream + per-candle feature builder (only if a footprint mode is adopted)

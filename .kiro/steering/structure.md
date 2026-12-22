@@ -21,16 +21,18 @@ grid_bot/
   tools/status.py             run summary from DynamoDB
   tools/fetch_ohlcv.py        public spot klines (+TakerBuyVolume); --futures: perp klines + funding
   tools/backtest_report.py    run | windows | tile | sweep | summarize → reports/<name>/
+  tools/footprint.py          aggTrades download | per-candle footprint features (fp_*) | merge into spot CSV
 tests/
   fakes.py                    in-memory repos + FakeStrategy (no DB, no network)
   test_phase1_fixes.py        Phase 1 regression tests (F1–F16)
   test_phase2_live.py         live readiness (fake exchange / ccxt client / WebSocket)
   test_option_a_futures.py    recenter modes, perp hedge price, funding
   test_order_flow.py          volume profile, pressure, gate, runner taker volume
+  test_footprint.py           footprint features (stacked imbalance, absorption), fp gate state machine
   (+ legacy test_db, test_grid_init, test_hedge_recenter, test_on_candle, test_spacing_size, test_exchange)
 Containerfile, compose.yaml   image + local stack (DynamoDB Local, bot backtest, bot-live testnet)
 .env.example                  key/strategy template (copy to .env, never commit)
-data/                         downloaded CSVs + windows/tiles (not committed)
+data/                         downloaded CSVs, aggtrades/ zips, *_fp.csv, windows/tiles (not committed)
 reports/                      backtest results; README.md = findings per study
 docs/TESTNET_RUNBOOK.md       hand-off: ≥ 24 h testnet run on another machine
 docs/Grid-Order-Flow.md       user's research note on order-flow grids (input to strategy research R6/D13)
@@ -40,11 +42,11 @@ CHANGELOG.md                  change log (what, why, files, verification) per st
 ```
 
 ## Per-bar flow (`BaseGridStrategy.on_bar` → `_on_bar`, then `_persist_state`)
-1. `_calc_atr_ema` → upsert `ohlcv_data`; order-flow gate update + reading (if `of_gate != off`)
+1. `_calc_atr_ema` → upsert `ohlcv_data`; order-flow gate update + reading (if `of_gate != off`); `_fp_update` with `bar_features` (fp modes)
 2. read latest indicator row, `_maybe_exit_recovery_mode`
 3. load active grid from DB if memory is empty (levels held by open positions stay filled)
 4. init grid, or `_recalc_spacing_if_needed` + `_maybe_recenter_grid` (path depends on `recenter_mode`)
-5. `_of_exit` on breakdown (only `of_gate=exit`)
+5. `_of_exit` on breakdown (`of_gate=exit`: candle breakdown; `fp_exit`: stacked sell imbalances)
 6. `_process_buy_grid` (buy gate first), `_process_sell_grid`
 7. `_process_hedge` → `_ensure_hedge_ratio` / `_manage_hedge_exit` (prices via `_hedge_price`)
 

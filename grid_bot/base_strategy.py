@@ -64,13 +64,23 @@ class BaseGridStrategy(IGridIO):
         #   off  – no gate (default, unchanged behavior)
         #   buy  – grid buys only while the market is "balanced" (price in value area, pressure balanced)
         #   exit – buy gate + sell all spot on a "breakdown" (price < VAL with selling pressure)
-        if of_gate not in ("off", "buy", "exit"):
-            raise ValueError(f"of_gate must be off|buy|exit, got {of_gate!r}")
+        #   fp_buy  – tick footprint (needs fp_* bar features): grid starts on bullish absorption near VAL,
+        #             stops on stacked imbalances near the range edges or when price leaves the value area
+        #   fp_exit – fp_buy + sell all spot on stacked SELL imbalances near/below VAL
+        if of_gate not in ("off", "buy", "exit", "fp_buy", "fp_exit"):
+            raise ValueError(f"of_gate must be off|buy|exit|fp_buy|fp_exit, got {of_gate!r}")
         self.of_gate = of_gate
         self._of = OrderFlowGate() if of_gate != "off" else None
         self._of_reading = None
         self.of_blocked_bars = 0
         self.of_exits = 0
+        # footprint gate state (fp_buy / fp_exit)
+        self.fp_edge_frac: float = 0.25  # "near the edge" = within 25% of the value-area width
+        self.fp_stack_min: int = 3  # stacked imbalance = ≥ 3 consecutive imbalanced levels
+        self._fp_active: bool = False
+        self._fp_breakdown: bool = False
+        self.fp_activations = 0
+        self.fp_deactivations = 0
 
         # D4: per-order cap on top of dynamic sizing (0 = no cap)
         self.order_size_usdt = float(order_size_usdt or 0.0)
@@ -802,14 +812,14 @@ class BaseGridStrategy(IGridIO):
             return None
         return last.iloc[-1].to_dict()
 
-    def on_bar(self, timestamp_ms: int, open_price: float, high: float, low: float, close: float, volume: float, hist_df: Optional[pd.DataFrame] = None, taker_buy_volume: Optional[float] = None) -> None:
+    def on_bar(self, timestamp_ms: int, open_price: float, high: float, low: float, close: float, volume: float, hist_df: Optional[pd.DataFrame] = None, taker_buy_volume: Optional[float] = None, bar_features: Optional[dict] = None) -> None:
         self._current_bar_ts = int(timestamp_ms)
         try:
-            self._on_bar(timestamp_ms, open_price, high, low, close, volume, hist_df, taker_buy_volume)
+            self._on_bar(timestamp_ms, open_price, high, low, close, volume, hist_df, taker_buy_volume, bar_features)
         finally:
             self._persist_state()
 
-    def _on_bar(self, timestamp_ms: int, open_price: float, high: float, low: float, close: float, volume: float, hist_df: Optional[pd.DataFrame] = None, taker_buy_volume: Optional[float] = None) -> None:
+    def _on_bar(self, timestamp_ms: int, open_price: float, high: float, low: float, close: float, volume: float, hist_df: Optional[pd.DataFrame] = None, taker_buy_volume: Optional[float] = None, bar_features: Optional[dict] = None) -> None:
 
         # ===============================================================
         # 1) Update OHLCV + ATR/EMA → INSERT into DB
@@ -831,6 +841,8 @@ class BaseGridStrategy(IGridIO):
         if of is not None:
             of.update(high, low, volume, taker_buy_volume)
             self._of_reading = of.read(price)
+            if self.of_gate in ("fp_buy", "fp_exit"):
+                self._fp_update(timestamp_ms, price, bar_features or {})
 
         # ===============================================================
         # 2) Load latest indicator row
@@ -888,6 +900,8 @@ class BaseGridStrategy(IGridIO):
         # order-flow exit: price fell out of the value area with selling pressure → leave the grid
         if getattr(self, "of_gate", "off") == "exit" and self._of_reading is not None and self._of_reading.state == "breakdown" and self.positions:
             self._of_exit(timestamp_ms, price)
+        if getattr(self, "of_gate", "off") == "fp_exit" and getattr(self, "_fp_breakdown", False) and self.positions:
+            self._of_exit(timestamp_ms, price)
 
         # ===============================================================
         # 5) Process BUY / SELL
@@ -908,9 +922,14 @@ class BaseGridStrategy(IGridIO):
         ถ้าราคาลงมาชน grid และมีทุน → เปิด position
         """
         # order-flow gate: buy only while the market is balanced
-        if getattr(self, "of_gate", "off") != "off":
+        gate = getattr(self, "of_gate", "off")
+        if gate in ("buy", "exit"):
             reading = getattr(self, "_of_reading", None)
             if reading is None or reading.state != "balanced":
+                self.of_blocked_bars += 1
+                return
+        elif gate in ("fp_buy", "fp_exit"):
+            if not getattr(self, "_fp_active", False):
                 self.of_blocked_bars += 1
                 return
 
@@ -1249,6 +1268,53 @@ class BaseGridStrategy(IGridIO):
     def warmup_bar(self, timestamp_ms: int, open_price: float, high: float, low: float, close: float, volume: float) -> None:
         """Store a historical candle with indicators, without any trading (live backfill)."""
         self._calc_atr_ema(timestamp=timestamp_ms, open=open_price, close=close, high=high, low=low, volume=volume, hist_df=None)
+
+    def _fp_update(self, timestamp_ms: int, price: float, f: dict) -> None:
+        """
+        Footprint state machine (docs/Grid-Order-Flow.md §2–3, fixed rules):
+        - activate: bullish absorption on this bar while price is within edge_frac × width of VAL
+        - deactivate: stacked BUY imbalances near VAH (breakout warning), stacked SELL imbalances near VAL
+          (breakdown warning, also sets _fp_breakdown), or price more than edge_frac × width outside [VAL, VAH]
+        """
+        self._fp_breakdown = False
+        r = self._of_reading
+        if r is None or r.state == "warmup" or r.vah <= r.val:
+            self._fp_active = False
+            return
+
+        def num(k):
+            v = f.get(k)
+            try:
+                return float(v) if v is not None and v == v else 0.0
+            except (TypeError, ValueError):
+                return 0.0
+
+        width = r.vah - r.val
+        edge = self.fp_edge_frac * width
+        near_low = abs(price - r.val) <= edge
+        near_high = abs(price - r.vah) <= edge
+        breakdown = num("fp_stack_sell") >= self.fp_stack_min and (near_low or price < r.val)
+        breakout = num("fp_stack_buy") >= self.fp_stack_min and (near_high or price > r.vah)
+        left_range = price < r.val - edge or price > r.vah + edge
+
+        if self._fp_active and (breakdown or breakout or left_range):
+            self._fp_active = False
+            self._fp_breakdown = breakdown
+            self.fp_deactivations += 1
+            self.logger.log(
+                f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [FP] grid OFF ({'breakdown' if breakdown else 'breakout' if breakout else 'left range'}) price={price:.4f} VAL={r.val:.4f} VAH={r.vah:.4f}",
+                level="INFO",
+            )
+        elif not self._fp_active and num("fp_bull_absorb") >= 1 and near_low and not breakdown:
+            self._fp_active = True
+            self.fp_activations += 1
+            self.logger.log(
+                f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [FP] grid ON (bullish absorption near VAL) price={price:.4f} VAL={r.val:.4f} VAH={r.vah:.4f}",
+                level="INFO",
+            )
+        elif not self._fp_active and breakdown:
+            # breakdown while already off: still exit any positions left over (fp_exit)
+            self._fp_breakdown = True
 
     def _of_exit(self, timestamp_ms: int, price: float) -> None:
         """Sell all spot positions on an order-flow breakdown (of_gate=exit). Failed sells keep the position."""

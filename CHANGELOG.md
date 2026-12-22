@@ -7,6 +7,38 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-23 – Tick-level footprint gate, BNB (step 2 of docs/Grid-Order-Flow.md)
+
+### Added
+- **`grid_bot/tools/footprint.py`:**
+  - `download`: BNBUSDT spot aggTrades from `data.binance.vision`, monthly files with a daily fallback, retry with backoff on 5xx (the archive answered 503 twice). 4.3 GB in `data/aggtrades/`.
+  - `build`: per-candle footprint features, all with fixed rules: buy/sell volume per 0.05% price level, longest stacked buy/sell imbalance (diagonal 3:1, ≥ 1% of volume), bullish/bearish absorption (≥ 20% of volume aggressive at the extreme 3 levels and close on the opposite half), candle POC. Output: `data/BNBUSDT_FOOTPRINT_1h.csv`.
+  - `merge`: joins the features into the spot CSV.
+  - Check: total volume and taker-buy volume match the klines exactly (ratio 1.0, correlation 1.0).
+- **`of_gate=fp_buy|fp_exit`** (`_fp_update` state machine in `base_strategy.py`):
+  - The grid turns on after bullish absorption near VAL.
+  - It turns off on stacked imbalances near the range edges, or when price leaves the value area by more than 25% of its width.
+  - `fp_exit` also sells all spot on a breakdown.
+- **`on_bar(..., bar_features=None)`:** the backtest passes the `fp_*` columns. `LiveGridStrategy` rejects `fp_*` modes, because live has no aggTrade stream yet.
+- **Reports:**
+  - `reports/footprint-gate-bnb/`: 161 runs, 0 errors.
+  - Placebo runs `reports/footprint-placebo-shift{168,336,504}/`: 138 runs, with the features shifted 7/14/21 days.
+
+### Fixed
+- Footprint price buckets: a price exactly on a bucket edge (e.g. 100.10 / 0.05) fell one level down because of float rounding; an epsilon was added (caught by a test).
+
+### Findings (details in `reports/README.md` §6)
+- **`liquidate + fp_buy`:** −0.82% mean, worst −2.54%. This is the best of all variants tested, against −2.22% / −8.15% for `liquidate`.
+- **Placebo:** shifted signals reach −0.96% to −1.53%. Real minus placebo is +0.37 pp (14/23 blocks) for `liquidate` and +0.07 pp for `carry_all`. Most of the gain comes from trading less (the gate is off on 81% of bars), not from signal timing.
+- **`fp_exit`** sells near lows and hurts.
+- No variant is profitable on average.
+
+### Tests
+- `tests/test_footprint.py`: 9 tests (stacked buy/sell imbalances, absorption, volume split, gate on/off rules, NaN features, buy gate, live rejects `fp_*`).
+- Result: **89 passed**.
+
+---
+
 ## [Unreleased] – 2026-12-22 – Order-flow gate from candles (step 1 of docs/Grid-Order-Flow.md)
 
 ### Added

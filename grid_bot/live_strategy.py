@@ -34,6 +34,8 @@ class LiveGridStrategy(BaseGridStrategy):
         recenter_mode: str = "liquidate",
         of_gate: str = "off",
     ) -> None:
+        if str(of_gate).startswith("fp_"):
+            raise ValueError("of_gate fp_buy/fp_exit needs tick footprint features (aggTrade stream); backtest only for now")
         if float(initial_capital or 0) <= 0:
             raise ValueError("INITIAL_CAPITAL must be > 0 in live mode (it is the bot's trading budget)")
 

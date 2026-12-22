@@ -122,6 +122,7 @@ class BacktestGridStrategy(BaseGridStrategy):
         warmup_bars = int(os.getenv("BACKTEST_WARMUP_BARS", "100"))
         history_bars = int(os.getenv("BACKTEST_HISTORY_BARS", "250"))
         has_taker = "TakerBuyVolume" in df.columns
+        fp_cols = [c for c in df.columns if c.startswith("fp_")]  # tick footprint features (grid_bot/tools/footprint.py)
 
         # warm-up rows only feed the order-flow gate (indicators come from the rolling history window)
         of = getattr(self, "_of", None)
@@ -136,7 +137,8 @@ class BacktestGridStrategy(BaseGridStrategy):
             df_history = df.iloc[max(0, i - history_bars) : i]
             ts = int(idx.value // 10**6)  # Timestamp → ms
             tbv = float(row["TakerBuyVolume"]) if has_taker else None
-            self.on_bar(ts, float(row["open"]), float(row["high"]), float(row["low"]), float(row["close"]), float(row["volume"]), df_history, taker_buy_volume=tbv)
+            feats = {c: row[c] for c in fp_cols} if fp_cols else None
+            self.on_bar(ts, float(row["open"]), float(row["high"]), float(row["low"]), float(row["close"]), float(row["volume"]), df_history, taker_buy_volume=tbv, bar_features=feats)
         return None
 
     def _io_open_hedge_short(self, timestamp_ms: int, qty: float, price: float, reason: str) -> Optional[float]:
@@ -219,11 +221,11 @@ class BacktestGridStrategy(BaseGridStrategy):
             self.funding_pnl += payment
             self.funding_events += 1
 
-    def on_bar(self, timestamp_ms: int, open_price: float, high: float, low: float, close: float, volume: float, hist_df=None, taker_buy_volume: Optional[float] = None) -> None:
+    def on_bar(self, timestamp_ms: int, open_price: float, high: float, low: float, close: float, volume: float, hist_df=None, taker_buy_volume: Optional[float] = None, bar_features: Optional[dict] = None) -> None:
         self._bar_ts = int(timestamp_ms)
         if getattr(self, "_funding", None):
             self._apply_funding(int(timestamp_ms), float(close))
-        super().on_bar(timestamp_ms, open_price, high, low, close, volume, hist_df, taker_buy_volume)
+        super().on_bar(timestamp_ms, open_price, high, low, close, volume, hist_df, taker_buy_volume, bar_features)
 
     def _io_refresh_balances(self) -> None:
         # backtest/forward: in-memory capital is the source of truth.

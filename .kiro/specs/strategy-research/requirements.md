@@ -14,7 +14,8 @@ After Phase 1 made the backtest correct, the first result (BNB/USDT 1h, −9.66%
 | R4 | Option A: recenter without realizing spot losses | Done |
 | R5 | Unbiased regime test | Done |
 | R6 | Order-flow step 1 (candles): range + pressure gate | Done |
-| R7 | Next step (D13) | **Open – user decision** |
+| R8 | Order-flow step 2 (tick footprint, BNB) | Done |
+| R9 | Next step (D14) | **Open – user decision** |
 
 ## Requirement R1 – Realistic costs
 1. Paper sells SHALL pay `spot_fee_rate` like paper buys.
@@ -47,8 +48,16 @@ After Phase 1 made the backtest correct, the first result (BNB/USDT 1h, −9.66%
 4. Thresholds SHALL be fixed up front, not fitted to the test data.
 5. The live runner SHALL pass the kline taker buy volume so the gate can run live.
 
+## Requirement R8 – Tick-level footprint gate (order-flow step 2)
+1. Footprint features SHALL be built from public aggTrades per 1h candle with fixed rules: price levels, buy/sell volume per level from the aggressor flag, stacked imbalances, absorption.
+2. The per-candle totals SHALL match the klines (volume and taker-buy volume) as a data check.
+3. `of_gate=fp_buy` SHALL start the grid on bullish absorption near VAL and stop it on stacked imbalances near the range edges or when price leaves the value area; `fp_exit` SHALL also sell all spot on a breakdown.
+4. Live mode SHALL reject `fp_*` modes until an aggTrade stream exists.
+5. A **placebo control** SHALL be run: the same features shifted in time (same frequency, wrong timing). A signal only counts as informative if it beats the placebo.
+
 ## Requirement R7 – Research hygiene (all steps)
 1. Only public market data SHALL be downloaded (no keys, no account or order calls) from `data-api.binance.vision` / `data.binance.vision`.
 2. Each tested change SHALL have regression tests with fakes; the full suite SHALL pass before commit.
 3. Each result set SHALL be saved under `reports/<name>/` with its inputs (block list) and summarized in `reports/README.md` and `CHANGELOG.md`.
+4. A filter that blocks trading SHALL be compared with a placebo of the same activity level, so "trades less" is not mistaken for "trades better".
 4. Defaults SHALL NOT change without explicit user approval.

@@ -64,8 +64,8 @@ def run_backtest(csv_path: str, params: Dict[str, Any] | None = None, keep_table
     from grid_bot.backtest_strategy import BacktestGridStrategy
 
     class Recorder(BacktestGridStrategy):
-        def on_bar(self, timestamp_ms, open_price, high, low, close, volume, hist_df=None, taker_buy_volume=None):
-            super().on_bar(timestamp_ms, open_price, high, low, close, volume, hist_df, taker_buy_volume)
+        def on_bar(self, timestamp_ms, open_price, high, low, close, volume, hist_df=None, taker_buy_volume=None, bar_features=None):
+            super().on_bar(timestamp_ms, open_price, high, low, close, volume, hist_df, taker_buy_volume, bar_features)
             self.curve.append((timestamp_ms, close, self._calc_equity(close), len(self.positions) > 0))
 
     lg = _RecLogger()
@@ -130,6 +130,8 @@ def _metrics(csv_path, p, bt, lg, elapsed) -> Dict[str, Any]:
         "carried_positions_end": len(bt.positions),
         "of_blocked_bar_pct": round(100 * getattr(bt, "of_blocked_bars", 0) / max(1, len(curve)), 1),
         "of_exits": int(getattr(bt, "of_exits", 0)),
+        "fp_activations": int(getattr(bt, "fp_activations", 0)),
+        "fp_deactivations": int(getattr(bt, "fp_deactivations", 0)),
         "hedge_closes": dict(Counter(re.search(r"reason=(\w+)", m).group(1) for m in hedge)),
         "buy_fees": round(buy_fees, 2),
         "unrealized": round(unreal, 2),
@@ -397,7 +399,7 @@ def main() -> None:
     a_sw.add_argument("--reserve", type=float, nargs="+", default=[0.3])
     a_sw.add_argument("--modes", nargs="+", default=["liquidate"], choices=["liquidate", "carry", "carry_all"])
     a_sw.add_argument("--futures", nargs="+", default=["off"], choices=["off", "on"], help="hedge priced from perp data + funding")
-    a_sw.add_argument("--gates", nargs="+", default=["off"], choices=["off", "buy", "exit"], help="order-flow gate")
+    a_sw.add_argument("--gates", nargs="+", default=["off"], choices=["off", "buy", "exit", "fp_buy", "fp_exit"], help="order-flow gate (fp_* need *_fp.csv inputs)")
     a_sw.add_argument("--warmup", type=int, default=100, help="warm-up bars at the start of each CSV")
     a_sw.add_argument("--variants", nargs="*", default=None, help="explicit mode:gate pairs, e.g. liquidate:off carry_all:exit (overrides --modes/--gates)")
     a_sw.add_argument("--workers", type=int, default=4)

@@ -37,11 +37,21 @@ $UV python -m grid_bot.tools.backtest_report tile data/*_1h_730d.csv --bars 720 
 $UV python -m grid_bot.tools.backtest_report sweep data/tiles_of/*_t*.csv --name <name> \
     --modes liquidate carry_all --gates off buy --futures on --warmup 720 --workers 4
 $UV python -m grid_bot.tools.backtest_report summarize --results reports/<name>/results.json --tiles data/tiles_of/tiles.json
+
+# tick footprint (aggTrades, large: BNB 2 years ≈ 4.3 GB, BTC ≈ 20 GB) → fp_* columns → footprint gate
+$UV python -m grid_bot.tools.footprint download BNBUSDT --start 2024-12 --end 2026-12   # resumable, retries 5xx
+$UV python -m grid_bot.tools.footprint build BNBUSDT                                    # ~7 s per month
+$UV python -m grid_bot.tools.footprint merge data/BNBUSDT_1h_730d.csv data/BNBUSDT_FOOTPRINT_1h.csv
+$UV python -m grid_bot.tools.backtest_report tile data/BNBUSDT_1h_730d_fp.csv --bars 720 --warmup 720 --out data/tiles_fp
+$UV python -m grid_bot.tools.backtest_report sweep data/tiles_fp/BNBUSDT_t*.csv --name <name> \
+    --modes liquidate carry_all --gates off fp_buy --futures on --warmup 720
 ```
 - Long sweeps: start them with the background process tool and poll the log; one run takes ~7–18 s.
 - Data sources: public market data only (`data-api.binance.vision`, `data.binance.vision` archive). Never call account/order endpoints from this Mac.
 - Methodology rules: evaluate on non-overlapping blocks with labels fixed before the run (down ≤ −10%, up ≥ +10%, sideways ±3%, else drift); never pick extreme windows; fix thresholds up front (no fitting to test data); report paired differences on the same block and distinct dates per label; copy `tiles.json` into the report folder.
 - Each result set goes to `reports/<name>/` (results.json, results.md, summary.md, tiles.json) and is summarized in `reports/README.md` + `CHANGELOG.md`.
+- **Placebo rule:** a filter that keeps the bot out of the market must be compared with the same signals shifted in time (e.g. `np.roll` by 7/14/21 days on the `fp_*` columns). Report "real minus placebo" per block; a gain the placebo also gets is "trading less", not signal value.
+- Check derived data against a source of truth before using it (e.g. footprint volume and taker-buy volume must equal the klines).
 
 ## DynamoDB conventions
 - All repos extend `BaseDynamoRepo` (`grid_bot/database/base_database.py`). Keep public method names and return shapes stable; strategy code depends on them.

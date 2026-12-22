@@ -25,6 +25,8 @@ Funding for December 2026 is not published yet; those slots use the mean of the 
 | `option-a-perp/` | 9 windows × ATR {1, 2} × reserve {0.2, 0.3} × levels 10 × mode {liquidate, carry, carry_all} = 108 runs, perp-priced hedge + funding |
 | `tiles-30d-perp/` | 72 non-overlapping 30-day blocks (3 symbols × 24) labeled by fixed thresholds × 3 modes = 216 runs, default params, perp-priced hedge + funding |
 | `order-flow-gate/` | 69 non-overlapping 30-day blocks (720 warm-up bars) × {liquidate, carry_all} × order-flow gate {off, buy, exit} = 414 runs |
+| `footprint-gate-bnb/` | 23 BNB blocks × 7 variants (tick footprint gate `fp_buy` / `fp_exit` vs off / candle gate) = 161 runs; `placebo.md` |
+| `footprint-placebo-shift{168,336,504}/` | placebo: footprint features shifted 7 / 14 / 21 days, 23 blocks × {liquidate, carry_all} × fp_buy = 46 runs each |
 
 ## Findings
 
@@ -106,5 +108,40 @@ Mean return per block (profitable blocks, worst block). Gate activity: buys bloc
 - **`gate:exit` hurts almost everywhere** (overall −2.63% / −2.90%). Candle-level "breakdowns" fire near local lows and the price often returns to the value area: the exits are stop-losses at bad prices (forced-exit PnL ≈ −30 USDT per block). A candle proxy is not a substitute for the guide's tick-level stacked imbalances.
 - **Still no variant is profitable on average.** Best mean: `carry_all` (−1.67%) and `liquidate + gate:buy` (−1.75%); the latter has less than half the worst-case loss (−6.41% vs −13.98%).
 
+### 6. Tick-level footprint gate, BNB only (`footprint-gate-bnb/`, 161 runs + 138 placebo runs) — step 2 of `docs/Grid-Order-Flow.md`
+Data: all BNBUSDT spot aggTrades 2024-12 → 2026-12-21 (4.3 GB, ≈ 200 M trades, `data.binance.vision`), turned into per-candle footprint features by `grid_bot/tools/footprint.py` (fixed rules, decided before the run):
+- price levels of 0.05% of price (median 12 levels per 1h candle); buy/sell volume per level from the aggressor flag (check: total volume and taker-buy volume match the klines exactly);
+- **stacked imbalance**: ≥ 3 consecutive levels where one side's volume ≥ 3 × the opposite side one level away (diagonal), own side ≥ 1% of candle volume (buy stacks on 4.2% of candles, sell stacks on 4.5%);
+- **bullish absorption**: market selling in the lowest 3 levels ≥ 20% of candle volume and close in the upper half (7.8% of candles; bearish mirror 7.5%).
+
+Gate (`of_gate`, BNB blocks with 720 warm-up bars: down 4, drift 12, sideways 1, up 6):
+- `fp_buy`: the grid turns **on** after a bullish absorption within 25% of the value-area width from VAL; it turns **off** on stacked buy imbalances near/above VAH, stacked sell imbalances near/below VAL, or when price leaves the value area by more than 25% of its width.
+- `fp_exit`: `fp_buy` + sell all spot when it turns off on stacked sell imbalances (breakdown).
+
+| Variant (23 BNB blocks) | Mean | Worst | Profitable | Buys blocked | Down (4) | Drift (12) | Up (6) |
+|---|---|---|---|---|---|---|---|
+| liquidate | −2.22% | −8.15% | 7/23 | 0% | −4.51% | −2.82% | +0.27% |
+| liquidate + gate:buy (candle) | −1.62% | −6.21% | 6/23 | 55% | −3.75% | −1.97% | +0.28% |
+| **liquidate + gate:fp_buy** | **−0.82%** | **−2.54%** | 7/23 | 81% | −1.75% | −0.95% | −0.02% |
+| liquidate + gate:fp_exit | −1.61% | −5.87% | 2/23 | 81% | −2.26% | −1.76% | −0.33% |
+| carry_all | −1.28% | −13.23% | 11/23 | 0% | −7.69% | −0.39% | +0.99% |
+| carry_all + gate:fp_buy | −1.01% | −10.95% | 12/23 | 81% | −5.16% | −0.20% | +0.01% |
+| carry_all + gate:fp_exit | −1.69% | −5.81% | 2/23 | 81% | −2.16% | −1.95% | −0.33% |
+
+**Placebo control** (`footprint-gate-bnb/placebo.md`): the same `fp_*` columns shifted by 7, 14 and 21 days (same signal frequency, wrong timing):
+
+| | Real signals | Shift 7d | Shift 14d | Shift 21d |
+|---|---|---|---|---|
+| liquidate + fp_buy, mean | −0.82% | −1.07% | −0.96% | −1.53% |
+| liquidate + fp_buy, worst | −2.54% | −3.19% | −3.41% | −7.99% |
+| carry_all + fp_buy, mean | −1.01% | −1.24% | −1.02% | −0.98% |
+
+Real minus placebo mean: **+0.37 pp per block for liquidate (better in 14/23 blocks), +0.07 pp for carry_all (11/23)**.
+
+- **Most of the improvement comes from trading less, not from the footprint timing.** The gate keeps the grid off on 81% of bars (18 buys per block instead of 66). Shifted signals that are just as rare get most of the same benefit.
+- **The real timing adds a little for `liquidate`** (+0.37 pp, 14/23 blocks, smaller worst case than every placebo); with 23 blocks of one symbol this is within noise. For `carry_all` it adds nothing.
+- **`fp_exit` hurts** (2/23 profitable): exiting on stacked sell imbalances sells near lows, like the candle exit in §5.
+- **Still not profitable on average.** `liquidate + fp_buy` has the smallest loss (−0.82%) and the smallest worst case (−2.54%) of everything tested, but mostly because capital sits idle.
+
 ### Limits
-Fills at candle close, no slippage, no liquidation model for the short (margin use stayed far below the futures wallet). 62-day study: one window per regime and symbol. 30-day blocks: each block starts flat (no carried positions from the previous block). Order-flow gate: candle approximation (volume spread evenly over each candle's range; aggressor split per candle, not per price level); heatmap / order-book signals are not testable with public history.
+Fills at candle close, no slippage, no liquidation model for the short (margin use stayed far below the futures wallet). 62-day study: one window per regime and symbol. 30-day blocks: each block starts flat (no carried positions from the previous block). Order-flow gate: candle approximation (volume spread evenly over each candle's range; aggressor split per candle, not per price level); heatmap / order-book signals are not testable with public history. Footprint gate: one symbol (BNB), 23 blocks (only 4 down, 1 sideways), 1h candles (footprint signals are usually read on shorter bars).
