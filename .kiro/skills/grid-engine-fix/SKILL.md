@@ -1,6 +1,6 @@
 ---
 name: grid-engine-fix
-description: Fix a bug or add an opt-in option in the grid bot engine (grid_bot/base_strategy.py, backtest_strategy.py, live_strategy.py) with a design entry, regression test and before/after evidence. Use when changing strategy logic, hedge handling, recenter paths, accounting, or the I/O contract.
+description: Current engine only (BaseGridStrategy). Fix a bug or add an opt-in option in grid_bot/base_strategy.py, backtest_strategy.py, live_strategy.py with a design entry, regression test and before/after evidence. Use when changing strategy logic, hedge handling, recenter paths, accounting, or the I/O contract of the current engine. For grid_bot/strategy/pyramid/ use the pyramid-grid skill.
 ---
 
 # Grid engine fix

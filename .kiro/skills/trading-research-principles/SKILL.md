@@ -1,11 +1,11 @@
 ---
 name: trading-research-principles
-description: Which ideas from docs/Reseach-Report.md (trading-agent guide) apply to this Binance grid bot and how; covers out-of-sample hold-out, multiple-testing control, realistic frictions, metrics, drawdown circuit breakers and what to ignore. Use when planning a backtest study, judging whether a result is real, proposing risk controls, or when someone suggests a tool or indicator from that report.
+description: Research principles for this Binance grid bot (adopted from a general trading-agent guide); covers out-of-sample hold-out, multiple-testing control, realistic frictions, metrics, drawdown circuit breakers and what to ignore. Use when planning a backtest study, judging whether a result is real, proposing risk controls, or when someone suggests an outside tool or indicator.
 ---
 
 # Trading research principles for this project
 
-Source: `docs/Reseach-Report.md` (general guide to trading agents, written for equities, futures and DeFi). This skill keeps only what fits this project: one USDT spot grid per symbol with a short-futures hedge on Binance, 1h candles, research on 30-day blocks. Read the report itself only for background.
+Origin: a general guide to trading agents (equities, futures, DeFi) assessed on 2026-12-23 (decision D17 in `.kiro/specs/strategy-research/design.md`). The guide itself was later removed from `docs/`; this skill keeps the parts that fit this project and is now the reference. Written for the current engine; the Pyramid grid applies the same principles through the pyramid-grid skill.
 
 ## Apply (already done)
 | Report idea | How this repo does it |

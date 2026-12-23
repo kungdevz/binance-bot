@@ -7,6 +7,26 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-23 – Pyramid grid spec, steering cleanup, agent skills
+
+### Added
+- `.kiro/specs/pyramid-grid/`: spec for the Pyramid VWAP-ATR-ADX grid from `docs/CEX_Crypto_Weekly_Grid_Complete_Manual_EN.md`. `README.md` (intro, index, out of scope) and 12 section folders `r01-spec-scope/` … `r12-holdout-docs/`, each with `requirements.md`, `design.md`, `tasks.md`. Manual Case 2 checked against its formulas (two layer amounts differ by rounding; noted in `r04-grid-math/design.md`).
+- Skill `.kiro/skills/pyramid-grid/SKILL.md`: where the strategy lives, work order, build rules (no look-ahead, manual numbers as tests, in memory, cash flow with wallet), study rules (frozen PLAN.md, walk-forward, rubric, single hold-out, hold-X benchmark).
+
+### Changed
+- Steering cleaned (`product.md`, `structure.md`, `tech.md`): removed pre-fix research numbers, the closed D1-repeat item, deleted docs and duplicate proxy notes; added the Pyramid grid, its X exception (starting coin share, this strategy only), D19, the spec-layout rule (user preference) and current commands.
+- Agents (`.kiro/agents/*.md`): all three load the `pyramid-grid` skill and the spec README, with separate Pyramid and current-engine rules.
+  - `grid-engineer`: writes Pyramid code (R2–R10) with tests first; may write `requirements-dev.txt`; may not write study plans (`reports/**/PLAN.md`).
+  - `grid-researcher`: runs Pyramid studies (R11–R12, frozen PLAN.md, walk-forward, single hold-out); may write `docs/BACKTEST_RESULTS.md` and `.kiro/specs/pyramid-grid/**`; may not write `grid_bot/` or `tests/`.
+  - `grid-reviewer`: Pyramid checks (look-ahead, manual-number tests, PLAN.md committed before results, single hold-out); findings sorted by severity.
+- Skills `grid-engine-fix`, `grid-backtest-study`, `cashflow-audit` marked current-engine only; `trading-research-principles` no longer points to the deleted `docs/Reseach-Report.md`.
+- Token saving with `rtk` (installed, v1.4.0; Kiro has no RTK hook, so commands are prefixed by hand): rules in `~/.kiro/steering/rtk.md` (user level) and `tech.md`; agents may run the `rtk` forms of their already-allowed read-only commands (`rtk test uv run …`, `rtk git status|log|show`, `rtk ls|tree|log`, `rtk gain`). Measured here: `git log` −50%, `ls -la` −67%, passing pytest −18%, `git diff`/`grep` 0%; exit codes pass through.
+- No MCP change and no new public skills: the git server and the shell (uv, pandas, numpy) cover the agents' needs. Indicator/math servers and the searched public skills (`technical-indicators`, `pandas`, `numpy`, `walk-forward-validation`) add nothing the spec does not already fix, and an outside indicator would not match the manual's Wilder rules.
+
+No code change; tests unchanged.
+
+---
+
 ## [Unreleased] – 2026-12-23 – All backtest results in one document with charts
 
 ### Added
