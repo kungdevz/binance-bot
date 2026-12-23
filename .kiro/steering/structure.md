@@ -42,9 +42,11 @@ data/                         downloaded CSVs, aggtrades/ zips, *_fp.csv, window
 reports/                      backtest results; README.md = findings per study
 docs/TESTNET_RUNBOOK.md       hand-off: ≥ 24 h testnet run on another machine
 docs/Grid-Order-Flow.md       user's research note on order-flow grids (input to strategy research R6/D13)
+docs/Reseach-Report.md        user's guide to trading-agent practices (input to D17; applied parts in skill trading-research-principles)
 CHANGELOG.md                  change log (what, why, files, verification) per step
 .kiro/agents/                 custom agents: grid-engineer (engine fixes), grid-researcher (backtest studies), grid-reviewer (read-only review)
-.kiro/skills/                 project skills: grid-backtest-study, grid-engine-fix, cashflow-audit
+.kiro/skills/                 project skills: grid-backtest-study, grid-engine-fix, cashflow-audit,
+                              trading-research-principles (what applies from docs/Reseach-Report.md)
 .agents/skills/, skills-lock.json   installed skills (backtesting-frameworks, python-testing-patterns; skills.sh, pinned commit)
 .kiro/specs/stabilize-and-deploy/   phases 0–3: DynamoDB/podman, fixes, live readiness, AWS
 .kiro/specs/strategy-research/      backtest study R1–R10: fees, attribution, futures, Option A, blocks,

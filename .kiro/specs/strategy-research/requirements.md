@@ -75,3 +75,6 @@ After Phase 1 made the backtest correct, the first result (BNB/USDT 1h, −9.66%
 3. Each result set SHALL be saved under `reports/<name>/` with its inputs (block list) and summarized in `reports/README.md` and `CHANGELOG.md`.
 4. A filter that blocks trading SHALL be compared with a placebo of the same activity level, so "trades less" is not mistaken for "trades better".
 5. Defaults SHALL NOT change without explicit user approval.
+6. (from `docs/Reseach-Report.md`, 2026-12-23) Before a variant becomes a default it SHALL be run once, with frozen parameters, on an untouched hold-out period (older public klines) and reported side by side with the in-sample result.
+7. Reports SHALL state how many variants were compared on the same blocks and SHALL show parameter stability (neighbouring values) for any recommended variant.
+8. A small edge (< ~0.3 pp per block) SHALL be checked for sensitivity to fills at the next bar open or ±0.05% slippage per fill.

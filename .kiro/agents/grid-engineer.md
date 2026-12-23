@@ -14,6 +14,7 @@ resources:
   - skill://.kiro/skills/cashflow-audit/SKILL.md
   - skill://.kiro/skills/grid-backtest-study/SKILL.md
   - skill://.agents/skills/python-testing-patterns/SKILL.md
+  - skill://.kiro/skills/trading-research-principles/SKILL.md
 permissions:
   rules:
     - capability: shell

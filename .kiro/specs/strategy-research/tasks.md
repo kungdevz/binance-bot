@@ -51,5 +51,10 @@ Rule: every task that changes code or results gets a `CHANGELOG.md` entry and a 
   - [ ] Option 3: spot-only with a 40% spot share (separate capital effect from hedge effect)
   - [ ] Option 4: footprint on BTC/ETH (≈ 20 GB BTC) and/or 15m bars, with placebo
 - [x] D1-repeat – fixed as F19 with F18/F20 (stabilize-and-deploy §2.7a); hedged studies rerun `reports/hedge-tp2-fixed/`, `reports/footprint-tp2-bnb-fixed/`; spot-only at equal capital `reports/spot-only-400/`
+- [ ] D17 gaps from `docs/Reseach-Report.md` (skill `trading-research-principles`)
+  - [ ] Hold-out data: fetch older public klines (e.g. 2021-12 → 2024-12), tile with the same rules; run frozen candidates once
+  - [ ] Report fields: profit factor and mean/stdev of block returns, variants-compared count, neighbour stability
+  - [ ] Fill sensitivity: next-bar-open fills / ±0.05% slippage option in the backtest
+  - [ ] Opt-in drawdown circuit breaker (design entry + user approval)
 - [ ] D3 – intrabar fill model (high/low) if a limit-order range grid is tested
 - [ ] Live footprint: aggTrade WebSocket stream + per-candle feature builder (only if a footprint mode is adopted)

@@ -7,6 +7,21 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-23 – Research guide assessed and added to the agents (D17)
+
+### Added
+- `docs/Grid-Order-Flow.md`, `docs/Reseach-Report.md`: the user's research notes, formatted as Markdown (text unchanged; unsourced citation numbers removed from the order-flow note).
+- Skill `.kiro/skills/trading-research-principles/SKILL.md`: which ideas from `docs/Reseach-Report.md` apply to this grid bot, which are already done, which are gaps, and which do not apply. Loaded by `grid-researcher`, `grid-engineer` and `grid-reviewer`.
+- strategy-research spec: R7.6–R7.8 (hold-out test, multiple-testing count, fill sensitivity), design D17, tasks.
+
+### Why
+- The report is a general guide (equities, futures, DeFi). Most of its backtesting rules are already in this repo. The main gap: all 59 parameter sets were tested on the same two years of data, so no result has been checked out of sample.
+- Trading MCP servers listed in the report can place orders; they are explicitly excluded.
+
+No code change; tests unchanged (106 passed).
+
+---
+
 ## [Unreleased] – 2026-12-23 – Cash-flow check: naked hedge and repeated downtrend half-sell fixed (F18–F20); custom agents and skills
 
 ### Why

@@ -13,6 +13,7 @@ resources:
   - skill://.kiro/skills/grid-backtest-study/SKILL.md
   - skill://.kiro/skills/cashflow-audit/SKILL.md
   - skill://.agents/skills/backtesting-frameworks/SKILL.md
+  - skill://.kiro/skills/trading-research-principles/SKILL.md
 permissions:
   rules:
     - capability: shell
