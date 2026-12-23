@@ -30,6 +30,10 @@ Funding for December 2026 is not published yet; those slots use the mean of the 
 | `hedge-tp2/` | 69 blocks × {liquidate, liquidate + gate:buy, carry_all} × tp {1, 2} + carry_all + gate:buy + tp2 = 483 runs, hedge on; `paired.md` |
 | `footprint-tp2-bnb/` | 23 BNB blocks × {liquidate, liquidate + fp_buy} × tp {1, 2} + carry_all + fp_buy + tp2 = 115 runs; `paired.md` |
 | `footprint-tp2-placebo-shift{168,336,504}/` | placebo for `liquidate + fp_buy + tp2`, 23 runs each |
+| `fix-f18-only/` | default `liquidate`, 69 blocks, after F18 only (naked-hedge fix) |
+| `hedge-tp2-fixed/` | `hedge-tp2/` rerun after F18 + F19 (483 runs); `before_after.md` |
+| `footprint-tp2-bnb-fixed/`, `footprint-tp2-placebo-shift{168,336,504}-fixed/` | `footprint-tp2-bnb/` + placebo rerun after F18 + F19; `before_after.md` |
+| `spot-only-400/` | spot-only at reserve 0.6 (same 400 USDT grid as the default), 69 blocks × 3 variants = 207 runs |
 | `spot-vp-grid/` | 69 blocks × 9 variants (spot-only `nohedge`, Volume-Profile spacing `vp`, take profit 2 spacings `tp2`, vs default) = 621 runs |
 
 ## Findings
@@ -210,6 +214,38 @@ Placebo for `liquidate + fp_buy + tp2` (features shifted 7/14/21 days): −1.03%
 - **Where the gain comes from:** fewer round trips. Buys fall by about 20%, so fees and forced-exit losses shrink (`liquidate`: forced exits −32.9 → −29.7 USDT, buy fees lower). Take-profit income is slightly *lower* (+14.4 → +12.9). The wider target does not earn more per trade on net; it trades less.
 - **Best so far:** mean `carry_all + tp2` −1.49% (worst −13.94%); risk `liquidate + gate:buy + tp2` −1.57% (worst −6.23%, live-capable); BNB only `liquidate + fp_buy + tp2` −0.73% (worst −2.73%, backtest only, mostly trading less).
 - **Still no variant is profitable on average.** Down blocks (−3.5% to −6.6%) decide the result, and no grid setting so far changes them.
+
+### 9. Engine fixes from the cash-flow check (F18, F19) and spot-only at equal capital — results before 2026-12-23 §1–§8 are pre-fix
+The PnL parts did not add up in hedged runs (gaps up to −22.6 USDT). Two engine bugs caused it (`.kiro/specs/stabilize-and-deploy/design.md` §2.7a):
+- **F18 naked hedge:** after grid take-profits sold the last spot, the open short was never managed (75% of hedge-open hours in the default had no spot). Now closed with reason `NO_SPOT`.
+- **F19 repeated half-sell:** a hedge exit that dropped a pending downtrend recenter left the old grid, and the next bar sold half the spot again. Now the grid is rebuilt at the current price.
+
+Rerun of §8 on the same 69 blocks (`hedge-tp2-fixed/`), before → after:
+
+| Variant | Mean | Worst | Down (19) | Drift (25) | Up (16) |
+|---|---|---|---|---|---|
+| liquidate (default) | −2.25% → −2.24% | −8.61% → −10.69% | −4.61% → −5.05% | −2.21% → −1.83% | +0.12% → +0.16% |
+| liquidate + gate:buy + tp2 | −1.57% → −1.48% | −6.23% → −9.43% | −3.50% → −3.62% | −1.43% → −1.18% | +0.27% → +0.33% |
+| carry_all + tp2 | −1.49% → −1.56% | −13.94% → −16.03% | −6.57% → −6.98% | +0.05% → +0.13% | +1.45% → +1.50% |
+| carry_all + gate:buy + tp2 | −1.57% → **−1.43%** | −11.78% → −15.97% | −5.58% → −5.31% | −0.50% → −0.33% | +0.91% → +0.91% |
+
+BNB footprint: `liquidate + fp_buy + tp2` −0.73% → −0.62% (worst −2.95%); real minus placebo +0.29 pp (13/23).
+
+- **Averages hardly change; tails get worse.** The old bug acted as an accidental "stop buying after a crash": the frozen grid sat above the price. With a rebuilt grid the bot buys into the crash and half-sells again. In the default's worst block forced exits went from −61 to −86 USDT.
+- **The cash flow now reconciles:** max |gap| 0.00 USDT and 0 naked-hedge bars in all 667 reruns.
+
+Spot-only at the same 400 USDT grid as the default (`spot-only-400/`, reserve 0.6; spot-only runs are unaffected by F18/F19):
+
+| Variant | Mean | Worst | Profitable | Down (19) | Paired vs default (fixed) |
+|---|---|---|---|---|---|
+| liquidate (default, hedge on) | −2.24% | −10.69% | 13/69 | −5.05% | – |
+| liquidate + nohedge | −2.02% | −10.94% | 16/69 | −4.83% | +0.22 pp (44/69) |
+| liquidate + vp + nohedge | −2.88% | −9.01% | 4/69 | −5.18% | −0.63 pp (19/69) |
+| carry_all + nohedge + tp2 | −1.52% | −15.43% | 34/69 | −7.14% | +0.73 pp (53/69) |
+
+- **At equal spot capital the hedge adds nothing measurable.** §7's "removing the hedge hurts" came from the larger spot share (70% vs 40%), not from the hedge.
+- **Value-area spacing is still worse than ATR** with `liquidate`.
+- **Still no variant is profitable on average.**
 
 ### Limits
 Fills at candle close, no slippage, no liquidation model for the short (margin use stayed far below the futures wallet). 62-day study: one window per regime and symbol. 30-day blocks: each block starts flat (no carried positions from the previous block). Order-flow gate: candle approximation (volume spread evenly over each candle's range; aggressor split per candle, not per price level); heatmap / order-book signals are not testable with public history. Footprint gate: one symbol (BNB), 23 blocks (only 4 down, 1 sideways), 1h candles (footprint signals are usually read on shorter bars).

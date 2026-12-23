@@ -34,6 +34,7 @@ tests/
   test_order_flow.py          volume profile, pressure, gate, runner taker volume
   test_footprint.py           footprint features (stacked imbalance, absorption), fp gate state machine
   test_spot_vp_grid.py        spot-only, value-area spacing, tp_spacings, variant parse/name
+  test_cashflow_fixes.py      F18 naked hedge, F19 downtrend rebuild, F20 cash-flow report fields
   (+ legacy test_db, test_grid_init, test_hedge_recenter, test_on_candle, test_spacing_size, test_exchange)
 Containerfile, compose.yaml   image + local stack (DynamoDB Local, bot backtest, bot-live testnet)
 .env.example                  key/strategy template (copy to .env, never commit)
@@ -42,6 +43,9 @@ reports/                      backtest results; README.md = findings per study
 docs/TESTNET_RUNBOOK.md       hand-off: ≥ 24 h testnet run on another machine
 docs/Grid-Order-Flow.md       user's research note on order-flow grids (input to strategy research R6/D13)
 CHANGELOG.md                  change log (what, why, files, verification) per step
+.kiro/agents/                 custom agents: grid-engineer (engine fixes), grid-researcher (backtest studies), grid-reviewer (read-only review)
+.kiro/skills/                 project skills: grid-backtest-study, grid-engine-fix, cashflow-audit
+.agents/skills/, skills-lock.json   installed skills (backtesting-frameworks, python-testing-patterns; skills.sh, pinned commit)
 .kiro/specs/stabilize-and-deploy/   phases 0–3: DynamoDB/podman, fixes, live readiness, AWS
 .kiro/specs/strategy-research/      backtest study R1–R10: fees, attribution, futures, Option A, blocks,
                                     order flow, footprint, spot-only / vp spacing
@@ -54,6 +58,6 @@ CHANGELOG.md                  change log (what, why, files, verification) per st
 4. init grid, or `_recalc_spacing_if_needed` + `_maybe_recenter_grid` (path depends on `recenter_mode`)
 5. `_of_exit` on breakdown (`of_gate=exit`: candle breakdown; `fp_exit`: stacked sell imbalances)
 6. `_process_buy_grid` (buy gate first), `_process_sell_grid`
-7. `_process_hedge` (skipped when `hedge_enabled=false`) → `_ensure_hedge_ratio` / `_manage_hedge_exit` (prices via `_hedge_price`)
+7. `_process_hedge` (skipped when `hedge_enabled=false`; closes a hedge with no spot, `NO_SPOT`) → `_ensure_hedge_ratio` / `_manage_hedge_exit` (prices via `_hedge_price`)
 
 Backtest only: `BacktestGridStrategy.on_bar` sets `_bar_ts` and settles funding before step 1.

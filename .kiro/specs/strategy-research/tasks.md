@@ -45,10 +45,11 @@ Rule: every task that changes code or results gets a `CHANGELOG.md` entry and a 
 
 ## Open
 - [ ] **D16 – user decision on the next step** (design §5)
+  - [ ] Option 0: opt-in cool-down after a downtrend recenter (post-fix engine)
   - [ ] Option 1: adopt `liquidate + gate:buy + tp2` or `carry_all + tp2` as default, then Phase 3 (AWS) in `.kiro/specs/stabilize-and-deploy/`
   - [ ] Option 2: Option B protective hedge (larger, earlier, held longer) + `carry_all + tp2`
   - [ ] Option 3: spot-only with a 40% spot share (separate capital effect from hedge effect)
   - [ ] Option 4: footprint on BTC/ETH (≈ 20 GB BTC) and/or 15m bars, with placebo
-- [ ] D1-repeat – user decision: apply the downtrend `_rebuild_grid` fix to the default (hedge) mode
+- [x] D1-repeat – fixed as F19 with F18/F20 (stabilize-and-deploy §2.7a); hedged studies rerun `reports/hedge-tp2-fixed/`, `reports/footprint-tp2-bnb-fixed/`; spot-only at equal capital `reports/spot-only-400/`
 - [ ] D3 – intrabar fill model (high/low) if a limit-order range grid is tested
 - [ ] Live footprint: aggTrade WebSocket stream + per-candle feature builder (only if a footprint mode is adopted)

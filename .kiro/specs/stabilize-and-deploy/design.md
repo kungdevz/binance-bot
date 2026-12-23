@@ -50,6 +50,10 @@ Last updated: 2026-12-22
 | F15 | Honor `logger` argument | Done | none (one-line change) |
 | F16 | Bar time (UTC) in grid rows / snapshots | Done | `test_f16_grid_rows_use_bar_time_utc` |
 | F17 | Backtest config from env | Done | none (config only) |
+| F18 | Close a naked hedge (no spot) with reason `NO_SPOT` (§2.7a) | Done | `test_f18_hedge_without_spot_is_closed`, `test_f18_hedge_with_spot_is_kept` |
+| F19 | Downtrend recenter always ends with a grid at the current price (§2.7a); replaces D1 "keep grid" | Done | `test_f19a_*`, `test_f19b_*` (2) |
+| F21 | Failed hedge close (live) changes nothing else: no recovery check, no spot rebalance, pending recenter kept (§2.7a) | Done | `test_f21_*` (2) |
+| F20 | Report: `hedge_open_pnl`, `cashflow_gap`, `hedge_naked_bars`, `down_half_sells`, `down_rebuilds_after_hedge` (§2.7a) | Done | `test_f20_open_hedge_closes_the_cashflow_gap` |
 
 Implementation notes (details that differ from or add to the plan below):
 - `hedge_position` now carries `order_ids: [{order_id, qty, entry}]`, one entry per scale-in leg. `order_id` still holds the latest leg for older callers.
@@ -141,6 +145,38 @@ Fix: backtest clears its own tables (only when the prefix starts with `backtest_
 - `_recalc_spacing_if_needed` changes `grid_spacing` (targets, drift checks) but does not rebuild grid prices.
 - `_emergency_partial_cut` settles paper cash even when the sell call raised (live-only impact, moved to Phase 2).
 
+### 2.7a Fixes found by the cash-flow check (2026-12-23, after Phase 1)
+A cash-flow reconciliation of the research runs (`final_equity − capital` vs grid TP + forced exits + hedge + funding − buy fees + spot unrealized) closed to ±0.02 USDT for spot-only runs, but left gaps of up to −22.6 USDT in hedged runs. The gap was always an open short at block end. Tracing it found two engine bugs and one report gap. The user approved fixing them before further backtests.
+
+**F18 – Naked hedge: a short with no spot is never managed.** `_process_hedge` returns early when `self.positions` is empty, before `_manage_hedge_exit`. If grid take-profits sell the last spot while a hedge is open (typical after a downtrend half-sell sized the hedge to 100% of the remaining spot), the short keeps running with no exit rule (no MAX_LOSS, TP, SL, REVERSAL_CUT). Its `pending_recenter` also never fires, and while it is set `_maybe_recenter_grid` returns early, so the grid is frozen too.
+- Measured on the 69 research blocks, default `liquidate`, before the fix: 14/69 blocks have a naked hedge; 1,645 of 2,184 hedge-open bars (75%) have no spot; worst naked-hedge loss −37.8 USDT; 6 blocks end with a naked short (−46.3 USDT in total). `carry_all`: 0 blocks (it never sells all spot).
+- Live impact: an unmanaged short on the exchange.
+- Fix: in `_process_hedge`, before the early returns, when a hedge is open and net spot qty ≤ 0, close it with reason `NO_SPOT`. No recovery-mode logic (there is no spot drawdown).
+
+**F19 – A downtrend recenter can leave the old grid, so the half-sell repeats.** The downtrend path sells half the spot, opens a hedge and sets `pending_recenter`; only `_manage_hedge_exit` fulfilling it (hedge PnL > 0) rebuilds the grid. The old grid stays in place when:
+  (a) no hedge could be opened (D1 path: "keep current grid"), or
+  (b) the hedge closes another way first (MAX_LOSS, TP, SL_REVERSAL, REVERSAL_CUT, NO_SPOT), which clears `pending_recenter`.
+  Then the same trigger fires on the next bar and sells half of the remaining spot again (seen in the trace: half-sell 02:00, MAX_LOSS 03:00, half-sell again 04:00). This is the F4 repeat through the paths F4 did not cover. Spot-only mode already rebuilds in case (a) (`_rebuild_grid`, R9).
+- Fix: a downtrend recenter always ends with a grid at the current price.
+  - (a) no hedge opened → `_rebuild_grid(reason="RECENTER_DOWN_NO_HEDGE")` in all modes (replaces D1 "keep current grid").
+  - (b) a hedge exit that drops a pending recenter → `_rebuild_grid(reason="RECENTER_DOWN_HEDGE_<exit>")` at that bar's price, after the exit's own actions (rebalance, recovery check).
+  - Positions are kept; the rebuild sells nothing. Alternative considered: run `_do_full_recenter` (sells all spot) when the hedge exit was profitable (TP). Not chosen: it adds sells at the low; the rebuild is the smaller change and matches D1/R9.
+
+**F20 – Report attribution misses the open hedge.** `backtest_report._metrics` counts only closed hedges in `hedge_pnl`. Equity (and the return) already include the open short, so returns were correct; only the PnL split did not add up.
+- Fix: add `hedge_open_pnl` (unrealized PnL of the open short at the last bar), `cashflow_gap` (`final_equity − capital − sum of parts`, expected ≈ 0) and `hedge_naked_bars` (bars with a hedge open and no spot; expected 0 after F18).
+
+**F21 – A failed hedge close still ran the exit's follow-up actions** (found by the `grid-reviewer` agent; live only, older code). `_close_hedge` keeps the hedge when the exchange rejects the close, but the MAX_LOSS / SL_REVERSAL / REVERSAL_CUT branches still ran the recovery check and cleared `pending_recenter` (re-enabling the repeated half-sell while the short stays open), and the TP branch sold spot against a hedge profit that was never realized. Fix: after each `_close_hedge` in `_process_hedge` / `_manage_hedge_exit`, return if the hedge is still open; the exit is retried next bar. Backtest closes do not fail, so backtest results are unchanged.
+
+Verification: one regression test per fix with the fakes; full suite green; re-run the hedged research variants on the same 69 blocks and report before/after per variant, with F18 alone measured on the default first.
+
+Results (2026-12-23):
+- `pytest`: 106 passed (incl. F21). Each new F18/F19 test fails on the previous engine (checked with `git stash`).
+- 483 + 115 + 69 placebo reruns, 0 errors, max |`cashflow_gap`| 0.00 USDT, 0 naked-hedge bars (before: gaps up to −22.6 USDT, 1,645 naked bars).
+- F18 alone, default `liquidate`: mean −2.25% → −2.31% (55/69 blocks identical); 20 `NO_SPOT` closes replace the unmanaged shorts.
+- F18 + F19, default `liquidate`: mean −2.25% → −2.24%, median −1.63% → −1.53%, drift −2.21% → −1.83%, but down blocks −4.61% → −5.05% and the worst block −8.61% → −10.69% (ETHUSDT t12, −38.9% crash).
+- Why F19 costs in crashes: the old frozen grid sat far above the price after the hedge was stopped, so the bot stopped buying (an accidental stay-out). The rebuilt grid buys again in the falling market and the next downtrend trigger half-sells again (`liquidate`, worst block: forced exits −61 → −86 USDT, buys 88 → 98). A deliberate cool-down after a downtrend recenter would be a separate, opt-in strategy option; it is not part of this fix.
+- Per-variant numbers: `reports/hedge-tp2-fixed/before_after.md`, `reports/footprint-tp2-bnb-fixed/before_after.md`, `CHANGELOG.md`.
+
 ### 2.8 Phase 1 verification
 - `pytest` green (existing tests + one regression test per fix F1–F17 where testable with fakes).
 - Re-run the local backtest; check: no ERROR lines; one `futures_orders` row per hedge leg, all closed rows `CLOSED` with PnL; equity snapshot at bar 1 equals `INITIAL_CAPITAL`; final equity = spot cash + reserve + positions + futures wallet.
@@ -210,7 +246,7 @@ Backtest CSVs: S3 bucket, downloaded at task start (OHLCV_FILE=s3://...)
 
 | ID | Question | Proposed default |
 |---|---|---|
-| D1 | Downtrend recenter without a hedge | Clear pending, keep grid (**confirmed 2026-12-22**) |
+| D1 | Downtrend recenter without a hedge | Clear pending, keep grid (**confirmed 2026-12-22**); **superseded 2026-12-23 by F19**: rebuild the grid at the current price (user approved fixing before backtests) |
 | D2 | Backtest isolation | Reset tables of the current `backtest*` prefix at start; keep a run by giving it its own prefix, e.g. `DYNAMODB_TABLE_PREFIX=backtest_atr15_` (**confirmed 2026-12-22**) |
 | D3 | Fill model (close vs high/low) | Keep close (document) |
 | D4 | `ORDER_SIZE_USDT` meaning | Cap per order (**applied 2026-12-22**) |

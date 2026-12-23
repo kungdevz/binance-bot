@@ -51,6 +51,8 @@ $UV python -m grid_bot.tools.backtest_report sweep data/tiles_fp/BNBUSDT_t*.csv 
 $UV python -m grid_bot.tools.backtest_report sweep data/tiles_of/*_t*.csv --name <name> --futures on --warmup 720 \
     --variants liquidate:off carry_all:off:atr:off:2 carry_all:buy:vp:off:2
 ```
+- Every result set must reconcile: `cashflow_gap` ≈ 0 and `hedge_naked_bars == 0` per run (skill `cashflow-audit`).
+- Agents: `grid-engineer`, `grid-researcher`, `grid-reviewer` (`.kiro/agents/`); they load the project skills and a git MCP server (`uvx --offline mcp-server-git`, from the uv cache). To install new PyPI/npm tools behind the proxy, use a CA bundle of certifi + the Krungsri CA in `/tmp` (`SSL_CERT_FILE` for uv, `NODE_EXTRA_CA_CERTS` for npx); the Krungsri bundle alone fails.
 - Long sweeps: start them with the background process tool and poll the log; one run takes ~7–18 s.
 - Data sources: public market data only (`data-api.binance.vision`, `data.binance.vision` archive). Never call account/order endpoints from this Mac.
 - Methodology rules: evaluate on non-overlapping blocks with labels fixed before the run (down ≤ −10%, up ≥ +10%, sideways ±3%, else drift); never pick extreme windows; fix thresholds up front (no fitting to test data); report paired differences on the same block and distinct dates per label; copy `tiles.json` into the report folder.

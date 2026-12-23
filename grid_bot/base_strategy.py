@@ -368,22 +368,15 @@ class BaseGridStrategy(IGridIO):
             self._recenter_downtrend(timestamp_ms, price, atr_14, atr_28, row)
 
             if self.hedge_position is None:
-                if not getattr(self, "hedge_enabled", True):
-                    # spot-only mode: there is never a hedge to wait for. Rebuild the grid at the current price
-                    # (remaining positions are kept); keeping the old grid would re-trigger this recenter on the
-                    # next bar and sell half of the remaining spot again.
-                    self.logger.log(
-                        f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [GRID] recenter DOWN (spot-only): rebuild grid at {price:.4f}",
-                        level="INFO",
-                    )
-                    self._rebuild_grid(timestamp_ms, price, atr_14, atr_28, reason="RECENTER_DOWN_NO_HEDGE")
-                    return
-                # D1: no hedge could be opened (no spot left / no margin / notional too small)
-                # → nothing to wait for; keep the current grid
+                # F19(a), replaces D1 "keep current grid": no hedge could be opened (spot-only mode, no spot left,
+                # no margin, notional too small) → nothing to wait for. Rebuild the grid at the current price
+                # (remaining positions are kept); keeping the old grid would re-trigger this recenter on the next
+                # bar and sell half of the remaining spot again.
                 self.logger.log(
-                    f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [GRID] recenter DOWN: no hedge open, keep current grid",
+                    f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [GRID] recenter DOWN: no hedge open, rebuild grid at {price:.4f}",
                     level="INFO",
                 )
+                self._rebuild_grid(timestamp_ms, price, atr_14, atr_28, reason="RECENTER_DOWN_NO_HEDGE")
                 return
 
             # mark ว่ามี recenter รออยู่ ให้ hedge เป็นคน trigger ทีหลัง
@@ -438,6 +431,29 @@ class BaseGridStrategy(IGridIO):
         self.grid_prices, self.grid_filled, self.grid_group_id, self.grid_spacing = [], {}, None, 0.0
         spacing = self._compute_recenter_spacing(price=price, atr_14=atr_14, atr_28=atr_28, prior_spacing=prior)
         self._init_lower_grid(timestamp_ms=timestamp_ms, base_price=price, atr=atr_14, spacing_override=spacing)
+
+    def _rebuild_after_dropped_pending(self, timestamp_ms: int, price: float, had_pending: bool, reason: str) -> None:
+        """
+        F19(b): a hedge exit (MAX_LOSS / TP / SL_REVERSAL / REVERSAL_CUT / NO_SPOT) cleared a pending downtrend
+        recenter before it was fulfilled. Rebuild the grid at this bar's price so the old grid cannot re-trigger
+        the downtrend half-sell on the next bar. Positions are kept; nothing is sold here.
+        """
+        if not had_pending or self.hedge_position is not None or self.pending_recenter is not None or not self.grid_prices:
+            return
+        atr_14 = atr_28 = 0.0
+        try:
+            last = self.ohlcv_db.get_recent_ohlcv(self.symbol, 1)
+            if last is not None and not last.empty:
+                row = last.iloc[-1].to_dict()
+                atr_14 = float(row.get("atr_14", 0.0) or 0.0)
+                atr_28 = float(row.get("atr_28", 0.0) or 0.0)
+        except Exception:
+            pass
+        self.logger.log(
+            f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [GRID] recenter DOWN dropped by hedge {reason}: rebuild grid at {price:.4f}",
+            level="INFO",
+        )
+        self._rebuild_grid(timestamp_ms, price, atr_14, atr_28, reason=f"RECENTER_DOWN_HEDGE_{reason}")
 
     def _vp_moved(self, spacing: float) -> bool:
         """vp grids recenter when VAL or VAH moved by more than one spacing since the grid was built."""
@@ -1474,6 +1490,20 @@ class BaseGridStrategy(IGridIO):
         if not getattr(self, "hedge_enabled", True):
             return
 
+        # F18: a hedge with no spot left protects nothing; the early returns below would skip every exit rule
+        # (naked short) and freeze a pending recenter. Close it before anything else.
+        if self.hedge_position is not None and sum(p.qty for p in self.positions) <= 0:
+            self.logger.log(
+                f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [HEDGE] no spot left, close hedge qty={float(self.hedge_position['qty']):.4f}",
+                level="INFO",
+            )
+            had_pending = self.pending_recenter is not None
+            self._close_hedge(timestamp_ms, price, reason="NO_SPOT")
+            if self.hedge_position is not None:
+                return  # F21: close failed (live) → hedge kept; change nothing else, retry next bar
+            self._rebuild_after_dropped_pending(timestamp_ms, price, had_pending, "NO_SPOT")
+            return
+
         # ถ้ายังไม่มีกลยุทธ์ grid / ไม่มี position spot → ไม่ hedge
         if not self.grid_prices or not self.positions:
             return
@@ -1691,15 +1721,20 @@ class BaseGridStrategy(IGridIO):
 
         # ----------------------------------------------------------
         # B) Regular hedge management: MAX_LOSS / TP / SL / REVERSAL
+        #    F19(b): an exit here drops a pending recenter → rebuild the grid afterwards
         # ----------------------------------------------------------
+        had_pending = self.pending_recenter is not None
         loss_to_cover = max(0.0, -spot_unrealized)
         max_loss_threshold = loss_to_cover * self.hedge_max_loss_ratio
 
         # MAX_LOSS: hedge loss beyond spot loss * hedge_max_loss_ratio
         if max_loss_threshold > 0 and hedge_pnl <= -max_loss_threshold:
             self._close_hedge(timestamp_ms, price, reason="MAX_LOSS")
+            if self.hedge_position is not None:
+                return  # F21: close failed (live) → hedge kept; change nothing else, retry next bar
             self._handle_post_hedge_stop_loss(timestamp_ms, price, spot_unrealized)
             self.pending_recenter = None
+            self._rebuild_after_dropped_pending(timestamp_ms, price, had_pending, "MAX_LOSS")
             return
 
         # Take profit: hedge profit covers part of spot loss
@@ -1707,11 +1742,14 @@ class BaseGridStrategy(IGridIO):
 
         if tp_threshold > 0 and hedge_pnl >= tp_threshold:
             self._close_hedge(timestamp_ms, price, reason="TP")
+            if self.hedge_position is not None:
+                return  # F21: close failed (live) → hedge kept; change nothing else, retry next bar
             self._rebalance_spot_after_hedge(
                 timestamp_ms=timestamp_ms,
                 hedge_pnl=hedge_pnl,
                 price=price,
             )
+            self._rebuild_after_dropped_pending(timestamp_ms, price, had_pending, "TP")
             return
 
         # SL on reversal: price > ema_fast > ema_mid and hedge PnL below threshold
@@ -1720,8 +1758,11 @@ class BaseGridStrategy(IGridIO):
 
         if reversal and hedge_pnl <= -sl_threshold < 0:
             self._close_hedge(timestamp_ms, price, reason="SL_REVERSAL")
+            if self.hedge_position is not None:
+                return  # F21: close failed (live) → hedge kept; change nothing else, retry next bar
             self._handle_post_hedge_stop_loss(timestamp_ms, price, spot_unrealized)
             self.pending_recenter = None
+            self._rebuild_after_dropped_pending(timestamp_ms, price, had_pending, "SL_REVERSAL")
             return
 
         # Reversal cut after minimal hold if still losing
@@ -1734,8 +1775,11 @@ class BaseGridStrategy(IGridIO):
 
         if reversal and hedge_pnl < 0 and hold_ms >= self.hedge_min_hold_ms:
             self._close_hedge(timestamp_ms, price, reason="REVERSAL_CUT")
+            if self.hedge_position is not None:
+                return  # F21: close failed (live) → hedge kept; change nothing else, retry next bar
             self._handle_post_hedge_stop_loss(timestamp_ms, price, spot_unrealized)
             self.pending_recenter = None
+            self._rebuild_after_dropped_pending(timestamp_ms, price, had_pending, "REVERSAL_CUT")
             return
 
     def _handle_post_hedge_stop_loss(self, timestamp_ms: int, price: float, spot_unrealized: float) -> None:

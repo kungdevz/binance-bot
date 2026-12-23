@@ -7,6 +7,48 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-23 – Cash-flow check: naked hedge and repeated downtrend half-sell fixed (F18–F20); custom agents and skills
+
+### Why
+A cash-flow reconciliation of the research runs closed to ±0.02 USDT for spot-only runs, but hedged runs had gaps of up to −22.6 USDT. Every gap was an open short at block end. Tracing it found two engine bugs (design `.kiro/specs/stabilize-and-deploy/design.md` §2.7a). The user approved fixing them before further backtests.
+
+### Fixed
+- **F18 naked hedge** (`_process_hedge`): when grid take-profits sold the last spot while a short was open, the early return on "no positions" skipped every hedge exit rule. The short ran unmanaged and its pending recenter froze the grid. Before: 14/69 default blocks, 1,645 of 2,184 hedge-open bars (75%) with no spot, worst −37.8 USDT. Now a hedge with no spot is closed with reason `NO_SPOT`. Live impact: prevents an unmanaged short on the exchange.
+- **F19 repeated downtrend half-sell** (`_maybe_recenter_grid`, `_manage_hedge_exit`, new `_rebuild_after_dropped_pending`): when no hedge opened (D1 path) or a hedge exit (MAX_LOSS/TP/SL_REVERSAL/REVERSAL_CUT/NO_SPOT) dropped the pending recenter, the old grid stayed and the next bar sold half the remaining spot again. Now a downtrend recenter always ends with a grid at the current price (`_rebuild_grid`, positions kept). Supersedes D1 "keep current grid"; the spot-only special case from R9 is now the rule for all modes.
+- **F21 failed hedge close** (`_process_hedge`, `_manage_hedge_exit`; found by the `grid-reviewer` agent): in live mode a rejected close kept the hedge, but MAX_LOSS / SL_REVERSAL / REVERSAL_CUT still cleared the pending recenter (repeat half-sell possible again) and TP still sold spot against an unrealized hedge profit. Now each branch returns when the hedge is still open and retries next bar. Backtest results unchanged (backtest closes do not fail).
+- **F20 report** (`backtest_report._metrics`): adds `hedge_open_pnl`, `cashflow_gap` (must be ≈ 0), `hedge_naked_bars`, `down_half_sells`, `down_rebuilds_after_hedge`. Returns were already correct (equity included the open short); only the PnL split did not add up.
+
+### Behavior change: before → after, same 69 blocks (`reports/hedge-tp2/` → `reports/hedge-tp2-fixed/`)
+| Variant | Mean | Median | Worst | Profitable | Down (19) | Drift (25) | Paired Δ |
+|---|---|---|---|---|---|---|---|
+| liquidate (default) | −2.25% → −2.24% | −1.63% → −1.53% | −8.61% → −10.69% | 13 → 13 | −4.61% → −5.05% | −2.21% → −1.83% | +0.01 pp (24 better / 18 worse) |
+| liquidate + tp2 | −2.02% → −1.99% | −1.48% → −1.24% | −8.49% → −10.36% | 16 → 21 | −4.63% → −5.00% | −1.86% → −1.56% | +0.03 pp |
+| liquidate + gate:buy | −1.75% → −1.65% | −1.39% → −1.27% | −6.41% → −9.10% | 15 → 16 | −3.53% → −3.55% | −1.64% → −1.41% | +0.10 pp (28/14) |
+| liquidate + gate:buy + tp2 | −1.57% → **−1.48%** | −1.37% → −1.12% | −6.23% → −9.43% | 16 → 16 | −3.50% → −3.62% | −1.43% → −1.18% | +0.08 pp (27/15) |
+| carry_all | −1.67% → −1.76% | −0.23% → −0.13% | −13.98% → −16.04% | 32 → 32 | −6.57% → −7.00% | −0.14% → −0.09% | −0.09 pp |
+| carry_all + tp2 | −1.49% → −1.56% | +0.03% → +0.10% | −13.94% → −16.03% | 35 → 36 | −6.57% → −6.98% | +0.05% → +0.13% | −0.06 pp |
+| carry_all + gate:buy + tp2 | −1.57% → **−1.43%** | −0.59% → −0.58% | −11.78% → −15.97% | 28 → 30 | −5.58% → −5.31% | −0.50% → −0.33% | +0.14 pp |
+
+- F18 alone on the default (`reports/fix-f18-only/`): −2.25% → −2.31%, 55/69 blocks identical.
+- Means barely move; medians and drift/sideways/up blocks improve; **worst blocks get 2–4 pp worse** in crash blocks (ETH t12 −38.9%, BTC t22 −33.3%). The old frozen grid was an accidental "stop buying after a crash"; the rebuilt grid buys again and the next trigger half-sells again (default worst block: forced exits −61 → −86 USDT).
+- BNB footprint (`reports/footprint-tp2-bnb-fixed/`): `liquidate + fp_buy + tp2` −0.73% → −0.62% (worst −2.73% → −2.95%); placebo −0.81…−1.03%, real minus placebo +0.29 pp (13/23), was +0.36 pp.
+- All reruns: 0 errors, max |`cashflow_gap`| 0.00 USDT, 0 naked-hedge bars.
+
+### Added (research)
+- `reports/spot-only-400/` (207 runs, spot-only at `reserve 0.6` = the same 400 USDT grid as the default; unaffected by F18/F19): `carry_all + nohedge + tp2` −1.52% (worst −15.43%), `liquidate + nohedge` −2.02% (worst −10.94%, down −4.83%) vs default −2.24% (down −5.05%). At equal spot capital the hedge adds nothing measurable; the earlier "no hedge hurts" result (§7) came from the larger spot share (70%).
+
+### Added (agent setup)
+- Custom agents `.kiro/agents/grid-engineer.md`, `grid-researcher.md`, `grid-reviewer.md` (Markdown + YAML front matter): scoped tools, permission rules (no `.env`, no `bot-live`/`preflight`, no `podman machine`, no `git push`; reviewer is read-only; researcher cannot write `grid_bot/`).
+- Project skills `.kiro/skills/grid-backtest-study`, `grid-engine-fix`, `cashflow-audit` (this repo's methodology, fix workflow and the cash-flow identity).
+- Installed skills (skills.sh, `wshobson/agents`, audits Safe / 0 alerts / Low): `backtesting-frameworks`, `python-testing-patterns` in `.agents/skills/`, pinned in `skills-lock.json`.
+- MCP: `mcp-server-git` (official reference server) per agent, run as `uvx --offline` from the uv cache (no proxy at runtime); reviewer and researcher get read-only git tools, engineer also `git_add`. Agents also use the existing `fetch` and AWS documentation servers from the user `mcp.json`.
+
+### Tests
+- `tests/test_cashflow_fixes.py`: 8 tests (F18 ×2, F19 ×3, F21 ×2, F20 ×1); each F18/F19/F21 test fails on the previous code. Result: **106 passed**.
+- Review: `grid-reviewer` agent on the F18–F20 diff: nothing blocking; F21 fixed; remaining notes are test-coverage gaps and report field naming.
+
+---
+
 ## [Unreleased] – 2026-12-23 – Hedge on + take profit 2 spacings on the lowest-risk gates (D15 option 1)
 
 No code change; new result sets only. Defaults unchanged.

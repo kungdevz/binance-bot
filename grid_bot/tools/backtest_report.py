@@ -81,6 +81,8 @@ def run_backtest(csv_path: str, params: Dict[str, Any] | None = None, keep_table
     class Recorder(BacktestGridStrategy):
         def on_bar(self, timestamp_ms, open_price, high, low, close, volume, hist_df=None, taker_buy_volume=None, bar_features=None):
             super().on_bar(timestamp_ms, open_price, high, low, close, volume, hist_df, taker_buy_volume, bar_features)
+            if self.hedge_position and not self.positions:
+                self.naked_hedge_bars += 1
             self.curve.append((timestamp_ms, close, self._calc_equity(close), len(self.positions) > 0))
 
     lg = _RecLogger()
@@ -90,6 +92,7 @@ def run_backtest(csv_path: str, params: Dict[str, Any] | None = None, keep_table
         reserve_ratio=p["reserve_ratio"], logger=lg, order_size_usdt=p["order_size_usdt"], recenter_mode=p["recenter_mode"], futures_file=fut, funding_file=fnd, of_gate=p["of_gate"], hedge_enabled=bool(p["hedge"]), spacing_mode=p["spacing_mode"], tp_spacings=float(p["tp_spacings"]),
     )
     bt.curve = []
+    bt.naked_hedge_bars = 0
     t0 = time.time()
     try:
         bt._run(csv_path)
@@ -122,6 +125,12 @@ def _metrics(csv_path, p, bt, lg, elapsed) -> Dict[str, Any]:
     last_px = c1
     unreal = sum((last_px - x.entry_price) * x.qty for x in bt.positions)
     realized = float(bt.realized_grid_profit)
+    hedge_closed = sum(pnl_of(hedge))
+    hedge_open = float(bt._hedge_unrealized(last_px)) if bt.hedge_position else 0.0
+    funding = float(getattr(bt, "funding_pnl", 0.0))
+    final_eq = float(curve["equity"].iloc[-1])
+    # F20: equity change must equal the sum of the parts (closed + open hedge included)
+    gap = (final_eq - cap) - (realized + hedge_closed + hedge_open + funding - buy_fees + unreal)
     fmt = lambda ms: datetime.fromtimestamp(ms / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
     return {
         "dataset": os.path.basename(csv_path),
@@ -139,7 +148,10 @@ def _metrics(csv_path, p, bt, lg, elapsed) -> Dict[str, Any]:
         "grid_tp_sells": len(tp),
         "grid_tp_pnl": round(sum(tp), 2),
         "forced_exit_pnl": round(realized - sum(tp), 2),  # recenter/rebalance/emergency sells (after sell fees)
-        "hedge_pnl": round(sum(pnl_of(hedge)), 2),
+        "hedge_pnl": round(hedge_closed, 2),
+        "hedge_open_pnl": round(hedge_open, 2),
+        "cashflow_gap": round(gap, 2),
+        "hedge_naked_bars": int(getattr(bt, "naked_hedge_bars", 0)),
         "funding_pnl": round(float(getattr(bt, "funding_pnl", 0.0)), 2),
         "funding_events": int(getattr(bt, "funding_events", 0)),
         "carried_positions_end": len(bt.positions),
@@ -153,6 +165,8 @@ def _metrics(csv_path, p, bt, lg, elapsed) -> Dict[str, Any]:
         "grid_buys": count(r"Grid BUY filled"),
         "full_recenters": count(r"\[GRID\] recentered"),
         "down_recenters": count(r"recenter DOWN pending|recenter DOWN: no hedge open|recenter DOWN \(spot-only\)"),
+        "down_half_sells": count(r"\[GRID\] recenter_downtrend: cancel open BUY"),
+        "down_rebuilds_after_hedge": count(r"recenter DOWN dropped by hedge"),
         "recovery_entries": count(r"ENTER recovery_mode"),
         "errors": sum(1 for lvl, _ in lg.lines if lvl == "ERROR"),
         "_curve": curve[["ts", "close", "equity"]].values.tolist(),
