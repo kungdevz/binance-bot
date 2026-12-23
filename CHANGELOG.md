@@ -7,6 +7,18 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-23 – Pyramid grid spec: review fixes (Task 1 done)
+
+### Changed
+- `grid-reviewer` checked `.kiro/specs/pyramid-grid/` against the manual: 16 findings (5 high), all addressed in the section files; summary in the spec README "Review log".
+- High: DDR undefined when realized drawdown ≈ 0 (r09); S0 target counted the wallet (r08); stability needed W ± 15% runs for all settings (r09–r11); unlock ignored the price shock, lock switch and queue rules undefined (r07); wallet sweep and lot sizes did not match the manual's spread profit or the coin-side fee (r06).
+- Requirements refined: R4.4/R4.5 (rounding, widen M), R6.3 (realized = cost of the coin sold), R7.3 (unlock needs |D_ATR| ≤ 2.5, direct switch), R8.1/R8.3 (timeout, wallet excluded, return at D × (1 + M)), R9.2/R9.4 (DDR rule, screening), R10.3–R10.5 (stress for all, selection set, config hash).
+- Task 1 (R1) done.
+
+No code change; tests unchanged.
+
+---
+
 ## [Unreleased] – 2026-12-23 – Pyramid grid spec, steering cleanup, agent skills
 
 ### Added

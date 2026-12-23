@@ -11,7 +11,9 @@ Section R3 of [pyramid-grid](../README.md) · [requirements](requirements.md) ·
 - VWAP(W) at 1h bar t = Σ QuoteVolume[t−W+1..t] / Σ Volume[t−W+1..t]. Fallback when QuoteVolume is missing: Σ(TP × Volume) / Σ Volume, TP = (H + L + C) / 3.
 - TR_t = max(H − L, |H − C_prev|, |L − C_prev|). Wilder ATR(14): first value = mean of the first 14 TR, then ATR_t = (13 × ATR_{t−1} + TR_t) / 14.
 - DMI on 4h: +DM / −DM per manual §2.3; smoothed +DM, −DM with Wilder (seed = mean of first 14); +DI = 100 × sm(+DM) / ATR_4h, −DI likewise; DX = 100 × |+DI − −DI| / (+DI + −DI); ADX seed = mean of first 14 DX, then Wilder.
+- ATR_1h: Wilder ATR(14) on 1h bars (used by R5 slippage: ATR_1m = ATR_1h / √60).
 - ATR_4h_mean50 = simple mean of the last 50 ATR_4h values.
+- Single-step functions `wilder_step(prev, x, n=14)`, `tr_step(h, l, c_prev)`, `dm_step(h, l, h_prev, l_prev)`, `dx(+di, −di)` are used by the series code and tested directly, so the manual's Case 1 (one update from given prior ATR, smoothed DM and ADX) is a unit test.
 - NATR_w = ATR_1d × √7 / VWAP_168 (the 7-day VWAP, independent of the tuned W).
 - D_ATR = (C − VWAP_168) / ATR_1d.
 - The grid center P_mid uses the tuned W: P_mid = VWAP(W).

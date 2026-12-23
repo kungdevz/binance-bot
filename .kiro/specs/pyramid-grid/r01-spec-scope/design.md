@@ -6,7 +6,7 @@ Section R1 of [pyramid-grid](../README.md) · [requirements](requirements.md) ·
 ```
 grid_bot/strategy/pyramid/
   __init__.py
-  config.py          PyramidConfig (all parameters, defaults from the manual)
+  config.py          PyramidConfig (all parameters, defaults from the manual; built in R6)
   indicators.py      R3
   grid_math.py       R4
   fills.py           R5

@@ -8,9 +8,10 @@ Section R5 of [pyramid-grid](../README.md) · [requirements](requirements.md) ·
 - Fee: maker 0.1%. Buy: coin received = Q × (1 − f); cash paid = Q × price. Sell: cash received = Q × price × (1 − f).
 
 ## Path inside a bar
-- Default: up bar (C ≥ O): O → L → H → C; down bar: O → H → L → C.
+- Default: up bar (C ≥ O, a doji counts as up): O → L → H → C; down bar: O → H → L → C.
+- No round trip inside one bar: a lot bought in a bar cannot be sold in the same bar (and a level sold cannot be rebought in the same bar). This removes the optimistic buy-then-sell on the same range.
 - Several fills per bar: walk the path; after each fill the engine returns the new triggers, and the walk continues from the fill price.
-- Adverse option: the reverse path (up bar O → H → L → C, down bar O → L → H → C) and at most one fill per side per bar. Used only in the stress test.
+- Adverse option: the reverse path (up bar O → H → L → C, down bar O → L → H → C) and at most one fill per side per bar. Reported for the winner next to the default (R10 stress).
 
 ## Bulk (taker) fills after unlock
 - S_total = S_spread + α × (ATR_1m / C) + η × (ATR_1m / C) × √(Q / V_1m)

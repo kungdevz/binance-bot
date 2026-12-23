@@ -14,8 +14,11 @@ Section R4 of [pyramid-grid](../README.md) · [requirements](requirements.md) ·
 |---|---|---|---|
 | BTCUSDT | 0.00001 | 0.01 | 5 USDT |
 | ETHUSDT | 0.0001 | 0.01 | 5 USDT |
-| BNBUSDT | 0.001 | 0.01 | 5 USDT |
-- Quantities floor to stepSize (never up). Prices round to tickSize. An order below minNotional is skipped and counted.
+| BNBUSDT | 0.001 | 0.0001 | 5 USDT |
+- Historical Binance filters changed over time and are not reproduced bar by bar. The constants above keep one tick ≤ 0.01% of price across 2017–2026 (BNB traded at $1–10 in 2017–2019, hence 0.0001), so rounding never dominates M.
+- Quantities floor to stepSize (never up). Prices round to tickSize.
+- Minimum notional (manual §3.4): if layer 1 of either side is below minNotional, widen M by ×1.25 and recompute N and the schedules, up to 4 times; if still too small, that side gets no layers (counted). Single later orders below minNotional (after caps) are skipped and counted.
+- Totals: after flooring, each side's schedule sums to at most the available coin or cash; the leftover (less than one step per layer) stays in coin or cash.
 
 ## Manual Case 2 check (computed 2026-12-23)
 - N = 5 per side; T = 2,717.39, D = 2,300.00 (matches).
