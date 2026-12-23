@@ -169,7 +169,19 @@ FUTURES_SYMBOL         # e.g. BNB/USDT (resolved to the USDT-M perpetual BNB/USD
 OHLCV_FILE             # backtest CSV
 BACKTEST_HISTORY_BARS  # rolling indicator window per bar (default 250)
 BACKTEST_RESET         # true (default): clear this run's backtest* tables at start
+RECENTER_MODE          # liquidate (default) | carry | carry_all  (see reports/README.md)
+FUTURES_OHLCV_FILE     # backtest: perp candles for hedge prices (optional)
+FUNDING_FILE           # backtest: funding rates, settled every 8h while a hedge is open (optional)
 ```
+
+### Backtest study tools
+```bash
+python -m grid_bot.tools.fetch_ohlcv BNBUSDT --days 730            # spot candles (public)
+python -m grid_bot.tools.fetch_ohlcv BNBUSDT --days 730 --futures  # perp candles + funding (public archive)
+python -m grid_bot.tools.backtest_report windows data/BNBUSDT_1h_730d.csv
+python -m grid_bot.tools.backtest_report sweep data/windows/*.csv --name my-sweep --modes liquidate carry --futures on
+```
+Needs DynamoDB Local (`podman-compose up -d dynamodb`) and `DYNAMODB_ENDPOINT_URL=http://127.0.0.1:8000`. Results: `reports/<name>/`.
 
 ### Live trading
 ```
@@ -236,6 +248,29 @@ SIGTERM / Ctrl-C finishes the current bar, saves state and exits.
 In containers: `cp .env.example .env`, fill in the testnet keys, then
 `podman-compose run --rm bot-live python -m grid_bot.tools.preflight` and `podman-compose up -d dynamodb bot-live`.
 Full procedure: [docs/TESTNET_RUNBOOK.md](docs/TESTNET_RUNBOOK.md).
+
+### Agent tooling (Kiro)
+Only needed if you use the Kiro agents in `.kiro/agents/` (`grid-engineer`, `grid-researcher`, `grid-reviewer`). The bot itself needs no MCP server.
+
+What ships with the repo (nothing to install):
+- Project skills: `.kiro/skills/` (`grid-backtest-study`, `grid-engine-fix`, `cashflow-audit`, `trading-research-principles`).
+- Installed skills: `.agents/skills/` (`backtesting-frameworks`, `python-testing-patterns`), pinned in `skills-lock.json`. Refresh with `npx skills update -p -y`.
+
+One-time setup per machine: the git MCP server. Each agent starts it with `uvx --offline mcp-server-git --repository .` (defined in the agent file), so it must be in the uv cache first:
+```bash
+# needs uv/uvx; behind a TLS-intercepting proxy use a bundle of certifi + your corporate CA
+# (the corporate CA alone fails), e.g.:
+#   cat "$(uv run --no-project --with certifi python -m certifi)" /path/to/corporate-ca.crt > /tmp/combined-ca.pem
+SSL_CERT_FILE=/tmp/combined-ca.pem uvx mcp-server-git --help    # downloads into the uv cache
+uvx --offline mcp-server-git --help                              # check: starts without network
+```
+If this step is skipped, the agents still work with their built-in file and shell tools; only the `@git/*` tools are missing.
+
+Optional, from your user-level `~/.kiro/settings/mcp.json` (the agents use them if present, else ignore them):
+- `fetch` (`uvx mcp-server-fetch`): duplicates the built-in web tools.
+- `awslabs.aws-documentation-mcp-server`: AWS docs lookup, useful for Phase 3 (ECS Fargate).
+
+Do **not** install trading MCP servers (CCXT MCP, Perp CLI, broker MCPs): they can place orders. The agents only use public market data.
 
 ---
 

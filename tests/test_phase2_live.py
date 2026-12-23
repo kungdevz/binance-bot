@@ -388,7 +388,7 @@ class TestRunner(unittest.TestCase):
         def warmup_bar(self, ts, *ohlcv):
             self.warm.append(ts)
 
-        def on_bar(self, ts, *ohlcv):
+        def on_bar(self, ts, *ohlcv, **kw):
             self.bars.append(ts)
 
         def _persist_state(self):

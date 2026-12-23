@@ -104,7 +104,8 @@ class KlineHandler:
                 self._log(f"[RUNNER] gap backfill error: {e}", level="ERROR")
 
         o, h, l, c, v = (float(k[x]) for x in ("o", "h", "l", "c", "v"))
-        self.strategy.on_bar(ts, o, h, l, c, v)
+        tbv = float(k["V"]) if k.get("V") is not None else None  # taker buy base volume (order-flow gate)
+        self.strategy.on_bar(ts, o, h, l, c, v, taker_buy_volume=tbv)
         self.last_ts = ts
         return True
 

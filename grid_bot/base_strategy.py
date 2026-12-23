@@ -15,6 +15,7 @@ from grid_bot.database.account_balance import AccountBalance
 from grid_bot.database.logger import Logger
 
 from grid_bot.strategy.atr_calculator import ATRCalculator as atr_calc
+from grid_bot.strategy.order_flow import OrderFlowGate
 from grid_bot.datas.position import Position
 from grid_bot.utils.util import Util
 
@@ -36,6 +37,11 @@ class BaseGridStrategy(IGridIO):
         mode: str,
         logger: Optional[Logger] = None,
         order_size_usdt: float = 0.0,
+        recenter_mode: str = "liquidate",
+        of_gate: str = "off",
+        hedge_enabled: bool = True,
+        spacing_mode: str = "atr",
+        tp_spacings: float = 1.0,
     ) -> None:
         self.symbol = symbol
         self.symbol_future = symbol_future
@@ -46,8 +52,53 @@ class BaseGridStrategy(IGridIO):
         self.reserve_ratio = float(reserve_ratio)
         self.total_capital = float(initial_capital)
         self.reserve_capital = self.total_capital * self.reserve_ratio
-        self.futures_available_margin = self.total_capital * self.reserve_ratio  # assume half for futures margin
+        # spot-only (hedge_enabled=False): no futures wallet, its share goes to the spot grid
+        self.hedge_enabled = bool(hedge_enabled)
+        self.futures_available_margin = self.total_capital * self.reserve_ratio if self.hedge_enabled else 0.0
         self.available_capital = self.total_capital - (self.reserve_capital + self.futures_available_margin)
+
+        # grid geometry
+        #   spacing_mode=atr – spacing = ATR14 × atr_multiplier (default), ATR regime adjusts it
+        #   spacing_mode=vp  – levels inside the Volume Profile value area: spacing = (VAH − VAL) / grid_levels,
+        #                      buy levels VAL + k·spacing below price; recenter when the value area moves
+        #   tp_spacings      – take profit at entry + tp_spacings × spacing (default 1)
+        if spacing_mode not in ("atr", "vp"):
+            raise ValueError(f"spacing_mode must be atr|vp, got {spacing_mode!r}")
+        if float(tp_spacings) <= 0:
+            raise ValueError("tp_spacings must be > 0")
+        self.spacing_mode = spacing_mode
+        self.tp_spacings = float(tp_spacings)
+        self._grid_va: Optional[Tuple[float, float]] = None  # (VAL, VAH) the current vp grid was built on
+
+        # Option A: how a recenter treats losing spot positions
+        #   liquidate – old behavior: full recenter sells all spot; downtrend recenter sells half
+        #   carry     – full recenter sells only profitable spot, losing positions are carried with their targets
+        #   carry_all – carry + downtrend recenter does not sell half (relies on the hedge)
+        if recenter_mode not in ("liquidate", "carry", "carry_all"):
+            raise ValueError(f"recenter_mode must be liquidate|carry|carry_all, got {recenter_mode!r}")
+        self.recenter_mode = recenter_mode
+
+        # Order-flow gate (candle Volume Profile + taker pressure, grid_bot/strategy/order_flow.py)
+        #   off  – no gate (default, unchanged behavior)
+        #   buy  – grid buys only while the market is "balanced" (price in value area, pressure balanced)
+        #   exit – buy gate + sell all spot on a "breakdown" (price < VAL with selling pressure)
+        #   fp_buy  – tick footprint (needs fp_* bar features): grid starts on bullish absorption near VAL,
+        #             stops on stacked imbalances near the range edges or when price leaves the value area
+        #   fp_exit – fp_buy + sell all spot on stacked SELL imbalances near/below VAL
+        if of_gate not in ("off", "buy", "exit", "fp_buy", "fp_exit"):
+            raise ValueError(f"of_gate must be off|buy|exit|fp_buy|fp_exit, got {of_gate!r}")
+        self.of_gate = of_gate
+        self._of = OrderFlowGate() if (of_gate != "off" or spacing_mode == "vp") else None
+        self._of_reading = None
+        self.of_blocked_bars = 0
+        self.of_exits = 0
+        # footprint gate state (fp_buy / fp_exit)
+        self.fp_edge_frac: float = 0.25  # "near the edge" = within 25% of the value-area width
+        self.fp_stack_min: int = 3  # stacked imbalance = ≥ 3 consecutive imbalanced levels
+        self._fp_active: bool = False
+        self._fp_breakdown: bool = False
+        self.fp_activations = 0
+        self.fp_deactivations = 0
 
         # D4: per-order cap on top of dynamic sizing (0 = no cap)
         self.order_size_usdt = float(order_size_usdt or 0.0)
@@ -293,6 +344,8 @@ class BaseGridStrategy(IGridIO):
             need_recenter = True
         elif fill_ratio > 0.7:
             need_recenter = True
+        elif getattr(self, "spacing_mode", "atr") == "vp" and self._vp_moved(spacing):
+            need_recenter = True
 
         if not need_recenter:
             return
@@ -315,12 +368,15 @@ class BaseGridStrategy(IGridIO):
             self._recenter_downtrend(timestamp_ms, price, atr_14, atr_28, row)
 
             if self.hedge_position is None:
-                # D1: no hedge could be opened (no spot left / no margin / notional too small)
-                # → nothing to wait for; keep the current grid
+                # F19(a), replaces D1 "keep current grid": no hedge could be opened (spot-only mode, no spot left,
+                # no margin, notional too small) → nothing to wait for. Rebuild the grid at the current price
+                # (remaining positions are kept); keeping the old grid would re-trigger this recenter on the next
+                # bar and sell half of the remaining spot again.
                 self.logger.log(
-                    f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [GRID] recenter DOWN: no hedge open, keep current grid",
+                    f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [GRID] recenter DOWN: no hedge open, rebuild grid at {price:.4f}",
                     level="INFO",
                 )
+                self._rebuild_grid(timestamp_ms, price, atr_14, atr_28, reason="RECENTER_DOWN_NO_HEDGE")
                 return
 
             # mark ว่ามี recenter รออยู่ ให้ hedge เป็นคน trigger ทีหลัง
@@ -352,12 +408,60 @@ class BaseGridStrategy(IGridIO):
         # ===============================
         if self.hedge_position:
             h = self.hedge_position
-            hedge_pnl = (float(h["entry"]) - float(price)) * float(h["qty"])
+            hedge_pnl = (float(h["entry"]) - self._hedge_price(price)) * float(h["qty"])
             if hedge_pnl < 0:
                 self.logger.log(f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [GRID] skip recenter due hedge loss (pnl={hedge_pnl:.4f})", level="INFO")
                 return
 
         self._do_full_recenter(timestamp_ms=timestamp_ms, price=price, atr_14=atr_14, atr_28=atr_28)
+
+    def _rebuild_grid(self, timestamp_ms: int, price: float, atr_14: float, atr_28: float, reason: str) -> None:
+        """Deactivate the current grid group and build a new lower grid at `price`; positions are not touched."""
+        old_group = self.grid_group_id
+        if old_group:
+            try:
+                self.grid_db.deactivate_group(symbol=self.symbol, group_id=old_group, reason=reason)
+            except Exception as e:
+                self.logger.log(f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [GRID] deactivate_group error: {e}", level="ERROR")
+            try:
+                self.spot_orders_db.close_open_orders_by_group(symbol=self.symbol, grid_id=old_group, reason=reason)
+            except Exception as e:
+                self.logger.log(f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [SPOT] close_open_orders_by_group error: {e}", level="ERROR")
+        prior = self.grid_spacing
+        self.grid_prices, self.grid_filled, self.grid_group_id, self.grid_spacing = [], {}, None, 0.0
+        spacing = self._compute_recenter_spacing(price=price, atr_14=atr_14, atr_28=atr_28, prior_spacing=prior)
+        self._init_lower_grid(timestamp_ms=timestamp_ms, base_price=price, atr=atr_14, spacing_override=spacing)
+
+    def _rebuild_after_dropped_pending(self, timestamp_ms: int, price: float, had_pending: bool, reason: str) -> None:
+        """
+        F19(b): a hedge exit (MAX_LOSS / TP / SL_REVERSAL / REVERSAL_CUT / NO_SPOT) cleared a pending downtrend
+        recenter before it was fulfilled. Rebuild the grid at this bar's price so the old grid cannot re-trigger
+        the downtrend half-sell on the next bar. Positions are kept; nothing is sold here.
+        """
+        if not had_pending or self.hedge_position is not None or self.pending_recenter is not None or not self.grid_prices:
+            return
+        atr_14 = atr_28 = 0.0
+        try:
+            last = self.ohlcv_db.get_recent_ohlcv(self.symbol, 1)
+            if last is not None and not last.empty:
+                row = last.iloc[-1].to_dict()
+                atr_14 = float(row.get("atr_14", 0.0) or 0.0)
+                atr_28 = float(row.get("atr_28", 0.0) or 0.0)
+        except Exception:
+            pass
+        self.logger.log(
+            f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [GRID] recenter DOWN dropped by hedge {reason}: rebuild grid at {price:.4f}",
+            level="INFO",
+        )
+        self._rebuild_grid(timestamp_ms, price, atr_14, atr_28, reason=f"RECENTER_DOWN_HEDGE_{reason}")
+
+    def _vp_moved(self, spacing: float) -> bool:
+        """vp grids recenter when VAL or VAH moved by more than one spacing since the grid was built."""
+        r = getattr(self, "_of_reading", None)
+        va = getattr(self, "_grid_va", None)
+        if r is None or va is None or r.state == "warmup" or spacing <= 0:
+            return False
+        return abs(r.val - va[0]) > spacing or abs(r.vah - va[1]) > spacing
 
     def _recalc_spacing_if_needed(self, atr_14: float, atr_28: float, curr_spacing: float) -> float:
         """
@@ -395,18 +499,24 @@ class BaseGridStrategy(IGridIO):
         """
         Create LOWER-only grid (the requirement USDT-only buy low and sell high at the base price)
         """
-        spacing = spacing_override if spacing_override and spacing_override > 0 else None
-        if spacing is None:
-            if atr <= 0:
-                spacing = base_price * 0.03  # fallback 3%, If the ATR value is less than 0
-            else:
-                spacing = atr * self.atr_multiplier
+        vp_levels = self._vp_grid_levels(base_price) if getattr(self, "spacing_mode", "atr") == "vp" else None
+        if vp_levels is not None:
+            spacing, levels = vp_levels
+            self.grid_spacing = float(spacing)
+            self.grid_prices = levels
+        else:
+            spacing = spacing_override if spacing_override and spacing_override > 0 else None
+            if spacing is None:
+                if atr <= 0:
+                    spacing = base_price * 0.03  # fallback 3%, If the ATR value is less than 0
+                else:
+                    spacing = atr * self.atr_multiplier
 
-        # เก็บ spacing ปัจจุบันไว้ใช้ตอน recalc
-        self.grid_spacing = float(spacing)
+            # เก็บ spacing ปัจจุบันไว้ใช้ตอน recalc
+            self.grid_spacing = float(spacing)
 
-        # คำนวณราคากริดด้านล่าง
-        self.grid_prices = [round(base_price - spacing * (i + 1), 4) for i in range(self.grid_levels)]
+            # คำนวณราคากริดด้านล่าง
+            self.grid_prices = [round(base_price - spacing * (i + 1), 4) for i in range(self.grid_levels)]
 
         self.grid_prices = sorted(self.grid_prices)
         self.grid_group_id = self.util.generate_order_id(action="INIT")
@@ -433,6 +543,19 @@ class BaseGridStrategy(IGridIO):
             self.grid_db.save_state(item)
 
         self.logger.log(f"Date {self.util.timemstamp_ms_to_date(timestamp_ms)} - Grid initialized (LOWER only) base={base_price}, group={self.grid_group_id}, prices={self.grid_prices}", level="INFO")
+
+    def _vp_grid_levels(self, price: float) -> Optional[Tuple[float, List[float]]]:
+        """
+        spacing_mode=vp: (spacing, buy levels) from the current value area; None while the profile warms up
+        (the caller then falls back to ATR spacing). Levels are VAL + k·spacing strictly below price.
+        """
+        r = getattr(self, "_of_reading", None)
+        if r is None or r.state == "warmup" or r.vah <= r.val:
+            return None
+        spacing = (r.vah - r.val) / max(1, self.grid_levels)
+        levels = [round(r.val + k * spacing, 4) for k in range(self.grid_levels) if r.val + k * spacing < price]
+        self._grid_va = (float(r.val), float(r.vah))
+        return float(spacing), levels
 
     def _compute_recenter_spacing(self, price: float, atr_14: float, atr_28: float, prior_spacing: float = 0.0) -> float:
         """
@@ -486,7 +609,8 @@ class BaseGridStrategy(IGridIO):
             self.logger.log(f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - " "[GRID] recenter_downtrend: no spot positions, skip SL half.", level="INFO")
             return
 
-        target_sl_qty = total_qty * 0.5
+        # carry_all: keep all spot (no realized loss); the hedge below covers 100% of it
+        target_sl_qty = 0.0 if self.recenter_mode == "carry_all" else total_qty * 0.5
         qty_to_sl = target_sl_qty
 
         # ขายจาก position ที่ entry สูงก่อน (เสี่ยงสุด)
@@ -567,7 +691,7 @@ class BaseGridStrategy(IGridIO):
         # ถ้ามี hedge position ค้างอยู่ และกำไร/ไม่ขาดทุน -> ปิดทิ้งไปก่อน
         if self.hedge_position:
             h = self.hedge_position
-            hedge_pnl = (float(h["entry"]) - price) * float(h["qty"])
+            hedge_pnl = (float(h["entry"]) - self._hedge_price(price)) * float(h["qty"])
             if hedge_pnl >= 0:
                 self.logger.log(
                     f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - " f"[RECENTER_UP] close existing hedge with pnl={hedge_pnl:.4f}",
@@ -696,7 +820,7 @@ class BaseGridStrategy(IGridIO):
             h = self.hedge_position
             hedge_qty = float(h["qty"])
             hedge_entry = float(h["entry"])
-            hedge_pnl = (hedge_entry - price) * hedge_qty  # short
+            hedge_pnl = (hedge_entry - self._hedge_price(price)) * hedge_qty  # short
 
             if hedge_pnl < 0:
                 # safety guard already checked, but double-check
@@ -717,7 +841,12 @@ class BaseGridStrategy(IGridIO):
 
         # -------- Force close remaining spot --------
         remaining_positions: List[Position] = []
+        carry = self.recenter_mode in ("carry", "carry_all")
         for pos in self.positions:
+            if carry and price <= pos.entry_price:
+                # Option A: never realize a spot loss on recenter; the position keeps its own target
+                remaining_positions.append(pos)
+                continue
             result = self._execute_spot_sell(timestamp_ms, pos, pos.qty, price, tag="RECENTER")
             if result is None:
                 remaining_positions.append(pos)
@@ -773,14 +902,14 @@ class BaseGridStrategy(IGridIO):
             return None
         return last.iloc[-1].to_dict()
 
-    def on_bar(self, timestamp_ms: int, open_price: float, high: float, low: float, close: float, volume: float, hist_df: Optional[pd.DataFrame] = None) -> None:
+    def on_bar(self, timestamp_ms: int, open_price: float, high: float, low: float, close: float, volume: float, hist_df: Optional[pd.DataFrame] = None, taker_buy_volume: Optional[float] = None, bar_features: Optional[dict] = None) -> None:
         self._current_bar_ts = int(timestamp_ms)
         try:
-            self._on_bar(timestamp_ms, open_price, high, low, close, volume, hist_df)
+            self._on_bar(timestamp_ms, open_price, high, low, close, volume, hist_df, taker_buy_volume, bar_features)
         finally:
             self._persist_state()
 
-    def _on_bar(self, timestamp_ms: int, open_price: float, high: float, low: float, close: float, volume: float, hist_df: Optional[pd.DataFrame] = None) -> None:
+    def _on_bar(self, timestamp_ms: int, open_price: float, high: float, low: float, close: float, volume: float, hist_df: Optional[pd.DataFrame] = None, taker_buy_volume: Optional[float] = None, bar_features: Optional[dict] = None) -> None:
 
         # ===============================================================
         # 1) Update OHLCV + ATR/EMA → INSERT into DB
@@ -796,6 +925,14 @@ class BaseGridStrategy(IGridIO):
         )
 
         price = float(close)
+
+        # order-flow gate reading for this bar (no-op when of_gate == "off")
+        of = getattr(self, "_of", None)
+        if of is not None:
+            of.update(high, low, volume, taker_buy_volume)
+            self._of_reading = of.read(price)
+            if self.of_gate in ("fp_buy", "fp_exit"):
+                self._fp_update(timestamp_ms, price, bar_features or {})
 
         # ===============================================================
         # 2) Load latest indicator row
@@ -837,7 +974,8 @@ class BaseGridStrategy(IGridIO):
         else:
 
             old_spacing = self.grid_spacing
-            new_spacing = self._recalc_spacing_if_needed(atr_14=atr_14, atr_28=atr_28, curr_spacing=old_spacing)
+            # vp spacing comes from the value area, not from the ATR regime
+            new_spacing = old_spacing if getattr(self, "spacing_mode", "atr") == "vp" else self._recalc_spacing_if_needed(atr_14=atr_14, atr_28=atr_28, curr_spacing=old_spacing)
 
             # ต้องต่างกันมากกว่า 20% ถึงจะปรับ น้อยกว่านั้นจะไม่ปรับ เพื่อลด churn
             if old_spacing > 0 and abs(new_spacing - old_spacing) / old_spacing > 0.2:
@@ -849,6 +987,12 @@ class BaseGridStrategy(IGridIO):
 
             # ตรวจสอบ drift/fill → recenter แบบเต็มรูปแบบ
             self._maybe_recenter_grid(timestamp_ms=timestamp_ms, price=price, atr_14=atr_14, atr_28=atr_28)
+
+        # order-flow exit: price fell out of the value area with selling pressure → leave the grid
+        if getattr(self, "of_gate", "off") == "exit" and self._of_reading is not None and self._of_reading.state == "breakdown" and self.positions:
+            self._of_exit(timestamp_ms, price)
+        if getattr(self, "of_gate", "off") == "fp_exit" and getattr(self, "_fp_breakdown", False) and self.positions:
+            self._of_exit(timestamp_ms, price)
 
         # ===============================================================
         # 5) Process BUY / SELL
@@ -868,6 +1012,18 @@ class BaseGridStrategy(IGridIO):
         """
         ถ้าราคาลงมาชน grid และมีทุน → เปิด position
         """
+        # order-flow gate: buy only while the market is balanced
+        gate = getattr(self, "of_gate", "off")
+        if gate in ("buy", "exit"):
+            reading = getattr(self, "_of_reading", None)
+            if reading is None or reading.state != "balanced":
+                self.of_blocked_bars += 1
+                return
+        elif gate in ("fp_buy", "fp_exit"):
+            if not getattr(self, "_fp_active", False):
+                self.of_blocked_bars += 1
+                return
+
         # If we are in recovery_mode, do not open new BUYs
         if getattr(self, "recovery_mode", False):
             self.logger.log(
@@ -943,8 +1099,8 @@ class BaseGridStrategy(IGridIO):
                 if not spacing:
                     spacing = level_price * 0.02
 
-                # target = entry + spacing (ATR-based)
-                target = round(entry_price + spacing, 4)
+                # target = entry + tp_spacings × spacing (ATR- or value-area-based)
+                target = round(entry_price + spacing * float(getattr(self, "tp_spacings", 1.0)), 4)
 
                 pos = Position(
                     symbol=self.symbol,
@@ -995,7 +1151,7 @@ class BaseGridStrategy(IGridIO):
                 remaining_positions.append(pos)
                 continue
 
-            # ----- Trigger SELL ผ่าน I/O layer; settle from the fill (paper: fee 0 on sells) -----
+            # ----- Trigger SELL ผ่าน I/O layer; settle from the fill (paper: spot_fee_rate on sells) -----
             result = self._execute_spot_sell(timestamp_ms, pos, pos.qty, price, tag="SELL")
             if result is None:
                 # sell failed → keep the position, try again next bar
@@ -1104,7 +1260,11 @@ class BaseGridStrategy(IGridIO):
             self.logger.log(f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [{tag}] spot sell not filled entry={position.entry_price} qty={qty}", level="WARN")
             return None
 
-        fee = fill["fee_quote"] + fill["fee_base"] * fill["price"]
+        if self._is_paper():
+            # paper fee model: spot_fee_rate on the sell notional, paid in quote (same rate as buys)
+            fee = fill["qty"] * fill["price"] * float(self.spot_fee_rate)
+        else:
+            fee = fill["fee_quote"] + fill["fee_base"] * fill["price"]
         pnl = self._settle_sell(position.entry_price, fill["qty"], fill["price"], fee=fee)
         self._balances_dirty = True
         return fill["qty"], pnl
@@ -1200,6 +1360,76 @@ class BaseGridStrategy(IGridIO):
         """Store a historical candle with indicators, without any trading (live backfill)."""
         self._calc_atr_ema(timestamp=timestamp_ms, open=open_price, close=close, high=high, low=low, volume=volume, hist_df=None)
 
+    def _fp_update(self, timestamp_ms: int, price: float, f: dict) -> None:
+        """
+        Footprint state machine (docs/Grid-Order-Flow.md §2–3, fixed rules):
+        - activate: bullish absorption on this bar while price is within edge_frac × width of VAL
+        - deactivate: stacked BUY imbalances near VAH (breakout warning), stacked SELL imbalances near VAL
+          (breakdown warning, also sets _fp_breakdown), or price more than edge_frac × width outside [VAL, VAH]
+        """
+        self._fp_breakdown = False
+        r = self._of_reading
+        if r is None or r.state == "warmup" or r.vah <= r.val:
+            self._fp_active = False
+            return
+
+        def num(k):
+            v = f.get(k)
+            try:
+                return float(v) if v is not None and v == v else 0.0
+            except (TypeError, ValueError):
+                return 0.0
+
+        width = r.vah - r.val
+        edge = self.fp_edge_frac * width
+        near_low = abs(price - r.val) <= edge
+        near_high = abs(price - r.vah) <= edge
+        breakdown = num("fp_stack_sell") >= self.fp_stack_min and (near_low or price < r.val)
+        breakout = num("fp_stack_buy") >= self.fp_stack_min and (near_high or price > r.vah)
+        left_range = price < r.val - edge or price > r.vah + edge
+
+        if self._fp_active and (breakdown or breakout or left_range):
+            self._fp_active = False
+            self._fp_breakdown = breakdown
+            self.fp_deactivations += 1
+            self.logger.log(
+                f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [FP] grid OFF ({'breakdown' if breakdown else 'breakout' if breakout else 'left range'}) price={price:.4f} VAL={r.val:.4f} VAH={r.vah:.4f}",
+                level="INFO",
+            )
+        elif not self._fp_active and num("fp_bull_absorb") >= 1 and near_low and not breakdown:
+            self._fp_active = True
+            self.fp_activations += 1
+            self.logger.log(
+                f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [FP] grid ON (bullish absorption near VAL) price={price:.4f} VAL={r.val:.4f} VAH={r.vah:.4f}",
+                level="INFO",
+            )
+        elif not self._fp_active and breakdown:
+            # breakdown while already off: still exit any positions left over (fp_exit)
+            self._fp_breakdown = True
+
+    def _of_exit(self, timestamp_ms: int, price: float) -> None:
+        """Sell all spot positions on an order-flow breakdown (of_gate=exit). Failed sells keep the position."""
+        r = self._of_reading
+        kept: List[Position] = []
+        for p in self.positions:
+            result = self._execute_spot_sell(timestamp_ms, p, p.qty, price, tag="OF_EXIT")
+            if result is None:
+                kept.append(p)
+                continue
+            leftover = self._remaining_after_sell(p, result[0], price)
+            if leftover is not None:
+                kept.append(leftover)
+            else:
+                self.grid_filled[p.grid_price] = False
+        sold = len(self.positions) - len(kept)
+        self.positions = kept
+        self.of_exits += 1
+        self.logger.log(
+            f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [OF_EXIT] breakdown price={price:.4f} < VAL={r.val:.4f}, pressure={r.pressure:+.3f}; sold {sold} position(s)",
+            level="INFO",
+        )
+        self._persist_state()
+
     def _calc_unrealized_pnl(self, current_price: float) -> float:
         """
         รวม unrealized PnL ของ spot positions ทั้งหมด ณ ราคา current_price
@@ -1225,11 +1455,18 @@ class BaseGridStrategy(IGridIO):
         h = self.hedge_position
         return float(h["entry"]) * float(h["qty"]) / max(self.hedge_leverage, 1)
 
+    def _hedge_price(self, spot_price: float) -> float:
+        """
+        Price used for the futures hedge (orders, PnL, equity). Base: the spot price.
+        Backtests with futures data return the perpetual close of the current bar.
+        """
+        return float(spot_price)
+
     def _hedge_unrealized(self, current_price: float) -> float:
         if not self.hedge_position:
             return 0.0
         h = self.hedge_position
-        return (float(h["entry"]) - float(current_price)) * float(h["qty"])
+        return (float(h["entry"]) - self._hedge_price(current_price)) * float(h["qty"])
 
     def _calc_futures_wallet(self, current_price: float) -> float:
         """
@@ -1248,6 +1485,24 @@ class BaseGridStrategy(IGridIO):
         - ปิด hedge ตาม PnL + EMA reversal
         - ใช้กำไร hedge มาช่วยลด spot (รักษาเงินต้น)
         """
+
+        # spot-only mode: no futures hedge at all
+        if not getattr(self, "hedge_enabled", True):
+            return
+
+        # F18: a hedge with no spot left protects nothing; the early returns below would skip every exit rule
+        # (naked short) and freeze a pending recenter. Close it before anything else.
+        if self.hedge_position is not None and sum(p.qty for p in self.positions) <= 0:
+            self.logger.log(
+                f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [HEDGE] no spot left, close hedge qty={float(self.hedge_position['qty']):.4f}",
+                level="INFO",
+            )
+            had_pending = self.pending_recenter is not None
+            self._close_hedge(timestamp_ms, price, reason="NO_SPOT")
+            if self.hedge_position is not None:
+                return  # F21: close failed (live) → hedge kept; change nothing else, retry next bar
+            self._rebuild_after_dropped_pending(timestamp_ms, price, had_pending, "NO_SPOT")
+            return
 
         # ถ้ายังไม่มีกลยุทธ์ grid / ไม่มี position spot → ไม่ hedge
         if not self.grid_prices or not self.positions:
@@ -1318,6 +1573,8 @@ class BaseGridStrategy(IGridIO):
             - มี hedge เดิม 20% แต่ target 30% → เปิดเพิ่มอีก 10%
             - มี hedge อยู่แล้วเกิน target → ไม่ทำอะไร (ง่าย ๆ ก่อน)
         """
+        if not getattr(self, "hedge_enabled", True):
+            return
         ts = timestamp_ms if timestamp_ms is not None else int(datetime.now(timezone.utc).timestamp() * 1000)
         current_qty = self.hedge_position["qty"] if self.hedge_position else 0.0
         current_ratio = current_qty / net_spot_qty if net_spot_qty > 0 else 0.0
@@ -1328,7 +1585,8 @@ class BaseGridStrategy(IGridIO):
 
         add_ratio = target_ratio - current_ratio
         add_qty = net_spot_qty * add_ratio
-        notional = add_qty * price
+        hedge_px = self._hedge_price(price)
+        notional = add_qty * hedge_px
         required_margin = notional / max(self.hedge_leverage, 1)
 
         try:
@@ -1364,7 +1622,7 @@ class BaseGridStrategy(IGridIO):
             return
 
         # I/O layer: ให้ subclass ไป implement จริง
-        fill = self._normalize_hedge_fill(self._io_open_hedge_short(timestamp_ms=ts, qty=add_qty, price=price, reason=reason), add_qty)
+        fill = self._normalize_hedge_fill(self._io_open_hedge_short(timestamp_ms=ts, qty=add_qty, price=hedge_px, reason=reason), add_qty)
         if fill is None:
             # เปิด hedge ไม่สำเร็จ
             return
@@ -1424,8 +1682,8 @@ class BaseGridStrategy(IGridIO):
         hedge_qty = h["qty"]
         hedge_entry = h["entry"]
 
-        # short: profit = (entry - price) * qty
-        hedge_pnl = (hedge_entry - price) * hedge_qty
+        # short: profit = (entry - price) * qty, at the hedge (futures) price
+        hedge_pnl = (hedge_entry - self._hedge_price(price)) * hedge_qty
 
         # ----------------------------------------------------------
         # A) pending_recenter: use positive hedge PnL to run full recenter
@@ -1463,15 +1721,20 @@ class BaseGridStrategy(IGridIO):
 
         # ----------------------------------------------------------
         # B) Regular hedge management: MAX_LOSS / TP / SL / REVERSAL
+        #    F19(b): an exit here drops a pending recenter → rebuild the grid afterwards
         # ----------------------------------------------------------
+        had_pending = self.pending_recenter is not None
         loss_to_cover = max(0.0, -spot_unrealized)
         max_loss_threshold = loss_to_cover * self.hedge_max_loss_ratio
 
         # MAX_LOSS: hedge loss beyond spot loss * hedge_max_loss_ratio
         if max_loss_threshold > 0 and hedge_pnl <= -max_loss_threshold:
             self._close_hedge(timestamp_ms, price, reason="MAX_LOSS")
+            if self.hedge_position is not None:
+                return  # F21: close failed (live) → hedge kept; change nothing else, retry next bar
             self._handle_post_hedge_stop_loss(timestamp_ms, price, spot_unrealized)
             self.pending_recenter = None
+            self._rebuild_after_dropped_pending(timestamp_ms, price, had_pending, "MAX_LOSS")
             return
 
         # Take profit: hedge profit covers part of spot loss
@@ -1479,11 +1742,14 @@ class BaseGridStrategy(IGridIO):
 
         if tp_threshold > 0 and hedge_pnl >= tp_threshold:
             self._close_hedge(timestamp_ms, price, reason="TP")
+            if self.hedge_position is not None:
+                return  # F21: close failed (live) → hedge kept; change nothing else, retry next bar
             self._rebalance_spot_after_hedge(
                 timestamp_ms=timestamp_ms,
                 hedge_pnl=hedge_pnl,
                 price=price,
             )
+            self._rebuild_after_dropped_pending(timestamp_ms, price, had_pending, "TP")
             return
 
         # SL on reversal: price > ema_fast > ema_mid and hedge PnL below threshold
@@ -1492,8 +1758,11 @@ class BaseGridStrategy(IGridIO):
 
         if reversal and hedge_pnl <= -sl_threshold < 0:
             self._close_hedge(timestamp_ms, price, reason="SL_REVERSAL")
+            if self.hedge_position is not None:
+                return  # F21: close failed (live) → hedge kept; change nothing else, retry next bar
             self._handle_post_hedge_stop_loss(timestamp_ms, price, spot_unrealized)
             self.pending_recenter = None
+            self._rebuild_after_dropped_pending(timestamp_ms, price, had_pending, "SL_REVERSAL")
             return
 
         # Reversal cut after minimal hold if still losing
@@ -1506,8 +1775,11 @@ class BaseGridStrategy(IGridIO):
 
         if reversal and hedge_pnl < 0 and hold_ms >= self.hedge_min_hold_ms:
             self._close_hedge(timestamp_ms, price, reason="REVERSAL_CUT")
+            if self.hedge_position is not None:
+                return  # F21: close failed (live) → hedge kept; change nothing else, retry next bar
             self._handle_post_hedge_stop_loss(timestamp_ms, price, spot_unrealized)
             self.pending_recenter = None
+            self._rebuild_after_dropped_pending(timestamp_ms, price, had_pending, "REVERSAL_CUT")
             return
 
     def _handle_post_hedge_stop_loss(self, timestamp_ms: int, price: float, spot_unrealized: float) -> None:
@@ -1644,11 +1916,12 @@ class BaseGridStrategy(IGridIO):
         hedge_notional = entry * qty
         locked_margin = hedge_notional / max(self.hedge_leverage, 1)
 
+        spot_price = float(price)
         # I/O returns the close fill price, or None when the close failed
         close_result = self._io_close_hedge(
             timestamp_ms=timestamp_ms,
             qty=qty,
-            price=price,
+            price=self._hedge_price(spot_price),
             reason=reason,
         )
         close_price = Util._num(close_result) if close_result is not None else 0.0
@@ -1674,7 +1947,7 @@ class BaseGridStrategy(IGridIO):
         self.pending_recenter = None
 
         try:
-            self.record_hedge_balance(timestamp_ms=timestamp_ms, current_price=price, notes="hedge_close")
+            self.record_hedge_balance(timestamp_ms=timestamp_ms, current_price=spot_price, notes="hedge_close")
         except Exception as e:
             self.logger.log(f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [HEDGE] close error: {e}", level="ERROR")
 

@@ -7,6 +7,244 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-23 – Agent tooling setup documented
+
+### Added
+- `README.md` §6 "Agent tooling (Kiro)": what ships with the repo (project and installed skills), the one-time per-machine setup for the git MCP server (`uvx --offline mcp-server-git` needs the package in the uv cache; proxy CA bundle note), optional user-level servers (`fetch`, AWS docs), and the rule never to install trading MCP servers.
+
+### Why
+- The bot needs no MCP server. Only the agents use one (git), and because it starts with `--offline` a new machine must cache it once; without it the agents fall back to built-in file/shell tools.
+
+Verification: `uvx --offline mcp-server-git --repository .` starts and lists 15 tools on this Mac. Docs only; tests unchanged.
+
+---
+
+## [Unreleased] – 2026-12-23 – Research guide assessed and added to the agents (D17)
+
+### Added
+- `docs/Grid-Order-Flow.md`, `docs/Reseach-Report.md`: the user's research notes, formatted as Markdown (text unchanged; unsourced citation numbers removed from the order-flow note).
+- Skill `.kiro/skills/trading-research-principles/SKILL.md`: which ideas from `docs/Reseach-Report.md` apply to this grid bot, which are already done, which are gaps, and which do not apply. Loaded by `grid-researcher`, `grid-engineer` and `grid-reviewer`.
+- strategy-research spec: R7.6–R7.8 (hold-out test, multiple-testing count, fill sensitivity), design D17, tasks.
+
+### Why
+- The report is a general guide (equities, futures, DeFi). Most of its backtesting rules are already in this repo. The main gap: all 59 parameter sets were tested on the same two years of data, so no result has been checked out of sample.
+- Trading MCP servers listed in the report can place orders; they are explicitly excluded.
+
+No code change; tests unchanged (106 passed).
+
+---
+
+## [Unreleased] – 2026-12-23 – Cash-flow check: naked hedge and repeated downtrend half-sell fixed (F18–F20); custom agents and skills
+
+### Why
+A cash-flow reconciliation of the research runs closed to ±0.02 USDT for spot-only runs, but hedged runs had gaps of up to −22.6 USDT. Every gap was an open short at block end. Tracing it found two engine bugs (design `.kiro/specs/stabilize-and-deploy/design.md` §2.7a). The user approved fixing them before further backtests.
+
+### Fixed
+- **F18 naked hedge** (`_process_hedge`): when grid take-profits sold the last spot while a short was open, the early return on "no positions" skipped every hedge exit rule. The short ran unmanaged and its pending recenter froze the grid. Before: 14/69 default blocks, 1,645 of 2,184 hedge-open bars (75%) with no spot, worst −37.8 USDT. Now a hedge with no spot is closed with reason `NO_SPOT`. Live impact: prevents an unmanaged short on the exchange.
+- **F19 repeated downtrend half-sell** (`_maybe_recenter_grid`, `_manage_hedge_exit`, new `_rebuild_after_dropped_pending`): when no hedge opened (D1 path) or a hedge exit (MAX_LOSS/TP/SL_REVERSAL/REVERSAL_CUT/NO_SPOT) dropped the pending recenter, the old grid stayed and the next bar sold half the remaining spot again. Now a downtrend recenter always ends with a grid at the current price (`_rebuild_grid`, positions kept). Supersedes D1 "keep current grid"; the spot-only special case from R9 is now the rule for all modes.
+- **F21 failed hedge close** (`_process_hedge`, `_manage_hedge_exit`; found by the `grid-reviewer` agent): in live mode a rejected close kept the hedge, but MAX_LOSS / SL_REVERSAL / REVERSAL_CUT still cleared the pending recenter (repeat half-sell possible again) and TP still sold spot against an unrealized hedge profit. Now each branch returns when the hedge is still open and retries next bar. Backtest results unchanged (backtest closes do not fail).
+- **F20 report** (`backtest_report._metrics`): adds `hedge_open_pnl`, `cashflow_gap` (must be ≈ 0), `hedge_naked_bars`, `down_half_sells`, `down_rebuilds_after_hedge`. Returns were already correct (equity included the open short); only the PnL split did not add up.
+
+### Behavior change: before → after, same 69 blocks (`reports/hedge-tp2/` → `reports/hedge-tp2-fixed/`)
+| Variant | Mean | Median | Worst | Profitable | Down (19) | Drift (25) | Paired Δ |
+|---|---|---|---|---|---|---|---|
+| liquidate (default) | −2.25% → −2.24% | −1.63% → −1.53% | −8.61% → −10.69% | 13 → 13 | −4.61% → −5.05% | −2.21% → −1.83% | +0.01 pp (24 better / 18 worse) |
+| liquidate + tp2 | −2.02% → −1.99% | −1.48% → −1.24% | −8.49% → −10.36% | 16 → 21 | −4.63% → −5.00% | −1.86% → −1.56% | +0.03 pp |
+| liquidate + gate:buy | −1.75% → −1.65% | −1.39% → −1.27% | −6.41% → −9.10% | 15 → 16 | −3.53% → −3.55% | −1.64% → −1.41% | +0.10 pp (28/14) |
+| liquidate + gate:buy + tp2 | −1.57% → **−1.48%** | −1.37% → −1.12% | −6.23% → −9.43% | 16 → 16 | −3.50% → −3.62% | −1.43% → −1.18% | +0.08 pp (27/15) |
+| carry_all | −1.67% → −1.76% | −0.23% → −0.13% | −13.98% → −16.04% | 32 → 32 | −6.57% → −7.00% | −0.14% → −0.09% | −0.09 pp |
+| carry_all + tp2 | −1.49% → −1.56% | +0.03% → +0.10% | −13.94% → −16.03% | 35 → 36 | −6.57% → −6.98% | +0.05% → +0.13% | −0.06 pp |
+| carry_all + gate:buy + tp2 | −1.57% → **−1.43%** | −0.59% → −0.58% | −11.78% → −15.97% | 28 → 30 | −5.58% → −5.31% | −0.50% → −0.33% | +0.14 pp |
+
+- F18 alone on the default (`reports/fix-f18-only/`): −2.25% → −2.31%, 55/69 blocks identical.
+- Means barely move; medians and drift/sideways/up blocks improve; **worst blocks get 2–4 pp worse** in crash blocks (ETH t12 −38.9%, BTC t22 −33.3%). The old frozen grid was an accidental "stop buying after a crash"; the rebuilt grid buys again and the next trigger half-sells again (default worst block: forced exits −61 → −86 USDT).
+- BNB footprint (`reports/footprint-tp2-bnb-fixed/`): `liquidate + fp_buy + tp2` −0.73% → −0.62% (worst −2.73% → −2.95%); placebo −0.81…−1.03%, real minus placebo +0.29 pp (13/23), was +0.36 pp.
+- All reruns: 0 errors, max |`cashflow_gap`| 0.00 USDT, 0 naked-hedge bars.
+
+### Added (research)
+- `reports/spot-only-400/` (207 runs, spot-only at `reserve 0.6` = the same 400 USDT grid as the default; unaffected by F18/F19): `carry_all + nohedge + tp2` −1.52% (worst −15.43%), `liquidate + nohedge` −2.02% (worst −10.94%, down −4.83%) vs default −2.24% (down −5.05%). At equal spot capital the hedge adds nothing measurable; the earlier "no hedge hurts" result (§7) came from the larger spot share (70%).
+
+### Added (agent setup)
+- Custom agents `.kiro/agents/grid-engineer.md`, `grid-researcher.md`, `grid-reviewer.md` (Markdown + YAML front matter): scoped tools, permission rules (no `.env`, no `bot-live`/`preflight`, no `podman machine`, no `git push`; reviewer is read-only; researcher cannot write `grid_bot/`).
+- Project skills `.kiro/skills/grid-backtest-study`, `grid-engine-fix`, `cashflow-audit` (this repo's methodology, fix workflow and the cash-flow identity).
+- Installed skills (skills.sh, `wshobson/agents`, audits Safe / 0 alerts / Low): `backtesting-frameworks`, `python-testing-patterns` in `.agents/skills/`, pinned in `skills-lock.json`.
+- MCP: `mcp-server-git` (official reference server) per agent, run as `uvx --offline` from the uv cache (no proxy at runtime); reviewer and researcher get read-only git tools, engineer also `git_add`. Agents also use the existing `fetch` and AWS documentation servers from the user `mcp.json`.
+
+### Tests
+- `tests/test_cashflow_fixes.py`: 8 tests (F18 ×2, F19 ×3, F21 ×2, F20 ×1); each F18/F19/F21 test fails on the previous code. Result: **106 passed**.
+- Review: `grid-reviewer` agent on the F18–F20 diff: nothing blocking; F21 fixed; remaining notes are test-coverage gaps and report field naming.
+
+---
+
+## [Unreleased] – 2026-12-23 – Hedge on + take profit 2 spacings on the lowest-risk gates (D15 option 1)
+
+No code change; new result sets only. Defaults unchanged.
+
+### Added
+- `reports/hedge-tp2/`: 69 blocks × 7 variants = 483 runs, 0 errors (`liquidate`, `carry_all`, `gate:buy`, each with tp 1 and 2).
+- `reports/footprint-tp2-bnb/`: 23 BNB blocks × 5 variants = 115 runs (`liquidate`, `fp_buy`, each with tp 1 and 2, plus `carry_all + fp_buy + tp2`).
+- `reports/footprint-tp2-placebo-shift{168,336,504}/`: `liquidate + fp_buy + tp2` with features shifted 7/14/21 days, 69 runs.
+- `paired.md` in both main folders: paired differences per block and label.
+- Check: the tp1 baselines reproduce the earlier runs exactly (`liquidate` −2.25%, `liquidate + gate:buy` −1.75%, `carry_all` −1.67%).
+
+### Findings (details in `reports/README.md` §8)
+- tp2 helps every hedged variant by a small, consistent amount: +0.18 to +0.24 pp per block, better in 54–62 of 69 blocks. The gain is in drift/sideways/up; down blocks are unchanged (−0.02 to +0.02 pp).
+- Mechanism: about 20% fewer buys (e.g. 71 → 57 per block), so fewer fees and smaller forced exits (−32.9 → −29.7 USDT); grid TP income is slightly lower (+14.4 → +12.9).
+- New best results: `carry_all + tp2` −1.49% mean (worst −13.94%, 35/69 profitable, median +0.03%); `liquidate + gate:buy + tp2` −1.57% (worst −6.23%); BNB `liquidate + fp_buy + tp2` −0.73% (worst −2.73%).
+- Footprint placebo with tp2: real minus mean placebo +0.36 pp (13/23 blocks), the same as without tp2. The footprint gain is still mainly from trading less.
+- No variant is profitable on average.
+
+---
+
+## [Unreleased] – 2026-12-23 – Spot-only grid, Volume-Profile spacing, wider take-profit (D14 option 1)
+
+### Added
+- **`hedge_enabled`** (`HEDGE_ENABLED`, default `true`; base, backtest, live, `app_runner.py`):
+  - `false` = spot-only. No futures wallet: the futures margin share (30%) goes to the spot grid, so the grid gets 70% of capital instead of 40%.
+  - `_process_hedge` and `_ensure_hedge_ratio` return early, so no short is ever opened.
+- **`spacing_mode`** (`SPACING_MODE`, default `atr`):
+  - `vp`: spacing = (VAH − VAL) / `grid_levels` from the 14-day candle Volume Profile (`OrderFlowGate`).
+  - Buy levels are `VAL + k·spacing` strictly below price (`_vp_grid_levels`). ATR spacing is the fallback while the profile warms up.
+  - The grid recenters when VAL or VAH moves by more than one spacing (`_vp_moved`). The ATR soft re-spacing is skipped in `vp` mode.
+- **`tp_spacings`** (`TP_SPACINGS`, default `1`): take profit at `entry + tp_spacings × spacing`.
+- **`_strategy_options()`** in `app_runner.py`: one place that reads `RECENTER_MODE`, `OF_GATE`, `HEDGE_ENABLED`, `SPACING_MODE`, `TP_SPACINGS` for backtest and live.
+- **`backtest_report sweep --variants mode:gate[:spacing[:hedge on|off[:tp]]]`** (`parse_variant`, `variant_name`), e.g. `carry_all:buy:vp:off:2` → `carry_all+gate:buy+vp+nohedge+tp2`.
+- **Report** `reports/spot-vp-grid/`: 69 blocks × 9 variants = 621 runs, 0 errors.
+
+### Fixed (spot-only mode only)
+- Downtrend recenter with no hedge: the old path (D1) keeps the current grid, so the same trigger fires again on the next bar and sells half of the remaining spot again.
+- In spot-only mode the grid is now rebuilt at the current price (`_rebuild_grid`, reason `RECENTER_DOWN_NO_HEDGE`). Positions are kept.
+- **Default mode is unchanged.** The same repeat can happen there when no hedge opens (no margin / notional too small). Changing it needs user approval.
+
+### Findings (details in `reports/README.md` §7)
+- No variant is profitable on average. The best spot-only variant, `carry_all + gate:buy + vp + nohedge + tp2`, has a mean of −2.30%, the same as the default (−2.25%). It wins 46/69 paired blocks but its worst block is −24.35% (default −8.61%).
+- Removing the hedge hurts in down blocks: `liquidate` goes from −4.61% to −8.46%. Part of this is the larger spot share (70% vs 40%), so the hedge effect and the capital effect are mixed.
+- `vp` spacing ≈ ATR spacing with `carry_all` (−2.78% vs −2.98%). It is much worse with `liquidate` (−5.03%, 4/69 profitable), because value-area moves trigger more recenters and forced sells.
+- `tp2` helps slightly: +0.2 to +0.35 pp, with fewer buys.
+
+### Tests
+- `tests/test_spot_vp_grid.py`: 9 tests (capital split, no hedge ever opened, invalid options, vp levels inside the value area, warm-up ATR fallback, recenter on value-area move, `tp_spacings`, downtrend rebuild happens once, variant parse/name).
+- `tests/fakes.py`: `FakeStrategy` gets `hedge_enabled`, `spacing_mode`, `tp_spacings`.
+- Result: **98 passed**.
+
+---
+
+## [Unreleased] – 2026-12-23 – Tick-level footprint gate, BNB (step 2 of docs/Grid-Order-Flow.md)
+
+### Added
+- **`grid_bot/tools/footprint.py`:**
+  - `download`: BNBUSDT spot aggTrades from `data.binance.vision`, monthly files with a daily fallback, retry with backoff on 5xx (the archive answered 503 twice). 4.3 GB in `data/aggtrades/`.
+  - `build`: per-candle footprint features, all with fixed rules: buy/sell volume per 0.05% price level, longest stacked buy/sell imbalance (diagonal 3:1, ≥ 1% of volume), bullish/bearish absorption (≥ 20% of volume aggressive at the extreme 3 levels and close on the opposite half), candle POC. Output: `data/BNBUSDT_FOOTPRINT_1h.csv`.
+  - `merge`: joins the features into the spot CSV.
+  - Check: total volume and taker-buy volume match the klines exactly (ratio 1.0, correlation 1.0).
+- **`of_gate=fp_buy|fp_exit`** (`_fp_update` state machine in `base_strategy.py`):
+  - The grid turns on after bullish absorption near VAL.
+  - It turns off on stacked imbalances near the range edges, or when price leaves the value area by more than 25% of its width.
+  - `fp_exit` also sells all spot on a breakdown.
+- **`on_bar(..., bar_features=None)`:** the backtest passes the `fp_*` columns. `LiveGridStrategy` rejects `fp_*` modes, because live has no aggTrade stream yet.
+- **Reports:**
+  - `reports/footprint-gate-bnb/`: 161 runs, 0 errors.
+  - Placebo runs `reports/footprint-placebo-shift{168,336,504}/`: 138 runs, with the features shifted 7/14/21 days.
+
+### Fixed
+- Footprint price buckets: a price exactly on a bucket edge (e.g. 100.10 / 0.05) fell one level down because of float rounding; an epsilon was added (caught by a test).
+
+### Findings (details in `reports/README.md` §6)
+- **`liquidate + fp_buy`:** −0.82% mean, worst −2.54%. This is the best of all variants tested, against −2.22% / −8.15% for `liquidate`.
+- **Placebo:** shifted signals reach −0.96% to −1.53%. Real minus placebo is +0.37 pp (14/23 blocks) for `liquidate` and +0.07 pp for `carry_all`. Most of the gain comes from trading less (the gate is off on 81% of bars), not from signal timing.
+- **`fp_exit`** sells near lows and hurts.
+- No variant is profitable on average.
+
+### Tests
+- `tests/test_footprint.py`: 9 tests (stacked buy/sell imbalances, absorption, volume split, gate on/off rules, NaN features, buy gate, live rejects `fp_*`).
+- Result: **89 passed**.
+
+---
+
+## [Unreleased] – 2026-12-22 – Order-flow gate from candles (step 1 of docs/Grid-Order-Flow.md)
+
+### Added
+- **`grid_bot/strategy/order_flow.py`:**
+  - `volume_profile` (VAL/POC/VAH from candles; each candle's volume is spread over its range; 70% value area).
+  - `pressure` ((taker buy − taker sell) / volume).
+  - `OrderFlowGate`, which returns one of the states balanced / breakdown / breakout / outside / warmup, using a 14-day profile, 6-bar pressure and thresholds of 0.10.
+- **`of_gate` option** (`OF_GATE` env; base, backtest and live strategies, `app_runner.py`):
+  - `off` (default, unchanged);
+  - `buy`: grid buys only while balanced;
+  - `exit`: same as `buy`, plus sell all spot on a breakdown (`_of_exit`).
+  New counters `of_blocked_bars` and `of_exits`.
+- **Taker buy volume plumbing:**
+  - `on_bar(..., taker_buy_volume=None)`.
+  - Backtest CSVs may carry `TakerBuyVolume`.
+  - `fetch_ohlcv` now stores kline field 9.
+  - The live runner forwards the kline `V` field.
+  - `BACKTEST_WARMUP_BARS` (default 100); warm-up rows also feed the gate.
+- **`backtest_report`:** `--gates`, `--warmup`, `--variants`; `tile --warmup`; summaries group by recenter mode + gate.
+- **`reports/order-flow-gate/`:** 69 blocks × 6 variants = 414 runs, 0 errors.
+
+### Findings (details in `reports/README.md` §5)
+- **`liquidate + gate:buy`:** mean −2.25% → −1.75%, worst block −8.61% → −6.41%; down blocks +1.08 pp (16/19 better).
+- **With `carry_all`:** about flat (−1.67% → −1.75%).
+- **`gate:exit`:** worse overall (−2.63% / −2.90%). Candle breakdowns fire near local lows.
+- No variant is profitable on average.
+
+### Tests
+- `tests/test_order_flow.py`: 9 tests (profile, pressure, gate states, range-only fallback, buy gate, gate off, exit, runner forwards `V`).
+- Two test stubs accept the new `on_bar` keyword.
+- Result: **80 passed**.
+
+---
+
+## [Unreleased] – 2026-12-22 – Backtest study: sell fees, regimes, futures data, Option A
+
+Full write-up: `reports/README.md`.
+
+### Behavior changes
+- **Paper sells now pay `spot_fee_rate` (0.1%)**, the same as buys; before, sells were free. On the original BNB 1h dataset, return moves from −9.66% to −10.17% (−5.1 USDT). Live mode is unchanged (it uses real fees).
+  Files: `grid_bot/base_strategy.py` (`_execute_spot_sell`).
+- **Default behavior is otherwise unchanged:** `recenter_mode` defaults to `liquidate`, and backtests use spot prices for the hedge unless futures files are given.
+
+### Added
+- **Option A – `recenter_mode`** (`RECENTER_MODE` env; `BaseGridStrategy`, `BacktestGridStrategy`, `LiveGridStrategy`, `app_runner.py`):
+  - `liquidate`: old behavior.
+  - `carry`: a full recenter sells only profitable spot; losing positions are kept with their own targets.
+  - `carry_all`: same as `carry`, and the downtrend recenter skips the half-sell (the hedge covers 100% of spot).
+  Invalid values raise `ValueError`.
+- **Hedge price hook `_hedge_price()`.** All hedge sizing, orders, PnL and equity use it. It returns the spot price in the base class; backtests with futures data return the perpetual close of the bar (spot on gaps).
+- **Backtest futures data.**
+  - `futures_file` / `funding_file` (env `FUTURES_OHLCV_FILE`, `FUNDING_FILE`) price the hedge from perpetual candles.
+  - Funding is settled every 8h into the futures wallet: a short receives `qty × mark × rate` when the rate is > 0 and pays when it is < 0.
+  - New attributes `funding_pnl` and `funding_events`.
+  Files: `grid_bot/backtest_strategy.py`.
+- **`grid_bot/tools/fetch_ohlcv.py`:** public spot candles (`data-api.binance.vision`); with `--futures`, USDT-M perpetual candles and funding from `data.binance.vision` archive files (monthly, else daily). Months not published yet are filled with the mean of the last 90 published rates, marked `Estimated`. A premium-index estimate was tested and over-estimated Nov-2026 BNB funding about 4×, so it is not used. `EXTRA_CA_BUNDLE` supports TLS-intercepting proxies.
+- **`grid_bot/tools/backtest_report.py`:**
+  - `run`: one backtest with a per-bar equity curve, written to `summary.json` + `equity.svg`.
+  - `windows`: picks the strongest up, strongest down and flattest windows.
+  - `sweep`: parallel parameter, mode and futures grid, written to `results.json` + `results.md`.
+  Each run uses a unique `backtest_<id>_` table prefix and drops its tables afterwards.
+- **`reports/`:** study results (see the README there).
+
+### Findings (details in `reports/README.md`)
+- **Losses come from forced spot sells on recenter.** Over 144 runs, no down-market run was profitable, and the hedge covered 2.4% of forced-exit losses.
+- **Perpetual prices + funding change returns by −0.02 pp on average (max 0.43 pp)**, so the conclusion stands.
+- **Option A:** `carry` helps sideways/up (up 12/12 profitable) and hurts down; overall it matches `liquidate`. `carry_all` is best sideways/up but −21.75% average and −30% worst in down markets. Option A only pays off with a real downside hedge (Option B).
+
+### Added (re-test with fixed regime labels)
+- **`backtest_report tile`:** back-to-back blocks whose traded periods don't overlap (default 720 bars + 100 warm-up). Every block is labeled by net change (down ≤ −10%, up ≥ +10%, sideways ±3%, otherwise drift), and the tool records the share of bars the strategy's EMA rule calls down or up.
+- **`backtest_report summarize`:** per-label × per-mode statistics, paired deltas against `liquidate`, and a per-date-block table.
+- **`reports/tiles-30d-perp/`:** 72 blocks × 3 modes = 216 runs (perp + funding, default params, 0 errors).
+  - Mean return: liquidate −2.25%, carry −1.90%, carry_all −1.79%.
+  - `carry_all` is better in non-down blocks and worse in 13/20 down blocks (−1.42 pp).
+  - No mode is profitable on average.
+  - The down blocks come from 9 distinct dates.
+
+### Tests
+- `tests/test_option_a_futures.py`: 8 tests (recenter modes, invalid mode, perpetual hedge price, gap fallback, funding sign and timing).
+- `test_paper_sell_fee_charged`; the F9 test was updated for the sell fee.
+- Result: **71 passed**.
+
+---
+
 ## [Unreleased] – 2026-12-22 – Testnet hand-off package
 
 The development Mac must not be used to reach the Binance testnet. The authenticated ≥ 24 h testnet run is handed off to another machine.

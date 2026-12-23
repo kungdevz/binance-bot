@@ -45,6 +45,12 @@ Rule: every completed task gets a `CHANGELOG.md` entry (what, why, files, verifi
   - [x] 7.2 Re-run local backtest; DB rows and equity invariants hold; container run twice gives identical trades
   - [x] 7.3 User reviewed metrics and confirmed D1, D2
   - [x] 7.4 Commit Phase 0 + Phase 1 on branch `feat/dynamodb-phase1-fixes`, pushed to GitHub (PR not opened, not merged)
+- [x] 8. Fixes found by the cash-flow check (design §2.7a, approved 2026-12-23)
+  - [x] 8.1 F18 close a naked hedge (`NO_SPOT`) + 2 tests
+  - [x] 8.2 F19 downtrend recenter always rebuilds the grid (no hedge / pending dropped) + 3 tests
+  - [x] 8.3 F20 report fields `hedge_open_pnl`, `cashflow_gap`, `hedge_naked_bars` + test; suite 104 passed
+  - [x] 8.5 F21 failed hedge close (live) changes nothing else + 2 tests (reviewer finding); suite 106 passed
+  - [x] 8.4 Re-run hedged research variants; before/after per variant (F18 alone first) `reports/hedge-tp2-fixed/`, `reports/footprint-tp2-bnb-fixed/`, `reports/fix-f18-only/`
 
 ## Phase 2 – Live readiness (code complete 2026-12-22) — Req 9
 - [x] D4 `ORDER_SIZE_USDT` = per-order cap; D10 MARKET orders; D11 env guard (design §3.0)
@@ -64,6 +70,9 @@ Rule: every completed task gets a `CHANGELOG.md` entry (what, why, files, verifi
 - [ ] **Authenticated testnet run ≥ 24 h with a restart** — handed off; follow `docs/TESTNET_RUNBOOK.md`, send back `testnet-status.txt`, `testnet-run.log` and the §0 table
 - [ ] Review the testnet results; fix findings (e.g. futures testnet keys unavailable → ccxt upgrade for demo trading)
 - [ ] User accepts Phase 2
+
+## Strategy research → moved to its own spec
+Tracked in #[[file:.kiro/specs/strategy-research/tasks.md]] (R1–R6 done 2026-12-22; D13 next step open). Phase 3 starts after the user decides D13 or chooses to go ahead with the current defaults.
 
 ## Phase 3 – AWS ECS Fargate (needs D5–D9) — Req 10
 - [ ] IaC: ECR, DynamoDB tables (+PITR for live), S3 for CSVs, IAM roles, log group, VPC/subnets/SG + DynamoDB gateway endpoint

@@ -5,6 +5,17 @@ from grid_bot.backtest_strategy import BacktestGridStrategy
 from grid_bot.database.logger import Logger
 
 
+def _strategy_options() -> dict:
+    """Opt-in strategy options shared by backtest and live (defaults keep the original behavior)."""
+    return {
+        "recenter_mode": os.getenv("RECENTER_MODE", "liquidate"),
+        "of_gate": os.getenv("OF_GATE", "off"),
+        "hedge_enabled": os.getenv("HEDGE_ENABLED", "true").lower() in ("1", "true", "yes"),
+        "spacing_mode": os.getenv("SPACING_MODE", "atr"),
+        "tp_spacings": float(os.getenv("TP_SPACINGS", "1") or 1),
+    }
+
+
 async def main():
 
     logger = Logger()
@@ -22,6 +33,9 @@ async def main():
             reserve_ratio=float(os.getenv("RESERVE_RATIO", 0.3)),
             logger=logger,
             order_size_usdt=float(os.getenv("ORDER_SIZE_USDT", 0) or 0),
+            futures_file=os.getenv("FUTURES_OHLCV_FILE") or None,
+            funding_file=os.getenv("FUNDING_FILE") or None,
+            **_strategy_options(),
         )
         file_path = os.getenv("OHLCV_FILE")
         if not file_path or not os.path.exists(file_path):
@@ -47,6 +61,7 @@ async def main():
         reserve_ratio=float(os.getenv("RESERVE_RATIO", 0.3)),
         logger=logger,
         binance_env=binance_env,
+        **_strategy_options(),
     )
 
     stop = asyncio.Event()
