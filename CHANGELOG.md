@@ -7,6 +7,28 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-23 – Review follow-ups F22–F25 (documented in design §2.7b first)
+
+### Fixed
+- **F22 live `NO_SPOT`** (`_process_hedge`, new hook `_spot_confirmed_empty`, `LiveGridStrategy` override): a hedge is closed for lack of spot only when the exchange balance confirms the base asset is dust. Empty in-memory positions after a lost/unloaded state no longer close a hedge that still protects real spot; a balance error keeps the hedge. Backtest hook is `True` (unchanged).
+- **F23** `_rebuild_after_dropped_pending` logs a WARN when ATR is missing or unreadable and the rebuild falls back to the prior spacing / 3% of price. Behavior unchanged.
+- **F24 report counters:** `down_recenters` → `down_recenter_events`, `down_half_sells` → `down_recenter_calls`; added `down_partial_sells` (real half-sell fills) and `grid_rebuilds`. Old result files keep the old keys.
+- The F19(b) rebuild after `TP` stays: it runs on the bar that opened the hedge (the F3 path only acts on a later bar). An attempt to remove it as dead code changed 6 of 12 backtest runs and was reverted; a new test pins it.
+
+### Added
+- `backtest_report futures_files` picks the shortest perp/funding file pair that covers the CSV's time range (730d first, so earlier studies resolve to the same files; longer downloads serve the hold-out blocks).
+- Hold-out data (public, not committed): `data/{BNB,BTC,ETH}USDT_1h_1857d.csv` + `_PERP_1h_1857d.csv` + `_FUNDING_1857d.csv`, 2021-11-22 → 2026-12-23. `reports/holdout-2022-2024/PLAN.md` freezes candidates, rules and the pass criterion before any hold-out run (R7.6).
+- 15 tests in `tests/test_cashflow_fixes.py`: every hedge exit path (MAX_LOSS, SL_REVERSAL, REVERSAL_CUT, NO_SPOT, TP on the opening bar) for rebuild and for failed close, TP without pending, `carry_all` with no hedge, recovery mode after a rebuild, spot-only, exposure bound after a rebuild (D18), F22 live ×3, F23 ×2, and a log-format contract test that feeds real engine log lines to `_metrics`.
+
+### Verification
+- 121 passed. 5 of the new tests fail on the committed engine; removing any single guard or rebuild call makes a test fail (one equivalent mutant, explained in design §2.7b).
+- 12 backtest runs on the changed engine are identical to the same runs on the committed engine (`reports/equiv-check/` vs `reports/equiv-check-head/`).
+
+### Open
+- D19 live retry cap / alert for a failed hedge close (needs your decision). D18 rebuild keeps positions and resets `grid_filled`: reviewed, unchanged, bound pinned by a test.
+
+---
+
 ## [Unreleased] – 2026-12-23 – Agent tooling setup documented
 
 ### Added

@@ -441,14 +441,25 @@ class BaseGridStrategy(IGridIO):
         if not had_pending or self.hedge_position is not None or self.pending_recenter is not None or not self.grid_prices:
             return
         atr_14 = atr_28 = 0.0
+        atr_problem = ""
         try:
             last = self.ohlcv_db.get_recent_ohlcv(self.symbol, 1)
             if last is not None and not last.empty:
                 row = last.iloc[-1].to_dict()
                 atr_14 = float(row.get("atr_14", 0.0) or 0.0)
                 atr_28 = float(row.get("atr_28", 0.0) or 0.0)
-        except Exception:
-            pass
+            else:
+                atr_problem = "no ATR row stored"
+        except Exception as e:
+            atr_problem = f"ATR read error: {e}"
+        if atr_14 <= 0 and not atr_problem:
+            atr_problem = "ATR14 is 0"
+        if atr_problem:
+            # F23: the rebuild still happens, with the prior spacing (or 3% of price); make the fallback visible
+            self.logger.log(
+                f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [GRID] rebuild after hedge exit: {atr_problem}; spacing falls back to prior={self.grid_spacing:.4f} or 3% of price",
+                level="WARN",
+            )
         self.logger.log(
             f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [GRID] recenter DOWN dropped by hedge {reason}: rebuild grid at {price:.4f}",
             level="INFO",
@@ -1477,6 +1488,13 @@ class BaseGridStrategy(IGridIO):
     # ==================================================================
     #   HEDGE LOGIC (EMA + ZONE)
     # ==================================================================
+    def _spot_confirmed_empty(self, price: float) -> bool:
+        """
+        F22: True when there is really no spot left to protect. The backtest has no other source of truth than its
+        in-memory positions; LiveGridStrategy asks the exchange balance (and answers False when it cannot).
+        """
+        return True
+
     def _process_hedge(self, timestamp_ms: int, price: float, row: dict) -> None:
         """
         จัดการ hedge:
@@ -1493,6 +1511,13 @@ class BaseGridStrategy(IGridIO):
         # F18: a hedge with no spot left protects nothing; the early returns below would skip every exit rule
         # (naked short) and freeze a pending recenter. Close it before anything else.
         if self.hedge_position is not None and sum(p.qty for p in self.positions) <= 0:
+            # F22: empty in-memory positions are not proof (live: lost/unloaded state) → ask the source of truth
+            if not self._spot_confirmed_empty(price):
+                self.logger.log(
+                    f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [HEDGE] no tracked spot but not confirmed empty, keep hedge qty={float(self.hedge_position['qty']):.4f}",
+                    level="WARN",
+                )
+                return
             self.logger.log(
                 f"Date: {self.util.timemstamp_ms_to_date(timestamp_ms)} - [HEDGE] no spot left, close hedge qty={float(self.hedge_position['qty']):.4f}",
                 level="INFO",
@@ -1749,6 +1774,8 @@ class BaseGridStrategy(IGridIO):
                 hedge_pnl=hedge_pnl,
                 price=price,
             )
+            # F19(b): reachable on the bar that opened the hedge (path A waits for a later bar) when a scale-in
+            # from _process_hedge already shows a profit; a pending recenter dropped here needs the rebuild
             self._rebuild_after_dropped_pending(timestamp_ms, price, had_pending, "TP")
             return
 

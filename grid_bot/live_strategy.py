@@ -141,6 +141,17 @@ class LiveGridStrategy(BaseGridStrategy):
         except Exception:
             return 0.0
 
+    def _spot_confirmed_empty(self, price: float) -> bool:
+        """F22: the exchange base-asset balance must be dust (below min notional); any error → not confirmed."""
+        try:
+            bal = self.exchange.fetch_spot_balance()
+            base = self.exchange.base_asset(self.symbol)
+            held = float((bal.get(base) or {}).get("total") or 0.0)
+            return held * float(price) <= self._spot_dust_notional()
+        except Exception as e:
+            self.logger.log(f"[HEDGE] spot balance check failed, treating spot as present: {e}", level="WARN")
+            return False
+
     def _io_place_spot_buy(self, timestamp_ms: int, price: float, qty: float, grid_id: str) -> Dict[str, Any]:
         """
         Market BUY spending price*qty USDT. Returns the order record (with executed qty / fees),

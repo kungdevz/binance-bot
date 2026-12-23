@@ -52,6 +52,10 @@ Last updated: 2026-12-22
 | F17 | Backtest config from env | Done | none (config only) |
 | F18 | Close a naked hedge (no spot) with reason `NO_SPOT` (§2.7a) | Done | `test_f18_hedge_without_spot_is_closed`, `test_f18_hedge_with_spot_is_kept` |
 | F19 | Downtrend recenter always ends with a grid at the current price (§2.7a); replaces D1 "keep grid" | Done | `test_f19a_*`, `test_f19b_*` (2) |
+| F22 | `NO_SPOT` must not trust empty in-memory positions in live (confirm with the exchange balance) (§2.7b) | Done | `test_f22_*` |
+| F23 | `_rebuild_after_dropped_pending` logs why ATR is missing instead of hiding it (§2.7b) | Done | `test_f23_*` |
+| F24 | Report counters: honest names + rebuild total + log-format contract test (§2.7b) | Done | `test_f24_*` |
+| F25 | Test coverage for every hedge exit path, recovery mode, spot-only, carry_all, exposure bound (§2.7b) | Done | `test_f25_*` |
 | F21 | Failed hedge close (live) changes nothing else: no recovery check, no spot rebalance, pending recenter kept (§2.7a) | Done | `test_f21_*` (2) |
 | F20 | Report: `hedge_open_pnl`, `cashflow_gap`, `hedge_naked_bars`, `down_half_sells`, `down_rebuilds_after_hedge` (§2.7a) | Done | `test_f20_open_hedge_closes_the_cashflow_gap` |
 
@@ -176,6 +180,40 @@ Results (2026-12-23):
 - F18 + F19, default `liquidate`: mean −2.25% → −2.24%, median −1.63% → −1.53%, drift −2.21% → −1.83%, but down blocks −4.61% → −5.05% and the worst block −8.61% → −10.69% (ETHUSDT t12, −38.9% crash).
 - Why F19 costs in crashes: the old frozen grid sat far above the price after the hedge was stopped, so the bot stopped buying (an accidental stay-out). The rebuilt grid buys again in the falling market and the next downtrend trigger half-sells again (`liquidate`, worst block: forced exits −61 → −86 USDT, buys 88 → 98). A deliberate cool-down after a downtrend recenter would be a separate, opt-in strategy option; it is not part of this fix.
 - Per-variant numbers: `reports/hedge-tp2-fixed/before_after.md`, `reports/footprint-tp2-bnb-fixed/before_after.md`, `CHANGELOG.md`.
+
+### 2.7b Follow-ups from the `grid-reviewer` review of F18–F21 (2026-12-23)
+The reviewer found no blocking issue. Its findings are recorded here before any code change. None changes backtest results (backtest hooks keep their old behavior), so no backtest rerun is needed.
+
+**F22 – `NO_SPOT` in live can close a valid hedge.** F18 closes a hedge when `self.positions` is empty. In live, positions come from DynamoDB state and `_reconcile_with_exchange`; if the state row is lost or fails to load, positions are empty while the exchange still holds spot, and the bot would close a hedge that protects real spot (realizing the loss).
+- Fix: a hook `_spot_confirmed_empty()` on the base class (default `True`: backtest has no other source of truth). `LiveGridStrategy` overrides it: spot base balance from the exchange (`fetch_spot_balance`) at or below the exchange dust notional; on any error it returns `False`. `_process_hedge` closes with `NO_SPOT` only when it is true; otherwise it logs a WARN and leaves the hedge (the reconcile step on the next restart or the normal exits handle it).
+- Not changed: reconcile itself (it already scales positions down when the balance is smaller, never up).
+
+**F23 – A hidden ATR failure widens the rebuilt grid.** `_rebuild_after_dropped_pending` reads ATR from the last stored bar and swallows any exception; with ATR 0 the spacing falls back to the prior spacing, or 3% of price when there is none. This is the same fallback `_init_lower_grid` already uses, but the failure was invisible.
+- Fix: log a WARN with the reason (exception text, or "no ATR row") and the fallback spacing used. Behavior unchanged.
+
+**F24 – Report counters are misleading.** `down_recenters` counts "pending" and "no hedge open" events but not hedge-dropped ones; `down_half_sells` matches `cancel open BUY`, which is logged on every `_recenter_downtrend` call, also when `carry_all` sells nothing; no counter gives the rebuild total. The PnL/cash-flow fields parse log lines with regexes, so a log-format change would silently give a false (or hidden) gap.
+- Fix: rename `down_recenters` → `down_recenter_events`, `down_half_sells` → `down_recenter_calls`; add `down_partial_sells` (count of `[RECENTER_DOWN][PAPER] partial SELL` lines = real half-sell fills) and `grid_rebuilds` (all `[GRID] ... rebuild grid at` lines). Old result files keep the old keys; `compare.py`-style tools read both.
+- Add a contract test that runs real strategy code paths with a recording logger (buy, grid sell, forced sell, hedge close, rebuild) and feeds the lines to `_metrics`: the regexes must find fees, TP PnL, hedge PnL and rebuilds, and `cashflow_gap` must be ≈ 0.
+
+**F25 – Test coverage (no engine change).** Add tests (all with the fakes, each failing without the guard it pins):
+- F21: failed close for SL_REVERSAL, REVERSAL_CUT, and NO_SPOT with a pending recenter (retained hedge, retained pending, grid unchanged).
+- F19(b): rebuild after TP (which first runs `_rebalance_spot_after_hedge`), SL_REVERSAL, REVERSAL_CUT, NO_SPOT with a pending recenter: new grid group, no second half-sell.
+- F19(a) in `carry_all` with no hedge opened: no sell, grid rebuilt once, no repeat.
+- Recovery mode: MAX_LOSS / SL_REVERSAL that enter recovery_mode and then rebuild: no buy while in recovery, buys resume after `_maybe_exit_recovery_mode`.
+- Spot-only: `NO_SPOT` / F19(b) paths are never reached (no hedge), F19(a) still rebuilds.
+- Exposure bound (D18 below): after a rebuild with kept positions, total spot cost never exceeds the capital.
+
+**D18 – Rebuild keeps positions but resets `grid_filled` (reviewed, no change).** `_rebuild_grid` clears `grid_filled`, so kept positions are not tied to the new levels and the new grid can buy at new levels while old positions wait for their own targets. This is the same behavior the carry modes already have in `_do_full_recenter`, and each position keeps its own target. Exposure is bounded by `available_capital` (a buy needs free cash), not by the grid. Decision: keep; pinned by the exposure test in F25. If it turns out to matter (down blocks carry up to 11 positions at the end), the candidate is an opt-in cap on carried exposure, to be designed with the drawdown circuit breaker (D17 gap 6).
+
+**Results (2026-12-23):**
+- `pytest`: 121 passed (+15 tests, 6 sub-tests). On the committed engine, 5 of the new tests fail (F22 ×2, F23 ×2, F24 ×1), as intended.
+- Mutation check: removing any one F21 guard (MAX_LOSS, TP, SL_REVERSAL, REVERSAL_CUT), any one F19(b) rebuild call (NO_SPOT, MAX_LOSS, SL_REVERSAL, REVERSAL_CUT), the F19(a) rebuild, or the F22 confirmation makes a test fail. The F19(b) rebuild after `TP` was first judged dead code and removed; the equivalence rerun showed 6 of 12 runs changing, which disproved that. The path is real: path A (F3) only fulfils a pending recenter on a **later** bar, so on the bar that opened the hedge a profitable scale-in from `_process_hedge` goes to TP and drops the pending recenter. The call was restored and is now pinned by `test_f25_take_profit_on_the_opening_bar_drops_pending_and_rebuilds`. One equivalent mutant remains: the F21 guard after `NO_SPOT` (the rebuild helper already returns while the hedge is open; kept for clarity).
+- Equivalence: no backtest result changed. 12 runs (`reports/equiv-check/`) are identical to the same 12 runs on the committed engine (`reports/equiv-check-head/`), which are identical to `reports/hedge-tp2-fixed/`.
+- Live risk table: F22 adds one exchange call (`fetch_spot_balance`) only on the rare bar where tracked spot is empty and a hedge is open.
+
+**Open, not fixed here:**
+- **D19 – Failed hedge close has no retry cap or alert in live.** F21 retries every bar with an ERROR log. `futures_market_close_short` already sends `reduceOnly`. A retry cap plus an alert (and what to do after N failures: halt buys?) is a live-safety decision for the testnet hand-off; needs the user.
+- **`hedge_naked_bars` is sampled once per bar after `on_bar`.** A close and reopen inside one bar is not seen. F18 closes the hedge before that point, so the counter staying 0 is the expected result; it is a check, not a guarantee.
 
 ### 2.8 Phase 1 verification
 - `pytest` green (existing tests + one regression test per fix F1–F17 where testable with fakes).
