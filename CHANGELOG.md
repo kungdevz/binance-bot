@@ -7,6 +7,18 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-23 – Agent tooling setup documented
+
+### Added
+- `README.md` §6 "Agent tooling (Kiro)": what ships with the repo (project and installed skills), the one-time per-machine setup for the git MCP server (`uvx --offline mcp-server-git` needs the package in the uv cache; proxy CA bundle note), optional user-level servers (`fetch`, AWS docs), and the rule never to install trading MCP servers.
+
+### Why
+- The bot needs no MCP server. Only the agents use one (git), and because it starts with `--offline` a new machine must cache it once; without it the agents fall back to built-in file/shell tools.
+
+Verification: `uvx --offline mcp-server-git --repository .` starts and lists 15 tools on this Mac. Docs only; tests unchanged.
+
+---
+
 ## [Unreleased] – 2026-12-23 – Research guide assessed and added to the agents (D17)
 
 ### Added
