@@ -7,6 +7,25 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-23 – Out-of-sample test (R7.6): candidates hold on 2021–2024 data
+
+### Added
+- `data/{BNB,BTC,ETH}USDT_1h_holdout.csv` (not committed): rows before the first in-sample bar (2021-11-22 → 2024-12-22 16:00), cut from the 1857-day downloads; `data/tiles_holdout/`: 108 blocks, same `tile` rules (720 bars + 720 warm-up).
+- `reports/holdout-2022-2024/`: `PLAN.md` (frozen before the run), `results.json/md`, `summary.md`, `tiles.json`, `RESULT.md`, `analysis.py`.
+
+### Result (432 runs, 0 errors, max |cashflow_gap| 0.00, 0 naked-hedge bars)
+| Variant | In-sample mean (worst) | Hold-out mean (worst) | Hold-out Δ vs default | Verdict |
+|---|---|---|---|---|
+| liquidate (default) | −2.24% (−10.69%) | −1.74% (−9.73%) | – | |
+| liquidate + gate:buy + tp2 | −1.48% (−9.43%) | −1.02% (−8.10%) | +0.73 pp, 69/108 | holds |
+| carry_all + tp2 | −1.56% (−16.03%) | −1.21% (−14.76%) | +0.53 pp, 80/108 | holds |
+| carry_all + gate:buy + tp2 | −1.43% (−15.97%) | −1.05% (−11.06%) | +0.70 pp, 71/108 | holds |
+
+- The improvements are not fitted to 2024–2026; they repeat with the same size. None of the variants is profitable on average in either period.
+- No code change; defaults unchanged.
+
+---
+
 ## [Unreleased] – 2026-12-23 – Review follow-ups F22–F25 (documented in design §2.7b first)
 
 ### Fixed

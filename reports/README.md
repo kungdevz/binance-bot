@@ -34,6 +34,7 @@ Funding for December 2026 is not published yet; those slots use the mean of the 
 | `hedge-tp2-fixed/` | `hedge-tp2/` rerun after F18 + F19 (483 runs); `before_after.md` |
 | `footprint-tp2-bnb-fixed/`, `footprint-tp2-placebo-shift{168,336,504}-fixed/` | `footprint-tp2-bnb/` + placebo rerun after F18 + F19; `before_after.md` |
 | `spot-only-400/` | spot-only at reserve 0.6 (same 400 USDT grid as the default), 69 blocks × 3 variants = 207 runs |
+| `holdout-2022-2024/` | out-of-sample test: 108 blocks 2021-12 → 2024-12 × 4 frozen candidates = 432 runs; `PLAN.md` (frozen before the run), `RESULT.md`, `analysis.py` |
 | `spot-vp-grid/` | 69 blocks × 9 variants (spot-only `nohedge`, Volume-Profile spacing `vp`, take profit 2 spacings `tp2`, vs default) = 621 runs |
 
 ## Findings
@@ -246,6 +247,26 @@ Spot-only at the same 400 USDT grid as the default (`spot-only-400/`, reserve 0.
 - **At equal spot capital the hedge adds nothing measurable.** §7's "removing the hedge hurts" came from the larger spot share (70% vs 40%), not from the hedge.
 - **Value-area spacing is still worse than ATR** with `liquidate`.
 - **Still no variant is profitable on average.**
+
+### 10. Out-of-sample (hold-out) test, 2021-12 → 2024-12 (`holdout-2022-2024/`, 432 runs) — R7.6
+Every earlier study used the same two years (2024-12 → 2026-12). This test ran 4 candidates, frozen in `PLAN.md` before the run, **once** on 108 older blocks no study had used (down 24, drift 30, sideways 21, up 33; includes the 2022 bear market). Same engine (post-F25), same rules, same labels. Checks: 0 errors, max |cashflow_gap| 0.00, 0 naked-hedge bars.
+
+| Variant | Set | Mean | Median | Worst | Profitable | Down | Up | Paired Δ vs default | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| liquidate (default) | in-sample | −2.24% | −1.53% | −10.69% | 13/69 | −5.05% | +0.16% | – | |
+| | **hold-out** | **−1.74%** | −1.19% | −9.73% | 21/108 | −4.67% | +0.16% | – | |
+| liquidate + gate:buy + tp2 | in-sample | −1.48% | −1.12% | −9.43% | 16/69 | −3.62% | +0.33% | +0.76 pp (47/69) | |
+| | **hold-out** | **−1.02%** | −0.68% | −8.10% | 34/108 | −2.76% | +0.14% | +0.73 pp (69/108) | holds |
+| carry_all + tp2 | in-sample | −1.56% | +0.10% | −16.03% | 36/69 | −6.98% | +1.50% | +0.68 pp (51/69) | |
+| | **hold-out** | **−1.21%** | +0.28% | −14.76% | 57/108 | −7.00% | +1.91% | +0.53 pp (80/108) | holds |
+| carry_all + gate:buy + tp2 | in-sample | −1.43% | −0.58% | −15.97% | 30/69 | −5.31% | +0.91% | +0.81 pp (54/69) | |
+| | **hold-out** | **−1.05%** | +0.10% | −11.06% | 55/108 | −5.32% | +1.26% | +0.70 pp (71/108) | holds |
+
+- **The ranking holds out of sample.** All three candidates beat the default by about the same margin as in-sample (+0.53 to +0.73 pp per block vs +0.68 to +0.81), in 64–74% of the hold-out blocks. The in-sample advantage was not fitted to the 2024–2026 data.
+- **Nothing is profitable on average, in either period.** Profit factor of block returns stays well below 1 (0.10–0.40).
+- **`liquidate + gate:buy + tp2` is the safest:** smallest down-block loss (−2.76%), smallest mean drawdown (−2.36%), worst block −8.10%. It wins mostly by buying half as often (33 vs 65 buys per block), which halves the forced-exit losses (−16.5 vs −30.1 USDT). It works in live mode.
+- **The `carry_all` variants win more blocks** (51–53% profitable, median ≥ 0) **but carry the tail risk:** worst block −14.76% / −11.06% (ETH, −45.6% month).
+- The two periods give the same picture, so the remaining question is risk preference, not which variant is real.
 
 ### Limits
 Fills at candle close, no slippage, no liquidation model for the short (margin use stayed far below the futures wallet). 62-day study: one window per regime and symbol. 30-day blocks: each block starts flat (no carried positions from the previous block). Order-flow gate: candle approximation (volume spread evenly over each candle's range; aggressor split per candle, not per price level); heatmap / order-book signals are not testable with public history. Footprint gate: one symbol (BNB), 23 blocks (only 4 down, 1 sideways), 1h candles (footprint signals are usually read on shorter bars).
