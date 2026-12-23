@@ -7,6 +7,25 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-23 – All backtest results in one document with charts
+
+### Added
+- `docs/BACKTEST_RESULTS.md`: summary, test method, current (post-fix) results for both periods, grid income per week/month, results by market type, tail risk, effect of each change, footprint placebo, engine-fix effect, history of all 12 studies (3,877 block runs + 4 single runs; pre-fix studies marked), how to reproduce, limits.
+- `grid_bot/tools/results_charts.py`: `charts` builds 9 figures in `reports/overview/` from the result files; `curves` runs one continuous backtest per symbol × variant over 2021-12 → 2026-12 (spot data cut at the last perp candle, `data/*_1h_curve.csv`).
+- `reports/overview/`: `fig1`–`fig9` PNGs and `curves.json` (9 continuous runs, 0 errors, cash flow reconciles).
+- `requirements-dev.txt`: `matplotlib==3.11.2` (charts only; the bot does not use it).
+- Links from `README.md` and `reports/README.md`.
+
+### Findings (new)
+- Continuous 5-year runs: default −36.7% / −37.1% / −37.4% (BNB / BTC / ETH; prices −17.1% / −8.0% / −63.1%); `liquidate + gate:buy + tp2` −31.5% / −31.2% / −36.3%; `carry_all + tp2` −20.6% / −18.8% / −25.1%. Worse than holding BNB or BTC, better than holding ETH. A bot left running loses about 0.8% a month in the default, less than the per-block average (−1.7% to −2.2%); not analyzed yet.
+
+### Corrected
+- `reports/README.md` §10 (and the chat summary of the hold-out run): `carry_all + tp2`'s worst hold-out block is an ETH month at −36.0%, not the −45.6% month (that one is `carry_all + gate:buy + tp2`'s worst).
+
+No engine change; tests unchanged.
+
+---
+
 ## [Unreleased] – 2026-12-23 – Out-of-sample test (R7.6): candidates hold on 2021–2024 data
 
 ### Added

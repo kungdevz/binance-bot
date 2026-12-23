@@ -4,6 +4,8 @@ All runs use the real `BacktestGridStrategy` against DynamoDB Local, 1,000 USDT 
 Data is public Binance market data (spot `data-api.binance.vision`, USDT-M perpetual klines and funding from `data.binance.vision`).
 Tool: `python -m grid_bot.tools.backtest_report` (see its docstring). Raw numbers are in each folder's `results.json` / `results.md`.
 
+
+**Overview with charts of all results:** [docs/BACKTEST_RESULTS.md](../docs/BACKTEST_RESULTS.md) (figures in `overview/`).
 ## Datasets
 `data/windows/` (gitignored): for BNB, BTC and ETH, the strongest **up**, strongest **down** and flattest **sideways** 1,500-bar window (+100 warm-up bars) in 2024-12 → 2026-12:
 
@@ -34,6 +36,7 @@ Funding for December 2026 is not published yet; those slots use the mean of the 
 | `hedge-tp2-fixed/` | `hedge-tp2/` rerun after F18 + F19 (483 runs); `before_after.md` |
 | `footprint-tp2-bnb-fixed/`, `footprint-tp2-placebo-shift{168,336,504}-fixed/` | `footprint-tp2-bnb/` + placebo rerun after F18 + F19; `before_after.md` |
 | `spot-only-400/` | spot-only at reserve 0.6 (same 400 USDT grid as the default), 69 blocks × 3 variants = 207 runs |
+| `overview/` | figures for `docs/BACKTEST_RESULTS.md` (`results_charts charts`) and `curves.json`: 9 continuous 2021-12 → 2026-12 runs (`results_charts curves`) |
 | `holdout-2022-2024/` | out-of-sample test: 108 blocks 2021-12 → 2024-12 × 4 frozen candidates = 432 runs; `PLAN.md` (frozen before the run), `RESULT.md`, `analysis.py` |
 | `spot-vp-grid/` | 69 blocks × 9 variants (spot-only `nohedge`, Volume-Profile spacing `vp`, take profit 2 spacings `tp2`, vs default) = 621 runs |
 
@@ -265,7 +268,7 @@ Every earlier study used the same two years (2024-12 → 2026-12). This test ran
 - **The ranking holds out of sample.** All three candidates beat the default by about the same margin as in-sample (+0.53 to +0.73 pp per block vs +0.68 to +0.81), in 64–74% of the hold-out blocks. The in-sample advantage was not fitted to the 2024–2026 data.
 - **Nothing is profitable on average, in either period.** Profit factor of block returns stays well below 1 (0.10–0.40).
 - **`liquidate + gate:buy + tp2` is the safest:** smallest down-block loss (−2.76%), smallest mean drawdown (−2.36%), worst block −8.10%. It wins mostly by buying half as often (33 vs 65 buys per block), which halves the forced-exit losses (−16.5 vs −30.1 USDT). It works in live mode.
-- **The `carry_all` variants win more blocks** (51–53% profitable, median ≥ 0) **but carry the tail risk:** worst block −14.76% / −11.06% (ETH, −45.6% month).
+- **The `carry_all` variants win more blocks** (51–53% profitable, median ≥ 0) **but carry the tail risk:** worst block −14.76% (ETH month −36.0%) / −11.06% (ETH month −45.6%).
 - The two periods give the same picture, so the remaining question is risk preference, not which variant is real.
 
 ### Limits

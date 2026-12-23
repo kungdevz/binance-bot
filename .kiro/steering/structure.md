@@ -26,6 +26,7 @@ grid_bot/
   tools/backtest_report.py    run | windows | tile | sweep | summarize → reports/<name>/
                               (sweep --variants mode:gate[:spacing[:hedge on|off[:tp]]])
   tools/footprint.py          aggTrades download | per-candle footprint features (fp_*) | merge into spot CSV
+  tools/results_charts.py     curves (continuous runs) | charts → reports/overview/*.png for docs/BACKTEST_RESULTS.md
 tests/
   fakes.py                    in-memory repos + FakeStrategy (no DB, no network)
   test_phase1_fixes.py        Phase 1 regression tests (F1–F16)
@@ -41,6 +42,7 @@ Containerfile, compose.yaml   image + local stack (DynamoDB Local, bot backtest,
 data/                         downloaded CSVs, aggtrades/ zips, *_fp.csv, windows/tiles (not committed)
 reports/                      backtest results; README.md = findings per study
 docs/TESTNET_RUNBOOK.md       hand-off: ≥ 24 h testnet run on another machine
+docs/BACKTEST_RESULTS.md      all backtest results with charts (keep in sync when a study changes the picture)
 docs/Grid-Order-Flow.md       user's research note on order-flow grids (input to strategy research R6/D13)
 docs/Reseach-Report.md        user's guide to trading-agent practices (input to D17; applied parts in skill trading-research-principles)
 CHANGELOG.md                  change log (what, why, files, verification) per step

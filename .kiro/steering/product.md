@@ -15,6 +15,7 @@ Capital is 100% USDT. The bot builds a lower-only grid (BUY levels below the cur
 - Do not change these defaults without explicit user approval.
 
 ## What the research found (details: `.kiro/specs/strategy-research/`, `reports/README.md`)
+- **All results with charts: `docs/BACKTEST_RESULTS.md`.** Continuous 5-year runs (2021-12 → 2026-12): every variant loses 19–37%; default ≈ −37% on BNB/BTC/ETH; worse than holding BNB or BTC, better than holding ETH (−63%).
 - **Out-of-sample check (2026-12-23, `reports/holdout-2022-2024/`):** on 108 older blocks (2021-12 → 2024-12) the candidates beat the default by the same margin as in-sample: `liquidate + gate:buy + tp2` −1.02% vs default −1.74% (worst −8.10%), `carry_all + tp2` −1.21% (worst −14.76%), `carry_all + gate:buy + tp2` −1.05%. Still no variant profitable on average.
 - **Engine fixes F18/F19 (2026-12-23)** changed hedged results; post-fix numbers are in `reports/README.md` §9. Earlier numbers below are pre-fix unless marked. Post-fix: default −2.24% (worst −10.69%); best mean `carry_all + gate:buy + tp2` −1.43% (worst −15.97%); `liquidate + gate:buy + tp2` −1.48% (worst −9.43%); spot-only at the same 400 USDT grid ≈ default (hedge adds nothing measurable).
 - No tested variant is profitable on average over 72 non-overlapping 30-day blocks (BNB/BTC/ETH, 2024-12 → 2026-12).
