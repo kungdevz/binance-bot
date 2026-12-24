@@ -3,9 +3,9 @@
 User specification of 2026-12-24 (this session), with the user's answers to decisions 1–10. Branch `cashflow-harvester`, worktree `.worktrees/cashflow-harvester`, code in `grid_bot/strategy/harvester/`.
 
 ## Next session (handoff)
-- State: R1–R7 done (…, metrics and gates, benchmarks and report tool); harvester tests 98 pass. R6: CONDITIONAL GO has no calendar-year condition; 0.5 pp tie band kept (user).
-- Disclosure: one smoke run of BTCUSDT step 0.025 / K 0.5 on the calibration span was seen during R7 (NO-GO, MDD 34.4%, yield 5.75%); recorded in the R8 design and to be repeated in the R8 PLAN.
-- Next: R8 calibration: write and commit `reports/harvester-calibration/PLAN.md` (selection rule, candidates, disclosure) BEFORE running `harvester_report sweep --role calibration` for BTC (Tier A) and ETH + BNB (Tier B); freeze the chosen config hashes; test file `tests/test_harvester_r08_calibration.py` (selection rule on synthetic metrics, run count, PLAN-before-run guard).
+- State: R1–R8 done; harvester tests 106 pass. **R8 result (PLAN `bb90066`, outputs `reports/harvester-calibration-A/` and `-B/`): all 18 candidate-coin runs are NO-GO; no candidate is eligible in either tier; nothing frozen; the R9 hold-outs are not run and were never loaded.**
+- Why (calibration, unchanged rules): gate 2 fails everywhere (best yields BTC 5.89%, ETH 4.69%, BNB 5.13% vs 8%; none would pass even a 6% bar); gate 5 fails everywhere; BTC also fails MDD (32.5–34.7%), months (63–65%) and, at step 0.015, integrity; ETH fails months (65%); BNB passes gates 1, 3 and 4. Structural reason: 42–45% (BTC, ETH) and 27–28% (BNB) of the bars sit below the floor with every rung filled, so nothing harvests; 13–19 lots are still held at the end (−1.5k to −3.3k USDT).
+- Next: user decision. Options: (1) close v2 as NO-GO and write the R10 docs; (2) a new design with a new PLAN (any change is new selection on the same calibration data; the R9 hold-outs stay unused).
 - Test (per section): `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_harvester_rNN_*.py`
 - Data CSVs live in the root checkout's `data/`; symlink the needed files into the worktree's `data/` (gitignored).
 
@@ -21,8 +21,8 @@ Strategy v1 (Pyramid VWAP-ATR-ADX grid) is closed as NO-GO (`docs/BACKTEST_RESUL
 | R5 | [Entry, sell-out and re-anchoring](r05-cycles/requirements.md) | `r05-cycles/` | Done |
 | R6 | [Metrics and hard gates](r06-metrics-gates/requirements.md) | `r06-metrics-gates/` | Done |
 | R7 | [Benchmarks and report tool](r07-report/requirements.md) | `r07-report/` | Done |
-| R8 | [Calibration study](r08-calibration/requirements.md) | `r08-calibration/` | Draft |
-| R9 | [Hold-outs](r09-holdouts/requirements.md) | `r09-holdouts/` | Draft |
+| R8 | [Calibration study](r08-calibration/requirements.md) | `r08-calibration/` | Done: NO-GO both tiers |
+| R9 | [Hold-outs](r09-holdouts/requirements.md) | `r09-holdouts/` | Not run (no tier passed R8); data untouched |
 | R10 | [Documentation](r10-docs/requirements.md) | `r10-docs/` | Draft |
 
 ## Universe and capital (user, 2026-12-24, second update)

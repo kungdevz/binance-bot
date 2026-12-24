@@ -7,6 +7,14 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester) R8: calibration study (NO-GO both tiers)
+
+- Code: `harvester_report sweep` now needs `--plan` (PLAN.md tracked, clean, listing every candidate config hash), covers one tier per run, writes gate flags, failure-mode columns (WAIT share, hours below the floor, lots held and unrealized PnL, gap-fill losses, cycles / sell-outs), benchmarks, run checks and the frozen config; `plan_table()`. Tests `tests/test_harvester_r08_calibration.py` (8; harvester R1–R8 together 106 pass).
+- PLAN `reports/harvester-calibration/PLAN.md` committed first (`bb90066`) with the 18 config hashes, selection rule and the BTC (0.025, 0.5) smoke-run disclosure; no rule, grid or threshold changed after that glimpse.
+- Result (calibration 2021-11-22 → 2026-12-21, 10,000 USDT per coin; 36 runs, 0 errors, max |cashflow_gap| 5.5e-11): **no candidate is eligible in Tier A (BTC) or Tier B (ETH + BNB); nothing frozen; the R9 hold-outs were not loaded or run.** Gate 2 (yield ≥ 8%) fails in all 18 runs (BTC 5.1–5.9%, ETH 4.2–4.7%, BNB 4.7–5.1%), gate 5 fails in all 18; BTC fails MDD (32.5–34.7%) and months (63–65%); ETH fails months (65%); BNB passes MDD (13–16%), integrity and months (76–85%). Strategy return over the period beats all three benchmarks on every coin (BTC about +9% vs hold X_init −3.4%, ceiling −13.5%, buy-and-hold −22.6%).
+- Failure modes: 42–45% of the bars (BTC, ETH) and 27–28% (BNB) are spent below the floor with every rung filled, so nothing harvests; 13–19 lots are still held at the end (−1.5k to −3.3k USDT unrealized); ETH completes only 1–3 cycles.
+- Reports: `reports/harvester-calibration-A/`, `reports/harvester-calibration-B/`.
+
 ## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester) R7: benchmarks, report tool; CONDITIONAL GO rule update
 
 - R6 change (user): CONDITIONAL GO no longer requires the MDD trough to lie in 2018; all other guards stay (temporal role only, gates 2–4, stress yield ≥ 6%, MDD < 40% and below the hold-ceiling MDD on both runs). Ranking keeps the 0.5 pp tie band.
