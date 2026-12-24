@@ -147,9 +147,12 @@ def compute_metrics(result: dict, capital: float) -> dict:
     n = max(len(eq) - 1, 1)
     counters = {"lock_activations": s.main.lock_buy_activations + s.main.lock_sell_activations,
                 "pct_time_s1": s.main.hours["S1"] / n, "upper_resets": s.upper_resets, "lower_resets": s.lower_resets,
-                "returns": s.returns, "pct_frozen": s.hours["FROZEN"] / n, "trend_exits": s.trend_exits, "pct_exited": s.hours["EXITED"] / n, "s0_timeouts": s.s0_timeouts,
+                "returns": s.returns, "pct_frozen": s.hours["FROZEN"] / n, "pct_hedged": s.hours.get("HEDGED", 0) / n,
+                "hedge_pnl": s.hedge.realized if s.hedge else 0.0, "hedge_funding": s.hedge.funding if s.hedge else 0.0,
+                "hedge_fees": s.hedge.fees if s.hedge else 0.0, "hedge_liquidations": s.hedge.liquidations if s.hedge else 0, "trend_exits": s.trend_exits, "pct_exited": s.hours["EXITED"] / n, "s0_timeouts": s.s0_timeouts,
                 "config_hash": result["config_hash"], "cashflow_gap": float(result["cashflow_gap"])}
-    return metrics_from_parts(eq, tm, sales, s.fees_total(), s.slippage_total(), capital, counters,
+    fees = s.fees_total() + (s.hedge.fees if s.hedge else 0.0)
+    return metrics_from_parts(eq, tm, sales, fees, s.slippage_total(), capital, counters,
                               regime_mix(np.asarray(result["adx"])[start:], tm, 0))
 
 

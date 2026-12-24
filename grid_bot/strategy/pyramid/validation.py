@@ -41,12 +41,12 @@ def windows_table(windows: list) -> str:
     return "\n".join(lines) + "\n"
 
 
-def run_window(df: pd.DataFrame, symbol: str, cfg: PyramidConfig, start, end, record: bool = False) -> dict:
+def run_window(df: pd.DataFrame, symbol: str, cfg: PyramidConfig, start, end, record: bool = False, perp=None, funding=None) -> dict:
     """One fresh-capital run scored on [start, end). The 100 days before `start` only warm up the indicators."""
     start, end = pd.Timestamp(start), pd.Timestamp(end)
     t = df["Time"]
     sl = df[(t >= start - pd.Timedelta(days=WARMUP_DAYS)) & (t < end)].reset_index(drop=True)
-    r = run_backtest(sl, cfg, symbol, start_time=start, record=record)
+    r = run_backtest(sl, cfg, symbol, start_time=start, record=record, perp=perp, funding=funding)
     eq = r["equity"][r["start"]:]
     m = compute_metrics(r, cfg.capital)
     s, i0 = r["session"], r["start"]

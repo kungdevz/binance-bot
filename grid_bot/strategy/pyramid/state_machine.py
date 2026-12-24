@@ -43,6 +43,6 @@ def next_state(prev: str, ind, cfg) -> str:
 
 
 def base_ok(ind, cfg) -> bool:
-    """S0 qualifying bar: price at or below the weekly VWAP and no strong downtrend."""
+    """S0 qualifying bar: advantageous entry zone entry_zone_min (-2.2) <= D_ATR <= 0 and no strong downtrend."""
     strong_down = ind["adx"] >= cfg.adx_lock and ind["adx"] > ind["adx_prev"] and ind["minus_di"] > ind["plus_di"]
-    return bool(ind["d_atr"] <= 0 and not strong_down)
+    return bool(cfg.entry_zone_min <= ind["d_atr"] <= 0 and not strong_down)

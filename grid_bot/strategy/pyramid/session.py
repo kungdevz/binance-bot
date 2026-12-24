@@ -12,6 +12,7 @@ from .config import PyramidConfig
 from .engine import BacktestPyramidIO, PyramidGridEngine
 from .fills import Fill, make_fill
 from .grid_math import floor_to
+from .hedge import FuturesHedge
 from .indicators import compute_indicators, vwap
 from .state_machine import S1, S2, S3, base_ok, next_state
 
@@ -23,8 +24,18 @@ class PyramidSession:
     def __init__(self, cfg: PyramidConfig, symbol: str, io=None):
         self.cfg, self.symbol = cfg, symbol
         self.io = io or BacktestPyramidIO(cfg.adverse_path, cfg.cost_mult, cfg.delta)
-        self.main = PyramidGridEngine(cfg, symbol, cash=cfg.capital)
+        reserve = cfg.capital * cfg.margin_reserve if cfg.below_d == "hedge" else 0.0
+        self.main = PyramidGridEngine(cfg, symbol, cash=cfg.capital - reserve)
         self.sub: Optional[PyramidGridEngine] = None
+        self.hedge: Optional[FuturesHedge] = None
+        if cfg.below_d == "hedge":
+            m = self.main
+            self.hedge = FuturesHedge(reserve, cfg.hedge_leverage, cfg.hedge_share, cfg.fut_taker_fee, cfg.maint_margin,
+                                      cfg.s_spread[symbol], cfg.cost_mult, m.step, m.min_notional)
+        elif cfg.below_d != "subgrid":
+            raise ValueError(f"unknown below_d {cfg.below_d!r}")
+        self.capital = cfg.capital
+        self._perp_close = float("nan")
         self.phase = S0
         self.pending: Optional[tuple] = None        # (limit price, qty) posted at the last close
         self.s0_bars = 0
@@ -48,13 +59,14 @@ class PyramidSession:
         return [self.main] + ([self.sub] if self.sub else [])
 
     def equity(self, close: float) -> float:
-        return sum(e.equity(close) for e in self.engines())
+        return sum(e.equity(close) for e in self.engines()) + (self.hedge.equity() if self.hedge else 0.0)
 
     def cashflow_gap(self, close: float) -> float:
         es = self.engines()
         coin = sum(e.coin for e in es)
-        return (self.equity(close) - self.main.capital
-                - (sum(e.realized for e in es) + coin * close - sum(e.remaining_cost for e in es)))
+        spot = sum(e.equity(close) for e in es)
+        gap = spot - self.main.capital - (sum(e.realized for e in es) + coin * close - sum(e.remaining_cost for e in es))
+        return gap + (self.hedge.ledger_gap() if self.hedge else 0.0)
 
     # ---- inside a bar ------------------------------------------------------------------------------
     def run_bar(self, o: float, h: float, l: float, c: float) -> list:
@@ -83,6 +95,11 @@ class PyramidSession:
             for r in e.sales[i:]:
                 self.sales_log.append((self.t, r))
             self._ptr[id(e)] = len(e.sales)
+        if self.hedge is not None:
+            i = self._ptr.get("hedge", 0)
+            for r in self.hedge.trades[i:]:
+                self.sales_log.append((self.t, r))
+            self._ptr["hedge"] = len(self.hedge.trades)
 
     def fees_total(self) -> float:
         return self.base_fee_cost + sum(e.fees for e in self.engines()) + self._sub_fees_done
@@ -226,6 +243,10 @@ class PyramidSession:
         self.phase = FROZEN
         self.frozen_d, self.frozen_m = m.plan.bottom, m.m
         self.phase_events.append((t, "LOWER"))
+        if self.hedge is not None:                     # hedge only: no sub-grid, the wallet stays locked in USDT
+            ref = self._perp_close if self._perp_close == self._perp_close else c
+            self.hedge.request_open(m.coin, ref)
+            return
         if m.wallet >= m.min_notional:
             sub = PyramidGridEngine(self.cfg, self.symbol, cash=m.wallet)
             sub.set_context(*(m.ctx or (row["atr_1h"], c, row["volume"])))
@@ -248,6 +269,8 @@ class PyramidSession:
     def _return(self, t: int, c: float, row: dict, p_mid: float) -> None:
         m, sub = self.main, self.sub
         self.returns += 1
+        if self.hedge is not None:
+            self.hedge.request_close()
         if sub is not None:
             m.wallet += sub.cash + sub.wallet
             for lot in sub.stack:                      # merge at cost, no sale
@@ -263,7 +286,8 @@ class PyramidSession:
         self._recenter_main(t, c, row, p_mid, "RETURN")
 
 
-def run_backtest(df: pd.DataFrame, cfg: PyramidConfig, symbol: str, io=None, start_time=None, record: bool = False) -> dict:
+def run_backtest(df: pd.DataFrame, cfg: PyramidConfig, symbol: str, io=None, start_time=None, record: bool = False,
+                 perp: Optional[pd.DataFrame] = None, funding: Optional[pd.DataFrame] = None) -> dict:
     """In-memory run from the first bar with complete indicators (and Time >= start_time, the scoring start: earlier bars only warm up
     the indicators). Decisions at a close apply from the next bar."""
     df = df.sort_values("Time").reset_index(drop=True)
@@ -279,6 +303,19 @@ def run_backtest(df: pd.DataFrame, cfg: PyramidConfig, symbol: str, io=None, sta
         raise ValueError("no bar with complete indicators")
     i0 = int(np.argmax(ok))
     s = PyramidSession(cfg, symbol, io)
+    po = ph = pc = fr = None
+    if s.hedge is not None:
+        if perp is None:
+            raise ValueError("below_d='hedge' needs perp klines (data/<SYM>_PERP_1h_*.csv)")
+        p = perp.set_index("Time").reindex(df["Time"])
+        po, ph, pc = (p[x].to_numpy(float) for x in ("Open", "High", "Close"))
+        fr = np.zeros(len(df))
+        if funding is not None and len(funding):
+            ft = pd.to_datetime(funding["Time"], unit="ms").dt.floor("h")
+            fs = pd.Series(funding["Rate"].to_numpy(float), index=ft).groupby(level=0).sum()
+            fr = fs.reindex(df["Time"]).fillna(0.0).to_numpy(float)
+        s._perp_close = float(pc[i0])
+        s.hedge.last_px = float(pc[i0]) if pc[i0] == pc[i0] else float("nan")
     row = lambda t: {k: float(v[t]) for k, v in cols.items()}
     equity = np.full(len(df), np.nan)
     fills: list = []
@@ -297,6 +334,13 @@ def run_backtest(df: pd.DataFrame, cfg: PyramidConfig, symbol: str, io=None, sta
     for t in range(i0 + 1, len(df)):
         s.t = t
         fills.extend(s.run_bar(float(o[t]), float(h[t]), float(l[t]), float(c[t])))
+        if s.hedge is not None:
+            s.hedge.on_bar(float(po[t]), float(ph[t]), float(pc[t]), float(fr[t]))
+            if s.hedge.is_open:
+                s.hours["HEDGED"] = s.hours.get("HEDGED", 0) + 1
+            if pc[t] == pc[t]:
+                s._perp_close = float(pc[t])
+            s._collect_sales()
         equity[t] = s.equity(c[t])
         s.close_bar(t, float(c[t]), row(t), float(pm[t]))
         snap(t)
