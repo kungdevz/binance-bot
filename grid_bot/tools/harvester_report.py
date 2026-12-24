@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 from concurrent.futures import ProcessPoolExecutor
 from typing import List
 
@@ -19,6 +20,7 @@ import pandas as pd
 from grid_bot.strategy.harvester import metrics as M
 from grid_bot.strategy.harvester import report as R
 from grid_bot.strategy.harvester.config import HarvesterConfig, candidates
+from grid_bot.strategy.harvester.tiers import CALIBRATION, tier_of
 from grid_bot.tools import harvester_data as H
 
 
@@ -46,7 +48,34 @@ def _sweep_job(a):
     symbol, role, cfg = a
     df, start = load(symbol, role)
     out = M.assess(df, cfg, role, start)
-    return symbol, cfg.hash(), cfg.step_pct, cfg.k, out["base"], out["verdict"]
+    b, s, v = out["base"], out["stress"], out["verdict"]
+    run1 = out["runs"][0]
+    st = run1["start"]
+    benches = {k: R.curve_summary(c, run1["times"][st:], cfg.capital) for k, c in R.bench_curves(run1["close"][st:], cfg).items()}
+    entry_ok = not any(e[0] <= st for e in run1["session"].events if e[1] == "ENTER")
+    return symbol, cfg.hash(), cfg.step_pct, cfg.k, b, s, v, benches, entry_ok
+
+
+def plan_table() -> list:
+    """(tier, symbol, step_pct, k, config hash) of every R8 candidate: Tier A on BTC, Tier B on ETH and BNB."""
+    return [(tier_of(s).name, s, c.step_pct, c.k, c.hash()) for tier, coins in (("A", CALIBRATION["A"]), ("B", CALIBRATION["B"]))
+            for s in coins for c in candidates(s)]
+
+
+def require_plan(plan_path: str, hashes: List[str]) -> str:
+    """The calibration sweep refuses to run unless PLAN.md is tracked by git, has no uncommitted changes and lists every config hash."""
+    if not os.path.isfile(plan_path):
+        raise SystemExit(f"PLAN refused: {plan_path} not found")
+    d, f = os.path.dirname(os.path.abspath(plan_path)), os.path.basename(plan_path)
+    if subprocess.run(["git", "-C", d, "ls-files", "--error-unmatch", f], capture_output=True).returncode != 0:
+        raise SystemExit(f"PLAN refused: {plan_path} is not tracked by git: commit it first")
+    if subprocess.run(["git", "-C", d, "status", "--porcelain", "--", f], capture_output=True, text=True).stdout.strip():
+        raise SystemExit(f"PLAN refused: {plan_path} has uncommitted changes")
+    text = open(plan_path).read()
+    missing = [h[:12] for h in hashes if h not in text]
+    if missing:
+        raise SystemExit(f"PLAN refused: config hashes not in the plan: {missing[:3]}")
+    return subprocess.run(["git", "-C", d, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
 
 
 def write(name: str, md: str, js: dict, summary: str) -> str:
@@ -67,6 +96,7 @@ def main(argv: List[str] = None) -> None:
         p.add_argument("--role", choices=["calibration", "cross_sectional", "temporal"], default="calibration")
         p.add_argument("--name", required=True)
         p.add_argument("--workers", type=int, default=1)
+    sub.choices["sweep"].add_argument("--plan", required=True, help="committed PLAN.md listing every candidate config hash")
     sub.choices["run"].add_argument("--step", type=float, required=True)
     sub.choices["run"].add_argument("--k", type=float, default=0.0)
     a = ap.parse_args(argv)
@@ -79,23 +109,56 @@ def main(argv: List[str] = None) -> None:
         write(a.name, md, R.to_json(recs, port), f"# {a.name}\n\n{R.summary_line(recs)}\n\n" + md.split("## Strategy vs benchmarks")[0].split("## Verdicts and gates")[1])
         print(md)
         return
-    jobs = [(s, a.role, c) for s in a.symbols for c in candidates(s, "temporal" if a.role == "temporal" else "current")]
+    tiers = {tier_of(s).name for s in a.symbols}
+    if len(tiers) != 1:
+        raise SystemExit("a sweep covers one tier: run Tier A and Tier B separately")
+    tier = tiers.pop()
+    period = "temporal" if a.role == "temporal" else "current"
+    jobs = [(s, a.role, c) for s in a.symbols for c in candidates(s, period)]
+    commit = require_plan(a.plan, [j[2].hash() for j in jobs])
     rows = list(mapper(_sweep_job, jobs))
-    results, base = {}, {}
-    for s, h, step, k, b, v in rows:
-        n = f"step{step}_K{k}"
+    results, base, stress, bench, entry = {}, {}, {}, {}, True
+    for s, h, step, k, b, st, v, bm, ok in rows:
+        n = f"{tier}_step{step}_K{k}"
         results.setdefault(n, {})[s] = v
         base.setdefault(n, {})[s] = b
+        stress.setdefault(n, {})[s] = st
+        bench[s] = bm
+        entry = entry and ok
     order = M.rank_candidates(results, base)
-    L = [f"# {a.name}: candidate sweep ({a.role})", "", f"Ranking (GO on every coin, then yield, 0.5 pp band → lower MDD): {order or 'none eligible'}", "",
-         "| candidate | coin | verdict | MDD | yield | integrity | months ≥ 75% |", "|---|---|---|---|---|---|---|"]
+    gap = max(max(abs(b["cashflow_gap"]), abs(stress[n][s]["cashflow_gap"])) for n in base for s, b in base[n].items())
+    frozen = None
+    if order:
+        step, k = [x for x in rows if f"{tier}_step{x[2]}_K{x[3]}" == order[0]][0][2:4]
+        frozen = {"tier": tier, "candidate": order[0], "step_pct": step, "k": k,
+                  "hashes": {s: HarvesterConfig(s, step, k, period=period).hash() for s in a.symbols}}
+    p = lambda x, d=1: f"{x:.{d}%}"  # noqa: E731
+    L = [f"# {a.name}: candidate sweep (Tier {tier}, {a.role})", "", f"PLAN commit `{commit[:10]}`. {R.DISCLOSURE}", "",
+         f"**Selection** (GO on every coin, then mean yield, 0.5 pp band → lower mean MDD): "
+         + (f"**{order[0]}** (step_pct {frozen['step_pct']}, K {frozen['k']}). Ranking: {order}" if order else "**none eligible: this tier is NO-GO and its hold-outs are not run.**"), "",
+         "## Candidates: gates and failure modes", "",
+         "| candidate | coin | verdict | MDD | yield | integrity | months ≥ 75% (active, positive) | stress yield / MDD | WAIT | below floor | lots held (unrealized) | gap-fill losses | cycles / sell-outs |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for n in sorted(results):
         for s, v in results[n].items():
-            b = base[n][s]
-            L.append(f"| {n} | {s} | {v.verdict} | {b['mdd']:.1%} | {b['cash_yield']:.2%} | {b['integrity']:.3f} | {b['consistency']:.0%} ({b['active_months']}) |")
+            b, st = base[n][s], stress[n][s]
+            g = v.gates
+            fl = "".join("✓" if g[x] else "✗" for x in ("g1_mdd", "g2_yield", "g3_integrity", "g4_consistency", "g5_stress"))
+            L.append(f"| {n} | {s} | {v.verdict} `{fl}` | {p(b['mdd'])} | {p(b['cash_yield'], 2)} | {b['integrity']:.3f} | {p(b['consistency'], 0)} ({b['active_months']}, {b['positive_active_months']}) | "
+                     f"{p(st['cash_yield'], 2)} / {p(st['mdd'])} | {p(b['pct_wait'], 0)} | {b['hours_below_floor']} h ({p(b['hours_below_floor'] / b['bars'], 0)}) | "
+                     f"{b['lots_held_end']} ({b['unrealized_end']:.0f}) | {b['gap_fill_losses']:.1f} | {b['cycles']} / {b['sellouts']} |")
+    L += ["", "Gate flags in order: MDD ≤ 25%, yield ≥ 8%, integrity ≥ 1.00, months ≥ 75%, 1.5× stress.", "",
+          "## Benchmarks (informational, same scored bars, 10,000 USDT)", "", "| coin | hold X_init return / MDD | hold ceiling return / MDD | buy&hold return / MDD |", "|---|---|---|---|"]
+    for s, bm in bench.items():
+        L.append(f"| {s} | " + " | ".join(f"{p(bm[x]['return'])} / {p(bm[x]['mdd'])}" for x in R.BENCH) + " |")
+    L += ["", "## Run checks", "", f"runs {2 * len(jobs)} (candidates × coins × 2 costs), errors 0, max |cashflow_gap| {gap:.1e} USDT, entry before scoring: {'none' if entry else 'FOUND'} → "
+          f"{'PASS' if gap <= 0.01 and entry else 'FAIL'}", ""]
     md = "\n".join(L) + "\n"
-    write(a.name, md, {"ranking": order, "rows": [{"candidate": n, "coin": s, "verdict": v.verdict, "gates": v.gates, "base": {k: x for k, x in base[n][s].items() if k != "monthly"}}
-                                                    for n in results for s, v in results[n].items()], "disclosure": R.DISCLOSURE}, md)
+    write(a.name, md, {"plan_commit": commit, "tier": tier, "ranking": order, "frozen": frozen, "disclosure": R.DISCLOSURE,
+                       "rows": [{"candidate": n, "coin": s, "verdict": v.verdict, "gates": v.gates, "notes": v.notes,
+                                 "base": {k: x for k, x in base[n][s].items() if k != "monthly"},
+                                 "stress": {k: x for k, x in stress[n][s].items() if k != "monthly"}}
+                                for n in results for s, v in results[n].items()], "benchmarks": bench}, md)
     print(md)
 
 

@@ -1,6 +1,7 @@
 """Harvester R7 – informational benchmarks, per-coin records, equal-weight portfolio, markdown / JSON, report tool."""
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -131,6 +132,18 @@ class TestOutput(unittest.TestCase):
         self.assertIn(R.summary_line(recs).split(" ")[0], ("GO", "NO-GO", "CONDITIONAL"))
 
 
+def git_plan(directory, hashes=None, commit=True):
+    """A temp git repo with a committed PLAN.md that lists the given (default: all R8) config hashes."""
+    subprocess.run(["git", "init", "-q", directory], check=True)
+    hashes = hashes if hashes is not None else [h[4] for h in T.plan_table()]
+    path = os.path.join(directory, "PLAN.md")
+    open(path, "w").write("# plan\n" + "\n".join(hashes) + "\n")
+    if commit:
+        subprocess.run(["git", "-C", directory, "add", "PLAN.md"], check=True)
+        subprocess.run(["git", "-C", directory, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "plan"], check=True)
+    return path
+
+
 class TestTool(unittest.TestCase):
     def test_run_and_sweep_write_files(self):
         df = synth(24 * 220)
@@ -144,12 +157,17 @@ class TestTool(unittest.TestCase):
                 js = json.load(open(os.path.join(tmp, "reports", "demo", "results.json")))
                 self.assertEqual({c["symbol"] for c in js["coins"]}, {"ETHUSDT", "BNBUSDT"})
                 self.assertIsNotNone(js["portfolio"])
-                T.main(["sweep", "--symbols", "ETHUSDT", "--name", "swp"])
+                plan = git_plan(os.path.join(tmp, "plan"))
+                T.main(["sweep", "--symbols", "ETHUSDT", "--name", "swp", "--plan", plan])
                 sw = json.load(open(os.path.join(tmp, "reports", "swp", "results.json")))
                 self.assertEqual(len(sw["rows"]), 6)
                 self.assertEqual(len({r["candidate"] for r in sw["rows"]}), 6)
                 self.assertIn("ranking", sw)
-                self.assertIn("candidate sweep", open(os.path.join(tmp, "reports", "swp", "results.md")).read())
+                self.assertEqual(sw["tier"], "B")
+                md = open(os.path.join(tmp, "reports", "swp", "results.md")).read()
+                self.assertIn("candidate sweep", md)
+                self.assertIn("below floor", md)
+                self.assertIn("Benchmarks (informational", md)
             finally:
                 os.chdir(old)
 
