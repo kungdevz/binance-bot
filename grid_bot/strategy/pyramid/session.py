@@ -35,6 +35,11 @@ class PyramidSession:
         self.sub_created = self.sub_too_small = 0
         self.sub_realized_total = 0.0
         self.phase_events: list = []
+        self.t = 0
+        self.sales_log: list = []                    # (bar index, realized) of every sale, main and sub
+        self._ptr: dict = {}
+        self.base_fee_cost = self.base_slip_cost = 0.0
+        self._sub_fees_done = self._sub_slip_done = 0.0   # fees and slippage of closed sub-grids
         self.events: list = []                       # lock state changes of the main grid
 
     # ---- ledger ------------------------------------------------------------------------------------
@@ -66,7 +71,21 @@ class PyramidSession:
             if self.sub is not None:
                 self.hours["SUB"] += 1
                 fills += self.io.run_bar(self.sub, o, h, l, c)
+        self._collect_sales()
         return fills
+
+    def _collect_sales(self) -> None:
+        for e in self.engines():
+            i = self._ptr.get(id(e), 0)
+            for r in e.sales[i:]:
+                self.sales_log.append((self.t, r))
+            self._ptr[id(e)] = len(e.sales)
+
+    def fees_total(self) -> float:
+        return self.base_fee_cost + sum(e.fees for e in self.engines()) + self._sub_fees_done
+
+    def slippage_total(self) -> float:
+        return self.base_slip_cost + sum(e.bulk_slip_cost for e in self.engines()) + self._sub_slip_done
 
     def _s0_fill(self, low: float) -> list:
         if self.pending is None:
@@ -83,6 +102,8 @@ class PyramidSession:
         m.base_coin += f.coin_delta
         m.base_cost += -f.cash_delta
         self.base_fills += 1
+        self.base_fee_cost += f.fee * f.price
+        self.base_slip_cost += (fill_price - price) * qty
         return [Fill("buy", "base", f.price, f.qty, f.coin_delta, f.cash_delta, f.fee)]
 
     # ---- at a bar close ----------------------------------------------------------------------------
@@ -201,12 +222,15 @@ class PyramidSession:
             m.base_cost += sub.base_cost
             m.realized += sub.realized
             self.sub_realized_total += sub.realized
+            self._sub_fees_done = self._sub_fees_done + sub.fees
+            self._sub_slip_done = self._sub_slip_done + sub.bulk_slip_cost
             self.sub = None
         self._recenter_main(t, c, row, p_mid, "RETURN")
 
 
-def run_backtest(df: pd.DataFrame, cfg: PyramidConfig, symbol: str, io=None) -> dict:
-    """In-memory run from the first bar with complete indicators. Decisions at a close apply from the next bar."""
+def run_backtest(df: pd.DataFrame, cfg: PyramidConfig, symbol: str, io=None, start_time=None) -> dict:
+    """In-memory run from the first bar with complete indicators (and Time >= start_time, the scoring start: earlier bars only warm up
+    the indicators). Decisions at a close apply from the next bar."""
     df = df.sort_values("Time").reset_index(drop=True)
     ind = compute_indicators(df)
     pm = vwap(df.set_index("Time"), cfg.w).to_numpy()
@@ -214,6 +238,8 @@ def run_backtest(df: pd.DataFrame, cfg: PyramidConfig, symbol: str, io=None) -> 
     cols["volume"] = df["Volume"].to_numpy(float)
     o, h, l, c = (df[x].to_numpy(float) for x in ("Open", "High", "Low", "Close"))
     ok = ~(np.isnan(pm) | np.isnan(cols["natr_w"]) | np.isnan(cols["atr_4h"]))
+    if start_time is not None:
+        ok &= (df["Time"] >= pd.Timestamp(start_time)).to_numpy()
     if not ok.any():
         raise ValueError("no bar with complete indicators")
     i0 = int(np.argmax(ok))
@@ -225,9 +251,10 @@ def run_backtest(df: pd.DataFrame, cfg: PyramidConfig, symbol: str, io=None) -> 
     s.start(i0, float(c[i0]), row(i0), float(pm[i0]))
     equity[i0] = s.equity(c[i0])
     for t in range(i0 + 1, len(df)):
+        s.t = t
         fills.extend(s.run_bar(float(o[t]), float(h[t]), float(l[t]), float(c[t])))
         equity[t] = s.equity(c[t])
         s.close_bar(t, float(c[t]), row(t), float(pm[t]))
     return {"session": s, "engine": s.main, "fills": fills, "equity": equity, "start": i0, "events": s.events,
-            "phase_events": s.phase_events, "hours": s.hours, "config_hash": cfg.hash(),
+            "phase_events": s.phase_events, "adx": cols["adx"], "times": df["Time"].to_numpy(), "hours": s.hours, "config_hash": cfg.hash(),
             "cashflow_gap": s.cashflow_gap(float(c[-1]))}

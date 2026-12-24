@@ -62,6 +62,8 @@ class PyramidGridEngine:
         self._sold_qty: dict = {}      # level -> coin sold from base at that level (rebuy size)
         self._sold_key: dict = {}      # level reached -> key of the sell that moved there
         self._bought_key: dict = {}
+        self.sales: list = []              # realized PnL of every real sale, in order
+        self.fees = 0.0                    # fees paid, in USDT (buy fee in coin valued at the fill price)
         self.state = S1
         self.r_clamped = self.dropped_queued = 0
         self.queue_buy: list[Skipped] = []
@@ -235,6 +237,7 @@ class PyramidGridEngine:
         if (f.side == "buy" and self.state == S2) or (f.side == "sell" and self.state == S3):
             self._apply_virtual(f)
             return False
+        self.fees += f.fee * f.price if f.side == "buy" else f.fee
         if f.kind == "bulk":
             self._apply_bulk(f)
         elif f.side == "buy":
@@ -276,6 +279,7 @@ class PyramidGridEngine:
 
     def _book_sale(self, f: Fill, cost_sold: float) -> None:
         realized = f.cash_delta - cost_sold
+        self.sales.append(realized)
         self.cash += f.cash_delta
         self.realized += realized
         move = max(0.0, realized)
