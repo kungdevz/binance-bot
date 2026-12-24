@@ -24,7 +24,7 @@ Section R2 of [cashflow-harvester](../README.md) · [requirements](requirements.
 | SOL | 0.001 | 0.001 | 0.01 | 5 |
 | XRP | 0.1 | 0.1 | 0.0001 | 5 |
 (LINK, UNI, AVAX, NEAR, AAVE, SUI: see `filters.json`.)
-**Open point:** BNB's tick is now 0.1. In the 2017–2021 temporal hold-out BNB traded at about 1.5–40 USDT, where a 0.1 tick is 0.25–7% of price and would distort every rung (Pyramid R4 used 0.0001 for that reason). Proposal: for the temporal hold-out only, use BNB tick 0.0001 (stepSize and minNotional from the snapshot), recorded as a history override in `filters.json`. Needs the user's approval.
+**Open point:** BNB's tick is now 0.1. In the 2017–2021 temporal hold-out BNB traded at about 1.5–40 USDT, where a 0.1 tick is 0.25–7% of price and would distort every rung (Pyramid R4 used 0.0001 for that reason). Proposal: for the temporal hold-out only, use BNB tick 0.0001 (stepSize and minNotional from the snapshot), recorded as a history override in `filters.json`. Approved by the user (2026-12-24) and applied: `history_overrides.temporal.BNBUSDT.tickSize = 0.0001`.
 
 ## Disclosure
 - The calibration span 2021-11 → 2026-12 was used heavily by the current-engine and Pyramid studies (BTC, ETH, BNB). It is a calibration set, not clean data.

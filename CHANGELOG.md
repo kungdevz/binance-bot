@@ -7,6 +7,12 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester) R3: ladder math and exchange precision
+
+- Added `grid_bot/strategy/harvester/config.py` (`HarvesterConfig`, frozen, SHA-256 hash, `candidates()` = 3 step_pct × 2 K per tier) and `ladder.py` (geometric rung levels to 0.65 / 0.50 × P0, normalized linear weights, paired sells at P_buy × (1 + step_pct), 5 base lots at P0 × (1 + m × step_pct), buy price floor / sell price ceil to tick, qty floor to step, ≥ 2 × minNotional and ≥ minQty or `LadderError`, base split and sell quantities with dust, `DustPool`, worst-case drawdown bound and the crash level for a given drawdown).
+- `filters.json`: BNB temporal override tickSize 0.0001 (user approval); stepSize and minNotional unchanged.
+- Tests: `tests/test_harvester_r03_ladder.py` (16 pass; harvester R1–R3 together 30): level and notional tables (300 / 250 USDT flat; 240–360 / 200–300 at K 0.5), rounding against real filters, every coin valid at its lowest 2021–2026 price, BNB override (0.1 tick distorts rungs > 1% at 4.12 USDT, 0.0001 < 0.01%), drawdown table (Tier A 13.2 / 12.6% at the floor, 20.4 / 19.9% at −45%; Tier B 12.8 / 12.2%, 20.9 / 20.5% at −65%), 25% reached at −51% (A) / −72% (B). No backtest results.
+
 ## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester): decisions, universe, R1 skeleton, R2 data tooling
 
 - Spec: user decisions 1–6 and the 2018 note (gate 2 ≥ 8%/yr, gate 5 ≥ 6%/yr, per-coin hold-out outcome with CONDITIONAL GO, active month = ≥ 168 h ACTIVE, base entry as taker at the next open, dust pooling, exchangeInfo snapshot). Universe and capital update: 10,000 USDT per coin; Tier A BTC, Tier B ETH, BNB, SOL, XRP, LINK, UNI, AVAX, NEAR, AAVE, SUI (ADA, DOGE dropped).

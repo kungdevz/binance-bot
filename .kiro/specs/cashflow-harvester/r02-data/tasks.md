@@ -6,4 +6,4 @@ Section R2 of [cashflow-harvester](../README.md) · [requirements](requirements.
 - [x] Data check on all 14 files (11 calibration / cross-sectional + 3 temporal); filters snapshot `filters.json`
 - [x] Test: scored ranges do not overlap the hold-outs
 - [x] `CHANGELOG.md` entry
-- [ ] BNB temporal tick override (awaiting user approval)
+- [x] BNB temporal tick override 0.0001 (user approved; `filters.json` `history_overrides.temporal`)

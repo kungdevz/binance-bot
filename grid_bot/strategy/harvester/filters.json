@@ -1,6 +1,13 @@
 {
   "fetched_utc": "2026-12-24T08:52:09+00:00",
-  "history_overrides": {},
+  "history_overrides": {
+    "temporal": {
+      "BNBUSDT": {
+        "tickSize": 0.0001
+      }
+    }
+  },
+  "history_overrides_note": "temporal = 2017-2021 hold-out; BNB tick 0.1 is 2.4% of its 2018 low (user approval 2026-12-24); stepSize and minNotional stay from the snapshot",
   "source": "https://data-api.binance.vision/api/v3/exchangeInfo",
   "symbols": {
     "AAVEUSDT": {

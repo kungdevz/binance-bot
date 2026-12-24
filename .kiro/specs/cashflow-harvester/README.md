@@ -3,8 +3,8 @@
 User specification of 2026-12-24 (this session), with the user's answers to decisions 1–10. Branch `cashflow-harvester`, worktree `.worktrees/cashflow-harvester`, code in `grid_bot/strategy/harvester/`.
 
 ## Next session (handoff)
-- State: R1 done (skeleton, import ban), R2 done (11 coins downloaded and checked, `filters.json` snapshot). Open: approve the BNB 0.0001 tick override for the 2017–2021 hold-out (R2 design).
-- Next: R3 ladder math (`config.py`, `ladder.py`, test file `tests/test_harvester_r03_ladder.py`).
+- State: R1 (skeleton, import ban), R2 (11 coins, `filters.json`, BNB temporal tick override) and R3 (`config.py`, `ladder.py`) done; harvester tests 30 pass.
+- Next: R4 lot engine (`engine.py`: rungs buy → paired sell → re-arm, 5 base lots, 80/20 wallet split, ledger), test file `tests/test_harvester_r04_lot_engine.py`. Use `ladder.build(cfg, p0, operating)`, `ladder.split_base`, `ladder.sell_qty`, `ladder.DustPool`; fills via `grid_bot.strategy.pyramid.fills.walk_bar` (one buy and one sell trigger at a time: highest armed rung, lowest resting sell).
 - Test (per section): `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_harvester_rNN_*.py`
 - Data CSVs live in the root checkout's `data/`; symlink the needed files into the worktree's `data/` (gitignored).
 
@@ -15,7 +15,7 @@ Strategy v1 (Pyramid VWAP-ATR-ADX grid) is closed as NO-GO (`docs/BACKTEST_RESUL
 |---|---|---|---|
 | R1 | [Spec and scope](r01-spec-scope/requirements.md) | `r01-spec-scope/` | Done |
 | R2 | [Data](r02-data/requirements.md) | `r02-data/` | Done (BNB temporal tick override open) |
-| R3 | [Ladder math and exchange precision](r03-ladder/requirements.md) | `r03-ladder/` | Draft |
+| R3 | [Ladder math and exchange precision](r03-ladder/requirements.md) | `r03-ladder/` | Done |
 | R4 | [Lot engine, fills and wallet](r04-lot-engine/requirements.md) | `r04-lot-engine/` | Draft |
 | R5 | [Entry, sell-out and re-anchoring](r05-cycles/requirements.md) | `r05-cycles/` | Draft |
 | R6 | [Metrics and hard gates](r06-metrics-gates/requirements.md) | `r06-metrics-gates/` | Draft |
