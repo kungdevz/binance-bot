@@ -4,11 +4,11 @@ Source manual #[[file:docs/CEX_Crypto_Weekly_Grid_Complete_Manual_EN.md]] · res
 
 
 ## Next session (handoff)
-- Done: R1 spec, R2 data (commit 4260145), R3 indicators (12 tests), R4 grid math (`grid_math.py`, 15 tests), R5 fills (`fills.py`, 25 tests), R6 engine/ledger (`config.py`, `engine.py`, 19 tests), R7 locks (`state_machine.py`, 18 tests), R8 base and resets (`session.py`, 26 tests; `run_backtest` now lives in `session.py`), R9 metrics (`metrics.py`, `tools/pyramid_report.py`, 26 tests). Work branch: `strategy-concept`, worktree `.worktrees/strategy-concept` (data CSVs stay in the main checkout's `data/`). Data in `data/*_1h_pyr_{calib,holdout}.csv` (gitignored).
-- Next: R10 validation harness (Opus 5.5). Read `r10-validation-harness/requirements.md` and `design.md`, write its test file first. Reuse: `session.run_backtest(df, cfg, symbol, start_time=)`, `metrics.compute_metrics / score_settings / stability_score`, `pyramid_report.sweep / write_report / scoring_start`. First look (`reports/pyr_demo/summary.md`): all 8 default-ish settings fail the auto-rejects (equity MDD 60–76%).
-- Test: `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_pyramid_r10_*.py (the R10 file)` (offline `--with-requirements requirements.txt` fails: aiodns not in uv cache)
+- Done: R1 spec, R2 data (commit 4260145), R3 indicators (12 tests), R4 grid math (`grid_math.py`, 15 tests), R5 fills (`fills.py`, 25 tests), R6 engine/ledger (`config.py`, `engine.py`, 19 tests), R7 locks (`state_machine.py`, 18 tests), R8 base and resets (`session.py`, 26 tests; `run_backtest` now lives in `session.py`), R9 metrics (`metrics.py`, `tools/pyramid_report.py`, 26 tests), R10 validation (`validation.py`, `tools/pyramid_guard.py`, 24 tests). Work branch: `strategy-concept`, worktree `.worktrees/strategy-concept` (data CSVs stay in the main checkout's `data/`). Data in `data/*_1h_pyr_{calib,holdout}.csv` (gitignored).
+- Next: R11 calibration study (Opus 5.5). Read `r11-calibration-study/requirements.md` and `design.md`, write its test file first. Reuse: `pyramid_report sweep --stability`, `walkforward`, `stress`, `hash`, `metrics.score_settings`. Run the 24-setting study (W 80/168/336/720 × k 1.6/2.0/2.5 × K 0/0.2, plus W ± 15%) in the background with a log in /tmp (cost-efficiency rule). Wall-clock estimate from the R10 demo: 72 W-variant settings × 27 windows ≈ 10–15 min on 4 workers.
+- Test: `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_pyramid_r11_*.py (the R11 file)` (offline `--with-requirements requirements.txt` fails: aiodns not in uv cache)
 - Model: Auto (Effort default). Reviews with grid-reviewer: Sonnet 5.5. Per-section model: index table below.
-- Open decisions: none known for R10. For R11: ETH is FROZEN 50–65% of the time; the grid ends nearly fully in coin in a falling market (drawdown close to buy-and-hold); scoring starts 2021-11-22 on calibration files.
+- Open decisions: none known for R11. Observed so far: default-like settings fail the auto-rejects (equity MDD 60–76%); 1.5× cost test passes only on BTC; fills are path-dependent (a cost change can improve a run). Hold-out guard needs `reports/<name>/PLAN.md` committed with `Config hash:`; `pyramid_report hash` prints it.
 ## Introduction
 The current bot (`BaseGridStrategy`) is a 100% USDT, buy-only grid that recenters with forced sells. Forced sells are its main loss; no tested variant is profitable on average, and over 2021-12 → 2026-12 every variant loses 19–37% (`docs/BACKTEST_RESULTS.md`).
 
@@ -29,7 +29,7 @@ Each section has its own folder with three small files: `requirements.md`, `desi
 | R7 | [Locks](r07-locks/requirements.md) | `r07-locks/` | Done | Opus 5.5 |
 | R8 | [Base position and resets](r08-base-resets/requirements.md) | `r08-base-resets/` | Done | Opus 5.5 |
 | R9 | [Metrics and benchmarks](r09-metrics-benchmarks/requirements.md) | `r09-metrics-benchmarks/` | Done | Auto |
-| R10 | [Validation harness](r10-validation-harness/requirements.md) | `r10-validation-harness/` | Not started | Auto |
+| R10 | [Validation harness](r10-validation-harness/requirements.md) | `r10-validation-harness/` | Done | Auto |
 | R11 | [Calibration study](r11-calibration-study/requirements.md) | `r11-calibration-study/` | Not started | Haiku 5.5 |
 | R12 | [Hold-out and documentation](r12-holdout-docs/requirements.md) | `r12-holdout-docs/` | Not started | Haiku 5.5 |
 
