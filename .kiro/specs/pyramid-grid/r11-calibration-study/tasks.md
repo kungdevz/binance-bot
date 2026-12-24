@@ -2,9 +2,10 @@
 
 Section R11 of [pyramid-grid](../README.md) · [requirements](requirements.md) · [design](design.md) · [tasks](tasks.md)
 
-- [ ] Write and commit `reports/pyramid-calibration/PLAN.md`
-- [ ] Walk-forward for 24 settings and their W ± 15% variants × 3 coins; crash-set runs (2022-05 → 2022-12) for every setting; cost stress and adverse path for the winner
-- [ ] Go / no-go decision for the hold-out recorded in the report
-- [ ] Run checks pass; `grid-reviewer` review
-- [ ] Report: rubric table vs hold X and the current engine on the same windows
-- [ ] `CHANGELOG.md` entry
+- [x] Write and commit `reports/pyramid-calibration/PLAN.md`
+- [x] Walk-forward for 24 settings and their W ± 15% variants × 3 coins; crash-set runs (2022-05 → 2022-12) for every setting; cost stress and adverse path for the winner
+- [x] Go / no-go decision for the hold-out recorded in the report
+- [x] Run checks pass (11,736 runs, 0 errors, gap 3e-12)
+- [ ] `grid-reviewer` review (not run; user chose direct work)
+- [x] Report: rubric table vs hold X on the same windows (current engine not rerun: needs local DynamoDB; reference only)
+- [x] `CHANGELOG.md` entry

@@ -7,6 +7,14 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Pyramid grid R11: calibration study (NO-GO)
+
+- Added `grid_bot/tools/pyramid_calibrate.py` (study runner, rubric on the stitched OOS result, pass rule, go / no-go, report), `validation.stitched_metrics` / `stitched_benchmark` (full §8.2 metrics of chained OOS windows; hold X over the same windows), `metrics.metrics_from_parts` (shared by single runs and stitched results; weekly net counts only weeks that contain scored bars). `validation.stitch` now scales every window by fresh capital (it kept the hold-X entry fee out before).
+- Study: `reports/pyramid-calibration/PLAN.md` committed first (`f31bb64`), then run: 24 settings × 3 coins, each also at W × 0.85 / × 1.15, 27 windows. Run checks: 11,736 runs (expected 11,736), 0 errors, max |cashflow_gap| 3e-12 USDT, 0 warm-up bars scored. Report: `reports/pyramid-calibration/summary.md`, `results.json`.
+- Result: **all 24 settings are auto-rejected, no winner, NO-GO; the hold-out is not run and stays unused.** Every setting breaks the equity-MDD limit on all 3 coins (stitched OOS equity MDD 39.6% to 70.8%, limit 30%), 70 of 72 setting-coin pairs also break DDR > 3.5 and 1 breaks profit factor (median PF 2.84). Best mean OOS return: W720_k2.5_K0.2 +31.1% (BTC +86.0%, ETH -1.4%, BNB +8.9%) with eqMDD 43–54%. Hold X on the same windows: BTC +58.4% (eqMDD 31.8%), ETH +11.4% (40.9%), BNB +32.0% (37.3%); buy-and-hold: +82.6%, -19.9%, +33.7%.
+- Reading: the 30% equity-MDD limit is not reachable with X = 0.5 in this period (hold X itself draws down 32–41%), so any grid that keeps X = 0.5 and sells nothing at the lows fails it. The grid mostly adds a drawdown on top of hold X. Not changed after the results (PLAN rule); a revised design needs a new plan.
+- Tests: `tests/test_pyramid_r11_calibration.py` (12 pass; R3–R11 together 177): grid of 24, W ± 15% rounding, all rejected, pass rule 2 of 3, cost-stress gate, run checks, a small end-to-end study, refusal without PLAN.md, stitched metrics equal single-window metrics. Not done: the `grid-reviewer` review required by the R11 design, and the current engine on the same windows (needs local DynamoDB and perp data).
+
 ## [Unreleased] – 2026-12-24 – Pyramid grid R10: validation harness
 
 - Added `grid_bot/strategy/pyramid/validation.py`: walk-forward windows by calendar-month rule (train 6 months, 7-day embargo, OOS 2 months, step 2 months; 27 windows on the calibration data), `run_window` (fresh capital, 100-day warm-up never scored), stitching of OOS windows, per-window stats (mean, worst, share positive), walk-forward efficiency (n/a when the train return ≤ 0), the adaptive variant (best rubric setting per train window; a window where every setting is rejected stays in cash), stress configs (W ± 15%, 1.5× fees and slippage, adverse path) and the manual §8.3 pass test.
