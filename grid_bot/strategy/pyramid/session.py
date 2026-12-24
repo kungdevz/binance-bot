@@ -282,6 +282,7 @@ class PyramidSession:
         if c >= d * (1 + m):
             if h.is_open or h.pending:
                 self.hedge_reclaim += 1
+                h.request_close("reclaim")
             self.await_base = False
             return self._return(t, c, row, p_mid)
         if self.await_base:
@@ -292,7 +293,7 @@ class PyramidSession:
         if c <= d * (1 - m) and exhaustion_ok(row, self.cfg):
             if h.is_open or h.pending:
                 self.hedge_new_base += 1
-            h.request_close()
+            h.request_close("new_base")
             if in_zone:
                 return self._return(t, c, row, p_mid, why="NEW_BASE")
             self.await_base = True

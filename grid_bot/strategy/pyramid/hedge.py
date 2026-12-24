@@ -37,6 +37,8 @@ class FuturesHedge:
     liquidations: int = 0
     skipped: int = 0
     hours_open: int = 0
+    trade_reasons: list = field(default_factory=list)   # why each closed hedge closed: new_base / reclaim / liquidation / other
+    close_reason: str = ""
     trades: list = field(default_factory=list)   # net result of each closed hedge (PnL + funding - fees), USDT
     _acc: float = 0.0                            # funding minus fees of the open position
 
@@ -67,8 +69,10 @@ class FuturesHedge:
             return
         self.pending, self.pending_qty = "open", q
 
-    def request_close(self) -> None:
+    def request_close(self, reason: str = "") -> None:
         if self.is_open:
+            if self.pending != "close" or not self.close_reason:
+                self.close_reason = reason or self.close_reason or "other"
             self.pending = "close"
         elif self.pending == "open":
             self.pending = ""
@@ -95,6 +99,8 @@ class FuturesHedge:
             self.realized += pnl
             self.fees += fee
             self.trades.append(pnl + self._acc - fee)
+            self.trade_reasons.append(self.close_reason or "other")
+            self.close_reason = ""
             self.qty = self.entry = self.margin = 0.0
             self.closes += 1
         self.pending = ""
@@ -109,6 +115,8 @@ class FuturesHedge:
                 self.wallet -= self.margin                 # isolated: the position margin is lost
                 self.realized -= self.margin
                 self.trades.append(-self.margin + self._acc)
+                self.trade_reasons.append("liquidation")
+                self.close_reason = ""
                 self.qty = self.entry = self.margin = 0.0
                 self.liquidations += 1
             else:
