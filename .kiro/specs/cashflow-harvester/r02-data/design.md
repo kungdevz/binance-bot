@@ -31,3 +31,17 @@ Section R2 of [cashflow-harvester](../README.md) · [requirements](requirements.
 - The temporal hold-out files were split in Pyramid R2 and never scored by any study; their 100 warm-up days and the R2 data check were seen.
 - SOL, XRP, LINK, UNI, AVAX, NEAR, AAVE, SUI have never been loaded in this repo.
 - Tier B is a fixed list chosen in 2026 (survivorship bias: these coins survived to be top 10).
+
+
+## Data check result (2026-12-24, `harvester_data check`: all OK)
+| Symbol | Role | Rows | Scored | Gaps | Violations | Min price | tick / min price |
+|---|---|---|---|---|---|---|---|
+| BTC | calibration | 46,941 | 2021-11-22 → 2026-12-22 | 2 (3 h) | 0 | 15,476 | 0.0001% |
+| ETH | calibration | 46,941 | same | 2 (3 h) | 0 | 881.56 | 0.0011% |
+| BNB | calibration | 46,941 | same | 2 (3 h) | 0 | 183.40 | 0.055% |
+| SOL, XRP, LINK, UNI, AVAX, NEAR, AAVE | cross-sectional | 46,941 each | same | 2 (3 h) | 0 | | max 0.125% (SOL), 0.119% (NEAR) |
+| SUI | cross-sectional | 31,884 | 2023-08-11 → 2026-12-22 | 0 | 0 | 0.362 | 0.028% |
+| BTC | temporal | 37,261 | 2017-11-25 → 2021-11-22 | 27 (127 h) | 0 | 3,156 | 0.0003% |
+| ETH | temporal | 37,261 | same | 27 (127 h) | 0 | 81.79 | 0.012% |
+| BNB | temporal | 35,324 | 2018-02-14 → 2021-11-22 | 26 (121 h) | 0 | 4.12 | **2.43%** |
+BNB's current 0.1 tick is 2.4% of its lowest 2018–2021 price (rung spacing is 5.61%), which confirms the open point above. All other ticks stay ≤ 0.125% of the lowest price. The step size is always worth ≤ 0.19 USDT, far below a 200 USDT order.

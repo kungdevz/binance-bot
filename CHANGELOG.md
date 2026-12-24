@@ -12,7 +12,7 @@ Format per entry: what changed, why, files, verification.
 - Spec: user decisions 1–6 and the 2018 note (gate 2 ≥ 8%/yr, gate 5 ≥ 6%/yr, per-coin hold-out outcome with CONDITIONAL GO, active month = ≥ 168 h ACTIVE, base entry as taker at the next open, dust pooling, exchangeInfo snapshot). Universe and capital update: 10,000 USDT per coin; Tier A BTC, Tier B ETH, BNB, SOL, XRP, LINK, UNI, AVAX, NEAR, AAVE, SUI (ADA, DOGE dropped).
 - R1: `grid_bot/strategy/harvester/` (`__init__`, `tiers.py`); strict import ban test (current engine, DynamoDB, v1 strategy modules; only `pyramid.indicators`, `.fills`, `.grid_math` allowed). Tests `tests/test_harvester_r01_scope.py`.
 - R2: `grid_bot/strategy/harvester/filters.py` and the committed snapshot `filters.json` from public spot exchangeInfo (11 symbols); `grid_bot/tools/harvester_data.py filters|check`; tests `tests/test_harvester_r02_data.py`. Finding: BNB tickSize is now 0.1 (too coarse for 2017–2021 prices); history override proposed, not applied.
-- Data: spot 1h with quote volume for SOL, XRP, LINK, UNI, AVAX, NEAR, AAVE, SUI (2021-08-14 → 2026-12-22, `data/<SYM>_1h_harv_xs.csv`, gitignored). No backtest results.
+- Data: spot 1h with quote volume for SOL, XRP, LINK, UNI, AVAX, NEAR, AAVE, SUI (2021-08-14 → 2026-12-22, `data/<SYM>_1h_harv_xs.csv`, gitignored). Check: all 14 files OK (0 violations; 2 gaps of 3 h in 2021–2026, 26–27 gaps in 2017–2021). R1–R2 tests: 14 pass. No backtest results.
 
 ## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester): spec draft; v1 housekeeping
 
