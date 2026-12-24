@@ -13,3 +13,7 @@ Section R12 of [pyramid-grid](../README.md) · [requirements](requirements.md) �
 
 ## Close-out
 `grid-reviewer` review of code and reports; full test suite green; commit and push to `feat/dynamodb-phase1-fixes`.
+
+
+## Amendment 2026-12-24: manual alignment (user decision)
+- The hold-out is the final 20% (2025-12-22 → 2026-12-22), run once per GO coin with its Tier-1 config hash through the R10 guard. Coins that are NO-GO are not run.

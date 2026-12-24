@@ -4,11 +4,11 @@ Source manual #[[file:docs/CEX_Crypto_Weekly_Grid_Complete_Manual_EN.md]] · res
 
 
 ## Next session (handoff)
-- Done: R1 spec, R2 data (commit 4260145), R3 indicators (12 tests), R4 grid math (`grid_math.py`, 15 tests). Work branch: `strategy-concept`, worktree `.worktrees/strategy-concept` (data CSVs stay in the main checkout's `data/`). Data in `data/*_1h_pyr_{calib,holdout}.csv` (gitignored).
-- Next: R5 fills. Read `r05-fills/requirements.md` and `design.md`, write its test file first, then the code.
-- Test: `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_pyramid_r05_fills.py` (offline `--with-requirements requirements.txt` fails: aiodns not in uv cache)
+- Done: R1 spec, R2 data (commit 4260145), R3 indicators (12 tests), R4 grid math (`grid_math.py`, 15 tests), R5 fills (`fills.py`, 25 tests), R6 engine/ledger (`config.py`, `engine.py`, 19 tests), R7 locks (`state_machine.py`, 18 tests), R8 base and resets (`session.py`, 26 tests; `run_backtest` now lives in `session.py`), R9 metrics (`metrics.py`, `tools/pyramid_report.py`, 26 tests), R10 validation (`validation.py`, `tools/pyramid_guard.py`, 24 tests), R11 calibration (`tools/pyramid_calibrate.py`, 12 tests; NO-GO). Work branch: `strategy-concept`, worktree `.worktrees/strategy-concept` (data CSVs stay in the main checkout's `data/`). Data in `data/*_1h_pyr_{calib,holdout}.csv` (gitignored).
+- Next: user decision after study 3 NO-GO (`reports/pyramid-calibration-3/summary.md`): no coin passes all hard gates; Tier 1 finds no setting passing the auto-rejects on the 3-year in-sample; BTC walk-forward is closest (+97.7%, eqMDD 23.4%, beats hold X) but fails PF 1.31, WFE 43%, stability −19%. Not run: hold-out (R12), grid-reviewer review of studies 1–3. Do not tune on these windows again without a new PLAN.
+- Test: `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_pyramid_r11_*.py (the R11 file)` (offline `--with-requirements requirements.txt` fails: aiodns not in uv cache)
 - Model: Auto (Effort default). Reviews with grid-reviewer: Sonnet 5.5. Per-section model: index table below.
-- Open decisions: none known for R5.
+- Open decisions: D-R11, what to do after the NO-GO (options in the Next line above). Hold-out guard needs `reports/<name>/PLAN.md` committed with `Config hash:`; `pyramid_report hash` prints it.
 ## Introduction
 The current bot (`BaseGridStrategy`) is a 100% USDT, buy-only grid that recenters with forced sells. Forced sells are its main loss; no tested variant is profitable on average, and over 2021-12 → 2026-12 every variant loses 19–37% (`docs/BACKTEST_RESULTS.md`).
 
@@ -24,13 +24,13 @@ Each section has its own folder with three small files: `requirements.md`, `desi
 | R2 | [Data](r02-data/requirements.md) | `r02-data/` | Done | Auto |
 | R3 | [Indicators](r03-indicators/requirements.md) | `r03-indicators/` | Done | Auto |
 | R4 | [Grid math](r04-grid-math/requirements.md) | `r04-grid-math/` | Done | Auto |
-| R5 | [Fills](r05-fills/requirements.md) | `r05-fills/` | Not started | Auto |
-| R6 | [Engine core and ledger](r06-engine-ledger/requirements.md) | `r06-engine-ledger/` | Not started | Opus 5.5 |
-| R7 | [Locks](r07-locks/requirements.md) | `r07-locks/` | Not started | Opus 5.5 |
-| R8 | [Base position and resets](r08-base-resets/requirements.md) | `r08-base-resets/` | Not started | Opus 5.5 |
-| R9 | [Metrics and benchmarks](r09-metrics-benchmarks/requirements.md) | `r09-metrics-benchmarks/` | Not started | Auto |
-| R10 | [Validation harness](r10-validation-harness/requirements.md) | `r10-validation-harness/` | Not started | Auto |
-| R11 | [Calibration study](r11-calibration-study/requirements.md) | `r11-calibration-study/` | Not started | Haiku 5.5 |
+| R5 | [Fills](r05-fills/requirements.md) | `r05-fills/` | Done | Auto |
+| R6 | [Engine core and ledger](r06-engine-ledger/requirements.md) | `r06-engine-ledger/` | Done | Opus 5.5 |
+| R7 | [Locks](r07-locks/requirements.md) | `r07-locks/` | Done | Opus 5.5 |
+| R8 | [Base position and resets](r08-base-resets/requirements.md) | `r08-base-resets/` | Done | Opus 5.5 |
+| R9 | [Metrics and benchmarks](r09-metrics-benchmarks/requirements.md) | `r09-metrics-benchmarks/` | Done | Auto |
+| R10 | [Validation harness](r10-validation-harness/requirements.md) | `r10-validation-harness/` | Done | Auto |
+| R11 | [Calibration study](r11-calibration-study/requirements.md) | `r11-calibration-study/` | Studies 1 and 3 NO-GO (hold-out unused) | Haiku 5.5 |
 | R12 | [Hold-out and documentation](r12-holdout-docs/requirements.md) | `r12-holdout-docs/` | Not started | Haiku 5.5 |
 
 ## Review log

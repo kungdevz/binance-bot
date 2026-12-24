@@ -17,3 +17,9 @@ W ± 15% (also run for all settings, for the rubric), 1.5× fees and slippage, a
 ## Hold-out guard
 - `pyramid_report holdout --plan reports/<name>/PLAN.md` refuses to run if the file is not tracked by git or has uncommitted changes, or if the config hash in the plan differs from the config passed to the run.
 - On success it writes `reports/<name>/.holdout_ran` (timestamp, commit, config hash). A second run needs `--force --reason "..."`; the reason is appended to that file and shown in the report.
+
+
+## Amendment 2026-12-24: manual alignment (user decision)
+- Two tiers (manual §8.1): Tier 1 splits the calibration span 60 / 20 / 20 by time (7-day embargo between parts): in-sample calibrates (k, c, K, θ_lock) per coin and per W, validation picks W per coin, the final 20% is the hold-out. Tier 2 is the walk-forward on the first 80% (21 windows).
+- Walk-forward selection: on each train window and coin the best rubric setting (auto-rejects incl. DDR > 3.5) is run on the next OOS window; if none passes or its train return ≤ 0, that OOS window stays flat in USDT.
+- Hard gates per coin (math spec Category 8): stitched OOS auto-rejects (equity MDD ≤ 30%, DDR ≤ 3.5 when defined, PF ≥ 1.5, fee drag ≤ 30%); WFE = annualized stitched OOS return / annualized stitched IS return (chained train returns of the picks) ≥ 50%, n/a = fail; stability |Sharpe(W ± 15%) − Sharpe(W)| / |Sharpe(W)| ≤ 0.15 on both sides of the stitched OOS; regime coverage of the OOS weeks ≥ 40% sideways (mean ADX_4h < 25), ≥ 20% bull, ≥ 20% bear (ADX ≥ 25, mean +DI vs −DI); 1.5× cost stress of the Tier-1 config on validation (PF > 1.5, positive weekly cash flow).

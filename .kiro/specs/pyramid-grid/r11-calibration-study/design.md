@@ -22,3 +22,7 @@ Section R11 of [pyramid-grid](../README.md) · [requirements](requirements.md) �
 
 ## Review
 `grid-reviewer` checks PLAN.md, the run checks and the report before the results are summarized.
+
+
+## Amendment 2026-12-24: manual alignment (user decision)
+- Study 3 replaces studies 1–2 (study 2 superseded, unread): 216 settings per coin = W {80,168,336,720} × k {1.6,2.0,2.5} × K {0,0.2} × c {0.5,0.65,0.8} × θ_lock {22,25,28} (θ_unlock = θ_lock − 3); X 0.5; hedge mode; no trend exit (not in the manual). Per-coin selection. GO is decided per coin. Tool: `python -m grid_bot.tools.pyramid_study3`.
