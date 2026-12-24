@@ -7,6 +7,11 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester): spec draft; v1 housekeeping
+
+- Housekeeping: merged `strategy-concept` into `main` (`ea0dca4`), kept `reports/pyramid-calibration-3/results.json` (`5081c03`), removed the `.worktrees/strategy-concept` worktree (branch kept, fully merged) and the v1 temp files in /tmp. `docs/BACKTEST_RESULTS.md` is kept: §1–10 are the only summary of the current-engine studies (referenced by steering `product.md`), §11 the only summary across Pyramid studies 1–3.
+- New branch `cashflow-harvester` (worktree `.worktrees/cashflow-harvester`) from `main` `5081c03`. Spec `.kiro/specs/cashflow-harvester/` (README + R1–R10 requirements, design, tasks) for user review; no code.
+
 ## [Unreleased] – 2026-12-24 – Pyramid grid: research closed (R12 docs)
 
 - User decision: close the Pyramid line (option 1). Added `docs/BACKTEST_RESULTS.md` §11 (what was built, studies 1–3, study 3 gates, Tier-1 reject breakdown, BTC spot vs hedge split, lessons, what was not done) and a summary bullet in §1; `reports/README.md` points to the Pyramid folders; steering `product.md` status updated; R12 tasks closed (hold-out, charts and the current-engine comparison not run).
