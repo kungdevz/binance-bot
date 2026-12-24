@@ -1,3 +1,8 @@
+---
+inclusion: fileMatch
+fileMatchPattern: "**/*.py"
+---
+
 # Tech stack and commands
 
 ## Stack

@@ -7,6 +7,22 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Lower token cost: lighter steering, handoff per task
+
+### Why
+Task 2 cost about 13.7 credits: a very long session re-sent on every step, about 10 repeated wait-and-check calls, and about 216 lines of project steering attached to every message.
+
+### Changed
+- `.kiro/steering/product.md` trimmed to about 30 lines (always loaded); the research summary is now a link to `docs/BACKTEST_RESULTS.md`.
+- `.kiro/steering/tech.md`: loaded only when a Python file is in context (`inclusion: fileMatch`, `**/*.py`) or with `#tech`. Text unchanged.
+- `.kiro/steering/structure.md`: loaded only with `#structure` (`inclusion: manual`). Text unchanged.
+- `.kiro/specs/pyramid-grid/README.md`: "Next session (handoff)" section, rewritten after each task.
+- User-level `~/.kiro/steering/cost-efficiency.md` (outside the repo): one task per session with a handoff, no polling, read only what is needed, small edits, short output, batched checks.
+
+No code change.
+
+---
+
 ## [Unreleased] – 2026-12-24 – Pyramid grid R2: data with quote volume, hold-out split, data check
 
 ### Added

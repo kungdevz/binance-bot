@@ -2,6 +2,12 @@
 
 Source manual #[[file:docs/CEX_Crypto_Weekly_Grid_Complete_Manual_EN.md]] · results #[[file:docs/BACKTEST_RESULTS.md]]
 
+
+## Next session (handoff)
+- Done: R1 spec, R2 data (commit 4260145). Data in `data/*_1h_pyr_{calib,holdout}.csv` (gitignored).
+- Next: R3 indicators. Read `r03-indicators/requirements.md` and `design.md`, write `tests/test_pyramid_r03_indicators.py` first (manual Case 1 via single-step functions, look-ahead test), then `grid_bot/strategy/pyramid/indicators.py`.
+- Test: `rtk test uv run --offline --no-project --python 3.12 --with-requirements requirements.txt --with pytest python -m pytest -q -p no:cacheprovider tests/test_pyramid_r03_indicators.py`
+- Open decisions: none for R3.
 ## Introduction
 The current bot (`BaseGridStrategy`) is a 100% USDT, buy-only grid that recenters with forced sells. Forced sells are its main loss; no tested variant is profitable on average, and over 2021-12 → 2026-12 every variant loses 19–37% (`docs/BACKTEST_RESULTS.md`).
 
