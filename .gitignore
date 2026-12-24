@@ -9,7 +9,7 @@ binance_grid_bot.egg-info/
 .DS_Store
 *.log
 data/
-.worktrees/
+# .worktrees/ is ignored via .git/info/exclude (local), not here: Kiro turns .gitignore lines into file-tool deny rules
 
 # secrets (same as .kiroignore)
 .env.*
