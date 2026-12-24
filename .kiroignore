@@ -1,0 +1,16 @@
+# market data, aggTrades zips, tiles (gitignored, up to several GB)
+data/
+# large machine-readable results (results.md / summary.md stay readable)
+reports/**/results.json
+reports/**/curves.json
+reports/**/*.png
+# caches
+__pycache__/
+.venv/
+.pytest_cache/
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
