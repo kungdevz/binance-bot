@@ -9,7 +9,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from test_pyramid_r06_engine import engine, walk  # noqa: E402
 
 from grid_bot.strategy.pyramid.config import PyramidConfig  # noqa: E402
-from grid_bot.strategy.pyramid.engine import BacktestPyramidIO, run_backtest  # noqa: E402
+from grid_bot.strategy.pyramid.engine import BacktestPyramidIO  # noqa: E402
+from grid_bot.strategy.pyramid.session import run_backtest  # noqa: E402
 from grid_bot.strategy.pyramid.fills import slippage  # noqa: E402
 from grid_bot.strategy.pyramid.state_machine import S1, S2, S3, lock_signal, next_state, unlock_ok  # noqa: E402
 
@@ -188,7 +189,7 @@ class TestRun(unittest.TestCase):
         self.assertGreater(len(r["events"]), 0)
         self.assertGreater(e.virtual_crossings, 0)
         self.assertAlmostEqual(r["cashflow_gap"], 0.0, delta=0.01)
-        self.assertEqual(sum(e.hours.values()), len(df) - r["start"] - 1)
+        self.assertEqual(sum(r["hours"].values()) - r["hours"]["SUB"], len(df) - r["start"] - 1)
         for seed in (2, 5):
             rr = run_backtest(walk(seed=seed, vol=1.5), PyramidConfig(k=1.6), "ETHUSDT")
             self.assertAlmostEqual(rr["cashflow_gap"], 0.0, delta=0.01, msg=seed)

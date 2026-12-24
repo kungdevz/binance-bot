@@ -7,14 +7,10 @@ S = P0 / (1-M)^(p+1), B = P0 * (1-M)^(1-p). A fill moves p by one regardless of 
 from dataclasses import dataclass
 from typing import Optional, Protocol
 
-import numpy as np
-import pandas as pd
-
 from .config import PyramidConfig
 from .fills import Fill, Trigger, slippage, walk_bar
 from .grid_math import FILTERS, buy_schedule, build_plan, ceil_to, floor_to, sell_schedule
-from .indicators import compute_indicators, vwap
-from .state_machine import S1, S2, S3, next_state
+from .state_machine import S1, S2, S3
 
 
 @dataclass(frozen=True)
@@ -47,6 +43,9 @@ class Skipped:
     lot: Optional[Lot] = None      # sells from a lot: the lot that would have been sold
 
 
+MAX_R = 0.9
+
+
 class PyramidGridEngine:
     def __init__(self, cfg: PyramidConfig, symbol: str, cash: float, base_coin: float = 0.0, base_cost: float = 0.0):
         self.cfg, self.symbol = cfg, symbol
@@ -64,6 +63,7 @@ class PyramidGridEngine:
         self._sold_key: dict = {}      # level reached -> key of the sell that moved there
         self._bought_key: dict = {}
         self.state = S1
+        self.r_clamped = self.dropped_queued = 0
         self.queue_buy: list[Skipped] = []
         self.queue_sell: list[Skipped] = []
         self._bulk: dict = {}          # side -> (components, trigger price) of the last bulk intent
@@ -80,6 +80,9 @@ class PyramidGridEngine:
     # ---- setup -------------------------------------------------------------------------------------
     def start_grid(self, p0: float, p_mid: float, natr_w: float, atr_4h: float) -> None:
         c = self.cfg
+        if c.k / 2.0 * natr_w > MAX_R:                     # keep D = P_mid (1 - R) positive
+            natr_w = MAX_R * 2.0 / c.k
+            self.r_clamped += 1
         self.p0, self.p = p0, 0
         self.plan = build_plan(p0=p0, p_mid=p_mid, natr_w=natr_w, atr_4h=atr_4h, k=c.k, k_buy=c.k_buy, k_sell=c.k_sell,
                                inventory=self.base_coin, cash=self.cash, step=self.step, tick=self.tick,
@@ -92,6 +95,19 @@ class PyramidGridEngine:
             self.q_buy = []
         if pl.sell_side_dropped:
             self.q_sell = []
+
+    def recenter(self, p0: float, p_mid: float, natr_w: float, atr_4h: float) -> None:
+        """New grid from current cash and coin. No sale: open lots merge into base inventory at cost; queues are dropped."""
+        for lot in self.stack:
+            self.base_coin += lot.coin
+            self.base_cost += lot.cost
+        self.stack.clear()
+        self.dropped_queued += len(self.queue_buy) + len(self.queue_sell)
+        self.queue_buy.clear()
+        self.queue_sell.clear()
+        self._sold_qty.clear(); self._sold_key.clear(); self._bought_key.clear(); self._bulk.clear()
+        self.state = S1
+        self.start_grid(p0, p_mid, natr_w, atr_4h)
 
     # ---- levels ------------------------------------------------------------------------------------
     def s_level(self, p: Optional[int] = None) -> float:
@@ -203,6 +219,8 @@ class PyramidGridEngine:
                 return None
             self._bulk["sell"] = (comps, price, total)
             return Intent("sell", price, fill_qty, "bulk", key, origin, slip=self._slip(fill_qty, price))
+        if qty <= 0 and src == "base" and self.base_coin <= 0:
+            return None                                    # nothing to sell (X = 0 or sub-grid): not a skipped order
         if qty <= 0 or qty * price < self.min_notional:
             self._skip("sell")
             return None
@@ -364,48 +382,3 @@ class BacktestPyramidIO:
         fills = walk_bar(o, h, l, c, triggers, adverse=self.adverse, cost_mult=self.cost_mult, delta=d)
         triggers(fills)
         return real
-
-
-def run_backtest(df: pd.DataFrame, cfg: PyramidConfig, symbol: str, io: Optional[IPyramidIO] = None) -> dict:
-    """In-memory run. Locks (R7) switch the state at each 1h close, applied from the next bar; cfg.locks_enabled=False keeps S1. Start at the first bar with all indicators; P0 = close.
-
-    Provisional base position (replaced by R8's S0): X share of capital bought at the start close, taker fee in coin.
-    """
-    df = df.sort_values("Time").reset_index(drop=True)
-    ind = compute_indicators(df)
-    pm = vwap(df.set_index("Time"), cfg.w).to_numpy()
-    natr, atr4 = ind["natr_w"].to_numpy(), ind["atr_4h"].to_numpy()
-    o, h, l, c = (df[x].to_numpy(float) for x in ("Open", "High", "Low", "Close"))
-    ok = ~(np.isnan(pm) | np.isnan(natr) | np.isnan(atr4))
-    if not ok.any():
-        raise ValueError("no bar with complete indicators")
-    i0 = int(np.argmax(ok))
-    io = io or BacktestPyramidIO(cfg.adverse_path, cfg.cost_mult, cfg.delta)
-    spend = cfg.capital * cfg.x
-    fee = cfg.taker_fee * cfg.cost_mult
-    eng = PyramidGridEngine(cfg, symbol, cash=cfg.capital - spend, base_coin=float(spend / c[i0] * (1 - fee)), base_cost=spend)
-    eng.start_grid(float(c[i0]), float(pm[i0]), float(natr[i0]), float(atr4[i0]))
-    cols = {k: ind[k].to_numpy(float) for k in ("adx", "adx_prev", "adx_prev2", "plus_di", "minus_di", "d_atr", "atr_4h", "atr_4h_mean50", "atr_1h")}
-    vol = df["Volume"].to_numpy(float)
-
-    def close_bar(t: int) -> None:
-        eng.set_context(cols["atr_1h"][t], float(c[t]), float(vol[t]))
-        if cfg.locks_enabled:
-            row = {k: float(v[t]) for k, v in cols.items()}
-            new = next_state(eng.state, row, cfg)
-            if new != eng.state:
-                events.append((t, eng.state, new))
-                eng.set_state(new, t)
-
-    equity = np.full(len(df), np.nan)
-    equity[i0] = eng.equity(c[i0])
-    fills: list = []
-    events: list = []
-    close_bar(i0)
-    for t in range(i0 + 1, len(df)):
-        eng.hours[eng.state] += 1
-        fills.extend(io.run_bar(eng, float(o[t]), float(h[t]), float(l[t]), float(c[t])))
-        equity[t] = eng.equity(c[t])
-        close_bar(t)
-    return {"engine": eng, "fills": fills, "equity": equity, "start": i0, "config_hash": cfg.hash(), "events": events,
-            "cashflow_gap": eng.cashflow_gap(c[-1])}

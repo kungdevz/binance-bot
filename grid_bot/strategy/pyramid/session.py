@@ -1,0 +1,233 @@
+"""Pyramid grid R8 – session: S0 base build, S4 upper/lower resets, sub-grid on the wallet, merge, and the backtest loop.
+
+Phases of the main grid: S0 (building base coin), GRID (S1/S2/S3 of R7), FROZEN (lower reset: main grid idle,
+sub-grid on wallet money trades). The ledger identity covers main + sub-grid together.
+"""
+from typing import Optional
+
+import numpy as np
+import pandas as pd
+
+from .config import PyramidConfig
+from .engine import BacktestPyramidIO, PyramidGridEngine
+from .fills import Fill, make_fill
+from .grid_math import floor_to
+from .indicators import compute_indicators, vwap
+from .state_machine import S1, base_ok, next_state
+
+S0, GRID, FROZEN = "S0", "GRID", "FROZEN"
+IND_KEYS = ("adx", "adx_prev", "adx_prev2", "plus_di", "minus_di", "d_atr", "atr_4h", "atr_4h_mean50", "atr_1h", "natr_w")
+
+
+class PyramidSession:
+    def __init__(self, cfg: PyramidConfig, symbol: str, io=None):
+        self.cfg, self.symbol = cfg, symbol
+        self.io = io or BacktestPyramidIO(cfg.adverse_path, cfg.cost_mult, cfg.delta)
+        self.main = PyramidGridEngine(cfg, symbol, cash=cfg.capital)
+        self.sub: Optional[PyramidGridEngine] = None
+        self.phase = S0
+        self.pending: Optional[tuple] = None        # (limit price, qty) posted at the last close
+        self.s0_bars = 0
+        self.frozen_d = self.frozen_m = 0.0
+        self.hours = {S0: 0, GRID: 0, FROZEN: 0, "SUB": 0}
+        self.upper_resets = self.lower_resets = self.returns = 0
+        self.s0_timeouts = self.s0_done = self.base_fills = 0
+        self.sub_created = self.sub_too_small = 0
+        self.sub_realized_total = 0.0
+        self.phase_events: list = []
+        self.events: list = []                       # lock state changes of the main grid
+
+    # ---- ledger ------------------------------------------------------------------------------------
+    def engines(self):
+        return [self.main] + ([self.sub] if self.sub else [])
+
+    def equity(self, close: float) -> float:
+        return sum(e.equity(close) for e in self.engines())
+
+    def cashflow_gap(self, close: float) -> float:
+        es = self.engines()
+        coin = sum(e.coin for e in es)
+        return (self.equity(close) - self.main.capital
+                - (sum(e.realized for e in es) + coin * close - sum(e.remaining_cost for e in es)))
+
+    # ---- inside a bar ------------------------------------------------------------------------------
+    def run_bar(self, o: float, h: float, l: float, c: float) -> list:
+        fills: list = []
+        if self.phase == S0:
+            self.hours[S0] += 1
+            self.s0_bars += 1
+            fills += self._s0_fill(l)
+        elif self.phase == GRID:
+            self.hours[GRID] += 1
+            self.main.hours[self.main.state] += 1
+            fills += self.io.run_bar(self.main, o, h, l, c)
+        else:
+            self.hours[FROZEN] += 1
+            if self.sub is not None:
+                self.hours["SUB"] += 1
+                fills += self.io.run_bar(self.sub, o, h, l, c)
+        return fills
+
+    def _s0_fill(self, low: float) -> list:
+        if self.pending is None:
+            return []
+        price, qty = self.pending
+        self.pending = None
+        if low > price * (1 - self.cfg.delta):
+            return []
+        cm = self.cfg.cost_mult
+        fill_price = price * (1 + self.cfg.s_spread[self.symbol] * cm)
+        f = make_fill("buy", "maker", fill_price, qty, cm)
+        m = self.main
+        m.cash += f.cash_delta
+        m.base_coin += f.coin_delta
+        m.base_cost += -f.cash_delta
+        self.base_fills += 1
+        return [Fill("buy", "base", f.price, f.qty, f.coin_delta, f.cash_delta, f.fee)]
+
+    # ---- at a bar close ----------------------------------------------------------------------------
+    def close_bar(self, t: int, c: float, row: dict, p_mid: float) -> None:
+        for e in self.engines():
+            e.set_context(row["atr_1h"], c, row["volume"])
+        if self.phase == S0:
+            self._s0_close(t, c, row, p_mid)
+        elif self.phase == GRID:
+            self._grid_close(t, c, row, p_mid)
+        else:
+            self._frozen_close(t, c, row, p_mid)
+
+    def _target_gap(self, c: float) -> float:
+        m = self.main
+        total = m.cash + m.coin * c                   # the wallet is excluded: it is never reinvested
+        return self.cfg.x * total - m.coin * c, total
+
+    def _begin_grid(self, t: int, c: float, row: dict, p_mid: float) -> None:
+        self.main.recenter(c, p_mid, row["natr_w"], row["atr_4h"])
+        self.phase = GRID
+        self.phase_events.append((t, "GRID"))
+
+    def start(self, t: int, c: float, row: dict, p_mid: float) -> None:
+        """First bar with complete indicators."""
+        if self.cfg.x <= 0:
+            self._begin_grid(t, c, row, p_mid)
+        else:
+            self.phase = S0
+            self.s0_bars = 0
+            self.phase_events.append((t, "S0"))
+            self._s0_close(t, c, row, p_mid)
+
+    def _s0_close(self, t: int, c: float, row: dict, p_mid: float) -> None:
+        gap, total = self._target_gap(c)
+        if gap <= 0:
+            self.s0_done += 1
+            return self._begin_grid(t, c, row, p_mid)
+        if self.s0_bars >= self.cfg.s0_timeout_bars:
+            self.s0_timeouts += 1
+            return self._begin_grid(t, c, row, p_mid)
+        if base_ok(row, self.cfg):
+            m = self.main
+            value = min(self.cfg.base_tranche * self.cfg.x * total, gap)
+            qty = floor_to(min(value / c, m.cash / c), m.step)
+            if qty * c >= m.min_notional:
+                self.pending = (c, qty)
+
+    def _grid_close(self, t: int, c: float, row: dict, p_mid: float) -> None:
+        m, cfg = self.main, self.cfg
+        pl = m.plan
+        if cfg.resets_enabled:
+            if pl.top > m.p0 and c >= pl.top:
+                return self._upper_reset(t, c, row, p_mid)
+            if c <= pl.bottom:
+                return self._lower_reset(t, c, row, p_mid)
+        if cfg.locks_enabled:
+            self._track_lock(m, t, row, log=True)
+
+    def _track_lock(self, e: PyramidGridEngine, t: int, row: dict, log: bool) -> None:
+        new = next_state(e.state, row, self.cfg)
+        if new != e.state:
+            if log:
+                self.events.append((t, e.state, new))
+            e.set_state(new, t)
+
+    def _upper_reset(self, t: int, c: float, row: dict, p_mid: float) -> None:
+        self.upper_resets += 1
+        self._recenter_main(t, c, row, p_mid, "UPPER")
+
+    def _recenter_main(self, t: int, c: float, row: dict, p_mid: float, why: str) -> None:
+        m = self.main
+        self.phase_events.append((t, why))
+        m.recenter(c, p_mid, row["natr_w"], row["atr_4h"])
+        gap, _ = self._target_gap(c)
+        if self.cfg.x > 0 and gap > 0:
+            self.phase, self.s0_bars, self.pending = S0, 0, None
+            self.phase_events.append((t, "S0"))
+        else:
+            self.phase = GRID
+
+    def _lower_reset(self, t: int, c: float, row: dict, p_mid: float) -> None:
+        m = self.main
+        self.lower_resets += 1
+        self.phase = FROZEN
+        self.frozen_d, self.frozen_m = m.plan.bottom, m.m
+        self.phase_events.append((t, "LOWER"))
+        if m.wallet >= m.min_notional:
+            sub = PyramidGridEngine(self.cfg, self.symbol, cash=m.wallet)
+            sub.set_context(*(m.ctx or (row["atr_1h"], c, row["volume"])))
+            sub.start_grid(c, c, row["natr_w"], row["atr_4h"])   # own range centered on the close (the VWAP lies above D)
+            if sub.q_buy:
+                m.wallet = 0.0
+                self.sub = sub
+                self.sub_created += 1
+                return
+        self.sub_too_small += 1
+
+    def _frozen_close(self, t: int, c: float, row: dict, p_mid: float) -> None:
+        if self.sub is not None and self.cfg.locks_enabled:
+            self._track_lock(self.sub, t, row, log=False)
+        if self.cfg.locks_enabled:
+            self._track_lock(self.main, t, row, log=False)       # locks stay tracked while frozen
+        if c >= self.frozen_d * (1 + self.frozen_m):
+            self._return(t, c, row, p_mid)
+
+    def _return(self, t: int, c: float, row: dict, p_mid: float) -> None:
+        m, sub = self.main, self.sub
+        self.returns += 1
+        if sub is not None:
+            m.wallet += sub.cash + sub.wallet
+            for lot in sub.stack:                      # merge at cost, no sale
+                m.base_coin += lot.coin
+                m.base_cost += lot.cost
+            m.base_coin += sub.base_coin
+            m.base_cost += sub.base_cost
+            m.realized += sub.realized
+            self.sub_realized_total += sub.realized
+            self.sub = None
+        self._recenter_main(t, c, row, p_mid, "RETURN")
+
+
+def run_backtest(df: pd.DataFrame, cfg: PyramidConfig, symbol: str, io=None) -> dict:
+    """In-memory run from the first bar with complete indicators. Decisions at a close apply from the next bar."""
+    df = df.sort_values("Time").reset_index(drop=True)
+    ind = compute_indicators(df)
+    pm = vwap(df.set_index("Time"), cfg.w).to_numpy()
+    cols = {k: ind[k].to_numpy(float) for k in IND_KEYS}
+    cols["volume"] = df["Volume"].to_numpy(float)
+    o, h, l, c = (df[x].to_numpy(float) for x in ("Open", "High", "Low", "Close"))
+    ok = ~(np.isnan(pm) | np.isnan(cols["natr_w"]) | np.isnan(cols["atr_4h"]))
+    if not ok.any():
+        raise ValueError("no bar with complete indicators")
+    i0 = int(np.argmax(ok))
+    s = PyramidSession(cfg, symbol, io)
+    row = lambda t: {k: float(v[t]) for k, v in cols.items()}
+    equity = np.full(len(df), np.nan)
+    fills: list = []
+    s.main.set_context(cols["atr_1h"][i0], c[i0], cols["volume"][i0])
+    s.start(i0, float(c[i0]), row(i0), float(pm[i0]))
+    equity[i0] = s.equity(c[i0])
+    for t in range(i0 + 1, len(df)):
+        fills.extend(s.run_bar(float(o[t]), float(h[t]), float(l[t]), float(c[t])))
+        equity[t] = s.equity(c[t])
+        s.close_bar(t, float(c[t]), row(t), float(pm[t]))
+    return {"session": s, "engine": s.main, "fills": fills, "equity": equity, "start": i0, "events": s.events,
+            "phase_events": s.phase_events, "hours": s.hours, "config_hash": cfg.hash(),
+            "cashflow_gap": s.cashflow_gap(float(c[-1]))}

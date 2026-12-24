@@ -7,7 +7,8 @@ import numpy as np
 import pandas as pd
 
 from grid_bot.strategy.pyramid.config import PyramidConfig
-from grid_bot.strategy.pyramid.engine import BacktestPyramidIO, PyramidGridEngine, run_backtest
+from grid_bot.strategy.pyramid.engine import BacktestPyramidIO, PyramidGridEngine
+from grid_bot.strategy.pyramid.session import run_backtest
 from grid_bot.strategy.pyramid.fills import make_fill
 
 PKG = pathlib.Path(__file__).resolve().parents[1] / "grid_bot" / "strategy" / "pyramid"

@@ -40,3 +40,9 @@ def next_state(prev: str, ind, cfg) -> str:
     if sig == "B":
         return S2
     return S1 if unlock_ok(ind, cfg) else S3
+
+
+def base_ok(ind, cfg) -> bool:
+    """S0 qualifying bar: price at or below the weekly VWAP and no strong downtrend."""
+    strong_down = ind["adx"] >= cfg.adx_lock and ind["adx"] > ind["adx_prev"] and ind["minus_di"] > ind["plus_di"]
+    return bool(ind["d_atr"] <= 0 and not strong_down)

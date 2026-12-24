@@ -23,6 +23,9 @@ class PyramidConfig:
     cost_mult: float = 1.0           # 1.5 in the stress test
     adverse_path: bool = False
     locks_enabled: bool = True       # False = R6 behavior (always S1)
+    base_tranche: float = 0.10       # S0: share of the target coin value per tranche
+    s0_timeout_bars: int = 336       # S0: 14 days
+    resets_enabled: bool = True      # False: no S4 resets (grid never recenters)
     adx_lock: float = 25.0           # used from R7
     adx_unlock: float = 22.0
     shock: float = 2.5
