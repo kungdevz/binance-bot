@@ -7,6 +7,8 @@ mcpServers:
   git:
     command: uvx
     args: ["--offline", "mcp-server-git", "--repository", "."]
+    env:
+      SSL_CERT_FILE: "/Users/11414695/.oh-my-zsh/custom/plugins/zsh-proxy/certs/combined-ca-bundle.pem"
 resources:
   - file://.kiro/steering/*.md
   - file://reports/README.md
