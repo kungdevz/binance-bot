@@ -14,6 +14,7 @@ This manual filters and retains exclusively the mechanisms, mathematical equatio
 - **Category 7:** Realistic Fee Modeling, Queue Penetration Rules, and Dynamic Slippage Based on CEX Order Book Microstructure
 - **Category 8:** Data Splitting Protocols (Walk-Forward & Embargo), 4-Window Parameter Sweep, and the 100-Point Evaluation Rubric
 - **Category 9:** Empirical Cryptocurrency & Market Microstructure Research Supporting This System
+- **Category 10 (Quick Reference Appendix):** Complete Master Variable & Unit Checklist (All 42 System Variables)
 
 ---
 
@@ -183,7 +184,7 @@ To eliminate the fatal flaw of pyramid grids (averaging down into a one-way bear
 | System State | Mathematical Entry Condition | Operational Action on CEX |
 |:---|:---|:---|
 | **STATE 0: Base Initialization** | $D_{\text{ATR}} \le 0$ **AND** No Strong Bear Trend $\neg(\text{ADX}_{4h} \ge 25 \text{ rising} \land -DI > +DI)$ | Accumulate initial coin ratio $X$ via Limit Maker tranches; compute $P_{\text{mid}}, R_t, T_t, D_t, M_t, N, \text{Base\_Qty}$; enter STATE 1 |
-| **STATE 1: Active Cash-Flow Grid** | Price inside ($D_t < C_t < T_t$), $|D_{\text{ATR}}| \le 2.5$, and $\text{ADX}_{4h} < 25$ | Execute symmetric Dynamic Recursive Grid; immediately sweep realized spread profits from every sell fill into the **Weekly Cash-Flow Wallet** |
+| **STATE 1: Active Cash-Flow Grid** | Price inside ($D_t < C_t < T_t$), $-2.5 \le D_{\text{ATR}} \le +2.5$, and $\text{ADX}_{4h} < 25$ | Execute symmetric Dynamic Recursive Grid; immediately sweep realized spread profits from every sell fill into the **Weekly Cash-Flow Wallet** |
 | **STATE 2: Lock Buying Mode** | $D_{\text{ATR}} < -2.5$ (Flash Crash) **OR** ($\text{ADX}_{4h} \ge 25$ rising $\land -DI > +DI$) | Cancel all open buy orders immediately; suspend new buying while price falls, logging crossed grid quantities into `Skipped_Buy_Queue` |
 | **STATE 3: Lock Selling Mode** | $D_{\text{ATR}} > +2.5$ (Vertical Pump) **OR** ($\text{ADX}_{4h} \ge 25$ rising $\land +DI > -DI$) | Cancel all open sell orders immediately to prevent premature inventory depletion; log crossed sell quantities into `Skipped_Sell_Queue` |
 | **Unlocking STATE 2/3 Back to STATE 1** | $\text{ATR}_{4h} \le 1.15 \times \overline{\text{ATR}}_{4h, 50}$ **AND** ($\text{ADX}_{4h} < 22$ **OR** $\text{ADX}_t < \text{ADX}_{t-1} < \text{ADX}_{t-2}$) | Once short-term volatility cools and trend momentum exhausts (ADX turns down for 2 consecutive bars from peak), unlock and bulk-execute queued skipped grids upon next trigger |
@@ -316,3 +317,83 @@ Never randomly shuffle time-series bars (No Random Shuffle). Validate parameters
 4. **Grid Trading Combined with Downside Risk Controls on Binance (Stevens Institute of Technology, 2024):** Second-level and Level-2 Order Book experiments on Binance (2017–2024) demonstrating that grid market-making paired with downside risk protection outperforms both standalone ML price prediction and passive holding.
 5. **Structural Covariance Among ATR, VWAP, and ADX (Zuofei Fu, 2025 & MDPI *JRFM*, 2026 — `19(8), 554`):** Establishes inverse covariance between ATR expansion and price positioning relative to VWAP, and proves across 36 ATR multiplier configurations that ATR-adaptive rules improve return-to-risk ratios by 1.0x–1.5x in 96.3% of positive cases specifically when gated within mean-reverting regimes (filtering strong trends via ADX).
 
+
+---
+
+## Category 10 (Quick Reference Appendix): Complete Master Variable & Unit Checklist (All 42 System Variables)
+
+This master checklist catalogs all 42 variables in the **Pure CEX Crypto Dynamic Pyramid Grid** system in exact computational order—specifying measurement units and required mathematical formats (decimal vs. percentage) to prevent unit mismatches and disambiguate similar-looking symbols (such as Bottom Grid Price $D_t$ in USDT versus ATR-Normalized Cost Deviation $D_{\text{ATR}}$ in dimensionless multiples).
+
+> **Iron Rule for Equation Formats:** Every proportional variable added to or subtracted from $1$ inside formulas—specifically **$R_t, M_t, X, f_{\text{maker}}, f_{\text{taker}}, \delta, S_{\text{total}}$**—**must always be converted into decimal form** during calculation (e.g., $8\% = 0.08$, $0.10\% = 0.001$). Never plug raw percentage numbers directly into algebraic equations.
+
+### 10.1 Raw CEX Market Data & Rolling VWAP Anchor Variables
+
+| Symbol | Variable Definition | Unit | Default / Critical Implementation Note |
+|:---|:---|:---|:---|
+| $H_t, L_t, C_t$ | High, Low, and Close prices at bar $t$ | USDT | Pulled across `1h`, `4h`, and `1d` timeframes |
+| $TP_i$ | Candlestick Typical Price ($\frac{H_i+L_i+C_i}{3}$) | USDT | Fallback only when Quote Asset Volume is unavailable |
+| $V_{\text{coin}, t}$ | Traded base coin volume during bar $t$ | Base Coin (e.g., ETH) | Exchange API Base Asset Volume field |
+| $V_{\text{USDT}, t}$ | Total matched dollar volume across all ticks in bar $t$ | USDT | Exchange API Quote Asset Volume (100% tick-exact) |
+| $W$ | Lookback window length for Rolling VWAP | Hours (1h bars) | Primary baseline $168$h (swept against $80, 336, 720$h) |
+| $\text{VWAP}_{7d, t}$ | 168-hour rolling volume-weighted average price on CEX | USDT | Weekly market cost-basis equilibrium anchor |
+
+### 10.2 Volatility, Trend Strength & Market Regime Filter Variables (ATR & ADX)
+
+| Symbol | Variable Definition | Unit | Default / Critical Implementation Note |
+|:---|:---|:---|:---|
+| $TR_t$ | Bar-level True Range including interbar price gaps | USDT | Maximum of 3 range comparisons against prior Close |
+| $n$ | Wilder's recursive smoothing lookback period | Bars | Standard $14$ bars (requires 100-day warm-up buffer) |
+| $\text{ATR}_{1d, t}$ | Daily Average True Range (`1d` timeframe) | USDT | Denominator of $D_{\text{ATR}}$ and seed for weekly scaling |
+| $\text{ATR}_{4h, t}$ | Short-term Average True Range (`4h` timeframe) | USDT | Drives adaptive step $M_t$ and post-lock cooldown check |
+| $\overline{\text{ATR}}_{4h, 50}$ | 50-bar Simple Moving Average of $\text{ATR}_{4h}$ | USDT | Unlock requires $\text{ATR}_{4h} \le 1.15 \times \overline{\text{ATR}}_{4h, 50}$ |
+| $\text{ATR}_{\text{weekly}, t}$ | Projected 7-day oscillation range ($\text{ATR}_{1d} \times \sqrt{7}$) | USDT | Scales daily range to 24/7 continuous crypto weeks |
+| $\text{NATR}_{w, t}$ | Weekly Normalized ATR relative to central VWAP | Decimal (or %) | Computed as $\text{ATR}_{\text{weekly}, t} \div \text{VWAP}_{7d, t}$ |
+| $+DM_t, -DM_t$ | Raw upward and downward directional range expansion | USDT | Computed on `4h` bars prior to Wilder smoothing |
+| $+DI_t, -DI_t$ | Upward and downward directional indicators normalized by $\text{ATR}_{4h}$ | Percentage ($0\text{–}100$) | Only trust DI directionality when $\text{ADX}_{4h} \ge 25$ |
+| $DX_t$ | Single-bar Directional Movement Index (trend purity) | Score ($0\text{–}100$) | Approaches $0$ during overlapping sideways chop |
+| $\text{ADX}_{4h, t}$ | Average Directional Index (double Wilder-smoothed) | Score ($0\text{–}100$) | Lock at $\ge 25$ rising; unlock at $< 22$ or 2-bar peak decline |
+| $D_{\text{ATR}, t}$ | Price deviation from $\text{VWAP}_{7d}$ divided by $\text{ATR}_{1d}$ | **Multiples (Dimensionless)** | **Distinct from $D_t$!** Normal active grid band is $-2.5 \le D_{\text{ATR}, t} \le +2.5$ |
+
+### 10.3 Grid Structure & Pyramid Position Sizing Variables
+
+| Symbol | Variable Definition | Unit | Default / Critical Implementation Note |
+|:---|:---|:---|:---|
+| $P_{\text{mid}}$ | Central pivot price of the grid envelope | USDT | Set equal to $\text{VWAP}_{7d, t}$ |
+| $P_0$ | Live CEX market price at grid deployment | USDT | Launch when $P_0 \le P_{\text{mid}}$ ($D_{\text{ATR}} \le 0$) |
+| $k$ | Volatility envelope width multiplier | Multiplier (Dimensionless) | Baseline $2.0$ (tight sideways $1.6$ / high vol $2.5$) |
+| $R_t$ | Half-width grid range radius ($\frac{k}{2} \times \text{NATR}_w$) | **Decimal** (e.g., $0.08$) | **Always divide by 2** since boundaries expand both up & down |
+| $T_t$ | Top price ceiling of the grid ($\frac{P_{\text{mid}}}{1 - R_t}$) | **USDT** | Close $\ge T_t$ triggers STATE 4 DGT Boundary Reset |
+| $D_t$ | Bottom price floor of the grid ($P_{\text{mid}} \times (1 - R_t)$) | **USDT** | **Measured in USDT!** Close $\le D_t$ triggers STATE 4 Reset |
+| $c$ | Short-term $\text{ATR}_{4h}$ grid step scaling coefficient | Multiplier (Dimensionless) | Recommended range $0.50 \text{ – } 0.80$ |
+| $M_{\text{min\_fee}}$ | Minimum grid spacing floor protecting against fee drag | **Decimal** (e.g., $0.008$) | Set to $4\text{x–}6\text{x}$ round-trip Maker fees ($0.80\%\text{–}1.00\%$) |
+| $M_t$ | Active percentage interval between adjacent grid layers | **Decimal** (e.g., $0.012$) | $\max(M_{\text{min\_fee}}, \; c \times \text{ATR}_{4h} / P_{\text{mid}})$ |
+| $S_{\text{current}}, B_{\text{current}}$ | Active resting sell offer and buy bid trigger prices | USDT | Must be rounded to exact exchange **tickSize** |
+| $N_{\text{buy}}, N_{\text{sell}}$ | Maximum buy and sell grid layer counts | Layers (Integer) | Always rounded down via floor function ($\lfloor \cdot \rfloor$) |
+| $C_{\text{total}}$ | Total operating capital allocated to the grid | USDT | Segregated from the Weekly Cash-Flow Profit Wallet |
+| $X$ | Initial base coin holding allocation ratio | **Decimal** ($0\text{–}1$) | Baseline $0.50$ ($50\%$ coin inventory : $50\%$ USDT cash) |
+| $Q_{\text{inventory}}$ | Starting base coin balance reserved for sell layers | Base Coin (e.g., ETH) | Computed as $(C_{\text{total}} \times X) \div P_0$ |
+| $C_{\text{cash}}$ | Starting USDT cash balance reserved for buy layers | USDT | Computed as $C_{\text{total}} \times (1 - X)$ |
+| $K_{\text{buy}}, K_{\text{sell}}$ | Linear pyramid scaling increment per grid layer | Decimal per layer | Recommended $0.15 \text{ – } 0.25$ ($0$ = flat equal sizing) |
+| $\text{Base\_Qty}_{\text{buy/sell}}$ | Backward-solved base unit quantity for buy/sell sides | Base Coin (e.g., ETH) | Guarantees zero cash/coin exhaustion prior to $D_t$ or $T_t$ |
+| $Q_{\text{buy}}(j), Q_{\text{sell}}(i)$ | Order quantity at downward layer $j$ and upward layer $i$ | Base Coin (e.g., ETH) | **Floor** to **stepSize** and verify **MIN_NOTIONAL** ($\ge 5\text{–}10\text{ USDT}$) |
+
+### 10.4 CEX Microstructure Friction & Evaluation Metric Variables
+
+| Symbol | Variable Definition | Unit | Default / Critical Implementation Note |
+|:---|:---|:---|:---|
+| $f_{\text{maker}}, f_{\text{taker}}$ | Per-leg Limit Maker and Market Taker fee rates | **Decimal** (e.g., $0.001$) | Spot VIP 0 = $0.0010$ ($0.10\%$); exclude token discounts |
+| $\delta$ | Minimum price penetration buffer required for Maker fill | **Decimal** (e.g., $0.0003$) | $0.03\%\text{–}0.05\%$ for major liquid pairs |
+| $Q_{\text{received}}$ | Net base coins credited after Spot fee deduction | Base Coin (e.g., ETH) | $= Q_{\text{buy}} \times (1 - f_{\text{maker}})$; prevents sell balance deficits |
+| $S_{\text{spread}}$ | Half Bid-Ask spread crossing baseline cost | **Decimal** | $0.01\%\text{–}0.02\%$ ($0.0001\text{–}0.0002$) for BTC/ETH |
+| $\alpha, \eta$ | API latency drift and Square-Root book impact constants | Constants (Dimensionless) | Recommended $\alpha = 0.10$ and $\eta = 0.20$ |
+| $Q_{\text{order}}, V_{1m, t}$ | Bulk order quantity and 1-minute market base volume | Base Coin (e.g., ETH) | Both numerator & denominator in $\sqrt{Q_{\text{order}}/V_{1m, t}}$ must use Base Coin units |
+| $S_{\text{total}, t}$ | 3-term Dynamic Slippage rate (post-unlock bulk orders) | **Decimal** | Applied alongside $f_{\text{taker}}$ on immediate executions |
+| $P_{\text{net\_buy/sell}}$ | All-in net buy cost and net sell proceeds per coin | USDT per Coin | Exact accounting price recorded in backtest ledger |
+| $\text{DDR}$ | Drawdown Dichotomy Ratio ($\text{Equity MDD} \div \text{Balance MDD}$) | Ratio (x) | Target $\le 2.5\text{x}$ (auto-reject if $> 3.5\text{x}$) |
+| $\text{WFE}$ | Walk-Forward Efficiency (OOS return $\div$ IS return) | Percentage (%) | Target $\ge 50\%\text{–}60\%$ confirming zero overfitting |
+
+### 10.5 4-Point Pre-Flight Unit Verification Checklist Before Running Experiments
+1. **Never Confuse $D_t$ with $D_{\text{ATR}}$:** Boundary breach checks compare price against $D_t$ (in **USDT**, e.g., $2,300\text{ USDT}$), whereas emergency volatility shock checks evaluate $D_{\text{ATR}}$ (in **dimensionless ATR multiples**, e.g., $-2.5\text{x}$).
+2. **Convert Coin Quantity to Dollar Notional for Exchange Filters:** $Q_{\text{buy}}(1)$ is output in **coins**; multiply by limit price ($Q_{\text{buy}}(1) \times B_1$) to verify compliance with CEX `MIN_NOTIONAL` ($5\text{–}10\text{ USDT}$).
+3. **Match Volume Units Inside the Square-Root Slippage Term:** In $\sqrt{Q_{\text{order}} \div V_{1m, t}}$, since $Q_{\text{order}}$ is in base coins, $V_{1m, t}$ must pull **Base Asset Volume** (coins)—never Quote Asset Volume (USDT).
+4. **Enforce 24/7 Crypto Calendar Scaling Everywhere:** Weekly ATR projection must multiply by $\sqrt{7}$ (not $\sqrt{5}$), and annualized Sharpe/Sortino ratios must multiply by $\sqrt{365}$ (not $\sqrt{252}$).
