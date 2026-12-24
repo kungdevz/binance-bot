@@ -50,6 +50,11 @@ Rule: every completed task gets a `CHANGELOG.md` entry (what, why, files, verifi
   - [x] 8.2 F19 downtrend recenter always rebuilds the grid (no hedge / pending dropped) + 3 tests
   - [x] 8.3 F20 report fields `hedge_open_pnl`, `cashflow_gap`, `hedge_naked_bars` + test; suite 104 passed
   - [x] 8.5 F21 failed hedge close (live) changes nothing else + 2 tests (reviewer finding); suite 106 passed
+  - [x] 8.6 F22 live `NO_SPOT` confirmed against the exchange balance + test (design §2.7b)
+  - [x] 8.7 F23 log the ATR fallback in the rebuild + test
+  - [x] 8.8 F24 report counters renamed/added + log-format contract test
+  - [x] 8.9 F25 coverage tests (exit paths, recovery, spot-only, carry_all, exposure bound)
+  - [ ] 8.10 D19 (live retry cap / alert for a failed hedge close): user decision, open
   - [x] 8.4 Re-run hedged research variants; before/after per variant (F18 alone first) `reports/hedge-tp2-fixed/`, `reports/footprint-tp2-bnb-fixed/`, `reports/fix-f18-only/`
 
 ## Phase 2 – Live readiness (code complete 2026-12-22) — Req 9

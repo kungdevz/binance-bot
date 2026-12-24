@@ -5,6 +5,8 @@ into a backtest CSV (Time,Open,High,Low,Close,Volume).
     python -m grid_bot.tools.fetch_ohlcv BNBUSDT --interval 1h --days 730
     # USDT-M perpetual klines + funding (public archive files on data.binance.vision):
     python -m grid_bot.tools.fetch_ohlcv BNBUSDT --interval 1h --days 730 --futures
+    # Pyramid grid data: exact date window + USDT quote volume column (opt-in; default columns unchanged)
+    python -m grid_bot.tools.fetch_ohlcv BTCUSDT --quote-volume --start 2017-01-01 --end 2026-12-22 --out data/BTCUSDT_1h_full.csv
     # behind a TLS-intercepting proxy: EXTRA_CA_BUNDLE=/path/to/corp-ca.crt python -m ...
 """
 import argparse
@@ -35,7 +37,24 @@ def _verify_path():
     return bundle.name
 
 
-def fetch(symbol: str, interval: str, start_ms: int, end_ms: int) -> pd.DataFrame:
+def klines_to_frame(rows: list, quote_volume: bool = False) -> pd.DataFrame:
+    """
+    Binance kline rows → DataFrame. Fields: 0 open time, 1-5 OHLCV, 7 quote (USDT) volume, 9 taker buy base volume.
+    The QuoteVolume column is added only when asked, so existing CSVs keep their columns.
+    """
+    cols = ["Time", "Open", "High", "Low", "Close", "Volume", "TakerBuyVolume"] + (["QuoteVolume"] if quote_volume else [])
+    data = [[pd.to_datetime(k[0], unit="ms"), *map(float, k[1:6]), float(k[9])] + ([float(k[7])] if quote_volume else []) for k in rows]
+    df = pd.DataFrame(data, columns=cols)
+    return df.drop_duplicates("Time").sort_values("Time").reset_index(drop=True)
+
+
+def date_window_ms(start: str, end: str) -> tuple:
+    """UTC dates YYYY-MM-DD → (start ms inclusive, end ms inclusive = end date 00:00 minus 1 ms)."""
+    to_ms = lambda d: int(datetime.strptime(d, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp() * 1000)
+    return to_ms(start), to_ms(end) - 1
+
+
+def fetch(symbol: str, interval: str, start_ms: int, end_ms: int, quote_volume: bool = False) -> pd.DataFrame:
     verify = _verify_path()
     rows, cursor = [], start_ms
     while cursor < end_ms:
@@ -50,9 +69,7 @@ def fetch(symbol: str, interval: str, start_ms: int, end_ms: int) -> pd.DataFram
             break
         cursor = nxt
         time.sleep(0.1)  # be polite to the public endpoint
-    # kline fields: 0 open time, 1-5 OHLCV, 9 taker buy base volume (aggressive buys)
-    df = pd.DataFrame([[pd.to_datetime(k[0], unit="ms"), *map(float, k[1:6]), float(k[9])] for k in rows], columns=["Time", "Open", "High", "Low", "Close", "Volume", "TakerBuyVolume"])
-    return df.drop_duplicates("Time").sort_values("Time").reset_index(drop=True)
+    return klines_to_frame(rows, quote_volume=quote_volume)
 
 
 # ----------------------------------------------------------------------
@@ -158,9 +175,17 @@ def main() -> None:
     ap.add_argument("--days", type=int, default=730)
     ap.add_argument("--out", default=None, help="default data/<SYMBOL>_<interval>_<days>d.csv")
     ap.add_argument("--futures", action="store_true", help="USDT-M perpetual klines + funding from data.binance.vision")
+    ap.add_argument("--quote-volume", action="store_true", help="add a QuoteVolume column (kline field 7, USDT volume); spot only")
+    ap.add_argument("--start", default=None, help="UTC start date YYYY-MM-DD (overrides --days; needs --end)")
+    ap.add_argument("--end", default=None, help="UTC end date YYYY-MM-DD, exclusive")
     a = ap.parse_args()
-    end = int(time.time() * 1000)
-    start = end - a.days * 86_400_000
+    if bool(a.start) != bool(a.end):
+        ap.error("--start and --end go together")
+    if a.start:
+        start, end = date_window_ms(a.start, a.end)
+    else:
+        end = int(time.time() * 1000)
+        start = end - a.days * 86_400_000
     if a.futures:
         verify = _verify_path()
         s_dt, e_dt = datetime.fromtimestamp(start / 1000, tz=timezone.utc), datetime.fromtimestamp(end / 1000, tz=timezone.utc)
@@ -174,7 +199,7 @@ def main() -> None:
         print(f"{kout}: {len(k)} rows {k.Time.min()} → {k.Time.max()}")
         print(f"{fout}: {len(f)} rows, estimated={int(f['Estimated'].sum())}, mean rate={f['Rate'].mean():.6f}")
         return
-    df = fetch(a.symbol, a.interval, start, end)
+    df = fetch(a.symbol, a.interval, start, end, quote_volume=a.quote_volume)
     out = a.out or f"data/{a.symbol}_{a.interval}_{a.days}d.csv"
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     df.to_csv(out, index=False)

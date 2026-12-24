@@ -13,6 +13,8 @@ This bot is designed as a **USDT-only spot grid trading system** enhanced with a
 
 ---
 
+**Backtest results with charts:** [docs/BACKTEST_RESULTS.md](docs/BACKTEST_RESULTS.md).
+
 ## 2. Architecture
 
 ### 2.1 Strategy Layer

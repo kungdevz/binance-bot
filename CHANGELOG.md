@@ -7,6 +7,144 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Pyramid grid R3: indicators
+
+- Added `grid_bot/strategy/pyramid/indicators.py`: UTC 4h/1d resampling (closed bars only), VWAP with typical-price fallback, Wilder ATR (1h/4h/1d), +DI/−DI/ADX on 4h, ATR_4h_mean50, NATR_w, D_ATR, and single-step functions (`tr_step`, `wilder_step`, `dm_step`, `dx`).
+- Why: R3 of `.kiro/specs/pyramid-grid/`. Higher-timeframe values appear on the 1h row whose close reaches the bar close (no look-ahead).
+- Tests: `tests/test_pyramid_r03_indicators.py` (12 pass): manual Case 1, hand series, fallback, visibility, look-ahead. No backtest result changes.
+- Demo (ETH, 2022-06-15 12:00): ADX 58.1, +DI 6.9, −DI 37.3, ATR_1d 143.2, NATR_w 27.9%, D_ATR −1.71.
+
+## [Unreleased] – 2026-12-24 – Lower token cost: agents load only the git MCP server
+
+### Changed
+- `grid-engineer`, `grid-researcher`: `includeMcpJson: false` and the `@fetch` / `@awslabs.aws-documentation-mcp-server` tools removed. All three agents now load only their own git MCP server instead of the 8 user-level servers (agentcore alone has about 120 tools). Built-in `web` covers fetching pages.
+- Source: AWS Builder Center, "Techniques to Reduce Token Consumption in Kiro and Claude Code" (2026-11).
+- `.kiroignore` and `.kiro/settings/mcp.json` are protected by Kiro's permission rules (agents cannot write them); they are created by the user.
+
+---
+
+## [Unreleased] – 2026-12-24 – Lower token cost: lighter steering, handoff per task
+
+### Why
+Task 2 cost about 13.7 credits: a very long session re-sent on every step, about 10 repeated wait-and-check calls, and about 216 lines of project steering attached to every message.
+
+### Changed
+- `.kiro/steering/product.md` trimmed to about 30 lines (always loaded); the research summary is now a link to `docs/BACKTEST_RESULTS.md`.
+- `.kiro/steering/tech.md`: loaded only when a Python file is in context (`inclusion: fileMatch`, `**/*.py`) or with `#tech`. Text unchanged.
+- `.kiro/steering/structure.md`: loaded only with `#structure` (`inclusion: manual`). Text unchanged.
+- `.kiro/specs/pyramid-grid/README.md`: "Next session (handoff)" section, rewritten after each task.
+- User-level `~/.kiro/steering/cost-efficiency.md` (outside the repo): one task per session with a handoff, no polling, read only what is needed, small edits, short output, batched checks.
+
+No code change.
+
+---
+
+## [Unreleased] – 2026-12-24 – Pyramid grid R2: data with quote volume, hold-out split, data check
+
+### Added
+- `grid_bot/tools/fetch_ohlcv.py`: opt-in `--quote-volume` (kline field 7, USDT volume) and `--start/--end` (UTC, end exclusive). Without the flag the CSV columns are unchanged, so current-engine data and studies are not affected. Parsing moved to `klines_to_frame`; `date_window_ms` added.
+- `grid_bot/tools/pyramid_data.py`: `split` (hold-out < 2021-11-22; calibration from 2021-11-22 minus 100 warm-up days) and `check` (average trade price within [low, high], zero-volume bars, duplicates, order; gaps reported).
+- Data (public, gitignored): `data/{BTC,ETH,BNB}USDT_1h_full.csv`, 2017-08-17 / 2017-11-06 → 2026-12-21; `_pyr_holdout.csv`, `_pyr_calib.csv`. All files: 0 violations; 27–28 gaps from Binance outages (longest 33 h, 2018-02-08).
+- `tests/test_pyramid_r02_data.py`: 9 tests.
+- Test rule (user preference): one test file per Pyramid section, run only that file when the section is done; full suite only when shared code changes. Recorded in `tech.md`, the `pyramid-grid` skill and `grid-engineer`.
+
+### Verification
+- R2 tests: 9 passed. Full suite once (shared `fetch_ohlcv` changed): 130 passed.
+
+---
+
+## [Unreleased] – 2026-12-23 – Pyramid grid spec: review fixes (Task 1 done)
+
+### Changed
+- `grid-reviewer` checked `.kiro/specs/pyramid-grid/` against the manual: 16 findings (5 high), all addressed in the section files; summary in the spec README "Review log".
+- High: DDR undefined when realized drawdown ≈ 0 (r09); S0 target counted the wallet (r08); stability needed W ± 15% runs for all settings (r09–r11); unlock ignored the price shock, lock switch and queue rules undefined (r07); wallet sweep and lot sizes did not match the manual's spread profit or the coin-side fee (r06).
+- Requirements refined: R4.4/R4.5 (rounding, widen M), R6.3 (realized = cost of the coin sold), R7.3 (unlock needs |D_ATR| ≤ 2.5, direct switch), R8.1/R8.3 (timeout, wallet excluded, return at D × (1 + M)), R9.2/R9.4 (DDR rule, screening), R10.3–R10.5 (stress for all, selection set, config hash).
+- Task 1 (R1) done.
+
+No code change; tests unchanged.
+
+---
+
+## [Unreleased] – 2026-12-23 – Pyramid grid spec, steering cleanup, agent skills
+
+### Added
+- `.kiro/specs/pyramid-grid/`: spec for the Pyramid VWAP-ATR-ADX grid from `docs/CEX_Crypto_Weekly_Grid_Complete_Manual_EN.md`. `README.md` (intro, index, out of scope) and 12 section folders `r01-spec-scope/` … `r12-holdout-docs/`, each with `requirements.md`, `design.md`, `tasks.md`. Manual Case 2 checked against its formulas (two layer amounts differ by rounding; noted in `r04-grid-math/design.md`).
+- Skill `.kiro/skills/pyramid-grid/SKILL.md`: where the strategy lives, work order, build rules (no look-ahead, manual numbers as tests, in memory, cash flow with wallet), study rules (frozen PLAN.md, walk-forward, rubric, single hold-out, hold-X benchmark).
+
+### Changed
+- Steering cleaned (`product.md`, `structure.md`, `tech.md`): removed pre-fix research numbers, the closed D1-repeat item, deleted docs and duplicate proxy notes; added the Pyramid grid, its X exception (starting coin share, this strategy only), D19, the spec-layout rule (user preference) and current commands.
+- Agents (`.kiro/agents/*.md`): all three load the `pyramid-grid` skill and the spec README, with separate Pyramid and current-engine rules.
+  - `grid-engineer`: writes Pyramid code (R2–R10) with tests first; may write `requirements-dev.txt`; may not write study plans (`reports/**/PLAN.md`).
+  - `grid-researcher`: runs Pyramid studies (R11–R12, frozen PLAN.md, walk-forward, single hold-out); may write `docs/BACKTEST_RESULTS.md` and `.kiro/specs/pyramid-grid/**`; may not write `grid_bot/` or `tests/`.
+  - `grid-reviewer`: Pyramid checks (look-ahead, manual-number tests, PLAN.md committed before results, single hold-out); findings sorted by severity.
+- Skills `grid-engine-fix`, `grid-backtest-study`, `cashflow-audit` marked current-engine only; `trading-research-principles` no longer points to the deleted `docs/Reseach-Report.md`.
+- Token saving with `rtk` (installed, v1.4.0; Kiro has no RTK hook, so commands are prefixed by hand): rules in `~/.kiro/steering/rtk.md` (user level) and `tech.md`; agents may run the `rtk` forms of their already-allowed read-only commands (`rtk test uv run …`, `rtk git status|log|show`, `rtk ls|tree|log`, `rtk gain`). Measured here: `git log` −50%, `ls -la` −67%, passing pytest −18%, `git diff`/`grep` 0%; exit codes pass through.
+- No MCP change and no new public skills: the git server and the shell (uv, pandas, numpy) cover the agents' needs. Indicator/math servers and the searched public skills (`technical-indicators`, `pandas`, `numpy`, `walk-forward-validation`) add nothing the spec does not already fix, and an outside indicator would not match the manual's Wilder rules.
+
+No code change; tests unchanged.
+
+---
+
+## [Unreleased] – 2026-12-23 – All backtest results in one document with charts
+
+### Added
+- `docs/BACKTEST_RESULTS.md`: summary, test method, current (post-fix) results for both periods, grid income per week/month, results by market type, tail risk, effect of each change, footprint placebo, engine-fix effect, history of all 12 studies (3,877 block runs + 4 single runs; pre-fix studies marked), how to reproduce, limits.
+- `grid_bot/tools/results_charts.py`: `charts` builds 9 figures in `reports/overview/` from the result files; `curves` runs one continuous backtest per symbol × variant over 2021-12 → 2026-12 (spot data cut at the last perp candle, `data/*_1h_curve.csv`).
+- `reports/overview/`: `fig1`–`fig9` PNGs and `curves.json` (9 continuous runs, 0 errors, cash flow reconciles).
+- `requirements-dev.txt`: `matplotlib==3.11.2` (charts only; the bot does not use it).
+- Links from `README.md` and `reports/README.md`.
+
+### Findings (new)
+- Continuous 5-year runs: default −36.7% / −37.1% / −37.4% (BNB / BTC / ETH; prices −17.1% / −8.0% / −63.1%); `liquidate + gate:buy + tp2` −31.5% / −31.2% / −36.3%; `carry_all + tp2` −20.6% / −18.8% / −25.1%. Worse than holding BNB or BTC, better than holding ETH. A bot left running loses about 0.8% a month in the default, less than the per-block average (−1.7% to −2.2%); not analyzed yet.
+
+### Corrected
+- `reports/README.md` §10 (and the chat summary of the hold-out run): `carry_all + tp2`'s worst hold-out block is an ETH month at −36.0%, not the −45.6% month (that one is `carry_all + gate:buy + tp2`'s worst).
+
+No engine change; tests unchanged.
+
+---
+
+## [Unreleased] – 2026-12-23 – Out-of-sample test (R7.6): candidates hold on 2021–2024 data
+
+### Added
+- `data/{BNB,BTC,ETH}USDT_1h_holdout.csv` (not committed): rows before the first in-sample bar (2021-11-22 → 2024-12-22 16:00), cut from the 1857-day downloads; `data/tiles_holdout/`: 108 blocks, same `tile` rules (720 bars + 720 warm-up).
+- `reports/holdout-2022-2024/`: `PLAN.md` (frozen before the run), `results.json/md`, `summary.md`, `tiles.json`, `RESULT.md`, `analysis.py`.
+
+### Result (432 runs, 0 errors, max |cashflow_gap| 0.00, 0 naked-hedge bars)
+| Variant | In-sample mean (worst) | Hold-out mean (worst) | Hold-out Δ vs default | Verdict |
+|---|---|---|---|---|
+| liquidate (default) | −2.24% (−10.69%) | −1.74% (−9.73%) | – | |
+| liquidate + gate:buy + tp2 | −1.48% (−9.43%) | −1.02% (−8.10%) | +0.73 pp, 69/108 | holds |
+| carry_all + tp2 | −1.56% (−16.03%) | −1.21% (−14.76%) | +0.53 pp, 80/108 | holds |
+| carry_all + gate:buy + tp2 | −1.43% (−15.97%) | −1.05% (−11.06%) | +0.70 pp, 71/108 | holds |
+
+- The improvements are not fitted to 2024–2026; they repeat with the same size. None of the variants is profitable on average in either period.
+- No code change; defaults unchanged.
+
+---
+
+## [Unreleased] – 2026-12-23 – Review follow-ups F22–F25 (documented in design §2.7b first)
+
+### Fixed
+- **F22 live `NO_SPOT`** (`_process_hedge`, new hook `_spot_confirmed_empty`, `LiveGridStrategy` override): a hedge is closed for lack of spot only when the exchange balance confirms the base asset is dust. Empty in-memory positions after a lost/unloaded state no longer close a hedge that still protects real spot; a balance error keeps the hedge. Backtest hook is `True` (unchanged).
+- **F23** `_rebuild_after_dropped_pending` logs a WARN when ATR is missing or unreadable and the rebuild falls back to the prior spacing / 3% of price. Behavior unchanged.
+- **F24 report counters:** `down_recenters` → `down_recenter_events`, `down_half_sells` → `down_recenter_calls`; added `down_partial_sells` (real half-sell fills) and `grid_rebuilds`. Old result files keep the old keys.
+- The F19(b) rebuild after `TP` stays: it runs on the bar that opened the hedge (the F3 path only acts on a later bar). An attempt to remove it as dead code changed 6 of 12 backtest runs and was reverted; a new test pins it.
+
+### Added
+- `backtest_report futures_files` picks the shortest perp/funding file pair that covers the CSV's time range (730d first, so earlier studies resolve to the same files; longer downloads serve the hold-out blocks).
+- Hold-out data (public, not committed): `data/{BNB,BTC,ETH}USDT_1h_1857d.csv` + `_PERP_1h_1857d.csv` + `_FUNDING_1857d.csv`, 2021-11-22 → 2026-12-23. `reports/holdout-2022-2024/PLAN.md` freezes candidates, rules and the pass criterion before any hold-out run (R7.6).
+- 15 tests in `tests/test_cashflow_fixes.py`: every hedge exit path (MAX_LOSS, SL_REVERSAL, REVERSAL_CUT, NO_SPOT, TP on the opening bar) for rebuild and for failed close, TP without pending, `carry_all` with no hedge, recovery mode after a rebuild, spot-only, exposure bound after a rebuild (D18), F22 live ×3, F23 ×2, and a log-format contract test that feeds real engine log lines to `_metrics`.
+
+### Verification
+- 121 passed. 5 of the new tests fail on the committed engine; removing any single guard or rebuild call makes a test fail (one equivalent mutant, explained in design §2.7b).
+- 12 backtest runs on the changed engine are identical to the same runs on the committed engine (`reports/equiv-check/` vs `reports/equiv-check-head/`).
+
+### Open
+- D19 live retry cap / alert for a failed hedge close (needs your decision). D18 rebuild keeps positions and resets `grid_filled`: reviewed, unchanged, bound pinned by a test.
+
+---
+
 ## [Unreleased] – 2026-12-23 – Agent tooling setup documented
 
 ### Added

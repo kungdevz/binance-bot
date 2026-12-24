@@ -1,6 +1,6 @@
 ---
 name: grid-backtest-study
-description: Run, summarize and judge backtest studies of the Binance grid bot (block sweeps, paired comparisons, placebo controls, before/after a fix). Use when asked to backtest a variant, compare strategy options, measure the effect of an engine change, or write results to reports/.
+description: Current engine only (BaseGridStrategy). Run, summarize and judge its backtest studies (block sweeps, paired comparisons, placebo controls, before/after a fix). Use when asked to backtest a variant, compare strategy options, measure the effect of an engine change, or write its results to reports/. For the Pyramid grid use the pyramid-grid skill.
 ---
 
 # Grid backtest study

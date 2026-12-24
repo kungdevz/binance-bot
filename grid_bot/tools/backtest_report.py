@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
+import glob
 import os
 import re
 import time
@@ -48,13 +49,36 @@ def parse_variant(spec: str) -> dict:
     return out
 
 
+def _csv_time_range(path: str) -> tuple:
+    """(first Time, last Time) of a CSV with a leading Time column, read without loading the file."""
+    with open(path, "rb") as f:
+        f.readline()
+        first = f.readline().decode().split(",")[0]
+        f.seek(0, os.SEEK_END)
+        f.seek(max(0, f.tell() - 4096))
+        last = f.read().decode().strip().splitlines()[-1].split(",")[0]
+    return first, last
+
+
 def futures_files(csv_path: str) -> tuple:
-    """data/<SYM>_... → (data/<SYM>_PERP_1h_730d.csv, data/<SYM>_FUNDING_730d.csv) from fetch_ohlcv --futures."""
+    """
+    data/<SYM>_... → (data/<SYM>_PERP_1h_<N>d.csv, data/<SYM>_FUNDING_<N>d.csv) from fetch_ohlcv --futures.
+    Picks the shortest pair whose perp candles cover the CSV's time range (730d first, so earlier studies are
+    unchanged); a hold-out CSV from before the 730-day window uses a longer download.
+    """
     sym = os.path.basename(csv_path).split("_")[0]
-    fut, fnd = f"data/{sym}_PERP_1h_730d.csv", f"data/{sym}_FUNDING_730d.csv"
-    if not (os.path.exists(fut) and os.path.exists(fnd)):
-        raise FileNotFoundError(f"futures data for {sym} missing: run python -m grid_bot.tools.fetch_ohlcv {sym} --futures")
-    return fut, fnd
+    lo, hi = _csv_time_range(csv_path)
+    pairs = []
+    for fut in glob.glob(f"data/{sym}_PERP_1h_*d.csv"):
+        days = fut.rsplit("_", 1)[1][:-5]
+        fnd = f"data/{sym}_FUNDING_{days}d.csv"
+        if days.isdigit() and os.path.exists(fnd):
+            pairs.append((int(days), fut, fnd))
+    for _, fut, fnd in sorted(pairs):
+        f_lo, f_hi = _csv_time_range(fut)
+        if f_lo <= lo and hi <= f_hi:
+            return fut, fnd
+    raise FileNotFoundError(f"futures data for {sym} covering {lo} → {hi} missing: run python -m grid_bot.tools.fetch_ohlcv {sym} --futures --days <N>")
 
 
 # ----------------------------------------------------------------------
@@ -164,8 +188,12 @@ def _metrics(csv_path, p, bt, lg, elapsed) -> Dict[str, Any]:
         "unrealized": round(unreal, 2),
         "grid_buys": count(r"Grid BUY filled"),
         "full_recenters": count(r"\[GRID\] recentered"),
-        "down_recenters": count(r"recenter DOWN pending|recenter DOWN: no hedge open|recenter DOWN \(spot-only\)"),
-        "down_half_sells": count(r"\[GRID\] recenter_downtrend: cancel open BUY"),
+        # downtrend recenter: events = outcomes (pending / no hedge); calls = every _recenter_downtrend entry
+        # (also when carry_all sells nothing); partial_sells = real half-sell fills; grid_rebuilds = all F19 rebuilds
+        "down_recenter_events": count(r"recenter DOWN pending|recenter DOWN: no hedge open|recenter DOWN \(spot-only\)"),
+        "down_recenter_calls": count(r"\[GRID\] recenter_downtrend: cancel open BUY"),
+        "down_partial_sells": count(r"\[RECENTER_DOWN\]\[PAPER\] partial SELL"),
+        "grid_rebuilds": count(r"recenter DOWN: no hedge open, rebuild grid at|recenter DOWN dropped by hedge"),
         "down_rebuilds_after_hedge": count(r"recenter DOWN dropped by hedge"),
         "recovery_entries": count(r"ENTER recovery_mode"),
         "errors": sum(1 for lvl, _ in lg.lines if lvl == "ERROR"),

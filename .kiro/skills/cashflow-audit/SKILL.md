@@ -1,6 +1,6 @@
 ---
 name: cashflow-audit
-description: Reconcile a grid bot backtest's cash flow (equity change vs grid take-profit, forced exits, closed and open hedge, funding, fees, unrealized spot) and trace any gap to its cause. Use when results look wrong, when the PnL parts do not add up, or after changing accounting, hedge or recenter code.
+description: Reconcile a grid bot backtest's cash flow (equity change vs grid take-profit, forced exits, closed and open hedge, funding, fees, unrealized spot) and trace any gap to its cause. Use when results look wrong, when the PnL parts do not add up, or after changing accounting, hedge or recenter code. Current engine; the Pyramid grid's identity (with the wallet) is in the pyramid-grid skill.
 ---
 
 # Cash-flow audit

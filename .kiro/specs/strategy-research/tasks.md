@@ -52,7 +52,7 @@ Rule: every task that changes code or results gets a `CHANGELOG.md` entry and a 
   - [ ] Option 4: footprint on BTC/ETH (≈ 20 GB BTC) and/or 15m bars, with placebo
 - [x] D1-repeat – fixed as F19 with F18/F20 (stabilize-and-deploy §2.7a); hedged studies rerun `reports/hedge-tp2-fixed/`, `reports/footprint-tp2-bnb-fixed/`; spot-only at equal capital `reports/spot-only-400/`
 - [ ] D17 gaps from `docs/Reseach-Report.md` (skill `trading-research-principles`)
-  - [ ] Hold-out data: fetch older public klines (e.g. 2021-12 → 2024-12), tile with the same rules; run frozen candidates once
+  - [x] Hold-out data: 2021-11 → 2024-12 public klines/perp/funding, 108 blocks; 4 frozen candidates run once `reports/holdout-2022-2024/` (all 3 hold vs default)
   - [ ] Report fields: profit factor and mean/stdev of block returns, variants-compared count, neighbour stability
   - [ ] Fill sensitivity: next-bar-open fills / ±0.05% slippage option in the backtest
   - [ ] Opt-in drawdown circuit breaker (design entry + user approval)
