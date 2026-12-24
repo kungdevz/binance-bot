@@ -76,6 +76,8 @@ class HarvesterEngine:
     buys: int = 0
     taker_fills: int = 0
     fees: float = 0.0
+    coin_in: float = 0.0             # coin received by all buys (net of the fee in coin)
+    coin_out: float = 0.0            # coin sold
     active: bool = False
     ladder: Optional[Ladder] = None
 
@@ -96,6 +98,7 @@ class HarvesterEngine:
         self._fee(base_fill)
         if base_fill.kind != "maker":
             self.taker_fills += 1
+        self.coin_in += base_fill.coin_delta
         lots, dust = split_base(base_fill.coin_delta, len(ladder.base_lots), self.flt.step)
         per = cost / base_fill.coin_delta if base_fill.coin_delta > 0 else 0.0
         self.dust.add(dust, dust * per)
@@ -154,6 +157,7 @@ class HarvesterEngine:
             assert kind == "R" and r.state == ARMED_BUY
             cost = -f.cash_delta
             self.cash += f.cash_delta
+            self.coin_in += f.coin_delta
             q, d = sell_qty(f.coin_delta, self.flt.step)
             per = cost / f.coin_delta
             r.lot_coin, r.lot_cost = q, q * per
@@ -178,6 +182,7 @@ class HarvesterEngine:
         self._book_close(kind, ref, f, cost)
 
     def _book_close(self, kind: str, ref: int, f: FL.Fill, cost: float) -> None:
+        self.coin_out += f.qty
         proceeds = f.cash_delta
         realized = proceeds - cost
         self.realized += realized

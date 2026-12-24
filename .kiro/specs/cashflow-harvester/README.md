@@ -3,8 +3,8 @@
 User specification of 2026-12-24 (this session), with the user's answers to decisions 1–10. Branch `cashflow-harvester`, worktree `.worktrees/cashflow-harvester`, code in `grid_bot/strategy/harvester/`.
 
 ## Next session (handoff)
-- State: R1–R4 done (skeleton, data and filters, ladder, lot engine); harvester tests 46 pass.
-- Next: R5 cycles (`WAIT` / `ACTIVE`, base purchase as taker at open_{t+1} with spread + slippage, P0 = fill price, sell-out → `cancel_buys()` → wait for −2.2 ≤ D_ATR ≤ 0, re-anchor with operating capital = cash + reserve, never re-anchor lower while holding), test file `tests/test_harvester_r05_cycles.py`. Engine API: `HarvesterEngine(cfg, cash, flt)`, `open_cycle(ladder, base_fill, bar)`, `run_bar(t, o, h, l, c)`, `lots_held()`, `cancel_buys()`, `equity()`, `cashflow_gap()`.
+- State: R1–R5 done (skeleton, data and filters, ladder, lot engine, cycles); harvester tests 59 pass. Bars are 1h (user confirmed).
+- Next: R6 metrics and gates (`metrics.py`: combined-equity MDD, yield = wallet inflows / 10,000 / years ≥ 8%, integrity ≥ 1.00, active month = ≥ 168 h ACTIVE with inflow > 0 in ≥ 75%, 1.5× stress yield ≥ 6% and MDD ≤ 25%), test file `tests/test_harvester_r06_metrics_gates.py`. Inputs: `session.run(df, cfg, start_time)` → `telemetry` (phase, operating_equity, wallet, combined_equity, inflow, coin, p0), `times`, `start`, `engine.closes`, `session.hours`.
 - Test (per section): `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_harvester_rNN_*.py`
 - Data CSVs live in the root checkout's `data/`; symlink the needed files into the worktree's `data/` (gitignored).
 
@@ -17,7 +17,7 @@ Strategy v1 (Pyramid VWAP-ATR-ADX grid) is closed as NO-GO (`docs/BACKTEST_RESUL
 | R2 | [Data](r02-data/requirements.md) | `r02-data/` | Done (BNB temporal tick override open) |
 | R3 | [Ladder math and exchange precision](r03-ladder/requirements.md) | `r03-ladder/` | Done |
 | R4 | [Lot engine, fills and wallet](r04-lot-engine/requirements.md) | `r04-lot-engine/` | Done |
-| R5 | [Entry, sell-out and re-anchoring](r05-cycles/requirements.md) | `r05-cycles/` | Draft |
+| R5 | [Entry, sell-out and re-anchoring](r05-cycles/requirements.md) | `r05-cycles/` | Done |
 | R6 | [Metrics and hard gates](r06-metrics-gates/requirements.md) | `r06-metrics-gates/` | Draft |
 | R7 | [Benchmarks and report tool](r07-report/requirements.md) | `r07-report/` | Draft |
 | R8 | [Calibration study](r08-calibration/requirements.md) | `r08-calibration/` | Draft |

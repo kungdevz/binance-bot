@@ -7,6 +7,12 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester) R5: cycles, re-anchoring, reserve roll
+
+- Added `grid_bot/strategy/harvester/session.py`: WAIT ↔ ACTIVE on 1h closes (entry −2.2 ≤ D_ATR ≤ 0 once warmed up and scored), base X_init bought as a taker at open_{t+1} with taker fee + half spread + 3-term slippage from the signal bar (P0 = fill price), ladder from P0 and the cycle's operating capital, sell-out when no base or rung lot is held (sub-minNotional dust ignored) → cancel armed buys, roll the reserve into operating cash, WAIT; never re-anchors while a lot is held. Hourly `Telemetry` for R6/R7. Engine: `coin_in` / `coin_out` counters.
+- Choice: half spread 0.03% for SOL, XRP, LINK, UNI, AVAX, NEAR, AAVE, SUI (manual mid-cap lower bound); BTC/ETH 0.015%, BNB 0.02%. Ladder orders of a new cycle fill from bar t+2 (R4 rule).
+- Tests: `tests/test_harvester_r05_cycles.py` (13 pass; harvester R1–R5 together 59): warm-up and start-time gating, zone bounds, base at next open with costs, slippage terms, WAIT → ACTIVE → WAIT → ACTIVE → WAIT, reserve compounding (C_op2 = 10,000 + 20% of cycle-1 profit) and scaled allocations, telemetry identities, never re-anchoring 70% below the anchor (60% buffer untouched, MDD < 40%), dust and coin conservation across cycles on real BTC filters, 20,000-bar random walk, look-ahead, 5-year speed. No backtest results.
+
 ## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester) R4: LIFO lot engine, 80/20 split, ledger
 
 - Added `grid_bot/strategy/harvester/engine.py` (`HarvesterEngine`): independent rungs ARMED_BUY → HOLDING_LOT → ARMED_BUY with paired maker sells, 5 static base lots HOLDING_BASE → SOLD (never re-bought), orders fill only from the bar after their creation (no same-bar round trip), sells never cancelled while active, fills through `pyramid.fills.walk_bar` (highest eligible buy, lowest eligible sell; gap fills at the open as taker), buy fee in coin with dust pooled and attached in whole steps, 80% of each profitable close to the wallet and 20% to a separate reserve with exact principal back to operating cash, ledger identity `cashflow_gap`.
