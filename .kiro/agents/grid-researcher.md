@@ -1,8 +1,8 @@
 ---
 name: grid-researcher
 description: Runs and reports backtest studies for the Binance grid bot - the current engine (block sweeps, paired comparisons, placebo controls, cash-flow checks) and the Pyramid grid (frozen PLAN.md, walk-forward, rubric, single hold-out, hold-X benchmark). Use for "backtest X", "compare variants", "measure the effect of this change", Pyramid grid tasks R11–R12. Does not change engine code.
-tools: ["read", "write", "shell", "web", "@fetch", "@awslabs.aws-documentation-mcp-server", "@git/git_status", "@git/git_diff_unstaged", "@git/git_diff_staged", "@git/git_diff", "@git/git_diff_summary", "@git/git_log", "@git/git_show", "@git/git_branch"]
-includeMcpJson: true
+tools: ["read", "write", "shell", "web", "@git/git_status", "@git/git_diff_unstaged", "@git/git_diff_staged", "@git/git_diff", "@git/git_diff_summary", "@git/git_log", "@git/git_show", "@git/git_branch"]
+includeMcpJson: false
 mcpServers:
   git:
     command: uvx

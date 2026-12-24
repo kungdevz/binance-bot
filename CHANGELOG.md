@@ -7,6 +7,15 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Lower token cost: agents load only the git MCP server
+
+### Changed
+- `grid-engineer`, `grid-researcher`: `includeMcpJson: false` and the `@fetch` / `@awslabs.aws-documentation-mcp-server` tools removed. All three agents now load only their own git MCP server instead of the 8 user-level servers (agentcore alone has about 120 tools). Built-in `web` covers fetching pages.
+- Source: AWS Builder Center, "Techniques to Reduce Token Consumption in Kiro and Claude Code" (2026-11).
+- `.kiroignore` and `.kiro/settings/mcp.json` are protected by Kiro's permission rules (agents cannot write them); they are created by the user.
+
+---
+
 ## [Unreleased] – 2026-12-24 – Lower token cost: lighter steering, handoff per task
 
 ### Why

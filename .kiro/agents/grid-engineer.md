@@ -1,8 +1,8 @@
 ---
 name: grid-engineer
 description: Builds the Pyramid grid package (grid_bot/strategy/pyramid/, its tools and tests) and fixes bugs / adds opt-in options in the current engine (base/backtest/live strategy, exchange, DynamoDB repos, tools) with a design entry, tests first and evidence. Use for engine bugs, accounting or hedge/recenter changes, new strategy options, and Pyramid grid tasks R2–R10.
-tools: ["read", "write", "shell", "web", "@fetch", "@awslabs.aws-documentation-mcp-server", "@git/git_status", "@git/git_diff_unstaged", "@git/git_diff_staged", "@git/git_diff", "@git/git_diff_summary", "@git/git_log", "@git/git_show", "@git/git_branch", "@git/git_add"]
-includeMcpJson: true
+tools: ["read", "write", "shell", "web", "@git/git_status", "@git/git_diff_unstaged", "@git/git_diff_staged", "@git/git_diff", "@git/git_diff_summary", "@git/git_log", "@git/git_show", "@git/git_branch", "@git/git_add"]
+includeMcpJson: false
 mcpServers:
   git:
     command: uvx
