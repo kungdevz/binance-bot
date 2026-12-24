@@ -7,6 +7,11 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester) R4: LIFO lot engine, 80/20 split, ledger
+
+- Added `grid_bot/strategy/harvester/engine.py` (`HarvesterEngine`): independent rungs ARMED_BUY → HOLDING_LOT → ARMED_BUY with paired maker sells, 5 static base lots HOLDING_BASE → SOLD (never re-bought), orders fill only from the bar after their creation (no same-bar round trip), sells never cancelled while active, fills through `pyramid.fills.walk_bar` (highest eligible buy, lowest eligible sell; gap fills at the open as taker), buy fee in coin with dust pooled and attached in whole steps, 80% of each profitable close to the wallet and 20% to a separate reserve with exact principal back to operating cash, ledger identity `cashflow_gap`.
+- Tests: `tests/test_harvester_r04_lot_engine.py` (16 pass; harvester R1–R4 together 46): rung cycle, no same-bar round trip, deep rungs bouncing while upper rungs stay underwater, gap at open, base one-shot sales, rally keeps sells, 80/20 and principal, wallet never funds orders, buffer and exposure ceiling on a 3,000-bar random walk, every maker close profitable, dust whole steps on real BTC filters, cash and coin conservation (≤ 1e-9 on short runs, ≤ 1e-6 after thousands of bars), determinism. No backtest results.
+
 ## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester) R3: ladder math and exchange precision
 
 - Added `grid_bot/strategy/harvester/config.py` (`HarvesterConfig`, frozen, SHA-256 hash, `candidates()` = 3 step_pct × 2 K per tier) and `ladder.py` (geometric rung levels to 0.65 / 0.50 × P0, normalized linear weights, paired sells at P_buy × (1 + step_pct), 5 base lots at P0 × (1 + m × step_pct), buy price floor / sell price ceil to tick, qty floor to step, ≥ 2 × minNotional and ≥ minQty or `LadderError`, base split and sell quantities with dust, `DustPool`, worst-case drawdown bound and the crash level for a given drawdown).
