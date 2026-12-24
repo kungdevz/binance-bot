@@ -14,7 +14,7 @@ Each section has its own folder with three small files: `requirements.md`, `desi
 | Section | Title | Folder | Status |
 |---|---|---|---|
 | R1 | [Spec and scope](r01-spec-scope/requirements.md) | `r01-spec-scope/` | Done |
-| R2 | [Data](r02-data/requirements.md) | `r02-data/` | Not started |
+| R2 | [Data](r02-data/requirements.md) | `r02-data/` | Done |
 | R3 | [Indicators](r03-indicators/requirements.md) | `r03-indicators/` | Not started |
 | R4 | [Grid math](r04-grid-math/requirements.md) | `r04-grid-math/` | Not started |
 | R5 | [Fills](r05-fills/requirements.md) | `r05-fills/` | Not started |

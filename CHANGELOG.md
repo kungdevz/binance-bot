@@ -7,6 +7,20 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Pyramid grid R2: data with quote volume, hold-out split, data check
+
+### Added
+- `grid_bot/tools/fetch_ohlcv.py`: opt-in `--quote-volume` (kline field 7, USDT volume) and `--start/--end` (UTC, end exclusive). Without the flag the CSV columns are unchanged, so current-engine data and studies are not affected. Parsing moved to `klines_to_frame`; `date_window_ms` added.
+- `grid_bot/tools/pyramid_data.py`: `split` (hold-out < 2021-11-22; calibration from 2021-11-22 minus 100 warm-up days) and `check` (average trade price within [low, high], zero-volume bars, duplicates, order; gaps reported).
+- Data (public, gitignored): `data/{BTC,ETH,BNB}USDT_1h_full.csv`, 2017-08-17 / 2017-11-06 → 2026-12-21; `_pyr_holdout.csv`, `_pyr_calib.csv`. All files: 0 violations; 27–28 gaps from Binance outages (longest 33 h, 2018-02-08).
+- `tests/test_pyramid_r02_data.py`: 9 tests.
+- Test rule (user preference): one test file per Pyramid section, run only that file when the section is done; full suite only when shared code changes. Recorded in `tech.md`, the `pyramid-grid` skill and `grid-engineer`.
+
+### Verification
+- R2 tests: 9 passed. Full suite once (shared `fetch_ohlcv` changed): 130 passed.
+
+---
+
 ## [Unreleased] – 2026-12-23 – Pyramid grid spec: review fixes (Task 1 done)
 
 ### Changed

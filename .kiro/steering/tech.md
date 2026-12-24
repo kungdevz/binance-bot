@@ -86,4 +86,5 @@ $UV --with matplotlib python -m grid_bot.tools.results_charts charts
 
 ## Coding conventions (all code)
 - Each bug fix gets a regression test in `tests/` that fails on the old code (fakes in `tests/fakes.py`; no DB, no network).
+- Tests per spec section (user preference, 2026-12-23): Pyramid grid tests live in one file per section, `tests/test_pyramid_rNN_<slug>.py`. When a section is finished, run only that file. Run the full suite only when shared code changed (current engine, `fetch_ohlcv`, `backtest_report`, `tests/fakes.py`), once, before the commit.
 - Comments in the existing code are partly Thai; keep them. New code and docs in English.

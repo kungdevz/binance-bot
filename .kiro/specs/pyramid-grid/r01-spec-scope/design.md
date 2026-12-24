@@ -15,7 +15,7 @@ grid_bot/strategy/pyramid/
   metrics.py         R9
 grid_bot/tools/pyramid_data.py     R2 (split, check)
 grid_bot/tools/pyramid_report.py   R9–R10 (run, sweep, walkforward, holdout, stress)
-tests/test_pyramid_*.py            one test file per module
+tests/test_pyramid_rNN_<slug>.py   one test file per section (r02 … r10); run only that file when the section is done
 ```
 
 ## Boundaries

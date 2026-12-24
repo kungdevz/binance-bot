@@ -14,13 +14,15 @@ It is separate from the current engine. Never import from `grid_bot/base_strateg
 - Spec: `.kiro/specs/pyramid-grid/README.md` (index and status) and one folder per section, `r01-spec-scope/` … `r12-holdout-docs/`, each with `requirements.md`, `design.md`, `tasks.md`. Section Rn is Task n.
 - Code: `grid_bot/strategy/pyramid/` (`config`, `indicators`, `grid_math`, `fills`, `engine`, `state_machine`, `metrics`).
 - Tools: `grid_bot/tools/pyramid_data.py` (split, check), `grid_bot/tools/pyramid_report.py` (run, sweep, walkforward, holdout, stress).
-- Tests: `tests/test_pyramid_*.py`, one per module.
+- Tests: one file per section, `tests/test_pyramid_rNN_<slug>.py` (e.g. `test_pyramid_r02_data.py`).
 - Data (gitignored): `data/<SYM>_1h_full.csv` with `QuoteVolume`; `_pyr_calib.csv` (2021-11-22 minus 100 days → 2026-12); `_pyr_holdout.csv` (2017 → 2021-11-22).
 
 ## Work order for each task
 1. Read the section's `requirements.md` and `design.md`. If the design does not answer a question, write the answer into `design.md` first, then code.
-2. Write the tests first, then the module.
-3. Run the full suite (command in `tech.md`).
+2. Write the section's tests first (`tests/test_pyramid_rNN_<slug>.py`), then the code.
+3. When the section is finished, run only that section's test file (user preference, 2026-12-23):
+   `rtk test uv run --offline --no-project --python 3.12 --with-requirements requirements.txt --with pytest python -m pytest -q -p no:cacheprovider tests/test_pyramid_rNN_<slug>.py`
+   Do not run the whole suite for a Pyramid section. Run the full suite only when a change also touches shared code (current engine, `fetch_ohlcv`, `backtest_report`, `tests/fakes.py`), and then only once, before the commit.
 4. Tick the section's `tasks.md`, update the README status column, add a `CHANGELOG.md` entry.
 
 ## Build rules

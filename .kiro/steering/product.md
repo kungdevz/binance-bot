@@ -41,7 +41,7 @@ The Pyramid grid may start holding coin: starting coin share X is a setting (def
 Specs: `.kiro/specs/stabilize-and-deploy/` (engineering phases 0–3), `.kiro/specs/strategy-research/` (current-engine studies R1–R10), `.kiro/specs/pyramid-grid/` (Pyramid grid R1–R12). Change history: `CHANGELOG.md`.
 - Phase 0 (DynamoDB + podman stack) and Phase 1 (engine/backtest correctness) done; engine fixes F18–F25 done 2026-12-23.
 - Phase 2 (live readiness): code complete. The ≥ 24 h testnet run is **handed off to another machine** (`docs/TESTNET_RUNBOOK.md`); waiting for its results, then user acceptance.
-- Pyramid grid: R1 in progress (spec written), R2–R12 not started.
+- Pyramid grid: R1 (spec) and R2 (data) done; R3–R12 not started.
 - Open decisions: D16 (default variant / next step for the current engine), D19 (live retry cap and alert for a failed hedge close).
 - Phase 3 (AWS ECS Fargate) needs D5–D9.
 - Each phase starts only after the user accepts the previous one.

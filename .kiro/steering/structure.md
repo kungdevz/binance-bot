@@ -25,6 +25,7 @@ grid_bot/
   tools/backtest_report.py    run | windows | tile | sweep | summarize → reports/<name>/
                               (sweep --variants mode:gate[:spacing[:hedge on|off[:tp]]])
   tools/footprint.py          aggTrades download | per-candle footprint features (fp_*) | merge into spot CSV
+  tools/pyramid_data.py       Pyramid grid data: split (hold-out / calibration) | check (avg price within bar, gaps)
   tools/results_charts.py     curves (continuous runs) | charts → reports/overview/*.png for docs/BACKTEST_RESULTS.md
   unused today: datas/strategy.py, datas/exchange.py, strategy/spacing_calculator.py (only tests/test_spacing_size.py)
 tests/

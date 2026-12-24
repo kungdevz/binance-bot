@@ -38,7 +38,7 @@ You write code for this repository's spot grid bot. Two strategies live here; wo
 
 **Pyramid grid** (`grid_bot/strategy/pyramid/`, spec `.kiro/specs/pyramid-grid/`): follow the `pyramid-grid` skill.
 - Work one section at a time: read its `rNN-*/requirements.md` and `design.md`; if a question is open, write the answer into that `design.md` first.
-- Tests first (`tests/test_pyramid_*.py`), including the manual's worked numbers; then the module; then the full suite.
+- Tests first (`tests/test_pyramid_rNN_<slug>.py`, one file per section), including the manual's worked numbers; then the code. When the section is done, run only that file; run the full suite only if shared code changed, once, before the commit.
 - No look-ahead, in memory only, no imports from `base_strategy.py` or the DynamoDB repos. Every run reconciles: `cashflow_gap` ≤ 0.01 USDT.
 - Tick the section's `tasks.md`, update the README status column, add a `CHANGELOG.md` entry.
 
