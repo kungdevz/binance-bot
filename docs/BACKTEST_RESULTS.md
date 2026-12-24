@@ -16,6 +16,7 @@ Figures are built from the result files in `reports/` by `grid_bot/tools/results
 - [8. Study history](#8-study-history)
 - [9. How to reproduce](#9-how-to-reproduce)
 - [10. Limits](#10-limits)
+- [11. Pyramid VWAP-ATR-ADX grid (research closed, NO-GO)](#11-pyramid-vwap-atr-adx-grid-research-closed-no-go)
 
 ---
 
@@ -28,6 +29,7 @@ Figures are built from the result files in `reports/` by `grid_bot/tools/results
   - `liquidate + gate:buy + tp2` is the **lowest-risk** choice: hold-out mean −1.02% vs −1.74% for the default, smallest losses in down blocks, worst block −8.1%. Works in live mode.
   - The `carry_all` variants **win more blocks** (about half are profitable) but have the **deepest losses** (worst block −11% to −15%).
 - **Run continuously for five years (2021-12 → 2026-12), every variant loses 19–37%.** For BNB and BTC that is worse than simply holding the coin; for ETH (−63%) it is better. See §6.
+- **The Pyramid VWAP-ATR-ADX grid (second strategy, from the manual) is closed as NO-GO** after three pre-registered studies: no coin passes the manual's gates; ETH and BNB lose to holding coin out-of-sample, BTC beats holding but fails profit factor, WFE and stability. See §11.
 - Most of the improvement comes from **trading less** (half as many buys means half as many forced sells), not from better timing. A placebo test with time-shifted signals gets most of the same gain.
 
 ## 2. How the tests work
@@ -216,3 +218,40 @@ Data comes from public Binance archives only (`data-api.binance.vision`, `data.b
 - **Each block starts flat.** Block results understate the risk of carrying positions for longer than 30 days; §6 shows one continuous path.
 - **One parameter set.** Levels (10), ATR multiplier (1.0) and capital split (40/30/30) were not re-tuned after the fixes; the hold-out test only confirms the four frozen candidates.
 - **No liquidation model** for the short (its margin use stayed far below the futures wallet).
+
+## 11. Pyramid VWAP-ATR-ADX grid (research closed, NO-GO)
+
+Second strategy, built from `docs/CEX_Crypto_Weekly_Grid_Complete_Manual_EN.md` and `docs/CEX_Grid_Mathematical_Specification_EN.md` in `grid_bot/strategy/pyramid/` (spec `.kiro/specs/pyramid-grid/`, R1–R12). Backtest only; it holds coin from the start (X = 0.5), so it is compared with **hold X** (X of capital in coin, rest in USDT). Status 2026-12-24: **closed after three studies, each pre-registered with a committed PLAN.md; no hold-out was run.** All numbers are calibration results (a selection set), not estimates of live performance.
+
+### 11.1 What was built
+Indicators (rolling VWAP from quote volume, Wilder ATR 1h/4h/1d, ADX/DI on 4h, NATR_w, D_ATR), grid math (range R, spacing M with fee floor, log layer counts, pyramid sizing, exchange rounding), trailing triggers, fills (maker with 0.03% penetration, gap at open, 3-term slippage, buy fee in coin), the 5-state machine (S0 base build inside −2.2 ≤ D_ATR ≤ 0, S1 grid, S2/S3 locks with hysteresis and skipped-order queues, S4 resets), the segregated Cash-Flow Wallet, a perpetual short hedge below the bottom (50% of coin, 2× isolated, 15% margin reserve, 8 h funding, opened on −DI > +DI, closed on a new base or a reclaim stop), metrics and the 100-point rubric (§8.2–8.3), walk-forward with embargo and warm-up, 60/20/20 split, and a hold-out guard. 243 unit tests; every run reconciles cash to < 0.01 USDT.
+
+### 11.2 Studies
+| Study | Design | Result |
+|---|---|---|
+| 1 `reports/pyramid-calibration/` | 24 settings (W × k × K), X 0.5, sub-grid below D, 27 walk-forward windows | NO-GO: all rejected, stitched OOS equity MDD 40–71% (limit 30%). Best mean OOS return W720_k2.5_K0.2 +31.1%; hold X +58% / +11% / +32% (BTC/ETH/BNB). |
+| 2 `reports/pyramid-calibration-2/` | X 0.3 + VWAP trend exit (not in the manual) | Superseded before reading when the strategy was realigned with the manual; outputs kept unread. |
+| 3 `reports/pyramid-calibration-3/` | Manual-aligned: 216 settings per coin (W, k, K, c, ADX lock), hedge below D, 60/20/20 Tier 1 + 21-window walk-forward with per-window per-coin picks, hard gates (auto-rejects, WFE ≥ 50%, Sharpe stability ±15%, regime 40/20/20, 1.5× cost) | NO-GO on all three coins. |
+
+### 11.3 Study 3 in numbers
+Walk-forward stitched OOS (2021-11 → 2025-12, 1,000 USDT per window, chained):
+
+| Coin | Return | Equity MDD | DDR | PF | WFE | Hold X return / MDD | Failed gates |
+|---|---|---|---|---|---|---|---|
+| BTC | +97.7% | 23.4% | 2.12 | 1.31 | 43% | +72.7% / 31.8% | PF, WFE, stability (Sharpe −19% at W × 0.85), 1.5× cost, no Tier-1 config |
+| ETH | −0.6% | 45.9% | 3.24 | 1.90 | ≈ 0% | +31.8% / 37.4% | equity MDD, WFE, stability, no Tier-1 config |
+| BNB | −3.9% | 30.1% | 1.75 | 0.72 | −2% | +53.5% / 31.4% | equity MDD, PF, WFE, stability, no Tier-1 config |
+
+- **Tier 1 (in-sample 2021-11 → 2024-12):** none of the 216 settings passes on any coin. Equity MDD > 30% fails 216/216/214 settings (BTC/ETH/BNB) and PF < 1.5 fails 216/211/216; DDR and fee drag almost never fail. Hold X in the same structure (42.5% coin) draws down 31.6–36.8% there, so the 30% limit is about what passive holding loses in the 2022 bear market.
+- **BTC split:** spot grid sales PF 1.47 (548 sales, +203 USDT), perp hedge PF 0.58 (19 trades, −38 USDT: 9 new-base closes all won +54, 10 reclaim stops all lost −92). The hedge lowers PF, but the spot grid alone is also below 1.5. At 1.5× costs: +92.2%, PF 1.30, fail.
+- Run checks for every study: expected run counts, 0 errors, max cash gap ≤ 4e-12 USDT, no warm-up bar scored. Review: `grid-reviewer` found no blocking issues and supported these conclusions (2026-12-24).
+
+### 11.4 What we learned
+1. Holding X = 0.5 of coin means a drawdown close to the coin's own; with a never-sell-at-the-bottom design the grid adds drawdown rather than removing it. Lowering X alone did not fix it in the diagnostics.
+2. The grid's turnover earns (BTC: 639 USDT swept to the wallet over 4 years of OOS windows), but realized losses on sold inventory leave PF below the manual's 1.5.
+3. The hedge's reclaim stop is a structural loser (every reclaim closed at a loss); the new-base close works but is rarer.
+4. Selection: about 300 configurations were evaluated on the same 2021–2026 data. Any later design built on these results is more selected; the clean test is data after 2026-12.
+
+### 11.5 Not done (closed with the line)
+Hold-out run (no GO), Pyramid charts in `results_charts`, the current engine on 2019-09 → 2021-11, and the 7 non-blocking review findings (not received in full).
+

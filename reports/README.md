@@ -5,6 +5,8 @@ Data is public Binance market data (spot `data-api.binance.vision`, USDT-M perpe
 Tool: `python -m grid_bot.tools.backtest_report` (see its docstring). Raw numbers are in each folder's `results.json` / `results.md`.
 
 
+**Pyramid VWAP-ATR-ADX grid (closed, NO-GO):** `pyramid-calibration/` (study 1), `pyramid-calibration-2/` (study 2, superseded, outputs unread), `pyramid-calibration-3/` (study 3, manual-aligned, with `diagnostics.md`), demos `pyr_demo/`, `pyr_wf_demo/`, `pyr_stress_demo/`. Summary: [docs/BACKTEST_RESULTS.md §11](../docs/BACKTEST_RESULTS.md#11-pyramid-vwap-atr-adx-grid-research-closed-no-go).
+
 **Overview with charts of all results:** [docs/BACKTEST_RESULTS.md](../docs/BACKTEST_RESULTS.md) (figures in `overview/`).
 ## Datasets
 `data/windows/` (gitignored): for BNB, BTC and ETH, the strongest **up**, strongest **down** and flattest **sideways** 1,500-bar window (+100 warm-up bars) in 2024-12 → 2026-12:
