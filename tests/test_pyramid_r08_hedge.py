@@ -105,11 +105,84 @@ class TestFuturesHedge(unittest.TestCase):
         self.assertTrue(h.is_open)
 
 
+BEAR_DI = dict(plus_di=10.0, minus_di=25.0)
+CALM = dict(adx=15.0, adx_prev=16.0, adx_prev2=17.0, atr_4h=1.0, atr_4h_mean50=1.0)
+
+
+def frozen_hedged(**kw):
+    """Hedge-mode session frozen at a lower reset (D = 92, M = 2%) with the short open."""
+    s = grid_sess(below_d="hedge", **kw)
+    s.close_bar(5, 90.0, row(**BEAR_DI), 100.0)
+    s.hedge.on_bar(90.0, 90.0, 90.0)
+    assert s.hedge.is_open
+    return s
+
+
+class TestHedgeRules(unittest.TestCase):
+    def test_no_open_without_bearish_di(self):
+        s = grid_sess(below_d="hedge")
+        s.close_bar(5, 90.0, row(plus_di=25.0, minus_di=10.0), 100.0)
+        self.assertEqual((s.phase, s.hedge.pending, s.hedge_skipped_di), (FROZEN, "", 1))
+        s.close_bar(6, 90.5, row(**BEAR_DI), 100.0)                # opens later while still below D (above D (1 - M))
+        self.assertEqual(s.hedge.pending, "open")
+
+    def test_no_open_above_d_while_frozen(self):
+        s = grid_sess(below_d="hedge")
+        s.close_bar(5, 90.0, row(plus_di=25.0, minus_di=10.0), 100.0)
+        s.close_bar(6, 92.5, row(**BEAR_DI), 100.0)                # back above D, below D (1 + M)
+        self.assertEqual(s.hedge.pending, "")
+        self.assertEqual(s.phase, FROZEN)
+
+    def test_reclaim_stop_closes_and_resumes_grid(self):
+        s = frozen_hedged()
+        s.close_bar(7, 93.9, row(**BEAR_DI), 100.0)                # >= 92 x 1.02 = 93.84
+        self.assertEqual(s.hedge.pending, "close")
+        self.assertEqual(s.hedge_reclaim, 1)
+        self.assertIn(s.phase, ("GRID", "S0"))
+        self.assertIn("RETURN", [e[1] for e in s.phase_events])
+
+    def test_new_base_take_profit_and_reset_in_zone(self):
+        s = frozen_hedged()
+        s.close_bar(7, 90.0, row(d_atr=-1.0, **CALM), 100.0)       # 90 <= 92 x 0.98 = 90.16
+        self.assertEqual(s.hedge.pending, "close")
+        self.assertEqual(s.hedge_new_base, 1)
+        self.assertIn(s.phase, ("GRID", "S0"))
+        self.assertIn("NEW_BASE", [e[1] for e in s.phase_events])
+        self.assertEqual(s.main.p0, 90.0)
+
+    def test_new_base_waits_flat_outside_zone(self):
+        s = frozen_hedged()
+        s.close_bar(7, 88.0, row(d_atr=-2.6, **CALM), 100.0)
+        self.assertEqual((s.hedge.pending, s.await_base, s.phase), ("close", True, FROZEN))
+        s.hedge.on_bar(88.0, 88.0, 88.0)
+        s.close_bar(8, 87.0, row(d_atr=-2.4, **{**CALM, **BEAR_DI}), 100.0)
+        self.assertFalse(s.hedge.is_open or s.hedge.pending)       # flat: no new short while waiting
+        s.close_bar(9, 87.5, row(d_atr=-2.0, **CALM), 100.0)
+        self.assertFalse(s.await_base)
+        self.assertIn(s.phase, ("GRID", "S0"))
+
+    def test_no_new_base_without_exhaustion_or_depth(self):
+        s = frozen_hedged()
+        s.close_bar(7, 91.0, row(d_atr=-1.0, **CALM), 100.0)       # above D (1 - M) = 90.16
+        self.assertTrue(s.hedge.is_open and not s.hedge.pending)
+        s.close_bar(8, 89.0, row(d_atr=-1.0, adx=30.0, adx_prev=28.0, adx_prev2=26.0), 100.0)   # ADX still rising
+        self.assertTrue(s.hedge.is_open and not s.hedge.pending)
+        self.assertEqual(s.phase, FROZEN)
+
+    def test_exhaustion_rule(self):
+        from grid_bot.strategy.pyramid.state_machine import exhaustion_ok
+        cfg = PyramidConfig()
+        self.assertTrue(exhaustion_ok(row(**CALM), cfg))
+        self.assertFalse(exhaustion_ok(row(**{**CALM, "atr_4h": 1.2}), cfg))
+        self.assertTrue(exhaustion_ok(row(adx=30.0, adx_prev=31.0, adx_prev2=32.0, atr_4h=1.0, atr_4h_mean50=1.0), cfg))
+        self.assertTrue(exhaustion_ok(row(d_atr=-3.0, **CALM), cfg))          # no D_ATR condition here
+
+
 class TestSessionHedge(unittest.TestCase):
     def test_lower_reset_requests_hedge_and_no_subgrid(self):
         s = grid_sess(below_d="hedge")
         s.main.wallet = 100.0
-        s.close_bar(5, 90.0, row(), 100.0)
+        s.close_bar(5, 90.0, row(**BEAR_DI), 100.0)
         self.assertEqual(s.phase, FROZEN)
         self.assertIsNone(s.sub)
         self.assertEqual(s.main.wallet, 100.0)                     # wallet never touched

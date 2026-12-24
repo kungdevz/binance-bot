@@ -46,3 +46,11 @@ def base_ok(ind, cfg) -> bool:
     """S0 qualifying bar: advantageous entry zone entry_zone_min (-2.2) <= D_ATR <= 0 and no strong downtrend."""
     strong_down = ind["adx"] >= cfg.adx_lock and ind["adx"] > ind["adx_prev"] and ind["minus_di"] > ind["plus_di"]
     return bool(cfg.entry_zone_min <= ind["d_atr"] <= 0 and not strong_down)
+
+
+def exhaustion_ok(ind, cfg) -> bool:
+    """Trend exhaustion of the unlock rule without the D_ATR part: ATR_4h <= 1.15 x SMA50(ATR_4h) and
+    (ADX < theta_unlock or ADX falling 2 bars). Used by the hedge new-base close."""
+    adx = ind["adx"]
+    calm = ind["atr_4h"] <= cfg.atr_unlock_ratio * ind["atr_4h_mean50"]
+    return bool(calm and (adx < cfg.adx_unlock or (adx < ind["adx_prev"] < ind["adx_prev2"])))

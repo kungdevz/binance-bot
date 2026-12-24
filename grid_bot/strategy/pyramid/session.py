@@ -14,7 +14,7 @@ from .fills import Fill, make_fill
 from .grid_math import floor_to
 from .hedge import FuturesHedge
 from .indicators import compute_indicators, vwap
-from .state_machine import S1, S2, S3, base_ok, next_state
+from .state_machine import S1, S2, S3, base_ok, exhaustion_ok, next_state
 
 S0, GRID, FROZEN, EXITED = "S0", "GRID", "FROZEN", "EXITED"
 IND_KEYS = ("adx", "adx_prev", "adx_prev2", "plus_di", "minus_di", "d_atr", "atr_4h", "atr_4h_mean50", "atr_1h", "natr_w")
@@ -40,6 +40,8 @@ class PyramidSession:
         self.pending: Optional[tuple] = None        # (limit price, qty) posted at the last close
         self.s0_bars = 0
         self.frozen_d = self.frozen_m = 0.0
+        self.await_base = False                       # hedge mode: new base found, waiting for -2.2 <= D_ATR <= 0
+        self.hedge_new_base = self.hedge_reclaim = self.hedge_skipped_di = 0
         self.hours = {S0: 0, GRID: 0, FROZEN: 0, EXITED: 0, "SUB": 0}
         self.trend_exits = 0
         self.upper_resets = self.lower_resets = self.returns = 0
@@ -244,8 +246,8 @@ class PyramidSession:
         self.frozen_d, self.frozen_m = m.plan.bottom, m.m
         self.phase_events.append((t, "LOWER"))
         if self.hedge is not None:                     # hedge only: no sub-grid, the wallet stays locked in USDT
-            ref = self._perp_close if self._perp_close == self._perp_close else c
-            self.hedge.request_open(m.coin, ref)
+            self.await_base = False
+            self._maybe_open_hedge(c, row)
             return
         if m.wallet >= m.min_notional:
             sub = PyramidGridEngine(self.cfg, self.symbol, cash=m.wallet)
@@ -258,7 +260,48 @@ class PyramidSession:
                 return
         self.sub_too_small += 1
 
+    def _maybe_open_hedge(self, c: float, row: dict) -> None:
+        """Open the 50% perp short only while close <= D and -DI_4h > +DI_4h (bearish pressure, not a wick)."""
+        h = self.hedge
+        if h.is_open or h.pending or self.await_base or c > self.frozen_d:
+            return
+        if not row["minus_di"] > row["plus_di"]:
+            self.hedge_skipped_di += 1
+            return
+        ref = self._perp_close if self._perp_close == self._perp_close else c
+        h.request_open(self.main.coin, ref)
+
+    def _hedge_frozen_close(self, t: int, c: float, row: dict, p_mid: float) -> None:
+        """Hedge mode below D. (ii) reclaim: close >= D (1 + M) -> close the short, resume the grid (recenter).
+        (i) new base: close <= D (1 - M) and trend exhaustion -> close the short and reset the grid at the new VWAP when
+        -2.2 <= D_ATR <= 0, else stay flat (no hedge, no grid) until D_ATR enters [-2.2, 0]."""
+        h, d, m = self.hedge, self.frozen_d, self.frozen_m
+        if self.cfg.locks_enabled:
+            self._track_lock(self.main, t, row, log=False)
+        in_zone = self.cfg.entry_zone_min <= row["d_atr"] <= 0
+        if c >= d * (1 + m):
+            if h.is_open or h.pending:
+                self.hedge_reclaim += 1
+            self.await_base = False
+            return self._return(t, c, row, p_mid)
+        if self.await_base:
+            if in_zone:
+                self.await_base = False
+                self._return(t, c, row, p_mid, why="NEW_BASE")
+            return
+        if c <= d * (1 - m) and exhaustion_ok(row, self.cfg):
+            if h.is_open or h.pending:
+                self.hedge_new_base += 1
+            h.request_close()
+            if in_zone:
+                return self._return(t, c, row, p_mid, why="NEW_BASE")
+            self.await_base = True
+            return
+        self._maybe_open_hedge(c, row)
+
     def _frozen_close(self, t: int, c: float, row: dict, p_mid: float) -> None:
+        if self.hedge is not None:
+            return self._hedge_frozen_close(t, c, row, p_mid)
         if self.sub is not None and self.cfg.locks_enabled:
             self._track_lock(self.sub, t, row, log=False)
         if self.cfg.locks_enabled:
@@ -266,7 +309,7 @@ class PyramidSession:
         if c >= self.frozen_d * (1 + self.frozen_m):
             self._return(t, c, row, p_mid)
 
-    def _return(self, t: int, c: float, row: dict, p_mid: float) -> None:
+    def _return(self, t: int, c: float, row: dict, p_mid: float, why: str = "RETURN") -> None:
         m, sub = self.main, self.sub
         self.returns += 1
         if self.hedge is not None:
@@ -283,7 +326,7 @@ class PyramidSession:
             self._sub_fees_done = self._sub_fees_done + sub.fees
             self._sub_slip_done = self._sub_slip_done + sub.bulk_slip_cost
             self.sub = None
-        self._recenter_main(t, c, row, p_mid, "RETURN")
+        self._recenter_main(t, c, row, p_mid, why)
 
 
 def run_backtest(df: pd.DataFrame, cfg: PyramidConfig, symbol: str, io=None, start_time=None, record: bool = False,
