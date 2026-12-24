@@ -43,7 +43,7 @@ def max_dd_interval(curve) -> tuple:
 def stitch_arrays(runs: list, capital: float = CAPITAL) -> dict:
     """Chain OOS windows; return per-bar equity, window id, price, scale, coins held, times (scale = level / capital)."""
     curve, times = stitch([r["curve"] for r in runs], [r["times"] for r in runs], capital)
-    price, scale, wid, base, grid, join = [], [], [], [], [], []
+    price, scale, wid, base, grid, join, state = [], [], [], [], [], [], []
     level = capital
     off = 0
     for k, r in enumerate(runs):
@@ -53,6 +53,7 @@ def stitch_arrays(runs: list, capital: float = CAPITAL) -> dict:
         wid.append(np.full(n, k))
         base.append(r["rec"]["coin_base"])
         grid.append(r["rec"]["coin_grid"])
+        state.append(r["rec"]["state"])
         j = np.zeros(n, bool)
         j[0] = True
         join.append(j)
@@ -60,7 +61,7 @@ def stitch_arrays(runs: list, capital: float = CAPITAL) -> dict:
         off += n
     cat = np.concatenate
     return {"equity": curve, "times": pd.DatetimeIndex(times), "price": cat(price), "scale": cat(scale), "wid": cat(wid),
-            "coin_base": cat(base), "coin_grid": cat(grid), "join": cat(join)}
+            "coin_base": cat(base), "coin_grid": cat(grid), "join": cat(join), "state": cat(state)}
 
 
 def attribution(a: dict, i0: int, i1: int) -> dict:

@@ -166,10 +166,20 @@ class PyramidSession:
             if c <= pl.bottom:
                 return self._lower_reset(t, c, row, p_mid)
         if cfg.locks_enabled:
-            before = m.state
             self._track_lock(m, t, row, log=True)
-            if cfg.trend_exit != "off" and m.state == S2 and before != S2:
+            if cfg.trend_exit != "off" and self._exit_signal(row):
                 self._trend_exit(t, c)
+
+    def _exit_signal(self, row: dict) -> bool:
+        """Trend-exit trigger at a close: the buy lock, a faster ADX condition, or a break below the weekly VWAP."""
+        cfg = self.cfg
+        if cfg.exit_trigger == "lock":
+            return self.main.state == S2
+        if cfg.exit_trigger == "adx_fast":
+            return bool(row["adx"] >= cfg.adx_fast and row["adx"] > row["adx_prev"] and row["minus_di"] > row["plus_di"])
+        if cfg.exit_trigger == "vwap":
+            return bool(row["d_atr"] < -cfg.vwap_exit)
+        raise ValueError(f"unknown exit_trigger {cfg.exit_trigger!r}")
 
     def _trend_exit(self, t: int, c: float) -> None:
         """Experiment: at a buy lock sell the grid lots (and the base for scope "all") at the close; stay flat until the lock ends."""
@@ -185,7 +195,7 @@ class PyramidSession:
 
     def _exited_close(self, t: int, c: float, row: dict, p_mid: float) -> None:
         self._track_lock(self.main, t, row, log=True)
-        if self.main.state != S2:                      # the buy lock is over: re-enter (S0 first if the base is below target)
+        if self.main.state != S2 and not self._exit_signal(row):   # buy lock and trigger over: re-enter (S0 first if the base is below target)
             self._recenter_main(t, c, row, p_mid, "REENTRY")
 
     def _track_lock(self, e: PyramidGridEngine, t: int, row: dict, log: bool) -> None:

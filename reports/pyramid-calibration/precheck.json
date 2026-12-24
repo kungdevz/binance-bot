@@ -1,0 +1,1460 @@
+{
+  "timing": {
+    "W720_k2.5_K0.2/x0.5 calibrated/BTCUSDT": {
+      "depth": 0.4583003932846428,
+      "peak": "2025-08-14 00:00:00",
+      "trough": "2026-11-21 05:00:00",
+      "bars": 9965,
+      "peak_state": "S3",
+      "by_state": {
+        "other": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S1": {
+          "bars": 4141,
+          "equity_change": -311.53465552692023
+        },
+        "S2 lock": {
+          "bars": 1305,
+          "equity_change": -122.57295133443722
+        },
+        "S3": {
+          "bars": 787,
+          "equity_change": -129.32563008668285
+        },
+        "EXITED": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "FROZEN": {
+          "bars": 2895,
+          "equity_change": -945.0342356385675
+        },
+        "S0": {
+          "bars": 837,
+          "equity_change": 36.61337963562346
+        }
+      },
+      "first_exit_lag_hours": null,
+      "loss_before_first_exit": -1471.8540929509843,
+      "loss_after_first_exit": 0.0
+    },
+    "W720_k2.5_K0.2/x0.5 calibrated/ETHUSDT": {
+      "depth": 0.5349800782984439,
+      "peak": "2025-08-24 18:00:00",
+      "trough": "2026-11-21 04:00:00",
+      "bars": 9706,
+      "peak_state": "S3",
+      "by_state": {
+        "other": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S1": {
+          "bars": 4374,
+          "equity_change": -232.11196922687782
+        },
+        "S2 lock": {
+          "bars": 965,
+          "equity_change": -273.2639628921588
+        },
+        "S3": {
+          "bars": 718,
+          "equity_change": -210.67987420550048
+        },
+        "EXITED": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "FROZEN": {
+          "bars": 2868,
+          "equity_change": -351.8534505710927
+        },
+        "S0": {
+          "bars": 781,
+          "equity_change": 15.131253700760453
+        }
+      },
+      "first_exit_lag_hours": null,
+      "loss_before_first_exit": -1052.7780031948694,
+      "loss_after_first_exit": 0.0
+    },
+    "W720_k2.5_K0.2/x0.5 calibrated/BNBUSDT": {
+      "depth": 0.4301490637058757,
+      "peak": "2025-10-13 08:00:00",
+      "trough": "2026-11-21 05:00:00",
+      "bars": 8685,
+      "peak_state": "S1",
+      "by_state": {
+        "other": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S1": {
+          "bars": 4443,
+          "equity_change": -292.24681385889903
+        },
+        "S2 lock": {
+          "bars": 1092,
+          "equity_change": -93.28253285718097
+        },
+        "S3": {
+          "bars": 728,
+          "equity_change": -19.50865123980043
+        },
+        "EXITED": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "FROZEN": {
+          "bars": 1639,
+          "equity_change": -346.54702566961555
+        },
+        "S0": {
+          "bars": 783,
+          "equity_change": -23.39186381277227
+        }
+      },
+      "first_exit_lag_hours": null,
+      "loss_before_first_exit": -774.9768874382682,
+      "loss_after_first_exit": 0.0
+    },
+    "W720_k2.5_K0.2/exit grid, lock, x0.5/BTCUSDT": {
+      "depth": 0.37584898003190326,
+      "peak": "2025-08-14 00:00:00",
+      "trough": "2026-11-21 05:00:00",
+      "bars": 9965,
+      "peak_state": "S3",
+      "by_state": {
+        "other": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S1": {
+          "bars": 5642,
+          "equity_change": -375.3049787838995
+        },
+        "S2 lock": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S3": {
+          "bars": 1009,
+          "equity_change": -145.72890785164554
+        },
+        "EXITED": {
+          "bars": 1993,
+          "equity_change": -254.24819756900365
+        },
+        "FROZEN": {
+          "bars": 254,
+          "equity_change": -112.7794522484835
+        },
+        "S0": {
+          "bars": 1067,
+          "equity_change": -95.877839022123
+        }
+      },
+      "first_exit_lag_hours": 103,
+      "loss_before_first_exit": -83.5489110034041,
+      "loss_after_first_exit": -900.3904644717511
+    },
+    "W720_k2.5_K0.2/exit grid, lock, x0.5/ETHUSDT": {
+      "depth": 0.4948607568265316,
+      "peak": "2025-09-13 03:00:00",
+      "trough": "2026-11-21 04:00:00",
+      "bars": 9241,
+      "peak_state": "S3",
+      "by_state": {
+        "other": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S1": {
+          "bars": 4598,
+          "equity_change": -44.80884902721027
+        },
+        "S2 lock": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S3": {
+          "bars": 890,
+          "equity_change": -260.3662368052501
+        },
+        "EXITED": {
+          "bars": 1490,
+          "equity_change": -357.0179997416906
+        },
+        "FROZEN": {
+          "bars": 1363,
+          "equity_change": -187.64873046355217
+        },
+        "S0": {
+          "bars": 900,
+          "equity_change": -11.738134958678529
+        }
+      },
+      "first_exit_lag_hours": 464,
+      "loss_before_first_exit": -73.92882217841566,
+      "loss_after_first_exit": -787.651128817966
+    },
+    "W720_k2.5_K0.2/exit grid, lock, x0.5/BNBUSDT": {
+      "depth": 0.41022385893016206,
+      "peak": "2022-11-08 16:00:00",
+      "trough": "2022-12-17 01:00:00",
+      "bars": 753,
+      "peak_state": "S1",
+      "by_state": {
+        "other": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S1": {
+          "bars": 515,
+          "equity_change": -296.9779976709251
+        },
+        "S2 lock": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S3": {
+          "bars": 23,
+          "equity_change": -103.0770838554472
+        },
+        "EXITED": {
+          "bars": 184,
+          "equity_change": -58.745243496243575
+        },
+        "FROZEN": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S0": {
+          "bars": 31,
+          "equity_change": 4.976574587297819
+        }
+      },
+      "first_exit_lag_hours": 26,
+      "loss_before_first_exit": -278.9835602925208,
+      "loss_after_first_exit": -174.84019014279727
+    },
+    "W720_k2.5_K0.2/exit all, lock, x0.3/BTCUSDT": {
+      "depth": 0.18634074906943596,
+      "peak": "2025-01-06 23:00:00",
+      "trough": "2026-11-21 05:00:00",
+      "bars": 14550,
+      "peak_state": "S3",
+      "by_state": {
+        "other": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S1": {
+          "bars": 6346,
+          "equity_change": -229.34050535829556
+        },
+        "S2 lock": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S3": {
+          "bars": 1160,
+          "equity_change": -65.23987930519661
+        },
+        "EXITED": {
+          "bars": 2178,
+          "equity_change": -45.18909288240002
+        },
+        "FROZEN": {
+          "bars": 407,
+          "equity_change": 55.38598214091212
+        },
+        "S0": {
+          "bars": 4459,
+          "equity_change": -58.25350213870615
+        }
+      },
+      "first_exit_lag_hours": 44,
+      "loss_before_first_exit": -56.7812371981006,
+      "loss_after_first_exit": -285.8557603455856
+    },
+    "W720_k2.5_K0.2/exit all, lock, x0.3/ETHUSDT": {
+      "depth": 0.2938085645348183,
+      "peak": "2025-09-13 03:00:00",
+      "trough": "2026-06-06 04:00:00",
+      "bars": 5545,
+      "peak_state": "S3",
+      "by_state": {
+        "other": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S1": {
+          "bars": 3065,
+          "equity_change": -40.877910632223575
+        },
+        "S2 lock": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S3": {
+          "bars": 724,
+          "equity_change": -60.72626593456721
+        },
+        "EXITED": {
+          "bars": 715,
+          "equity_change": -9.617949499328688
+        },
+        "FROZEN": {
+          "bars": 86,
+          "equity_change": -272.5154873692485
+        },
+        "S0": {
+          "bars": 955,
+          "equity_change": -32.462577451344714
+        }
+      },
+      "first_exit_lag_hours": 464,
+      "loss_before_first_exit": -37.721953503398026,
+      "loss_after_first_exit": -378.47823738331465
+    },
+    "W720_k2.5_K0.2/exit all, lock, x0.3/BNBUSDT": {
+      "depth": 0.39581475454086706,
+      "peak": "2022-11-08 16:00:00",
+      "trough": "2023-09-11 19:00:00",
+      "bars": 6531,
+      "peak_state": "S1",
+      "by_state": {
+        "other": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S1": {
+          "bars": 2619,
+          "equity_change": -320.2650604895874
+        },
+        "S2 lock": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S3": {
+          "bars": 603,
+          "equity_change": -108.24980056587071
+        },
+        "EXITED": {
+          "bars": 777,
+          "equity_change": -8.667502480877033
+        },
+        "FROZEN": {
+          "bars": 1099,
+          "equity_change": -4.774138982943555
+        },
+        "S0": {
+          "bars": 1433,
+          "equity_change": -31.27679657424426
+        }
+      },
+      "first_exit_lag_hours": 26,
+      "loss_before_first_exit": -301.00454305891617,
+      "loss_after_first_exit": -172.22875603460682
+    },
+    "W168_k2.0_K0.2/x0.5 calibrated/BTCUSDT": {
+      "depth": 0.5259607569134948,
+      "peak": "2025-08-14 00:00:00",
+      "trough": "2026-11-21 05:00:00",
+      "bars": 9965,
+      "peak_state": "S3",
+      "by_state": {
+        "other": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S1": {
+          "bars": 3830,
+          "equity_change": -376.3843267381915
+        },
+        "S2 lock": {
+          "bars": 1138,
+          "equity_change": -211.96136719630954
+        },
+        "S3": {
+          "bars": 799,
+          "equity_change": -91.15764821885341
+        },
+        "EXITED": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "FROZEN": {
+          "bars": 3346,
+          "equity_change": -408.5710116932704
+        },
+        "S0": {
+          "bars": 852,
+          "equity_change": -0.6041305864266633
+        }
+      },
+      "first_exit_lag_hours": null,
+      "loss_before_first_exit": -1088.6784844330514,
+      "loss_after_first_exit": 0.0
+    },
+    "W168_k2.0_K0.2/x0.5 calibrated/ETHUSDT": {
+      "depth": 0.5907047926662307,
+      "peak": "2024-12-16 18:00:00",
+      "trough": "2026-11-21 04:00:00",
+      "bars": 15058,
+      "peak_state": "S1",
+      "by_state": {
+        "other": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S1": {
+          "bars": 8070,
+          "equity_change": -503.0439741366147
+        },
+        "S2 lock": {
+          "bars": 1855,
+          "equity_change": -442.6351287424909
+        },
+        "S3": {
+          "bars": 1453,
+          "equity_change": -139.8648065515049
+        },
+        "EXITED": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "FROZEN": {
+          "bars": 2154,
+          "equity_change": 172.9176658114327
+        },
+        "S0": {
+          "bars": 1526,
+          "equity_change": 8.482421205243895
+        }
+      },
+      "first_exit_lag_hours": null,
+      "loss_before_first_exit": -904.1438224139339,
+      "loss_after_first_exit": 0.0
+    },
+    "W168_k2.0_K0.2/x0.5 calibrated/BNBUSDT": {
+      "depth": 0.396280874438537,
+      "peak": "2022-11-08 16:00:00",
+      "trough": "2022-12-17 01:00:00",
+      "bars": 753,
+      "peak_state": "S1",
+      "by_state": {
+        "other": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S1": {
+          "bars": 569,
+          "equity_change": -222.69373416736073
+        },
+        "S2 lock": {
+          "bars": 82,
+          "equity_change": -89.4300201479017
+        },
+        "S3": {
+          "bars": 23,
+          "equity_change": -98.0619949918987
+        },
+        "EXITED": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "FROZEN": {
+          "bars": 48,
+          "equity_change": -16.77531615811847
+        },
+        "S0": {
+          "bars": 31,
+          "equity_change": 5.164446739017421
+        }
+      },
+      "first_exit_lag_hours": null,
+      "loss_before_first_exit": -421.7966187262622,
+      "loss_after_first_exit": 0.0
+    },
+    "W168_k2.0_K0.2/exit grid, lock, x0.5/BTCUSDT": {
+      "depth": 0.44442046369364346,
+      "peak": "2025-08-14 00:00:00",
+      "trough": "2026-11-21 05:00:00",
+      "bars": 9965,
+      "peak_state": "S0",
+      "by_state": {
+        "other": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S1": {
+          "bars": 5420,
+          "equity_change": -414.64994444047306
+        },
+        "S2 lock": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S3": {
+          "bars": 924,
+          "equity_change": -46.25895021519739
+        },
+        "EXITED": {
+          "bars": 1921,
+          "equity_change": -229.30849002418427
+        },
+        "FROZEN": {
+          "bars": 394,
+          "equity_change": 22.452467392778544
+        },
+        "S0": {
+          "bars": 1306,
+          "equity_change": -27.723873817437493
+        }
+      },
+      "first_exit_lag_hours": 114,
+      "loss_before_first_exit": -39.83896361154825,
+      "loss_after_first_exit": -655.6498274929654
+    },
+    "W168_k2.0_K0.2/exit grid, lock, x0.5/ETHUSDT": {
+      "depth": 0.43800412564232866,
+      "peak": "2024-12-16 18:00:00",
+      "trough": "2026-11-21 04:00:00",
+      "bars": 15058,
+      "peak_state": "S1",
+      "by_state": {
+        "other": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S1": {
+          "bars": 8701,
+          "equity_change": 74.6119137789766
+        },
+        "S2 lock": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S3": {
+          "bars": 1550,
+          "equity_change": -282.14921948908534
+        },
+        "EXITED": {
+          "bars": 2915,
+          "equity_change": -425.9145623963275
+        },
+        "FROZEN": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S0": {
+          "bars": 1892,
+          "equity_change": -66.57358839698657
+        }
+      },
+      "first_exit_lag_hours": 65,
+      "loss_before_first_exit": -65.81390591449099,
+      "loss_after_first_exit": -634.2115505889318
+    },
+    "W168_k2.0_K0.2/exit grid, lock, x0.5/BNBUSDT": {
+      "depth": 0.42289090459798,
+      "peak": "2022-11-08 16:00:00",
+      "trough": "2023-10-12 09:00:00",
+      "bars": 7097,
+      "peak_state": "S1",
+      "by_state": {
+        "other": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S1": {
+          "bars": 4068,
+          "equity_change": -419.9890414810683
+        },
+        "S2 lock": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S3": {
+          "bars": 915,
+          "equity_change": -47.67533537111342
+        },
+        "EXITED": {
+          "bars": 1312,
+          "equity_change": 61.22024140742053
+        },
+        "FROZEN": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S0": {
+          "bars": 802,
+          "equity_change": -72.50721284659801
+        }
+      },
+      "first_exit_lag_hours": 26,
+      "loss_before_first_exit": -283.123906791045,
+      "loss_after_first_exit": -195.8274415003142
+    },
+    "W168_k2.0_K0.2/exit all, lock, x0.3/BTCUSDT": {
+      "depth": 0.23415502718244094,
+      "peak": "2025-01-06 23:00:00",
+      "trough": "2026-11-18 22:00:00",
+      "bars": 14495,
+      "peak_state": "S3",
+      "by_state": {
+        "other": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S1": {
+          "bars": 6241,
+          "equity_change": -206.78776373342157
+        },
+        "S2 lock": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S3": {
+          "bars": 1087,
+          "equity_change": -29.92824451547449
+        },
+        "EXITED": {
+          "bars": 2232,
+          "equity_change": -31.705536734075963
+        },
+        "FROZEN": {
+          "bars": 394,
+          "equity_change": 14.216428746055044
+        },
+        "S0": {
+          "bars": 4541,
+          "equity_change": -54.469462132084914
+        }
+      },
+      "first_exit_lag_hours": 44,
+      "loss_before_first_exit": -42.81255568960137,
+      "loss_after_first_exit": -265.8620226794005
+    },
+    "W168_k2.0_K0.2/exit all, lock, x0.3/ETHUSDT": {
+      "depth": 0.2316025604395401,
+      "peak": "2025-08-24 18:00:00",
+      "trough": "2026-11-21 04:00:00",
+      "bars": 9706,
+      "peak_state": "S3",
+      "by_state": {
+        "other": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S1": {
+          "bars": 5128,
+          "equity_change": -41.07315935271117
+        },
+        "S2 lock": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S3": {
+          "bars": 918,
+          "equity_change": -107.85969039647352
+        },
+        "EXITED": {
+          "bars": 1219,
+          "equity_change": -18.30462545203136
+        },
+        "FROZEN": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S0": {
+          "bars": 2441,
+          "equity_change": -131.47902829103077
+        }
+      },
+      "first_exit_lag_hours": 929,
+      "loss_before_first_exit": -30.907684865164583,
+      "loss_after_first_exit": -267.80881862708225
+    },
+    "W168_k2.0_K0.2/exit all, lock, x0.3/BNBUSDT": {
+      "depth": 0.399670303048671,
+      "peak": "2022-11-08 16:00:00",
+      "trough": "2023-10-12 09:00:00",
+      "bars": 7097,
+      "peak_state": "S1",
+      "by_state": {
+        "other": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S1": {
+          "bars": 3232,
+          "equity_change": -311.60856318435765
+        },
+        "S2 lock": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S3": {
+          "bars": 652,
+          "equity_change": -102.89351549456035
+        },
+        "EXITED": {
+          "bars": 1112,
+          "equity_change": -12.19879195833903
+        },
+        "FROZEN": {
+          "bars": 0,
+          "equity_change": 0.0
+        },
+        "S0": {
+          "bars": 2101,
+          "equity_change": -44.507579350461015
+        }
+      },
+      "first_exit_lag_hours": 26,
+      "loss_before_first_exit": -294.62065761410565,
+      "loss_after_first_exit": -176.5877923736124
+    }
+  },
+  "triggers": {
+    "W720_k2.5_K0.2/lock/grid/x0.5/BTCUSDT": {
+      "return_pct": 69.29954519720083,
+      "eq_mdd": 0.37584898003190326,
+      "bal_mdd": 0.09960359308490475,
+      "ddr": 3.773448009164886,
+      "profit_factor": 1.6955619838654883,
+      "sharpe": 0.6016199810898736,
+      "trend_exits": 138,
+      "pct_exited": 0.17106286446016924
+    },
+    "W720_k2.5_K0.2/lock/grid/x0.5/ETHUSDT": {
+      "return_pct": -5.146327603549672,
+      "eq_mdd": 0.4948607568265316,
+      "bal_mdd": 0.2805894910178877,
+      "ddr": 1.7636467960055708,
+      "profit_factor": 1.263218475465263,
+      "sharpe": 0.1605285040254457,
+      "trend_exits": 137,
+      "pct_exited": 0.16759783549854432
+    },
+    "W720_k2.5_K0.2/lock/grid/x0.5/BNBUSDT": {
+      "return_pct": 28.72146191004996,
+      "eq_mdd": 0.41022385893016206,
+      "bal_mdd": 0.08034702206920113,
+      "ddr": 5.105651066654906,
+      "profit_factor": 1.93800207184858,
+      "sharpe": 0.35699576551960394,
+      "trend_exits": 129,
+      "pct_exited": 0.15264798898644616
+    },
+    "W720_k2.5_K0.2/lock/grid/x0.3/BTCUSDT": {
+      "return_pct": 61.09622205414529,
+      "eq_mdd": 0.2900462253671835,
+      "bal_mdd": 0.05913663578656225,
+      "ddr": 4.904679163928553,
+      "profit_factor": 1.9470444746730826,
+      "sharpe": 0.6556663033148095,
+      "trend_exits": 128,
+      "pct_exited": 0.16662384512214634
+    },
+    "W720_k2.5_K0.2/lock/grid/x0.3/ETHUSDT": {
+      "return_pct": -11.858336369490907,
+      "eq_mdd": 0.4167115368804618,
+      "bal_mdd": 0.16416391133065147,
+      "ddr": 2.5383869907993386,
+      "profit_factor": 1.3606889354882532,
+      "sharpe": 0.032370891490345985,
+      "trend_exits": 132,
+      "pct_exited": 0.1632160695039449
+    },
+    "W720_k2.5_K0.2/lock/grid/x0.3/BNBUSDT": {
+      "return_pct": 13.148341054380852,
+      "eq_mdd": 0.32342969854903936,
+      "bal_mdd": 0.09482219436690316,
+      "ddr": 3.410907126843814,
+      "profit_factor": 1.6939788705030865,
+      "sharpe": 0.24913374865233537,
+      "trend_exits": 124,
+      "pct_exited": 0.1501562757044226
+    },
+    "W720_k2.5_K0.2/lock/all/x0.5/BTCUSDT": {
+      "return_pct": 57.963566485219964,
+      "eq_mdd": 0.29011137591167274,
+      "bal_mdd": 0.3998602815252,
+      "ddr": 0.7255318652932758,
+      "profit_factor": 0.979853959095134,
+      "sharpe": 0.6369387953446447,
+      "trend_exits": 115,
+      "pct_exited": 0.15018489465260396
+    },
+    "W720_k2.5_K0.2/lock/all/x0.5/ETHUSDT": {
+      "return_pct": 7.226543690512677,
+      "eq_mdd": 0.42381702557500195,
+      "bal_mdd": 0.8058341113503638,
+      "ddr": 0.525935821784458,
+      "profit_factor": 0.7607883346107274,
+      "sharpe": 0.20378934517016492,
+      "trend_exits": 105,
+      "pct_exited": 0.1315982049189868
+    },
+    "W720_k2.5_K0.2/lock/all/x0.5/BNBUSDT": {
+      "return_pct": -21.110536777935216,
+      "eq_mdd": 0.4510817321404936,
+      "bal_mdd": 0.4135330699609661,
+      "ddr": 1.0907996600684722,
+      "profit_factor": 0.7443275173243112,
+      "sharpe": -0.14614349063355914,
+      "trend_exits": 97,
+      "pct_exited": 0.12541193805915524
+    },
+    "W720_k2.5_K0.2/lock/all/x0.3/BTCUSDT": {
+      "return_pct": 52.78375488014009,
+      "eq_mdd": 0.18634074906943596,
+      "bal_mdd": 0.20163385234274483,
+      "ddr": 0.9241540887325156,
+      "profit_factor": 1.1344300780495404,
+      "sharpe": 0.7278491705499895,
+      "trend_exits": 106,
+      "pct_exited": 0.1435406050392134
+    },
+    "W720_k2.5_K0.2/lock/all/x0.3/ETHUSDT": {
+      "return_pct": 14.89331596447423,
+      "eq_mdd": 0.2938085645348183,
+      "bal_mdd": 0.4756930452539738,
+      "ddr": 0.6176431786551622,
+      "profit_factor": 0.8100858138160328,
+      "sharpe": 0.2688406732440763,
+      "trend_exits": 101,
+      "pct_exited": 0.1316268570073792
+    },
+    "W720_k2.5_K0.2/lock/all/x0.3/BNBUSDT": {
+      "return_pct": -11.369458980132197,
+      "eq_mdd": 0.39581475454086706,
+      "bal_mdd": 0.2563359833272169,
+      "ddr": 1.5441248216626822,
+      "profit_factor": 0.7788933595258484,
+      "sharpe": -0.1000332616745509,
+      "trend_exits": 94,
+      "pct_exited": 0.11693463404319746
+    },
+    "W720_k2.5_K0.2/adx_fast/grid/x0.5/BTCUSDT": {
+      "return_pct": 65.15225321329225,
+      "eq_mdd": 0.3929790761150909,
+      "bal_mdd": 0.1279661659793284,
+      "ddr": 3.070960773948425,
+      "profit_factor": 1.527620457865475,
+      "sharpe": 0.5810536829419999,
+      "trend_exits": 179,
+      "pct_exited": 0.20431319334863082
+    },
+    "W720_k2.5_K0.2/adx_fast/grid/x0.5/ETHUSDT": {
+      "return_pct": 24.8182353261122,
+      "eq_mdd": 0.4300201232394101,
+      "bal_mdd": 0.24919609138650056,
+      "ddr": 1.725629486589552,
+      "profit_factor": 1.4619502791397476,
+      "sharpe": 0.32919879387202305,
+      "trend_exits": 203,
+      "pct_exited": 0.2050007213696509
+    },
+    "W720_k2.5_K0.2/adx_fast/grid/x0.5/BNBUSDT": {
+      "return_pct": 22.93206162592989,
+      "eq_mdd": 0.4065960720737968,
+      "bal_mdd": 0.08296385149400685,
+      "ddr": 4.900882309003801,
+      "profit_factor": 1.7420352331347593,
+      "sharpe": 0.3207940020181015,
+      "trend_exits": 175,
+      "pct_exited": 0.1885903200249905
+    },
+    "W720_k2.5_K0.2/adx_fast/grid/x0.3/BTCUSDT": {
+      "return_pct": 65.8635072581045,
+      "eq_mdd": 0.267629174048706,
+      "bal_mdd": 0.07762097265739709,
+      "ddr": 3.4478977122583325,
+      "profit_factor": 1.8527469114866737,
+      "sharpe": 0.6980350437466176,
+      "trend_exits": 173,
+      "pct_exited": 0.20104838597617022
+    },
+    "W720_k2.5_K0.2/adx_fast/grid/x0.3/ETHUSDT": {
+      "return_pct": 19.72561261219028,
+      "eq_mdd": 0.3480580246615385,
+      "bal_mdd": 0.13844672827036697,
+      "ddr": 2.514021306316681,
+      "profit_factor": 1.5822820426501325,
+      "sharpe": 0.3115913300849114,
+      "trend_exits": 195,
+      "pct_exited": 0.19606529996983102
+    },
+    "W720_k2.5_K0.2/adx_fast/grid/x0.3/BNBUSDT": {
+      "return_pct": 0.5725696707563621,
+      "eq_mdd": 0.33197020947611416,
+      "bal_mdd": 0.09290067492671407,
+      "ddr": 3.573388565131451,
+      "profit_factor": 1.583634219195312,
+      "sharpe": 0.1249550349631694,
+      "trend_exits": 162,
+      "pct_exited": 0.17810825249681161
+    },
+    "W720_k2.5_K0.2/adx_fast/all/x0.5/BTCUSDT": {
+      "return_pct": 89.85986815754595,
+      "eq_mdd": 0.2569552463883718,
+      "bal_mdd": 0.3491222717659339,
+      "ddr": 0.7360035929207212,
+      "profit_factor": 1.0746377473845667,
+      "sharpe": 0.8642621104947763,
+      "trend_exits": 149,
+      "pct_exited": 0.17501520897963227
+    },
+    "W720_k2.5_K0.2/adx_fast/all/x0.5/ETHUSDT": {
+      "return_pct": 22.97727119755344,
+      "eq_mdd": 0.35280217816911746,
+      "bal_mdd": 0.48760421561591866,
+      "ddr": 0.7235421000687502,
+      "profit_factor": 0.9113105514269287,
+      "sharpe": 0.32666133900797745,
+      "trend_exits": 155,
+      "pct_exited": 0.16201313129044895
+    },
+    "W720_k2.5_K0.2/adx_fast/all/x0.5/BNBUSDT": {
+      "return_pct": -15.89828463400459,
+      "eq_mdd": 0.45695660697115814,
+      "bal_mdd": 0.3397150239800729,
+      "ddr": 1.3451174505545638,
+      "profit_factor": 0.7800211479192656,
+      "sharpe": -0.06624251116646342,
+      "trend_exits": 134,
+      "pct_exited": 0.1513878208904482
+    },
+    "W720_k2.5_K0.2/adx_fast/all/x0.3/BTCUSDT": {
+      "return_pct": 57.88036059239825,
+      "eq_mdd": 0.20625308851382818,
+      "bal_mdd": 0.25273899930899807,
+      "ddr": 0.8160714772066644,
+      "profit_factor": 1.1240691804922547,
+      "sharpe": 0.8010868925489103,
+      "trend_exits": 140,
+      "pct_exited": 0.1649054387889333
+    },
+    "W720_k2.5_K0.2/adx_fast/all/x0.3/ETHUSDT": {
+      "return_pct": 24.341928691455838,
+      "eq_mdd": 0.2019667415580555,
+      "bal_mdd": 0.3761319942905383,
+      "ddr": 0.5369570911908358,
+      "profit_factor": 0.8882556830487669,
+      "sharpe": 0.40590149935382835,
+      "trend_exits": 152,
+      "pct_exited": 0.16121124149912724
+    },
+    "W720_k2.5_K0.2/adx_fast/all/x0.3/BNBUSDT": {
+      "return_pct": -16.748827493469477,
+      "eq_mdd": 0.40061164838044827,
+      "bal_mdd": 0.32641626729734313,
+      "ddr": 1.2273029518333354,
+      "profit_factor": 0.7263292229448134,
+      "sharpe": -0.16262633489845302,
+      "trend_exits": 125,
+      "pct_exited": 0.14454293679483224
+    },
+    "W720_k2.5_K0.2/vwap/grid/x0.5/BTCUSDT": {
+      "return_pct": 76.33524869244124,
+      "eq_mdd": 0.3450697086038222,
+      "bal_mdd": 0.11259718571039416,
+      "ddr": 3.064638840009372,
+      "profit_factor": 2.0973968496674367,
+      "sharpe": 0.6557268624164568,
+      "trend_exits": 149,
+      "pct_exited": 0.14331129709151783
+    },
+    "W720_k2.5_K0.2/vwap/grid/x0.5/ETHUSDT": {
+      "return_pct": 19.46873216851257,
+      "eq_mdd": 0.42380635158214813,
+      "bal_mdd": 0.1039054079314318,
+      "ddr": 4.078770874580678,
+      "profit_factor": 2.392943753880469,
+      "sharpe": 0.3051215114889143,
+      "trend_exits": 129,
+      "pct_exited": 0.13394636404934326
+    },
+    "W720_k2.5_K0.2/vwap/grid/x0.5/BNBUSDT": {
+      "return_pct": 66.39817843316236,
+      "eq_mdd": 0.3603002615832946,
+      "bal_mdd": 0.10284583218318405,
+      "ddr": 3.503304450311074,
+      "profit_factor": 1.9474577366912613,
+      "sharpe": 0.5902579544748175,
+      "trend_exits": 138,
+      "pct_exited": 0.1251827037466606
+    },
+    "W720_k2.5_K0.2/vwap/grid/x0.3/BTCUSDT": {
+      "return_pct": 54.75283835911831,
+      "eq_mdd": 0.2822163133838891,
+      "bal_mdd": 0.07064927484800611,
+      "ddr": 3.9946101922637625,
+      "profit_factor": 2.1641678721737905,
+      "sharpe": 0.6357003136647602,
+      "trend_exits": 151,
+      "pct_exited": 0.13371717114179973
+    },
+    "W720_k2.5_K0.2/vwap/grid/x0.3/ETHUSDT": {
+      "return_pct": 15.072387618362825,
+      "eq_mdd": 0.333799585551367,
+      "bal_mdd": 0.09097610215916158,
+      "ddr": 3.6690908670431797,
+      "profit_factor": 1.926986089503263,
+      "sharpe": 0.26301917538179936,
+      "trend_exits": 123,
+      "pct_exited": 0.1268724574555438
+    },
+    "W720_k2.5_K0.2/vwap/grid/x0.3/BNBUSDT": {
+      "return_pct": 63.36899651072261,
+      "eq_mdd": 0.23825417973400687,
+      "bal_mdd": 0.0696190431104114,
+      "ddr": 3.422255881284533,
+      "profit_factor": 1.9705026168929127,
+      "sharpe": 0.7497945020717264,
+      "trend_exits": 131,
+      "pct_exited": 0.12323518575144259
+    },
+    "W720_k2.5_K0.2/vwap/all/x0.5/BTCUSDT": {
+      "return_pct": 73.65005279311573,
+      "eq_mdd": 0.25638878996729975,
+      "bal_mdd": 0.5525445298583017,
+      "ddr": 0.46401471033121955,
+      "profit_factor": 0.8623662790296314,
+      "sharpe": 0.7136342464145584,
+      "trend_exits": 99,
+      "pct_exited": 0.10026644932795759
+    },
+    "W720_k2.5_K0.2/vwap/all/x0.5/ETHUSDT": {
+      "return_pct": 10.754256683422426,
+      "eq_mdd": 0.37099979693043,
+      "bal_mdd": 0.49173702919444723,
+      "ddr": 0.754467886093902,
+      "profit_factor": 0.935715943533081,
+      "sharpe": 0.23087562276303877,
+      "trend_exits": 95,
+      "pct_exited": 0.10671044950980929
+    },
+    "W720_k2.5_K0.2/vwap/all/x0.5/BNBUSDT": {
+      "return_pct": 3.4409204436369967,
+      "eq_mdd": 0.3016332270534144,
+      "bal_mdd": 0.40089419287920064,
+      "ddr": 0.7524010883946727,
+      "profit_factor": 0.8149748253043442,
+      "sharpe": 0.14655833981548697,
+      "trend_exits": 107,
+      "pct_exited": 0.09869126965575198
+    },
+    "W720_k2.5_K0.2/vwap/all/x0.3/BTCUSDT": {
+      "return_pct": 38.5494702390313,
+      "eq_mdd": 0.20441837031588328,
+      "bal_mdd": 0.33042673211268836,
+      "ddr": 0.6186496141182931,
+      "profit_factor": 0.917168562912992,
+      "sharpe": 0.6045106185024132,
+      "trend_exits": 100,
+      "pct_exited": 0.09949319668640645
+    },
+    "W720_k2.5_K0.2/vwap/all/x0.3/ETHUSDT": {
+      "return_pct": 6.994010630998515,
+      "eq_mdd": 0.3169283264448524,
+      "bal_mdd": 0.29631885547507825,
+      "ddr": 1.0695516690516764,
+      "profit_factor": 0.9380299575940292,
+      "sharpe": 0.183566664455904,
+      "trend_exits": 95,
+      "pct_exited": 0.10579398858942668
+    },
+    "W720_k2.5_K0.2/vwap/all/x0.3/BNBUSDT": {
+      "return_pct": 4.837527996861168,
+      "eq_mdd": 0.22766471139940458,
+      "bal_mdd": 0.2782500488558346,
+      "ddr": 0.8182018739459809,
+      "profit_factor": 0.8197496930250895,
+      "sharpe": 0.15126039113253423,
+      "trend_exits": 104,
+      "pct_exited": 0.09654326074814995
+    },
+    "W168_k2.0_K0.2/lock/grid/x0.5/BTCUSDT": {
+      "return_pct": -9.886674845047782,
+      "eq_mdd": 0.44442046369364346,
+      "bal_mdd": 0.154957549572708,
+      "ddr": 2.8680142717739345,
+      "profit_factor": 1.2953689159738797,
+      "sharpe": 0.035797113672637694,
+      "trend_exits": 139,
+      "pct_exited": 0.17427046997402063
+    },
+    "W168_k2.0_K0.2/lock/grid/x0.5/ETHUSDT": {
+      "return_pct": -6.918871792259152,
+      "eq_mdd": 0.43800412564232866,
+      "bal_mdd": 0.3608505811870053,
+      "ddr": 1.2138102263865822,
+      "profit_factor": 1.1816825678068101,
+      "sharpe": 0.10556983436849283,
+      "trend_exits": 144,
+      "pct_exited": 0.17636148146514902
+    },
+    "W168_k2.0_K0.2/lock/grid/x0.5/BNBUSDT": {
+      "return_pct": 34.87769626970809,
+      "eq_mdd": 0.42289090459798,
+      "bal_mdd": 0.14466750631276154,
+      "ddr": 2.923192051736331,
+      "profit_factor": 1.3099864091095463,
+      "sharpe": 0.39329314656611825,
+      "trend_exits": 134,
+      "pct_exited": 0.16252851827749332
+    },
+    "W168_k2.0_K0.2/lock/grid/x0.3/BTCUSDT": {
+      "return_pct": -6.75833946075175,
+      "eq_mdd": 0.3404881945310396,
+      "bal_mdd": 0.1078596413346648,
+      "ddr": 3.156771062074826,
+      "profit_factor": 1.4115864239497657,
+      "sharpe": -0.01900651013384938,
+      "trend_exits": 133,
+      "pct_exited": 0.16596509935518694
+    },
+    "W168_k2.0_K0.2/lock/grid/x0.3/ETHUSDT": {
+      "return_pct": 19.68353957639206,
+      "eq_mdd": 0.2623625054098867,
+      "bal_mdd": 0.26750019257437085,
+      "ddr": 0.980793706669741,
+      "profit_factor": 1.264669956445683,
+      "sharpe": 0.30764863990643143,
+      "trend_exits": 141,
+      "pct_exited": 0.1760750733978237
+    },
+    "W168_k2.0_K0.2/lock/grid/x0.3/BNBUSDT": {
+      "return_pct": 14.50665624702918,
+      "eq_mdd": 0.4050661288903685,
+      "bal_mdd": 0.10119386966058166,
+      "ddr": 4.002872212012613,
+      "profit_factor": 1.414205776736038,
+      "sharpe": 0.2609057439682754,
+      "trend_exits": 130,
+      "pct_exited": 0.15957858553892498
+    },
+    "W168_k2.0_K0.2/lock/all/x0.5/BTCUSDT": {
+      "return_pct": -7.602446115054928,
+      "eq_mdd": 0.33902502341095075,
+      "bal_mdd": 0.4066808917080233,
+      "ddr": 0.8336389299902339,
+      "profit_factor": 0.8406946083812584,
+      "sharpe": -0.02052954296119945,
+      "trend_exits": 115,
+      "pct_exited": 0.1533924998706608
+    },
+    "W168_k2.0_K0.2/lock/all/x0.5/ETHUSDT": {
+      "return_pct": -15.655267395526673,
+      "eq_mdd": 0.35508284821492114,
+      "bal_mdd": 0.8432408719103405,
+      "ddr": 0.4210930234091833,
+      "profit_factor": 0.6901826535715935,
+      "sharpe": -0.0400878030776092,
+      "trend_exits": 110,
+      "pct_exited": 0.13795613270548604
+    },
+    "W168_k2.0_K0.2/lock/all/x0.5/BNBUSDT": {
+      "return_pct": -5.655749737394666,
+      "eq_mdd": 0.4330450840502126,
+      "bal_mdd": 0.40991890655865976,
+      "ddr": 1.0564164695053984,
+      "profit_factor": 0.834024339624578,
+      "sharpe": 0.044576031496982436,
+      "trend_exits": 104,
+      "pct_exited": 0.1348915278057017
+    },
+    "W168_k2.0_K0.2/lock/all/x0.3/BTCUSDT": {
+      "return_pct": 0.9630672395661177,
+      "eq_mdd": 0.23415502718244094,
+      "bal_mdd": 0.2863050626917855,
+      "ddr": 0.8178515076923897,
+      "profit_factor": 0.8906021028236324,
+      "sharpe": 0.0762370568172426,
+      "trend_exits": 108,
+      "pct_exited": 0.145115775370476
+    },
+    "W168_k2.0_K0.2/lock/all/x0.3/ETHUSDT": {
+      "return_pct": 1.1692026189376703,
+      "eq_mdd": 0.2316025604395401,
+      "bal_mdd": 0.5895737491917037,
+      "ddr": 0.3928305165504122,
+      "profit_factor": 0.6848065770696175,
+      "sharpe": 0.09961086461133958,
+      "trend_exits": 108,
+      "pct_exited": 0.14007540528453138
+    },
+    "W168_k2.0_K0.2/lock/all/x0.3/BNBUSDT": {
+      "return_pct": -3.8339955434382733,
+      "eq_mdd": 0.399670303048671,
+      "bal_mdd": 0.28837386165852846,
+      "ddr": 1.385944970012337,
+      "profit_factor": 0.8571987688912168,
+      "sharpe": 0.02460234842865858,
+      "trend_exits": 99,
+      "pct_exited": 0.12432355232643277
+    },
+    "W168_k2.0_K0.2/adx_fast/grid/x0.5/BTCUSDT": {
+      "return_pct": -9.176735884196574,
+      "eq_mdd": 0.4407867099555676,
+      "bal_mdd": 0.15874195032137223,
+      "ddr": 2.7767499962246736,
+      "profit_factor": 1.182600344592924,
+      "sharpe": 0.032258788711992725,
+      "trend_exits": 184,
+      "pct_exited": 0.20872361774104356
+    },
+    "W168_k2.0_K0.2/adx_fast/grid/x0.5/ETHUSDT": {
+      "return_pct": -13.590393343757901,
+      "eq_mdd": 0.4371085622507628,
+      "bal_mdd": 0.3555720002295561,
+      "ddr": 1.2293109749040052,
+      "profit_factor": 1.132750473914569,
+      "sharpe": 0.04953489328434548,
+      "trend_exits": 207,
+      "pct_exited": 0.20978349973360547
+    },
+    "W168_k2.0_K0.2/adx_fast/grid/x0.5/BNBUSDT": {
+      "return_pct": 32.63164292594383,
+      "eq_mdd": 0.40503921062594866,
+      "bal_mdd": 0.15413927975925626,
+      "ddr": 2.627748172033518,
+      "profit_factor": 1.397365415922672,
+      "sharpe": 0.3891650792700499,
+      "trend_exits": 179,
+      "pct_exited": 0.19156881578669818
+    },
+    "W168_k2.0_K0.2/adx_fast/grid/x0.3/BTCUSDT": {
+      "return_pct": 7.007642675503556,
+      "eq_mdd": 0.28614672516177164,
+      "bal_mdd": 0.10852233451728649,
+      "ddr": 2.636754235287773,
+      "profit_factor": 1.2435871146951227,
+      "sharpe": 0.17865696810292486,
+      "trend_exits": 174,
+      "pct_exited": 0.19809848166649704
+    },
+    "W168_k2.0_K0.2/adx_fast/grid/x0.3/ETHUSDT": {
+      "return_pct": 5.918917764903653,
+      "eq_mdd": 0.29579585079719783,
+      "bal_mdd": 0.24186176756681313,
+      "ddr": 1.2229954894193258,
+      "profit_factor": 1.1702568112394773,
+      "sharpe": 0.17205772421915969,
+      "trend_exits": 200,
+      "pct_exited": 0.20531578996927394
+    },
+    "W168_k2.0_K0.2/adx_fast/grid/x0.3/BNBUSDT": {
+      "return_pct": 16.283342204659057,
+      "eq_mdd": 0.3857918464755202,
+      "bal_mdd": 0.10800415635469482,
+      "ddr": 3.5720092586858136,
+      "profit_factor": 1.3939362898246366,
+      "sharpe": 0.2790849140131991,
+      "trend_exits": 173,
+      "pct_exited": 0.18721556629498098
+    },
+    "W168_k2.0_K0.2/adx_fast/all/x0.5/BTCUSDT": {
+      "return_pct": 1.0262774435485733,
+      "eq_mdd": 0.3317904679468902,
+      "bal_mdd": 0.4000971160682021,
+      "ddr": 0.8292748300898324,
+      "profit_factor": 0.8776975281094119,
+      "sharpe": 0.09494757707269566,
+      "trend_exits": 149,
+      "pct_exited": 0.17220851399891773
+    },
+    "W168_k2.0_K0.2/adx_fast/all/x0.5/ETHUSDT": {
+      "return_pct": 5.701679445960561,
+      "eq_mdd": 0.2637848938663164,
+      "bal_mdd": 0.5171922602798589,
+      "ddr": 0.5100325625978611,
+      "profit_factor": 0.8468281849057436,
+      "sharpe": 0.17407386886593745,
+      "trend_exits": 158,
+      "pct_exited": 0.1650202544724882
+    },
+    "W168_k2.0_K0.2/adx_fast/all/x0.5/BNBUSDT": {
+      "return_pct": 0.9706207980908044,
+      "eq_mdd": 0.4452942427937001,
+      "bal_mdd": 0.377266070004662,
+      "ddr": 1.1803188205825068,
+      "profit_factor": 0.8995720545115731,
+      "sharpe": 0.12276284765251913,
+      "trend_exits": 139,
+      "pct_exited": 0.1536789602871984
+    },
+    "W168_k2.0_K0.2/adx_fast/all/x0.3/BTCUSDT": {
+      "return_pct": 13.944250353870258,
+      "eq_mdd": 0.17904220018087308,
+      "bal_mdd": 0.22121697579919047,
+      "ddr": 0.8093510886045133,
+      "profit_factor": 0.9594548278801561,
+      "sharpe": 0.31646132415820094,
+      "trend_exits": 143,
+      "pct_exited": 0.16444732202545817
+    },
+    "W168_k2.0_K0.2/adx_fast/all/x0.3/ETHUSDT": {
+      "return_pct": 3.5328795308416927,
+      "eq_mdd": 0.24497972747466445,
+      "bal_mdd": 0.4278051585945896,
+      "ddr": 0.5726432291734471,
+      "profit_factor": 0.7822967576597918,
+      "sharpe": 0.1318572976720761,
+      "trend_exits": 153,
+      "pct_exited": 0.15926376414860743
+    },
+    "W168_k2.0_K0.2/adx_fast/all/x0.3/BNBUSDT": {
+      "return_pct": 1.5450062163627987,
+      "eq_mdd": 0.38790073473571607,
+      "bal_mdd": 0.29190278721726304,
+      "ddr": 1.3288695816631646,
+      "profit_factor": 0.9125690863487897,
+      "sharpe": 0.1133428551702325,
+      "trend_exits": 133,
+      "pct_exited": 0.14726366992163833
+    },
+    "W168_k2.0_K0.2/vwap/grid/x0.5/BTCUSDT": {
+      "return_pct": 25.983983948046863,
+      "eq_mdd": 0.36059786961943174,
+      "bal_mdd": 0.1647764533701276,
+      "ddr": 2.1884065486556024,
+      "profit_factor": 1.298241731769182,
+      "sharpe": 0.3534106441867692,
+      "trend_exits": 150,
+      "pct_exited": 0.14336862053276458
+    },
+    "W168_k2.0_K0.2/vwap/grid/x0.5/ETHUSDT": {
+      "return_pct": 0.37311028763125087,
+      "eq_mdd": 0.4174592391851254,
+      "bal_mdd": 0.2558573958376747,
+      "ddr": 1.6316090368166525,
+      "profit_factor": 1.3699673486092492,
+      "sharpe": 0.16301568927836513,
+      "trend_exits": 141,
+      "pct_exited": 0.1463471710808229
+    },
+    "W168_k2.0_K0.2/vwap/grid/x0.5/BNBUSDT": {
+      "return_pct": 61.04378246538937,
+      "eq_mdd": 0.3194183802531833,
+      "bal_mdd": 0.11888566362097928,
+      "ddr": 2.6867695441523094,
+      "profit_factor": 1.5674117574163176,
+      "sharpe": 0.5476554076034534,
+      "trend_exits": 142,
+      "pct_exited": 0.13045235722890397
+    },
+    "W168_k2.0_K0.2/vwap/grid/x0.3/BTCUSDT": {
+      "return_pct": 29.57881019397832,
+      "eq_mdd": 0.2179681982955762,
+      "bal_mdd": 0.10607654795361549,
+      "ddr": 2.0548198682982033,
+      "profit_factor": 1.370853973823358,
+      "sharpe": 0.4828153506227441,
+      "trend_exits": 148,
+      "pct_exited": 0.1306814645877293
+    },
+    "W168_k2.0_K0.2/vwap/grid/x0.3/ETHUSDT": {
+      "return_pct": 19.142619846800258,
+      "eq_mdd": 0.2688509157079288,
+      "bal_mdd": 0.123575266708859,
+      "ddr": 2.1756045758034777,
+      "profit_factor": 1.4825280411022903,
+      "sharpe": 0.30459574715275795,
+      "trend_exits": 138,
+      "pct_exited": 0.14276729702632832
+    },
+    "W168_k2.0_K0.2/vwap/grid/x0.3/BNBUSDT": {
+      "return_pct": 38.0167930853585,
+      "eq_mdd": 0.2859617582128775,
+      "bal_mdd": 0.07350409895117888,
+      "ddr": 3.890419205095108,
+      "profit_factor": 1.6227638205301358,
+      "sharpe": 0.48079141296317746,
+      "trend_exits": 139,
+      "pct_exited": 0.13013725570163337
+    },
+    "W168_k2.0_K0.2/vwap/all/x0.5/BTCUSDT": {
+      "return_pct": 3.1365309225902305,
+      "eq_mdd": 0.275278564063857,
+      "bal_mdd": 0.3776928110664664,
+      "ddr": 0.7288424772676265,
+      "profit_factor": 0.8399659864106888,
+      "sharpe": 0.12724814579756047,
+      "trend_exits": 103,
+      "pct_exited": 0.10725444203023601
+    },
+    "W168_k2.0_K0.2/vwap/all/x0.5/ETHUSDT": {
+      "return_pct": -6.073341082861672,
+      "eq_mdd": 0.35317606106426735,
+      "bal_mdd": 0.7623028680064146,
+      "ddr": 0.46330149850793356,
+      "profit_factor": 0.7508829925802265,
+      "sharpe": 0.07493096222598672,
+      "trend_exits": 102,
+      "pct_exited": 0.11636189764279105
+    },
+    "W168_k2.0_K0.2/vwap/all/x0.5/BNBUSDT": {
+      "return_pct": -1.6216154464982813,
+      "eq_mdd": 0.3074438115216081,
+      "bal_mdd": 0.3853647845488835,
+      "ddr": 0.7977994457420612,
+      "profit_factor": 0.8651648460612085,
+      "sharpe": 0.08530808490211535,
+      "trend_exits": 110,
+      "pct_exited": 0.10040962539310673
+    },
+    "W168_k2.0_K0.2/vwap/all/x0.3/BTCUSDT": {
+      "return_pct": 9.975881189064184,
+      "eq_mdd": 0.18639903964971202,
+      "bal_mdd": 0.22601594612739226,
+      "ddr": 0.8247163213194239,
+      "profit_factor": 0.921593085933337,
+      "sharpe": 0.24222089859107412,
+      "trend_exits": 104,
+      "pct_exited": 0.10679621340266915
+    },
+    "W168_k2.0_K0.2/vwap/all/x0.3/ETHUSDT": {
+      "return_pct": -4.580870985529051,
+      "eq_mdd": 0.2078841221640575,
+      "bal_mdd": 0.34012842756402567,
+      "ddr": 0.6111930239201352,
+      "profit_factor": 0.8127713129020796,
+      "sharpe": 0.02197269318814562,
+      "trend_exits": 99,
+      "pct_exited": 0.11848120484807151
+    },
+    "W168_k2.0_K0.2/vwap/all/x0.3/BNBUSDT": {
+      "return_pct": 4.991024685940326,
+      "eq_mdd": 0.24430653517555426,
+      "bal_mdd": 0.26671874203255036,
+      "ddr": 0.9159706337612341,
+      "profit_factor": 0.8793224019699326,
+      "sharpe": 0.15355588894520997,
+      "trend_exits": 104,
+      "pct_exited": 0.097459697960012
+    }
+  },
+  "ddr": {
+    "pairs": 72,
+    "fail_mdd": 72,
+    "fail_ddr": 70,
+    "fail_only_ddr": 0,
+    "spearman_mdd_ddr": 0.1928098269985208,
+    "median_ddr_calibrated": 7.143183651064634,
+    "exit_runs": 72,
+    "median_ddr_exit_runs": 1.279090278283585,
+    "exit_runs_pass_ddr_fail_mdd": 35,
+    "median_bal_mdd_calibrated": 0.07148784643624542,
+    "median_bal_mdd_exit": 0.2560966895824458
+  },
+  "max_gap": 2.9558577807620168e-12
+}

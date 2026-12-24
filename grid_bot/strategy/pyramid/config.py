@@ -27,6 +27,9 @@ class PyramidConfig:
     s0_timeout_bars: int = 336       # S0: 14 days
     resets_enabled: bool = True      # False: no S4 resets (grid never recenters)
     trend_exit: str = "off"         # experiment: "grid" / "all" = sell grid lots (or lots and base) at a buy lock, re-enter at unlock
+    exit_trigger: str = "lock"      # experiment: "lock" (buy lock S2), "adx_fast" (ADX >= adx_fast, rising, -DI > +DI), "vwap" (D_ATR < -vwap_exit)
+    adx_fast: float = 20.0
+    vwap_exit: float = 1.0
     adx_lock: float = 25.0           # used from R7
     adx_unlock: float = 22.0
     shock: float = 2.5

@@ -97,6 +97,7 @@ def stitched_metrics(runs: list, capital: float) -> dict:
     counters = {"lock_activations": sum(m["lock_activations"] for m in ms), "pct_time_s1": w("pct_time_s1"),
                 "upper_resets": sum(m["upper_resets"] for m in ms), "lower_resets": sum(m["lower_resets"] for m in ms),
                 "returns": sum(m["returns"] for m in ms), "pct_frozen": w("pct_frozen"),
+                "trend_exits": sum(m["trend_exits"] for m in ms), "pct_exited": w("pct_exited"),
                 "s0_timeouts": sum(m["s0_timeouts"] for m in ms), "config_hash": ms[0]["config_hash"],
                 "cashflow_gap": max(abs(m["cashflow_gap"]) for m in ms)}
     tm = pd.DatetimeIndex(times)

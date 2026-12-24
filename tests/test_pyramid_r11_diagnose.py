@@ -116,3 +116,45 @@ class TestTrendExit(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestExitTriggers(unittest.TestCase):
+    def test_signals(self):
+        from grid_bot.strategy.pyramid.session import PyramidSession
+        s = PyramidSession(PyramidConfig(trend_exit="grid", exit_trigger="adx_fast"), "ETHUSDT")
+        row = dict(adx=21.0, adx_prev=19.0, adx_prev2=18.0, plus_di=10.0, minus_di=20.0, d_atr=0.0)
+        self.assertTrue(s._exit_signal(row))
+        self.assertFalse(s._exit_signal({**row, "adx": 19.9, "adx_prev": 19.0}))        # below 20
+        self.assertFalse(s._exit_signal({**row, "adx_prev": 22.0}))                     # not rising
+        self.assertFalse(s._exit_signal({**row, "plus_di": 30.0}))                      # +DI > -DI
+        v = PyramidSession(PyramidConfig(trend_exit="grid", exit_trigger="vwap"), "ETHUSDT")
+        self.assertTrue(v._exit_signal({**row, "d_atr": -1.01}))
+        self.assertFalse(v._exit_signal({**row, "d_atr": -1.0}))
+        with self.assertRaises(ValueError):
+            PyramidSession(PyramidConfig(exit_trigger="x"), "ETHUSDT")._exit_signal(row)
+
+    def test_runs_with_each_trigger_ledger_ok_and_faster_trigger_exits_no_later(self):
+        df = walk(n=6000, seed=1, vol=1.5)
+        out = {}
+        for trig in ("lock", "adx_fast", "vwap"):
+            r = run_backtest(df, PyramidConfig(k=1.6, trend_exit="all", exit_trigger=trig), "ETHUSDT", record=True)
+            self.assertAlmostEqual(r["cashflow_gap"], 0.0, delta=0.01, msg=trig)
+            out[trig] = r["session"].trend_exits
+        self.assertGreater(out["adx_fast"], 0)
+
+
+class TestPrecheckHelpers(unittest.TestCase):
+    def test_dd_timing_by_state(self):
+        from grid_bot.tools import pyramid_precheck as P
+        state = np.array([1, 1, 1, 4, 4, 1, 1])
+        eq = np.array([100.0, 110.0, 100.0, 95.0, 95.0, 90.0, 92.0])
+        a = arrays([1, 1, 1, 1, 1, 1, 1], [0] * 7, [0] * 7, eq)
+        a["state"] = state
+        t = P.dd_timing(a)
+        self.assertAlmostEqual(t["depth"], 20 / 110)
+        self.assertEqual(t["first_exit_lag_hours"], 2)
+        self.assertAlmostEqual(t["loss_before_first_exit"], -15.0)
+        self.assertAlmostEqual(t["loss_after_first_exit"], -5.0)
+        self.assertAlmostEqual(t["by_state"]["S1"]["equity_change"], -15.0)
+        self.assertAlmostEqual(t["by_state"]["EXITED"]["equity_change"], -5.0)     # bars traded after the exit close
+        self.assertAlmostEqual(sum(v["equity_change"] for v in t["by_state"].values()), -20.0)

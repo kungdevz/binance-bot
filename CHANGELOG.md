@@ -7,6 +7,14 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Pyramid grid R11 follow-up: diagnostics, trend-exit experiment, pre-PLAN checks
+
+- Added opt-in experiment `trend_exit` (`off` default / `grid` / `all`) with `exit_trigger` (`lock` = buy lock S2, `adx_fast`, `vwap`), `engine.liquidate`, session phase EXITED (sell at a close with taker fee and bulk slippage, stay flat, re-enter at unlock through S0 and recenter). Defaults unchanged: an `off` run is byte-identical to before.
+- Added `run_backtest(record=True)` (coin held as base and as grid lots, state per bar), `run_window(record=True)`, `grid_bot/tools/pyramid_diagnose.py` (drawdown attribution, exposure vs hold X, lower-X vs exit variants) and `grid_bot/tools/pyramid_precheck.py` (drawdown timing by state, exit triggers, DDR analysis). Reports: `reports/pyramid-calibration/diagnostics.md|json`, `precheck.md|json`.
+- Findings (calibration data, 2 of 24 settings, not a live estimate, unreviewed by grid-reviewer): max drawdown is mostly the base inventory; lowering X alone does not reach 30% (X = 0 still 41–61%); BNB's worst drawdown is the 2022-11 shock and the buy lock fires too late (26 h after the peak, about 60% of the loss already taken); a D_ATR < −1 trigger with X 0.3 keeps equity MDD under 30% on 3/3 coins for W168; DDR adds no rejection beyond equity MDD (0 of 72 pairs fail DDR alone) and exits cure it by realizing losses (median DDR 1.3 vs 7.1).
+- Draft next study: `reports/pyramid-calibration-2/PLAN.md` (not committed; awaits user approval). Hold-out untouched.
+- Tests: `tests/test_pyramid_r11_diagnose.py` (attribution by hand, join bars, liquidate, exits flat and ledger-safe, trigger signals, drawdown timing; R3–R11 together 189 pass).
+
 ## [Unreleased] – 2026-12-24 – Pyramid grid R11: calibration study (NO-GO)
 
 - Added `grid_bot/tools/pyramid_calibrate.py` (study runner, rubric on the stitched OOS result, pass rule, go / no-go, report), `validation.stitched_metrics` / `stitched_benchmark` (full §8.2 metrics of chained OOS windows; hold X over the same windows), `metrics.metrics_from_parts` (shared by single runs and stitched results; weekly net counts only weeks that contain scored bars). `validation.stitch` now scales every window by fresh capital (it kept the hold-X entry fee out before).

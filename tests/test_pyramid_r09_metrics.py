@@ -28,7 +28,7 @@ def fake_result(equity, sales, fees=0.0, slip=0.0, start=0, adx=None):
     n = len(equity)
     main = SimpleNamespace(lock_buy_activations=2, lock_sell_activations=1, hours={"S1": n // 2, "S2": 0, "S3": 0})
     s = SimpleNamespace(sales_log=sales, fees_total=lambda: fees, slippage_total=lambda: slip, main=main,
-                        upper_resets=1, lower_resets=1, returns=1, s0_timeouts=0, hours={"FROZEN": n // 4})
+                        upper_resets=1, lower_resets=1, returns=1, s0_timeouts=0, trend_exits=0, hours={"FROZEN": n // 4, "EXITED": 0})
     return {"session": s, "start": start, "equity": np.asarray(equity, float), "times": hours(n=n).to_numpy(),
             "adx": np.full(n, 20.0) if adx is None else adx, "config_hash": "h", "cashflow_gap": 0.0}
 
