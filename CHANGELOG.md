@@ -7,6 +7,14 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Pyramid grid R6: engine core and ledger
+
+- Added `grid_bot/strategy/pyramid/config.py` (`PyramidConfig`, frozen, manual defaults, SHA-256 `hash()`) and `engine.py`: `PyramidGridEngine` (layer index p, trailing triggers, order sizes per layer, LIFO lot stack, base inventory with average cost, caps by cash/coin, minNotional skips counted, wallet, ledger), `IPyramidIO` + `BacktestPyramidIO` (engine intents → `fills.walk_bar`), and `run_backtest` (in memory, state forced ACTIVE).
+- Choices: triggers use the closed lattice S = P0/(1-M)^(p+1), B = P0(1-M)^(1-p) (identical to trailing from the filled level, no rounding drift; a gap fill moves p by one like a normal fill). A lot sold with a remainder worth less than minNotional merges the remainder into base inventory at cost. Sells at p ≥ 0 and rebuys use the quantity actually sold at that level. Provisional base position in `run_backtest` (X share of capital bought at the start close, taker fee in coin) until R8 builds S0. Defaults chosen: W 168, k 2.0, K 0.2 (manual ranges).
+- Ledger: `capital = cash + base cost`; `cashflow_gap = equity − capital − (Σ realized + coin × close − cost of remaining coin)`.
+- Tests: `tests/test_pyramid_r06_engine.py` (19 pass): manual §4 symmetry (S1 2551.02, B1 2450; after a buy B 2401, S 2500), net-coin lot sell, wallet max(0, realized), wallet never funds buys, caps and partial lots, gap 0 on four random walks, no look-ahead, determinism, import ban, 5-year-size run under 5 s. No backtest result changes to the current engine.
+- Demo (ETH calib, 2021-08-28 23:00 → 2021-09-28 22:00, P0 3244.48 → 2834.46, defaults): 210 buys, 199 sells, realized 134.60, wallet 154.97, cash 39.26, coin 0.2926, equity 1023.57 vs hold-X 936.81, gap 0.00. Full calib file (46,941 bars): 0.49 s. These numbers are a smoke check, not a result: no locks, resets or base entry yet.
+
 ## [Unreleased] – 2026-12-24 – Pyramid grid R5: fills
 
 - Added `grid_bot/strategy/pyramid/fills.py`: maker test with 0.03% penetration, gap fill at open (taker fee), `walk_bar` path walk (up O-L-H-C, down O-H-L-C, adverse reverse with one fill per side), buy fee in coin, bulk taker fill with 3-part slippage (ATR_1m = ATR_1h/√60, V_1m = V_1h/60), cost multiplier on fees and slippage.

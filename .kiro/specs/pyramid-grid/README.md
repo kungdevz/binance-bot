@@ -4,11 +4,11 @@ Source manual #[[file:docs/CEX_Crypto_Weekly_Grid_Complete_Manual_EN.md]] · res
 
 
 ## Next session (handoff)
-- Done: R1 spec, R2 data (commit 4260145), R3 indicators (12 tests), R4 grid math (`grid_math.py`, 15 tests), R5 fills (`fills.py`, 25 tests). Work branch: `strategy-concept`, worktree `.worktrees/strategy-concept` (data CSVs stay in the main checkout's `data/`). Data in `data/*_1h_pyr_{calib,holdout}.csv` (gitignored).
-- Next: R6 engine core and ledger (Opus 5.5). Read `r06-engine-ledger/requirements.md` and `design.md`, write its test file first. Use `fills.walk_bar(o,h,l,c,triggers,...)`: `triggers(fills_so_far)` returns (buy Trigger, sell Trigger); give each order a `key`, and sell orders `origin` = key of the buy lot they close.
-- Test: `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_pyramid_r06_*.py (the R6 file)` (offline `--with-requirements requirements.txt` fails: aiodns not in uv cache)
+- Done: R1 spec, R2 data (commit 4260145), R3 indicators (12 tests), R4 grid math (`grid_math.py`, 15 tests), R5 fills (`fills.py`, 25 tests), R6 engine/ledger (`config.py`, `engine.py`, 19 tests). Work branch: `strategy-concept`, worktree `.worktrees/strategy-concept` (data CSVs stay in the main checkout's `data/`). Data in `data/*_1h_pyr_{calib,holdout}.csv` (gitignored).
+- Next: R7 locks (Opus 5.5). Read `r07-locks/requirements.md` and `design.md`, write its test file first. Hooks in `engine.py`: `PyramidGridEngine.buy_intent/sell_intent` (return None to block a side), `apply(fill)`, state kept in `p`, lots in `stack`; `run_backtest` forces S1 and uses a provisional base position that R8 replaces. Skipped queues and bulk fills use `fills.bulk_fill`.
+- Test: `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_pyramid_r07_*.py (the R7 file)` (offline `--with-requirements requirements.txt` fails: aiodns not in uv cache)
 - Model: Auto (Effort default). Reviews with grid-reviewer: Sonnet 5.5. Per-section model: index table below.
-- Open decisions: none known for R6.
+- Open decisions: none known for R7.
 ## Introduction
 The current bot (`BaseGridStrategy`) is a 100% USDT, buy-only grid that recenters with forced sells. Forced sells are its main loss; no tested variant is profitable on average, and over 2021-12 → 2026-12 every variant loses 19–37% (`docs/BACKTEST_RESULTS.md`).
 
@@ -25,7 +25,7 @@ Each section has its own folder with three small files: `requirements.md`, `desi
 | R3 | [Indicators](r03-indicators/requirements.md) | `r03-indicators/` | Done | Auto |
 | R4 | [Grid math](r04-grid-math/requirements.md) | `r04-grid-math/` | Done | Auto |
 | R5 | [Fills](r05-fills/requirements.md) | `r05-fills/` | Done | Auto |
-| R6 | [Engine core and ledger](r06-engine-ledger/requirements.md) | `r06-engine-ledger/` | Not started | Opus 5.5 |
+| R6 | [Engine core and ledger](r06-engine-ledger/requirements.md) | `r06-engine-ledger/` | Done | Opus 5.5 |
 | R7 | [Locks](r07-locks/requirements.md) | `r07-locks/` | Not started | Opus 5.5 |
 | R8 | [Base position and resets](r08-base-resets/requirements.md) | `r08-base-resets/` | Not started | Opus 5.5 |
 | R9 | [Metrics and benchmarks](r09-metrics-benchmarks/requirements.md) | `r09-metrics-benchmarks/` | Not started | Auto |
