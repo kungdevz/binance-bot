@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from typing import Optional, Protocol
 
 from .config import PyramidConfig
-from .fills import Fill, Trigger, slippage, walk_bar
+from .fills import Fill, Trigger, make_fill, slippage, walk_bar
 from .grid_math import FILTERS, buy_schedule, build_plan, ceil_to, floor_to, sell_schedule
 from .state_machine import S1, S2, S3
 
@@ -345,6 +345,35 @@ class PyramidGridEngine:
                 self._sold_qty[c.p_after] = q
         self._book_sale(f, cost_sold)
         self.queue_sell.clear()
+
+    def liquidate(self, price: float, include_base: bool) -> float:
+        """Trend exit: sell all lots (and the base when include_base) at the close with the bulk slippage and taker fee.
+        A remainder below one step stays in base inventory. Returns the coin sold (0 if the order is below minNotional)."""
+        lots_coin, lots_cost = sum(l.coin for l in self.stack), sum(l.cost for l in self.stack)
+        pool, cost = lots_coin + (self.base_coin if include_base else 0.0), lots_cost + (self.base_cost if include_base else 0.0)
+        q = floor_to(pool, self.step)
+        if q <= 0 or q * price < self.min_notional:
+            return 0.0
+        f = make_fill("sell", "bulk", price * (1 - self._slip(q, price)), q, self.cfg.cost_mult)
+        cost_sold = cost * q / pool
+        if include_base:
+            self.base_coin, self.base_cost = pool - q, cost - cost_sold
+        else:
+            self.base_coin += pool - q
+            self.base_cost += cost - cost_sold
+        self.stack.clear()
+        realized = f.cash_delta - cost_sold
+        self.sales.append(realized)
+        self.realized += realized
+        self.fees += f.fee
+        self.bulk_orders += 1
+        self.bulk_slip_cost += abs(price - f.price) * q
+        self.cash += f.cash_delta
+        move = max(0.0, realized)
+        self.wallet += move
+        self.cash -= move
+        self.n_fills += 1
+        return q
 
     # ---- ledger ------------------------------------------------------------------------------------
     def equity(self, close: float) -> float:

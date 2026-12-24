@@ -26,6 +26,7 @@ class PyramidConfig:
     base_tranche: float = 0.10       # S0: share of the target coin value per tranche
     s0_timeout_bars: int = 336       # S0: 14 days
     resets_enabled: bool = True      # False: no S4 resets (grid never recenters)
+    trend_exit: str = "off"         # experiment: "grid" / "all" = sell grid lots (or lots and base) at a buy lock, re-enter at unlock
     adx_lock: float = 25.0           # used from R7
     adx_unlock: float = 22.0
     shock: float = 2.5

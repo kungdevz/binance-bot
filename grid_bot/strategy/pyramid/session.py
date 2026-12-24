@@ -13,9 +13,9 @@ from .engine import BacktestPyramidIO, PyramidGridEngine
 from .fills import Fill, make_fill
 from .grid_math import floor_to
 from .indicators import compute_indicators, vwap
-from .state_machine import S1, base_ok, next_state
+from .state_machine import S1, S2, S3, base_ok, next_state
 
-S0, GRID, FROZEN = "S0", "GRID", "FROZEN"
+S0, GRID, FROZEN, EXITED = "S0", "GRID", "FROZEN", "EXITED"
 IND_KEYS = ("adx", "adx_prev", "adx_prev2", "plus_di", "minus_di", "d_atr", "atr_4h", "atr_4h_mean50", "atr_1h", "natr_w")
 
 
@@ -29,7 +29,8 @@ class PyramidSession:
         self.pending: Optional[tuple] = None        # (limit price, qty) posted at the last close
         self.s0_bars = 0
         self.frozen_d = self.frozen_m = 0.0
-        self.hours = {S0: 0, GRID: 0, FROZEN: 0, "SUB": 0}
+        self.hours = {S0: 0, GRID: 0, FROZEN: 0, EXITED: 0, "SUB": 0}
+        self.trend_exits = 0
         self.upper_resets = self.lower_resets = self.returns = 0
         self.s0_timeouts = self.s0_done = self.base_fills = 0
         self.sub_created = self.sub_too_small = 0
@@ -66,6 +67,8 @@ class PyramidSession:
             self.hours[GRID] += 1
             self.main.hours[self.main.state] += 1
             fills += self.io.run_bar(self.main, o, h, l, c)
+        elif self.phase == EXITED:
+            self.hours[EXITED] += 1
         else:
             self.hours[FROZEN] += 1
             if self.sub is not None:
@@ -114,6 +117,8 @@ class PyramidSession:
             self._s0_close(t, c, row, p_mid)
         elif self.phase == GRID:
             self._grid_close(t, c, row, p_mid)
+        elif self.phase == EXITED:
+            self._exited_close(t, c, row, p_mid)
         else:
             self._frozen_close(t, c, row, p_mid)
 
@@ -161,7 +166,27 @@ class PyramidSession:
             if c <= pl.bottom:
                 return self._lower_reset(t, c, row, p_mid)
         if cfg.locks_enabled:
+            before = m.state
             self._track_lock(m, t, row, log=True)
+            if cfg.trend_exit != "off" and m.state == S2 and before != S2:
+                self._trend_exit(t, c)
+
+    def _trend_exit(self, t: int, c: float) -> None:
+        """Experiment: at a buy lock sell the grid lots (and the base for scope "all") at the close; stay flat until the lock ends."""
+        m = self.main
+        m.dropped_queued += len(m.queue_buy) + len(m.queue_sell)
+        m.queue_buy.clear()
+        m.queue_sell.clear()
+        if m.liquidate(c, self.cfg.trend_exit == "all") > 0 or not m.stack:
+            self.trend_exits += 1
+            self.phase, self.pending = EXITED, None
+            self.phase_events.append((t, "EXIT"))
+            self._collect_sales()
+
+    def _exited_close(self, t: int, c: float, row: dict, p_mid: float) -> None:
+        self._track_lock(self.main, t, row, log=True)
+        if self.main.state != S2:                      # the buy lock is over: re-enter (S0 first if the base is below target)
+            self._recenter_main(t, c, row, p_mid, "REENTRY")
 
     def _track_lock(self, e: PyramidGridEngine, t: int, row: dict, log: bool) -> None:
         new = next_state(e.state, row, self.cfg)
@@ -228,7 +253,7 @@ class PyramidSession:
         self._recenter_main(t, c, row, p_mid, "RETURN")
 
 
-def run_backtest(df: pd.DataFrame, cfg: PyramidConfig, symbol: str, io=None, start_time=None) -> dict:
+def run_backtest(df: pd.DataFrame, cfg: PyramidConfig, symbol: str, io=None, start_time=None, record: bool = False) -> dict:
     """In-memory run from the first bar with complete indicators (and Time >= start_time, the scoring start: earlier bars only warm up
     the indicators). Decisions at a close apply from the next bar."""
     df = df.sort_values("Time").reset_index(drop=True)
@@ -250,11 +275,21 @@ def run_backtest(df: pd.DataFrame, cfg: PyramidConfig, symbol: str, io=None, sta
     s.main.set_context(cols["atr_1h"][i0], c[i0], cols["volume"][i0])
     s.start(i0, float(c[i0]), row(i0), float(pm[i0]))
     equity[i0] = s.equity(c[i0])
+    rec = {"coin_base": np.zeros(len(df)), "coin_grid": np.zeros(len(df)), "state": np.zeros(len(df), dtype=np.int8)} if record else None
+
+    def snap(t):
+        if rec is not None:
+            rec["coin_base"][t] = sum(e.base_coin for e in s.engines())
+            rec["coin_grid"][t] = sum(sum(l.coin for l in e.stack) for e in s.engines())
+            rec["state"][t] = {S1: 1, S2: 2, S3: 3}.get(s.main.state, 0) * (s.phase == GRID) + 4 * (s.phase == EXITED) + 5 * (s.phase == FROZEN) + 6 * (s.phase == S0)
+
+    snap(i0)
     for t in range(i0 + 1, len(df)):
         s.t = t
         fills.extend(s.run_bar(float(o[t]), float(h[t]), float(l[t]), float(c[t])))
         equity[t] = s.equity(c[t])
         s.close_bar(t, float(c[t]), row(t), float(pm[t]))
+        snap(t)
     return {"session": s, "engine": s.main, "fills": fills, "equity": equity, "start": i0, "events": s.events,
             "phase_events": s.phase_events, "adx": cols["adx"], "times": df["Time"].to_numpy(), "hours": s.hours, "config_hash": cfg.hash(),
-            "cashflow_gap": s.cashflow_gap(float(c[-1]))}
+            "cashflow_gap": s.cashflow_gap(float(c[-1])), "rec": rec}

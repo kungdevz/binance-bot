@@ -41,19 +41,20 @@ def windows_table(windows: list) -> str:
     return "\n".join(lines) + "\n"
 
 
-def run_window(df: pd.DataFrame, symbol: str, cfg: PyramidConfig, start, end) -> dict:
+def run_window(df: pd.DataFrame, symbol: str, cfg: PyramidConfig, start, end, record: bool = False) -> dict:
     """One fresh-capital run scored on [start, end). The 100 days before `start` only warm up the indicators."""
     start, end = pd.Timestamp(start), pd.Timestamp(end)
     t = df["Time"]
     sl = df[(t >= start - pd.Timedelta(days=WARMUP_DAYS)) & (t < end)].reset_index(drop=True)
-    r = run_backtest(sl, cfg, symbol, start_time=start)
+    r = run_backtest(sl, cfg, symbol, start_time=start, record=record)
     eq = r["equity"][r["start"]:]
     m = compute_metrics(r, cfg.capital)
     s, i0 = r["session"], r["start"]
     return {"ret": float(eq[-1] / cfg.capital - 1), "days": (len(eq) - 1) / 24.0, "metrics": m, "curve": eq,
             "times": sl["Time"].to_numpy()[i0:], "first_scored": sl["Time"].iloc[i0],
             "sales": [(t - i0, x) for t, x in s.sales_log if t >= i0], "fees": s.fees_total(), "slippage": s.slippage_total(),
-            "adx": np.asarray(r["adx"])[i0:], "close": sl["Close"].to_numpy(float)[i0:]}
+            "adx": np.asarray(r["adx"])[i0:], "close": sl["Close"].to_numpy(float)[i0:],
+            "rec": None if r["rec"] is None else {k: v[i0:] for k, v in r["rec"].items()}}
 
 
 def annualize(ret: float, days: float) -> float:
