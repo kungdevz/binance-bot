@@ -177,3 +177,92 @@ class TestStitchedMetrics(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestStudy2(unittest.TestCase):
+    def test_build_settings(self):
+        base, ex = C.build_settings("base"), C.build_settings("exit")
+        self.assertEqual((len(base), len(ex)), (24, 48))
+        self.assertEqual(len({n for n, _ in ex}), 48)
+        for n, kw in ex:
+            self.assertEqual((kw["x"], kw["exit_trigger"]), (0.3, "vwap"))
+            self.assertIn(kw["trend_exit"], ("grid", "all"))
+            self.assertTrue(n.endswith("exit-" + kw["trend_exit"]))
+        self.assertEqual({kw["trend_exit"] for _, kw in ex}, {"grid", "all"})
+        self.assertTrue(all(kw["x"] == 0.5 and "trend_exit" not in kw for _, kw in base))
+
+    def test_variant_of_keeps_exit_settings(self):
+        _, kw = C.build_settings("exit")[0]
+        v = C.variant_of(kw, "minus")
+        self.assertEqual((v["w"], v["trend_exit"], v["x"]), (round(kw["w"] * 0.85), kw["trend_exit"], 0.3))
+
+    def test_ddr_not_an_auto_reject_in_study_2(self):
+        from grid_bot.strategy.pyramid import metrics as M
+        s = {"A": {c: met(ddr=10.0) for c in COINS}}
+        self.assertIn("A", M.score_settings(s)["rejected"])
+        r = M.score_settings(s, use_ddr=False)
+        self.assertEqual(r["rejected"], {})
+        self.assertEqual(r["winner"], "A")
+
+    def test_safety_half_uses_equity_mdd_without_ddr(self):
+        from grid_bot.strategy.pyramid import metrics as M
+        r = M.score_settings({"low": {c: met(mdd=0.15) for c in COINS}, "high": {c: met(mdd=0.25) for c in COINS}}, use_ddr=False)
+        self.assertAlmostEqual(r["scores"]["low"]["safety"] - r["scores"]["high"]["safety"], 17.5)
+
+    def test_chain_without_best(self):
+        self.assertAlmostEqual(C.chain_without_best([0.5, -0.1, 0.02]), 0.9 * 1.02 - 1)
+        self.assertEqual(C.chain_without_best([0.5]), 0.0)
+
+    def test_exit_mode_decide_rules_and_guard(self):
+        def st(ret, mdd, wins):
+            s = study(good_ret=ret, good_mdd=mdd)
+            s["eval"] = {"A": {c: {"windows": [{"oos_ret": r} for r in wins]} for c in COINS}}
+            return s
+        with mock.patch.object(C, "stitched_benchmark", lambda runs, cap, x, fee=0.001: {"return_pct": 5.0, "eq_mdd": 0.25}):
+            ok = C.decide(st(10.0, 0.2, [0.05, 0.04, 0.03]), COINS, mode="exit", x=0.3)
+            self.assertTrue(ok["pass_rule"]["passed"])
+            self.assertTrue(all(ok["pass_rule"]["guard_positive_without_best_window"].values()))
+            lucky = C.decide(st(10.0, 0.2, [0.5, -0.03, -0.03]), COINS, mode="exit", x=0.3)     # one window carries the result
+            self.assertFalse(lucky["pass_rule"]["passed"])
+            self.assertTrue(any("without its best window" in r for r in lucky["reasons"]))
+            ret_low = C.decide(st(2.0, 0.2, [0.05, 0.04, 0.03]), COINS, mode="exit", x=0.3)
+            self.assertFalse(ret_low["pass_rule"]["passed"])
+            self.assertTrue(any("stitched OOS return" in r for r in ret_low["reasons"]))
+            mdd_hi = C.decide(st(10.0, 0.27, [0.05, 0.04, 0.03]), COINS, mode="exit", x=0.3)   # kept (< 30%) but above hold X
+            self.assertFalse(mdd_hi["pass_rule"]["passed"])
+            self.assertTrue(any("equity MDD" in r for r in mdd_hi["reasons"]))
+
+    def test_checks_need_every_setting_to_exit(self):
+        base = {"errors": [], "max_abs_gap": 0.0, "bad_first_scored": 0, "runs": 5, "expected_runs": 5}
+        self.assertTrue(C.checks_ok({**base, "settings_without_exit": []}))
+        self.assertFalse(C.checks_ok({**base, "settings_without_exit": ["A"]}))
+
+    def test_small_exit_study_end_to_end(self):
+        old_dir, old_cwd = R.DATA_DIR, os.getcwd()
+        two = [("W168_k1.6_K0.2", 168, 1.6, 0.2), ("W168_k2.0_K0.0", 168, 2.0, 0.0)]
+        pd_ = __import__("pandas")
+        crash = (pd_.Timestamp("2022-02-01"), pd_.Timestamp("2022-03-20"))
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(C, "setting_grid", lambda: two), mock.patch.object(C, "CRASH", crash):
+            os.makedirs(os.path.join(tmp, "data"))
+            walk(n=5800, seed=2, start="2021-08-14", vol=1.2).to_csv(os.path.join(tmp, "data", "ETHUSDT_1h_pyr_calib.csv"), index=False)
+            os.chdir(tmp)
+            try:
+                R.DATA_DIR = "data"
+                R._DF.clear()
+                wins = R.data_windows(["ETHUSDT"], train_months=2, oos_months=1, step_months=1, embargo_days=3)
+                st = C.run_study(["ETHUSDT"], wins, workers=1, mode="exit")
+                chk = st["checks"]
+                self.assertEqual(chk["errors"], [])
+                self.assertEqual(chk["runs"], chk["expected_runs"])
+                self.assertEqual(chk["expected_runs"], 4 * 3 * len(wins) * 2 + 4)
+                self.assertIn("settings_without_exit", chk)
+                self.assertLessEqual(chk["max_abs_gap"], 0.01)
+                self.assertEqual(len(st["stitched"]), 4)
+                d = C.decide(st, ["ETHUSDT"], mode="exit", x=0.3)
+                md = C.report("t2", st, d, wins, ["ETHUSDT"], None, {"ETHUSDT": {"annual_vol": 0.5, "vol_ok": True, "listing_age_years": 4.0, "age_ok": True, "mean_24h_quote_volume": 1e9}}, "exit", 0.3)
+                self.assertIn("VWAP-break", md)
+                self.assertIn("% time all USDT", md)
+            finally:
+                os.chdir(old_cwd)
+                R.DATA_DIR = old_dir
+                R._DF.clear()

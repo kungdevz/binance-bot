@@ -199,13 +199,13 @@ def current_engine_benchmark(csv_path: str, variants=("liquidate:off", "liquidat
 
 
 # ---- rubric --------------------------------------------------------------------------------------------
-def reject_reasons(per_coin: dict) -> list:
-    """per_coin: {coin: metrics}. Return the list of auto-reject reasons (empty = kept)."""
+def reject_reasons(per_coin: dict, use_ddr: bool = True) -> list:
+    """per_coin: {coin: metrics}. Return the list of auto-reject reasons (empty = kept). use_ddr=False reports DDR only."""
     why = []
     for coin, m in per_coin.items():
         if m["eq_mdd"] > REJECT["eq_mdd"]:
             why.append(f"{coin}: equity MDD {m['eq_mdd']:.1%} > 30%")
-        if m["ddr"] is not None and m["ddr"] > REJECT["ddr"]:
+        if use_ddr and m["ddr"] is not None and m["ddr"] > REJECT["ddr"]:
             why.append(f"{coin}: DDR {m['ddr']:.2f} > 3.5")
         if m["profit_factor"] < REJECT["pf"]:
             why.append(f"{coin}: profit factor {m['profit_factor']:.2f} < 1.5")
@@ -233,12 +233,13 @@ def _coin_cashflow(m: dict) -> tuple:
     return (0.0, 0.0) if m["max_neg_weeks"] > 3 else (m["weekly_yield"], m["pct_pos_weeks"])
 
 
-def score_settings(results: dict, stability: Optional[dict] = None) -> dict:
+def score_settings(results: dict, stability: Optional[dict] = None, use_ddr: bool = True) -> dict:
     """results: {setting: {coin: metrics}}; stability: {setting: 0..1} (needs the W +/- 15% runs).
 
+    use_ddr=False (calibration study 2): DDR is not an auto-reject and the safety half that used it scores -equity MDD (min-max).
     Returns {"scores": {setting: {...}}, "rejected": {setting: [reasons]}, "winner": setting | None, "max_points": 85 | 100}.
     """
-    rejected = {k: r for k, v in results.items() if (r := reject_reasons(v))}
+    rejected = {k: r for k, v in results.items() if (r := reject_reasons(v, use_ddr))}
     kept = {k: v for k, v in results.items() if k not in rejected}
     out = {"rejected": rejected, "scores": {}, "winner": None, "max_points": 100 if stability else 85}
     if not kept:
@@ -249,12 +250,14 @@ def score_settings(results: dict, stability: Optional[dict] = None) -> dict:
         n = len(ms)
         cf = [_coin_cashflow(m) for m in ms]
         ddrs = [m["ddr"] for m in ms if m["ddr"] is not None]
-        avg[k] = dict(calmar=sum(m["calmar"] for m in ms) / n, ddr=(sum(ddrs) / len(ddrs)) if ddrs else None,
+        avg[k] = dict(calmar=sum(m["calmar"] for m in ms) / n, mdd=sum(m["eq_mdd"] for m in ms) / n, ddr=(sum(ddrs) / len(ddrs)) if ddrs else None,
                       yld=sum(c[0] for c in cf) / n, pos=sum(c[1] for c in cf) / n,
                       sortino=sum(m["sortino"] for m in ms) / n, pf=sum(m["profit_factor"] for m in ms) / n)
     nm = {m: _minmax({k: a[m] for k, a in avg.items()}) for m in ("calmar", "yld", "pos", "sortino", "pf")}
     defined = {k: a["ddr"] for k, a in avg.items() if a["ddr"] is not None}
     ddr_n = _minmax(defined, higher_better=False) if defined else {}
+    if not use_ddr:
+        ddr_n = _minmax({k: a["mdd"] for k, a in avg.items()}, higher_better=False)
     for k in kept:
         ddr_part = ddr_n.get(k, 1.0)
         safety = WEIGHTS["safety"] * (0.5 * nm["calmar"][k] + 0.5 * ddr_part)
