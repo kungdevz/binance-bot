@@ -10,3 +10,10 @@ binance_grid_bot.egg-info/
 *.log
 data/
 .worktrees/
+
+# secrets (same as .kiroignore)
+.env.*
+!.env.example
+*.pem
+*.key
+.pytest_cache/
