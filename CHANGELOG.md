@@ -7,6 +7,12 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Pyramid grid: research closed (R12 docs)
+
+- User decision: close the Pyramid line (option 1). Added `docs/BACKTEST_RESULTS.md` §11 (what was built, studies 1–3, study 3 gates, Tier-1 reject breakdown, BTC spot vs hedge split, lessons, what was not done) and a summary bullet in §1; `reports/README.md` points to the Pyramid folders; steering `product.md` status updated; R12 tasks closed (hold-out, charts and the current-engine comparison not run).
+- Review: `grid-reviewer` on studies 1–3 found no blocking issues and supported the diagnostics (Tier-1 rejects, BTC spot PF 1.47 vs hedge PF 0.58, 1.5× cost fail); NO-GO stands. Its 7 non-blocking findings were truncated in the captured output and are not recorded.
+- No code or backtest result changes.
+
 ## [Unreleased] – 2026-12-24 – Pyramid grid study 3 (manual-aligned): NO-GO on all coins
 
 - Ran `pyramid_study3` per the signed-off PLAN (`ae0b10e`): 14,388 runs (expected 14,388), 0 errors, max |cashflow_gap| 4e-12 USDT, 0 warm-up bars scored. Report `reports/pyramid-calibration-3/summary.md`.

@@ -1,0 +1,64 @@
+{
+  "tier1": {
+    "BTCUSDT": {
+      "counts": {
+        "eq_mdd": 216,
+        "pf": 216
+      },
+      "only": {},
+      "primary": "eq_mdd",
+      "n": 216,
+      "best_eq_mdd": 0.3647484617606028,
+      "hold_eq_mdd": 0.31557856371700077
+    },
+    "ETHUSDT": {
+      "counts": {
+        "eq_mdd": 216,
+        "pf": 211,
+        "ddr": 1
+      },
+      "only": {
+        "eq_mdd": 5
+      },
+      "primary": "eq_mdd",
+      "n": 216,
+      "best_eq_mdd": 0.32907406586321575,
+      "hold_eq_mdd": 0.36803780647148765
+    },
+    "BNBUSDT": {
+      "counts": {
+        "eq_mdd": 214,
+        "pf": 216
+      },
+      "only": {
+        "pf": 2
+      },
+      "primary": "pf",
+      "n": 216,
+      "best_eq_mdd": 0.26148395728724155,
+      "hold_eq_mdd": 0.32365296658080656
+    }
+  },
+  "btc": {
+    "stitched_pf": 1.3130932651618337,
+    "spot_pf": 1.4666831247724965,
+    "hedge_pf": 0.5834225269244134,
+    "all_pf": 1.3130932651618326,
+    "spot_n": 548,
+    "hedge_n": 19,
+    "reasons": {
+      "reclaim": 10,
+      "new_base": 9
+    },
+    "wallet": 639.2690689882266,
+    "hedge_pnl": -31.334087972076308,
+    "funding": 0.9458117588316279,
+    "hedge_fees": 8.149780735833252,
+    "cost15": {
+      "return_pct": 92.16048441730855,
+      "eq_mdd": 0.23593134433209753,
+      "profit_factor": 1.2993306632451078,
+      "weekly_yield": 0.0008944825422371012
+    }
+  }
+}

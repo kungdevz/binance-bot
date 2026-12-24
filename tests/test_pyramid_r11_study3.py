@@ -126,3 +126,23 @@ class TestEndToEnd(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDiagHelpers(unittest.TestCase):
+    def test_gates_failed_and_pf(self):
+        from grid_bot.tools import pyramid_study3_diag as G
+        m = dict(eq_mdd=0.35, ddr=None, profit_factor=1.2, fee_drag=0.1)
+        self.assertEqual(G.gates_failed(m), ["eq_mdd", "pf"])
+        self.assertEqual(G.gates_failed({**m, "eq_mdd": 0.2, "ddr": 4.0, "profit_factor": 2.0, "fee_drag": 0.31}), ["ddr", "fee_drag"])
+        self.assertAlmostEqual(G.pf([3.0, -1.0, -2.0]), 1.0)
+        self.assertEqual(G.pf([1.0]), 99.0)
+
+    def test_hedge_close_reasons(self):
+        from grid_bot.strategy.pyramid.hedge import FuturesHedge
+        h = FuturesHedge(150.0, step=0.001)
+        h.request_open(1.0, 100.0)
+        h.on_bar(100.0, 100.0, 100.0)
+        h.request_close("reclaim")
+        h.request_close()                                   # a second call keeps the first reason
+        h.on_bar(101.0, 101.0, 101.0)
+        self.assertEqual(h.trade_reasons, ["reclaim"])

@@ -2,7 +2,7 @@
 
 Spot grid bot for Binance (BNB/BTC/ETH). Two strategies:
 - **Current engine** (`BaseGridStrategy`): USDT-only, lower-only grid with ATR spacing and a short-futures hedge. Backtest and live. Options are opt-in (`recenter_mode`, `of_gate`, `hedge_enabled`, `spacing_mode`, `tp_spacings`); do not change their defaults without explicit user approval.
-- **Pyramid VWAP-ATR-ADX grid** (`.kiro/specs/pyramid-grid/`, manual `docs/CEX_Crypto_Weekly_Grid_Complete_Manual_EN.md`): being built, backtest only. It may start holding coin (share X, default 0.5, 0 allowed); the "capital is 100% USDT" rule applies to the current engine only. Pyramid results are always compared with holding X in coin plus cash.
+- **Pyramid VWAP-ATR-ADX grid** (`.kiro/specs/pyramid-grid/`, manual `docs/CEX_Crypto_Weekly_Grid_Complete_Manual_EN.md`): built (R1–R11), backtest only; **research closed as NO-GO on 2026-12-24** (`docs/BACKTEST_RESULTS.md` §11). It may start holding coin (share X, default 0.5, 0 allowed); the "capital is 100% USDT" rule applies to the current engine only. Pyramid results are always compared with holding X in coin plus cash.
 
 Research results: `docs/BACKTEST_RESULTS.md` (summary: no current-engine variant is profitable on average). Project layout: `#structure`. Commands and coding rules: `tech.md` (loaded for Python files, or `#tech`).
 
@@ -16,7 +16,7 @@ Research results: `docs/BACKTEST_RESULTS.md` (summary: no current-engine variant
 ## Status (next steps: `.kiro/specs/pyramid-grid/README.md`, section "Next session")
 - Specs: `.kiro/specs/stabilize-and-deploy/` (phases 0–3, fixes F1–F25), `.kiro/specs/strategy-research/` (current-engine studies), `.kiro/specs/pyramid-grid/` (Pyramid grid R1–R12).
 - Phases 0–1 done; Phase 2 code complete, the ≥ 24 h testnet run is handed off to another machine (`docs/TESTNET_RUNBOOK.md`). Phase 3 (AWS ECS Fargate) needs D5–D9. Each phase starts only after the user accepts the previous one.
-- Pyramid grid: R1 (spec) and R2 (data) done; R3–R12 not started.
+- Pyramid grid: R1–R11 done; studies 1 and 3 NO-GO, hold-out not run; line closed (R12 docs only).
 - Open decisions: D16 (current engine default / next step), D19 (live retry cap and alert for a failed hedge close).
 
 ## Change tracking (always apply)
