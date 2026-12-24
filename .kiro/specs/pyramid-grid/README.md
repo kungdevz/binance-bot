@@ -7,6 +7,7 @@ Source manual #[[file:docs/CEX_Crypto_Weekly_Grid_Complete_Manual_EN.md]] · res
 - Done: R1 spec, R2 data (commit 4260145). Data in `data/*_1h_pyr_{calib,holdout}.csv` (gitignored).
 - Next: R3 indicators. Read `r03-indicators/requirements.md` and `design.md`, write `tests/test_pyramid_r03_indicators.py` first (manual Case 1 via single-step functions, look-ahead test), then `grid_bot/strategy/pyramid/indicators.py`.
 - Test: `rtk test uv run --offline --no-project --python 3.12 --with-requirements requirements.txt --with pytest python -m pytest -q -p no:cacheprovider tests/test_pyramid_r03_indicators.py`
+- Model: Auto (Effort default). Reviews with grid-reviewer: Sonnet 5.5. Per-section model: index table below.
 - Open decisions: none for R3.
 ## Introduction
 The current bot (`BaseGridStrategy`) is a 100% USDT, buy-only grid that recenters with forced sells. Forced sells are its main loss; no tested variant is profitable on average, and over 2021-12 → 2026-12 every variant loses 19–37% (`docs/BACKTEST_RESULTS.md`).
@@ -15,22 +16,22 @@ The current bot (`BaseGridStrategy`) is a 100% USDT, buy-only grid that recenter
 
 This spec builds that design as a new opt-in strategy and validates it on data no study has used, against the right benchmark. Decisions were agreed with the user on 2026-12-23. Section Rn is implemented by Task n.
 
-Each section has its own folder with three small files: `requirements.md`, `design.md`, `tasks.md`. Folders are numbered `r01`–`r12` so they sort in order.
+Each section has its own folder with three small files: `requirements.md`, `design.md`, `tasks.md`. Folders are numbered `r01`–`r12` so they sort in order. The Model column is the model to select in the chat picker for that task (Opus 2×, Auto 1×, Haiku 0.06× under 100K tokens).
 
-| Section | Title | Folder | Status |
-|---|---|---|---|
-| R1 | [Spec and scope](r01-spec-scope/requirements.md) | `r01-spec-scope/` | Done |
-| R2 | [Data](r02-data/requirements.md) | `r02-data/` | Done |
-| R3 | [Indicators](r03-indicators/requirements.md) | `r03-indicators/` | Not started |
-| R4 | [Grid math](r04-grid-math/requirements.md) | `r04-grid-math/` | Not started |
-| R5 | [Fills](r05-fills/requirements.md) | `r05-fills/` | Not started |
-| R6 | [Engine core and ledger](r06-engine-ledger/requirements.md) | `r06-engine-ledger/` | Not started |
-| R7 | [Locks](r07-locks/requirements.md) | `r07-locks/` | Not started |
-| R8 | [Base position and resets](r08-base-resets/requirements.md) | `r08-base-resets/` | Not started |
-| R9 | [Metrics and benchmarks](r09-metrics-benchmarks/requirements.md) | `r09-metrics-benchmarks/` | Not started |
-| R10 | [Validation harness](r10-validation-harness/requirements.md) | `r10-validation-harness/` | Not started |
-| R11 | [Calibration study](r11-calibration-study/requirements.md) | `r11-calibration-study/` | Not started |
-| R12 | [Hold-out and documentation](r12-holdout-docs/requirements.md) | `r12-holdout-docs/` | Not started |
+| Section | Title | Folder | Status | Model |
+|---|---|---|---|---|
+| R1 | [Spec and scope](r01-spec-scope/requirements.md) | `r01-spec-scope/` | Done | Auto |
+| R2 | [Data](r02-data/requirements.md) | `r02-data/` | Done | Auto |
+| R3 | [Indicators](r03-indicators/requirements.md) | `r03-indicators/` | Not started | Auto |
+| R4 | [Grid math](r04-grid-math/requirements.md) | `r04-grid-math/` | Not started | Auto |
+| R5 | [Fills](r05-fills/requirements.md) | `r05-fills/` | Not started | Auto |
+| R6 | [Engine core and ledger](r06-engine-ledger/requirements.md) | `r06-engine-ledger/` | Not started | Opus 5.5 |
+| R7 | [Locks](r07-locks/requirements.md) | `r07-locks/` | Not started | Opus 5.5 |
+| R8 | [Base position and resets](r08-base-resets/requirements.md) | `r08-base-resets/` | Not started | Opus 5.5 |
+| R9 | [Metrics and benchmarks](r09-metrics-benchmarks/requirements.md) | `r09-metrics-benchmarks/` | Not started | Auto |
+| R10 | [Validation harness](r10-validation-harness/requirements.md) | `r10-validation-harness/` | Not started | Auto |
+| R11 | [Calibration study](r11-calibration-study/requirements.md) | `r11-calibration-study/` | Not started | Haiku 5.5 |
+| R12 | [Hold-out and documentation](r12-holdout-docs/requirements.md) | `r12-holdout-docs/` | Not started | Haiku 5.5 |
 
 ## Review log
 **2026-12-23, `grid-reviewer` vs the manual (16 findings, all addressed in the section files):**
