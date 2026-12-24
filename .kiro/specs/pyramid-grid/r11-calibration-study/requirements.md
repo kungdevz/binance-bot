@@ -7,3 +7,7 @@ Section R11 of [pyramid-grid](../README.md) · [requirements](requirements.md) �
 3. `PLAN.md` SHALL be committed before any result is read.
 4. The winner SHALL be the highest rubric score that is not auto-rejected, on the stitched out-of-sample result.
 5. All runs SHALL show 0 errors and a 0 cash-flow gap.
+
+
+## Amendment 2026-12-24: manual alignment (user decision)
+6. c ∈ {0.5, 0.65, 0.8} and θ_lock ∈ {22, 25, 28} (θ_unlock = θ_lock − 3) SHALL be calibrated with W, k and K: 216 settings, selected per coin on each train window; a window whose best setting has train return ≤ 0 SHALL stay flat in USDT.
