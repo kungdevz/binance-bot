@@ -7,6 +7,12 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester) R6: metrics and the 5 hard gates
+
+- Added `grid_bot/strategy/harvester/metrics.py`: metrics over the scored range only (combined-equity MDD with the ≤ 20% stretch flag, simple annualized cash yield, integrity, active-month table with the 168-bar rule, Sharpe / Sortino, % WAIT, gap-fill losses, lots held at the end, hold-ceiling MDD), the five gates (MDD ≤ 25%, yield ≥ 8%, integrity ≥ 1.00, ≥ 75% of active months with inflow and at least one active month, stress yield ≥ 6% and stress MDD ≤ 25%), the verdicts GO / CONDITIONAL GO (temporal hold-out only) / NO-GO, `assess` (1× and 1.5× runs), and `rank_candidates` (GO on every calibration coin, then highest mean yield, 0.5 pp band → lower MDD, then name).
+- Reading kept from the approved R9 design: CONDITIONAL GO also needs the base-run MDD trough in 2018 (the latest instruction did not repeat it).
+- Tests: `tests/test_harvester_r06_metrics_gates.py` (28 pass; harvester R1–R6 together 87): boundaries of all five gates, exact 168-bar month cutoff, zero active months fails, scored range only, annualization (not compounded), conditional rules per role, bounds (< 40%, < hold ceiling, both runs, 2018 trough), other failures block, ranking rules and determinism, an end-to-end assess on a synthetic year. No backtest results.
+
 ## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester) R5: cycles, re-anchoring, reserve roll
 
 - Added `grid_bot/strategy/harvester/session.py`: WAIT ↔ ACTIVE on 1h closes (entry −2.2 ≤ D_ATR ≤ 0 once warmed up and scored), base X_init bought as a taker at open_{t+1} with taker fee + half spread + 3-term slippage from the signal bar (P0 = fill price), ladder from P0 and the cycle's operating capital, sell-out when no base or rung lot is held (sub-minNotional dust ignored) → cancel armed buys, roll the reserve into operating cash, WAIT; never re-anchors while a lot is held. Hourly `Telemetry` for R6/R7. Engine: `coin_in` / `coin_out` counters.

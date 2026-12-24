@@ -3,8 +3,8 @@
 User specification of 2026-12-24 (this session), with the user's answers to decisions 1–10. Branch `cashflow-harvester`, worktree `.worktrees/cashflow-harvester`, code in `grid_bot/strategy/harvester/`.
 
 ## Next session (handoff)
-- State: R1–R5 done (skeleton, data and filters, ladder, lot engine, cycles); harvester tests 59 pass. Bars are 1h (user confirmed).
-- Next: R6 metrics and gates (`metrics.py`: combined-equity MDD, yield = wallet inflows / 10,000 / years ≥ 8%, integrity ≥ 1.00, active month = ≥ 168 h ACTIVE with inflow > 0 in ≥ 75%, 1.5× stress yield ≥ 6% and MDD ≤ 25%), test file `tests/test_harvester_r06_metrics_gates.py`. Inputs: `session.run(df, cfg, start_time)` → `telemetry` (phase, operating_equity, wallet, combined_equity, inflow, coin, p0), `times`, `start`, `engine.closes`, `session.hours`.
+- State: R1–R6 done (…, cycles, metrics and gates); harvester tests 87 pass. R5 half-spread choices and coin counters approved by the user.
+- Next: R7 benchmarks and report tool (`harvester_report run|sweep`: hold X_init, hold ceiling and buy-and-hold curves from the same start bar with taker fee, gate table per coin, monthly inflow table, counters, run checks, survivorship disclosure; `results.json`, `results.md`, `summary.md`), test file `tests/test_harvester_r07_report.py`. Use `metrics.assess(df, cfg, role, start_time)` (base, stress, verdict, runs) and `metrics.hold_curve`. Open for the user: the CONDITIONAL GO 2018-trough condition (R6 design) and the 0.5 pp tie band in `rank_candidates`.
 - Test (per section): `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_harvester_rNN_*.py`
 - Data CSVs live in the root checkout's `data/`; symlink the needed files into the worktree's `data/` (gitignored).
 
@@ -18,7 +18,7 @@ Strategy v1 (Pyramid VWAP-ATR-ADX grid) is closed as NO-GO (`docs/BACKTEST_RESUL
 | R3 | [Ladder math and exchange precision](r03-ladder/requirements.md) | `r03-ladder/` | Done |
 | R4 | [Lot engine, fills and wallet](r04-lot-engine/requirements.md) | `r04-lot-engine/` | Done |
 | R5 | [Entry, sell-out and re-anchoring](r05-cycles/requirements.md) | `r05-cycles/` | Done |
-| R6 | [Metrics and hard gates](r06-metrics-gates/requirements.md) | `r06-metrics-gates/` | Draft |
+| R6 | [Metrics and hard gates](r06-metrics-gates/requirements.md) | `r06-metrics-gates/` | Done |
 | R7 | [Benchmarks and report tool](r07-report/requirements.md) | `r07-report/` | Draft |
 | R8 | [Calibration study](r08-calibration/requirements.md) | `r08-calibration/` | Draft |
 | R9 | [Hold-outs](r09-holdouts/requirements.md) | `r09-holdouts/` | Draft |
