@@ -7,6 +7,13 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Pyramid grid R5: fills
+
+- Added `grid_bot/strategy/pyramid/fills.py`: maker test with 0.03% penetration, gap fill at open (taker fee), `walk_bar` path walk (up O-L-H-C, down O-H-L-C, adverse reverse with one fill per side), buy fee in coin, bulk taker fill with 3-part slippage (ATR_1m = ATR_1h/√60, V_1m = V_1h/60), cost multiplier on fees and slippage.
+- Choices: grid fill price is the trigger price B/S (the 0.03% is only the penetration needed); a keyed trigger fills once per bar; a trigger whose `origin` was filled on the opposite side in the same bar is skipped (no same-bar round trip). The engine (R6) recomputes triggers after each fill via the `triggers(fills)` callback.
+- Tests: `tests/test_pyramid_r05_fills.py` (25 pass): touch vs penetration, gap, path order, several fills per bar, round-trip block, fees, slippage growth, stress multiplier, adverse ≤ default on a fixed series. No backtest result changes.
+- Demo: down bar O100 H100.2 L96.5 C97, 1% trailing buy: maker buys at 99.00, 98.01, 97.0299. ETH slippage (ATR_1h 60, close 2500, V_1h 6000): 0.0522% for Q=1, 0.0898% for Q=50.
+
 ## [Unreleased] – 2026-12-24 – Pyramid grid R4: grid math
 
 - Added `grid_bot/strategy/pyramid/grid_math.py`: R/T/D, spacing M with fee floor, log layer counts, pyramid sell/buy schedules, floor-to-step and tick rounding, minNotional widening (×1.25, up to 4) via `build_plan`.
