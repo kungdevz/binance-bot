@@ -13,7 +13,7 @@ Format per entry: what changed, why, files, verification.
 - Rounding choice: buy prices floor and sell prices ceil to tick, quantities floor to step, so rounded buy cost never exceeds cash and rounded sell qty never exceeds inventory.
 - Tests: `tests/test_pyramid_r04_grid_math.py` (15 pass): Case 2 formula values, K=0, widening, dropped side, N<1, totals. No backtest result changes.
 - Demo (Case 2, rounded): buy layer 1 2460.00 × 0.0316 = 77.74 USDT, layer 5 2306.29 × 0.0526 = 121.31; sells 0.030/0.0350/0.040/0.045/0.050.
-- Repo: `.gitignore` now also ignores `.env.*` (except `.env.example`), `*.pem`, `*.key`, `.pytest_cache/`, matching `.kiroignore`; `.worktrees/` added (Pyramid work now lives on branch `strategy-concept` in `.worktrees/strategy-concept`).
+- Repo: `.gitignore` now also ignores `.env.*` (except `.env.example`), `*.pem`, `*.key`, `.pytest_cache/`, matching `.kiroignore`; `.worktrees/` added. `.containerignore` now excludes `.worktrees` and `reports` from the image build context (Pyramid work now lives on branch `strategy-concept` in `.worktrees/strategy-concept`).
 
 ## [Unreleased] – 2026-12-24 – Pyramid grid R3: indicators
 
