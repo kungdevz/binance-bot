@@ -6,25 +6,15 @@ Section R3 of [cashflow-harvester](../README.md) · [requirements](requirements.
 | | Tier A | Tier B |
 |---|---|---|
 | Spacing between rungs | 1 − 0.65^(1/15) = 2.83% | 1 − 0.50^(1/12) = 5.61% |
-| Rung notional K = 0 | 30.0 USDT each | 25.0 USDT each |
-| Rung notional K = 0.5 | 24.0 (rung 1) → 36.0 (rung 15) | 20.0 → 30.0 |
-| Base lots | 5 × 30 USDT | 5 × 20 USDT |
-| Smallest order vs 2 × MIN_NOTIONAL (10 USDT) | 24.0 ≥ 10 | 20.0 ≥ 10 |
+| Rung notional K = 0 | 300.0 USDT each | 250.0 USDT each |
+| Rung notional K = 0.5 | 240.0 (rung 1) → 360.0 (rung 15) | 200.0 → 300.0 |
+| Base lots | 5 × 300 USDT | 5 × 200 USDT |
+| Smallest order vs 2 × MIN_NOTIONAL (10 USDT) | 240 ≥ 10 | 200 ≥ 10 |
 
 ## Exchange filters
 From the committed snapshot `grid_bot/strategy/harvester/filters.json` (R2); the table below was the pre-fetch estimate.
 
-## Exchange filters (pre-fetch estimate)
-| Symbol | stepSize | tickSize | MIN_NOTIONAL |
-|---|---|---|---|
-| BTCUSDT | 0.00001 | 0.01 | 5 |
-| ETHUSDT | 0.0001 | 0.01 | 5 |
-| BNBUSDT | 0.001 | 0.0001 | 5 |
-| SOLUSDT | 0.001 | 0.01 | 5 |
-| XRPUSDT | 0.1 | 0.0001 | 5 |
-| DOGEUSDT | 1 | 0.00001 | 5 |
-| ADAUSDT | 0.1 | 0.0001 | 5 |
-BTC/ETH/BNB from Pyramid R4. SOL/XRP/DOGE/ADA values are today's Binance spot filters as I know them; **to verify** against the public `exchangeInfo` (data-api.binance.vision) in R2 before any run. Historical filter changes are not reproduced (as in v1).
+Drawdown percentages below do not depend on the capital (10,000 USDT scales every order).
 
 ## Rounding and dust
 - Buy order: qty = floor_to(q_usdt / P_buy, step); coin received = qty × (1 − f_maker) (fee in coin, v1 R5).

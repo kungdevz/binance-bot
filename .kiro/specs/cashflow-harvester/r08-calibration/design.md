@@ -8,7 +8,7 @@ Section R8 of [cashflow-harvester](../README.md) · [requirements](requirements.
 - If no candidate is eligible for a tier: that tier is NO-GO and its hold-outs are not run.
 
 ## Run checks
-12 configs × their coins × 2 (1× and 1.5× costs) = 36 runs; 0 errors; gap ≤ 0.01 USDT; no warm-up bar scored.
+6 Tier A configs × BTC + 6 Tier B configs × (ETH, BNB), each at 1× and 1.5× costs = 36 runs; 0 errors; gap ≤ 0.01 USDT; no warm-up bar scored.
 
 ## Disclosure
 The calibration span was used by earlier studies (see R2). No step_pct or K result has been seen yet.

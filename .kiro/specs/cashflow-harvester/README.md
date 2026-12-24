@@ -24,13 +24,18 @@ Strategy v1 (Pyramid VWAP-ATR-ADX grid) is closed as NO-GO (`docs/BACKTEST_RESUL
 | R9 | [Hold-outs](r09-holdouts/requirements.md) | `r09-holdouts/` | Draft |
 | R10 | [Documentation](r10-docs/requirements.md) | `r10-docs/` | Draft |
 
+## Universe and capital (user, 2026-12-24, second update)
+- **Capital: 10,000 USDT per coin** (was 1,000). All allocations scale ×10; gate 2 yield = wallet inflows / 10,000 / years.
+- **Coins: BTC (Tier A); ETH, BNB, SOL, XRP, LINK, UNI, AVAX, NEAR, AAVE, SUI (Tier B).** ADA and DOGE dropped. Calibration Tier B on ETH + BNB; cross-sectional hold-out on the other 8.
+- SUI spot trading starts 2023-05 (shorter history, scored after its own 100-day warm-up); UNI, AVAX, NEAR, AAVE start 2020-09/10 (full 2021-11 → 2026-12 span). Survivorship bias of the fixed list is disclosed.
+
 ## Decisions (user, 2026-12-24)
 1. **Selection** (R8): eligible = passes all 5 gates on calibration (Tier B on both ETH and BNB); highest annualized cash yield, tie → lower equity MDD; none eligible → tier NO-GO. **Gate 2 yield ≥ 8.0%/yr and gate 5 stress yield ≥ 6.0%/yr** (lowered from 10% / 7% before any run because 40–60% of capital is a 0%-yield USDT buffer); MDD ≤ 25% and integrity ≥ 1.00 unchanged.
 2. **Hold-out outcome** (R9): one frozen config per tier, eligibility **per coin**. Temporal hold-out: a coin that passes gates 2–5 and breaches the 25% MDD only because of the 2018 collapse, with MDD < 40% and below its hold-ceiling MDD, is **CONDITIONAL GO (extreme-crash regime bounded)**. Mechanics are not changed to fit 2018.
 3. **Active calendar month** (R6, gate 4): at least 7 days (42 4h bars = 168 h) in ACTIVE within the month; other months are WAIT / transitional and counted separately.
 4. **Base purchase** (R5): X_init is a taker order at open_{t+1} after a qualifying close t (taker fee + half spread + 3-term slippage); P0 = that fill price; then the 5 base-lot sells and N rung buys are placed.
 5. **Dust** (R3): pooled, attached to a later sell once it crosses stepSize; residual below MIN_NOTIONAL never blocks a sell-out.
-6. **Exchange filters** (R2/R3): LOT_SIZE (stepSize, minQty), PRICE_FILTER (tickSize) and NOTIONAL / MIN_NOTIONAL for all 7 coins fetched from public spot `exchangeInfo` and committed as a snapshot before any simulation.
+6. **Exchange filters** (R2/R3): LOT_SIZE (stepSize, minQty), PRICE_FILTER (tickSize) and NOTIONAL / MIN_NOTIONAL for all 11 coins fetched from public spot `exchangeInfo` and committed as a snapshot before any simulation.
 7. **2018 crash note** (R3): the structural bound reaches 25% at about −51% (BTC) / −72% (alts) from the anchor; no change to mechanics, handled by decision 2.
 
 ## Out of scope

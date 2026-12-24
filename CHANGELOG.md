@@ -7,6 +7,13 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester): decisions, universe, R1 skeleton, R2 data tooling
+
+- Spec: user decisions 1–6 and the 2018 note (gate 2 ≥ 8%/yr, gate 5 ≥ 6%/yr, per-coin hold-out outcome with CONDITIONAL GO, active month = ≥ 168 h ACTIVE, base entry as taker at the next open, dust pooling, exchangeInfo snapshot). Universe and capital update: 10,000 USDT per coin; Tier A BTC, Tier B ETH, BNB, SOL, XRP, LINK, UNI, AVAX, NEAR, AAVE, SUI (ADA, DOGE dropped).
+- R1: `grid_bot/strategy/harvester/` (`__init__`, `tiers.py`); strict import ban test (current engine, DynamoDB, v1 strategy modules; only `pyramid.indicators`, `.fills`, `.grid_math` allowed). Tests `tests/test_harvester_r01_scope.py`.
+- R2: `grid_bot/strategy/harvester/filters.py` and the committed snapshot `filters.json` from public spot exchangeInfo (11 symbols); `grid_bot/tools/harvester_data.py filters|check`; tests `tests/test_harvester_r02_data.py`. Finding: BNB tickSize is now 0.1 (too coarse for 2017–2021 prices); history override proposed, not applied.
+- Data: spot 1h with quote volume for SOL, XRP, LINK, UNI, AVAX, NEAR, AAVE, SUI (2021-08-14 → 2026-12-22, `data/<SYM>_1h_harv_xs.csv`, gitignored). No backtest results.
+
 ## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester): spec draft; v1 housekeeping
 
 - Housekeeping: merged `strategy-concept` into `main` (`ea0dca4`), kept `reports/pyramid-calibration-3/results.json` (`5081c03`), removed the `.worktrees/strategy-concept` worktree (branch kept, fully merged) and the v1 temp files in /tmp. `docs/BACKTEST_RESULTS.md` is kept: §1–10 are the only summary of the current-engine studies (referenced by steering `product.md`), §11 the only summary across Pyramid studies 1–3.

@@ -4,5 +4,5 @@ Section R3 of [cashflow-harvester](../README.md) · [requirements](requirements.
 
 - [ ] `config.py` (HarvesterConfig, tiers, hash) and `ladder.py` (levels, notionals, rounding, dust, validity)
 - [ ] Tests: level and notional tables above; K weights sum to G; 2 × MIN_NOTIONAL check raises; dust never blocks a sell-out; worst-case drawdown table
-- [ ] Verify SOL/XRP/DOGE/ADA filters from public exchangeInfo
+- [ ] Filters from the committed R2 snapshot
 - [ ] `CHANGELOG.md` entry

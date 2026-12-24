@@ -1,0 +1,84 @@
+{
+  "fetched_utc": "2026-12-24T08:52:09+00:00",
+  "history_overrides": {},
+  "source": "https://data-api.binance.vision/api/v3/exchangeInfo",
+  "symbols": {
+    "AAVEUSDT": {
+      "minNotional": 5.0,
+      "minQty": 0.001,
+      "status": "TRADING",
+      "stepSize": 0.001,
+      "tickSize": 0.01
+    },
+    "AVAXUSDT": {
+      "minNotional": 5.0,
+      "minQty": 0.01,
+      "status": "TRADING",
+      "stepSize": 0.01,
+      "tickSize": 0.001
+    },
+    "BNBUSDT": {
+      "minNotional": 5.0,
+      "minQty": 0.001,
+      "status": "TRADING",
+      "stepSize": 0.001,
+      "tickSize": 0.1
+    },
+    "BTCUSDT": {
+      "minNotional": 5.0,
+      "minQty": 1e-05,
+      "status": "TRADING",
+      "stepSize": 1e-05,
+      "tickSize": 0.01
+    },
+    "ETHUSDT": {
+      "minNotional": 5.0,
+      "minQty": 0.0001,
+      "status": "TRADING",
+      "stepSize": 0.0001,
+      "tickSize": 0.01
+    },
+    "LINKUSDT": {
+      "minNotional": 5.0,
+      "minQty": 0.01,
+      "status": "TRADING",
+      "stepSize": 0.01,
+      "tickSize": 0.001
+    },
+    "NEARUSDT": {
+      "minNotional": 5.0,
+      "minQty": 0.1,
+      "status": "TRADING",
+      "stepSize": 0.1,
+      "tickSize": 0.001
+    },
+    "SOLUSDT": {
+      "minNotional": 5.0,
+      "minQty": 0.001,
+      "status": "TRADING",
+      "stepSize": 0.001,
+      "tickSize": 0.01
+    },
+    "SUIUSDT": {
+      "minNotional": 5.0,
+      "minQty": 0.1,
+      "status": "TRADING",
+      "stepSize": 0.1,
+      "tickSize": 0.0001
+    },
+    "UNIUSDT": {
+      "minNotional": 5.0,
+      "minQty": 0.01,
+      "status": "TRADING",
+      "stepSize": 0.01,
+      "tickSize": 0.001
+    },
+    "XRPUSDT": {
+      "minNotional": 5.0,
+      "minQty": 0.1,
+      "status": "TRADING",
+      "stepSize": 0.1,
+      "tickSize": 0.0001
+    }
+  }
+}
