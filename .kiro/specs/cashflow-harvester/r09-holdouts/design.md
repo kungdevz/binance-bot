@@ -2,9 +2,11 @@
 
 Section R9 of [cashflow-harvester](../README.md) · [requirements](requirements.md) · [design](design.md) · [tasks](tasks.md)
 
-## Outcome rule (agent proposal: please confirm)
-- A tier is a **paper-trading candidate** only if its config passes all 5 gates on every hold-out coin of that tier (Tier A: BTC 2017–2021; Tier B: ETH and BNB 2017–2021 and SOL, XRP, DOGE, ADA). Otherwise NO-GO; results are documented either way.
-- Known risk (R3): from an anchor near the 2017–2018 top, BTC −84% and ETH −94% exceed the structural 25% bound.
+## Outcome rule (user decision 2)
+- One frozen config per tier; eligibility is decided **per coin**.
+- **GO (paper-trading candidate)**: the coin passes all 5 gates on its hold-out.
+- **CONDITIONAL GO (extreme-crash regime bounded)**, temporal hold-out only: the coin passes gates 2–5 (integrity ≥ 1.00, yield ≥ 8%/yr, consistency, 1.5× stress yield ≥ 6%) and fails gate 1 only, with MDD < 40% and below its hold-ceiling MDD over the same period, and the MDD trough lies in the 2018 collapse (2018-01-01 → 2018-12-31). The 1.5× stress MDD follows the same rule.
+- Otherwise **NO-GO**. Results are documented either way. Mechanics are not changed to fit 2018.
 
 ## Guard
 `grid_bot/tools/pyramid_guard.py` is reused unchanged (tracked, clean PLAN.md with `Config hash:` lines, `.holdout_ran` marker). One PLAN per hold-out set lists both tier hashes.

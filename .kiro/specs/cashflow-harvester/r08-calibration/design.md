@@ -2,7 +2,7 @@
 
 Section R8 of [cashflow-harvester](../README.md) · [requirements](requirements.md) · [design](design.md) · [tasks](tasks.md)
 
-## Selection rule (agent proposal: please confirm)
+## Selection rule (user decision 1)
 - A candidate is eligible if it passes all 5 gates on the calibration coin(s) (Tier B: on both ETH and BNB).
 - Among eligible candidates: highest annualized cash yield (Tier B: mean of ETH and BNB); tie within 0.5 pp → lower MDD.
 - If no candidate is eligible for a tier: that tier is NO-GO and its hold-outs are not run.

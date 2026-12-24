@@ -3,8 +3,8 @@
 User specification of 2026-12-24 (this session), with the user's answers to decisions 1–10. Branch `cashflow-harvester`, worktree `.worktrees/cashflow-harvester`, code in `grid_bot/strategy/harvester/`.
 
 ## Next session (handoff)
-- State: README, requirements and design R1–R10 drafted for user review; no code yet.
-- Next: user review of the open points below; then R1 code (package skeleton, import ban), R2 data download.
+- State: spec R1–R10 with the user's decisions (below). R1 and R2 in progress.
+- Next: R3 ladder math.
 - Test (per section): `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_harvester_rNN_*.py`
 - Data CSVs live in the root checkout's `data/`; symlink the needed files into the worktree's `data/` (gitignored).
 
@@ -24,14 +24,14 @@ Strategy v1 (Pyramid VWAP-ATR-ADX grid) is closed as NO-GO (`docs/BACKTEST_RESUL
 | R9 | [Hold-outs](r09-holdouts/requirements.md) | `r09-holdouts/` | Draft |
 | R10 | [Documentation](r10-docs/requirements.md) | `r10-docs/` | Draft |
 
-## Open points for the user (agent proposals; nothing is implemented on them yet)
-1. **Selection rule for the 6 candidates** (R8): eligible = passes all 5 gates on the calibration coin(s); pick the highest yield, tie → lower MDD; no eligible candidate → that tier NO-GO.
-2. **Hold-out outcome** (R9): a tier becomes a paper-trading candidate only if it passes all 5 gates on every hold-out coin of the tier.
-3. **"Active calendar month"** (R6, gate 4): a month with at least one hour in ACTIVE; months fully in WAIT excluded.
-4. **2018 bear market vs the 25% gate** (R3): the bound holds for falls to about −51% (BTC) / −72% (alts) from the anchor; BTC −84% / ETH −94% in 2018 would give about 48% / 37% MDD from a top anchor. The temporal hold-out will show it; no change proposed.
-5. **Exchange filters** for SOL, XRP, DOGE, ADA (R3) are from memory; they are verified from public exchangeInfo before any run.
-6. **Base purchase at a cycle start** (R5): a maker limit at the entry close for the next bar with the spread (v1 S0 rule), retried at the next qualifying close if unfilled.
-7. **Dust** (R3): residual coin below one step pools and is added to a later sell; below MIN_NOTIONAL it never blocks a sell-out.
+## Decisions (user, 2026-12-24)
+1. **Selection** (R8): eligible = passes all 5 gates on calibration (Tier B on both ETH and BNB); highest annualized cash yield, tie → lower equity MDD; none eligible → tier NO-GO. **Gate 2 yield ≥ 8.0%/yr and gate 5 stress yield ≥ 6.0%/yr** (lowered from 10% / 7% before any run because 40–60% of capital is a 0%-yield USDT buffer); MDD ≤ 25% and integrity ≥ 1.00 unchanged.
+2. **Hold-out outcome** (R9): one frozen config per tier, eligibility **per coin**. Temporal hold-out: a coin that passes gates 2–5 and breaches the 25% MDD only because of the 2018 collapse, with MDD < 40% and below its hold-ceiling MDD, is **CONDITIONAL GO (extreme-crash regime bounded)**. Mechanics are not changed to fit 2018.
+3. **Active calendar month** (R6, gate 4): at least 7 days (42 4h bars = 168 h) in ACTIVE within the month; other months are WAIT / transitional and counted separately.
+4. **Base purchase** (R5): X_init is a taker order at open_{t+1} after a qualifying close t (taker fee + half spread + 3-term slippage); P0 = that fill price; then the 5 base-lot sells and N rung buys are placed.
+5. **Dust** (R3): pooled, attached to a later sell once it crosses stepSize; residual below MIN_NOTIONAL never blocks a sell-out.
+6. **Exchange filters** (R2/R3): LOT_SIZE (stepSize, minQty), PRICE_FILTER (tickSize) and NOTIONAL / MIN_NOTIONAL for all 7 coins fetched from public spot `exchangeInfo` and committed as a snapshot before any simulation.
+7. **2018 crash note** (R3): the structural bound reaches 25% at about −51% (BTC) / −72% (alts) from the anchor; no change to mechanics, handled by decision 2.
 
 ## Out of scope
 Futures, hedges, funding, trend locks, live or paper orders, market-cap screening (fixed list), changes to the current engine or to v1.

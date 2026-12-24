@@ -11,7 +11,10 @@ Section R3 of [cashflow-harvester](../README.md) · [requirements](requirements.
 | Base lots | 5 × 30 USDT | 5 × 20 USDT |
 | Smallest order vs 2 × MIN_NOTIONAL (10 USDT) | 24.0 ≥ 10 | 20.0 ≥ 10 |
 
-## Exchange filters (backtest constants)
+## Exchange filters
+From the committed snapshot `grid_bot/strategy/harvester/filters.json` (R2); the table below was the pre-fetch estimate.
+
+## Exchange filters (pre-fetch estimate)
 | Symbol | stepSize | tickSize | MIN_NOTIONAL |
 |---|---|---|---|
 | BTCUSDT | 0.00001 | 0.01 | 5 |
@@ -34,4 +37,4 @@ BTC/ETH/BNB from Pyramid R4. SOL/XRP/DOGE/ADA values are today's Binance spot fi
 |---|---|---|---|---|
 | Tier A, K 0 / 0.5 | 13.2% / 12.6% | 20.4% / 19.9% | about −51% | about 48% |
 | Tier B, K 0 / 0.5 | 12.8% / 12.2% | 20.9% / 20.5% | about −72% | about 37% |
-The bound holds for falls from the anchor down to about −51% (BTC) and −72% (alts). **The 2018 bear market (BTC −84%, ETH −94% from the top) breaks the 25% gate if the anchor sits near the top**; the temporal hold-out tests exactly this. With price at zero the loss is the full exposure: 60% (A), 40% (B).
+The bound holds for falls from the anchor down to about −51% (BTC) and −72% (alts). **The 2018 bear market (BTC −84%, ETH −94% from the top) breaks the 25% gate if the anchor sits near the top**; the temporal hold-out tests exactly this. User decision: no mechanics change; such a coin can be CONDITIONAL GO (R9). With price at zero the loss is the full exposure: 60% (A), 40% (B).
