@@ -7,6 +7,14 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Pyramid grid R4: grid math
+
+- Added `grid_bot/strategy/pyramid/grid_math.py`: R/T/D, spacing M with fee floor, log layer counts, pyramid sell/buy schedules, floor-to-step and tick rounding, minNotional widening (×1.25, up to 4) via `build_plan`.
+- Rounding choice: buy prices floor and sell prices ceil to tick, quantities floor to step, so rounded buy cost never exceeds cash and rounded sell qty never exceeds inventory.
+- Tests: `tests/test_pyramid_r04_grid_math.py` (15 pass): Case 2 formula values, K=0, widening, dropped side, N<1, totals. No backtest result changes.
+- Demo (Case 2, rounded): buy layer 1 2460.00 × 0.0316 = 77.74 USDT, layer 5 2306.29 × 0.0526 = 121.31; sells 0.030/0.0350/0.040/0.045/0.050.
+- Repo: `.worktrees/` added to `.gitignore` (Pyramid work now lives on branch `strategy-concept` in `.worktrees/strategy-concept`).
+
 ## [Unreleased] – 2026-12-24 – Pyramid grid R3: indicators
 
 - Added `grid_bot/strategy/pyramid/indicators.py`: UTC 4h/1d resampling (closed bars only), VWAP with typical-price fallback, Wilder ATR (1h/4h/1d), +DI/−DI/ADX on 4h, ATR_4h_mean50, NATR_w, D_ATR, and single-step functions (`tr_step`, `wilder_step`, `dm_step`, `dx`).

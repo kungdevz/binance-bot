@@ -4,11 +4,11 @@ Source manual #[[file:docs/CEX_Crypto_Weekly_Grid_Complete_Manual_EN.md]] · res
 
 
 ## Next session (handoff)
-- Done: R1 spec, R2 data (commit 4260145), R3 indicators (`indicators.py`, 12 tests pass). Data in `data/*_1h_pyr_{calib,holdout}.csv` (gitignored).
-- Next: R4 grid math. Read `r04-grid-math/requirements.md` and `design.md`, write its test file first, then the code.
-- Test: `rtk test uv run --offline --no-project --python 3.12 --with-requirements requirements.txt --with pytest python -m pytest -q -p no:cacheprovider tests/test_pyramid_r04_grid_math.py`
+- Done: R1 spec, R2 data (commit 4260145), R3 indicators (12 tests), R4 grid math (`grid_math.py`, 15 tests). Work branch: `strategy-concept`, worktree `.worktrees/strategy-concept` (data CSVs stay in the main checkout's `data/`). Data in `data/*_1h_pyr_{calib,holdout}.csv` (gitignored).
+- Next: R5 fills. Read `r05-fills/requirements.md` and `design.md`, write its test file first, then the code.
+- Test: `rtk test uv run --offline --no-project --python 3.12 --with-requirements requirements.txt --with pytest python -m pytest -q -p no:cacheprovider tests/test_pyramid_r05_fills.py`
 - Model: Auto (Effort default). Reviews with grid-reviewer: Sonnet 5.5. Per-section model: index table below.
-- Open decisions: none known for R4.
+- Open decisions: none known for R5.
 ## Introduction
 The current bot (`BaseGridStrategy`) is a 100% USDT, buy-only grid that recenters with forced sells. Forced sells are its main loss; no tested variant is profitable on average, and over 2021-12 → 2026-12 every variant loses 19–37% (`docs/BACKTEST_RESULTS.md`).
 
@@ -23,7 +23,7 @@ Each section has its own folder with three small files: `requirements.md`, `desi
 | R1 | [Spec and scope](r01-spec-scope/requirements.md) | `r01-spec-scope/` | Done | Auto |
 | R2 | [Data](r02-data/requirements.md) | `r02-data/` | Done | Auto |
 | R3 | [Indicators](r03-indicators/requirements.md) | `r03-indicators/` | Done | Auto |
-| R4 | [Grid math](r04-grid-math/requirements.md) | `r04-grid-math/` | Not started | Auto |
+| R4 | [Grid math](r04-grid-math/requirements.md) | `r04-grid-math/` | Done | Auto |
 | R5 | [Fills](r05-fills/requirements.md) | `r05-fills/` | Not started | Auto |
 | R6 | [Engine core and ledger](r06-engine-ledger/requirements.md) | `r06-engine-ledger/` | Not started | Opus 5.5 |
 | R7 | [Locks](r07-locks/requirements.md) | `r07-locks/` | Not started | Opus 5.5 |

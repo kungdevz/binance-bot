@@ -25,3 +25,4 @@ Section R4 of [pyramid-grid](../README.md) · [requirements](requirements.md) ·
 - Sell schedule 0.030 / 0.035 / 0.040 / 0.045 / 0.050 ETH = 0.200 (matches).
 - Buy denominator 18,983.39 (manual 18,983.40), Base_Qty_buy 0.02634, total 0.2107 ETH (match).
 - Layer 1 = 77.75 USDT (manual 77.74); layer 5 = 121.49 USDT (manual 121.54). Rounding differences in the manual; the formulas win (requirement R4.6). Tests use the formula values.
+- Implementation: buy prices floor and sell prices ceil to tick (so rounded buy cost ≤ cash); quantities floor to step with a 1e-9-step float guard.
