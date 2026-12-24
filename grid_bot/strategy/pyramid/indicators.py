@@ -119,6 +119,7 @@ def compute_indicators(df: pd.DataFrame) -> pd.DataFrame:
     a1d = pd.Series(atr_series(d1), index=d1.index)
     dm = dmi_adx(h4)
     dm["atr_4h"] = a4
+    dm["adx_prev"], dm["adx_prev2"] = dm["adx"].shift(1), dm["adx"].shift(2)
     dm["atr_4h_mean50"] = a4.rolling(50, min_periods=50).mean()
 
     out = pd.DataFrame(index=idx)

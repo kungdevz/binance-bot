@@ -7,6 +7,14 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Pyramid grid R7: locks
+
+- Added `grid_bot/strategy/pyramid/state_machine.py` (pure `lock_signal`, `unlock_ok`, `next_state` for S1/S2/S3, shock beats ADX, hysteresis band, NaN holds the state). Engine wiring in `engine.py`: state decided at each 1h close and applied from the next bar; a locked side crosses virtually (p and trigger move, no cash or coin), crossed levels go to `queue_buy` / `queue_sell`; after unlock (or a direct switch that frees the side) the next real trigger of that side becomes one bulk taker order = queue + current layer, with R5 slippage; buys create one lot per queued level, sells close the queued lots (LIFO by level) then base. Counters: lock activations per side, hours per state, bulk orders, bulk slippage cost, virtual crossings, re-locks within 24 h.
+- Other files: `fills.py` (`Trigger.bulk/slip`: bulk price = base × (1 ± slip), taker fee), `indicators.py` (`adx_prev`, `adx_prev2` columns for "ADX falling 2 bars"), `config.py` (`locks_enabled`, default True; False = R6 behavior).
+- Choices: a lot sells only when the engine is back at the lot's own level (`Lot.p`), so a lock never sells a lot below its level; bulk quantities are capped as a whole (cash or step) and shared pro rata across queued levels; sub-minNotional intents are skipped and counted. `adx_prev` ties (equal ADX) count as not rising.
+- Tests: `tests/test_pyramid_r07_locks.py` (18 pass; R3–R6 files still green, 89 total): manual Case 1 gives S2, every transition, hysteresis, shock priority, unlock blocked while |D_ATR| > 2.5, virtual crossings keep cash/coin, queued quantity = skipped layers, bulk fill taker fee + slippage, direct switch frees buy side, re-lock counter, locks off = S1 only, gap 0, determinism. No change to current-engine results.
+- Demo (ETH calib, start 2021-08 to 2022-06-30, defaults): locks on: 22 state changes in 2022-05/06, equity 1009.7 (May 1) → 679.8 (Jun 30), 71 fills, 36 virtual crossings, 2 bulk orders; locks off: 1158.7 → 668.9, 1160 fills; gap 0.00 in both. Over the full 5 years locks on end at 762.3 vs 1041.5 off (equity from 1000, gap 0.00). Smoke check only: no base entry or resets yet, so no verdict on the lock design (R10/R11 decide).
+
 ## [Unreleased] – 2026-12-24 – Pyramid grid R6: engine core and ledger
 
 - Added `grid_bot/strategy/pyramid/config.py` (`PyramidConfig`, frozen, manual defaults, SHA-256 `hash()`) and `engine.py`: `PyramidGridEngine` (layer index p, trailing triggers, order sizes per layer, LIFO lot stack, base inventory with average cost, caps by cash/coin, minNotional skips counted, wallet, ledger), `IPyramidIO` + `BacktestPyramidIO` (engine intents → `fills.walk_bar`), and `run_backtest` (in memory, state forced ACTIVE).

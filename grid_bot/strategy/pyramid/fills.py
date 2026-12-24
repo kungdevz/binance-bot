@@ -18,6 +18,8 @@ class Trigger:
     qty: float
     key: Optional[object] = None
     origin: Optional[object] = None
+    bulk: bool = False       # taker order after unlock: price = base * (1 +/- slip), taker fee
+    slip: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -82,6 +84,9 @@ def walk_bar(o: float, h: float, l: float, c: float,
         return trig.origin is None or trig.origin not in opposite
 
     def add(side, kind, price, trig):
+        if trig.bulk:
+            price = price * (1 + trig.slip) if side == "buy" else price * (1 - trig.slip)
+            kind = "bulk"
         fills.append(make_fill(side, kind, price, trig.qty, cost_mult, trig.key, trig.origin))
 
     # gap fills at the open (taker fee, no extra slippage)

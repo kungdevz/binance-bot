@@ -22,6 +22,7 @@ class PyramidConfig:
     s_spread: dict = field(default_factory=lambda: {"BTCUSDT": 0.00015, "ETHUSDT": 0.00015, "BNBUSDT": 0.0002})
     cost_mult: float = 1.0           # 1.5 in the stress test
     adverse_path: bool = False
+    locks_enabled: bool = True       # False = R6 behavior (always S1)
     adx_lock: float = 25.0           # used from R7
     adx_unlock: float = 22.0
     shock: float = 2.5
