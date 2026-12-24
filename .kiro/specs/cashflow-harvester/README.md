@@ -3,8 +3,9 @@
 User specification of 2026-12-24 (this session), with the user's answers to decisions 1–10. Branch `cashflow-harvester`, worktree `.worktrees/cashflow-harvester`, code in `grid_bot/strategy/harvester/`.
 
 ## Next session (handoff)
-- State: R1–R6 done (…, cycles, metrics and gates); harvester tests 87 pass. R5 half-spread choices and coin counters approved by the user.
-- Next: R7 benchmarks and report tool (`harvester_report run|sweep`: hold X_init, hold ceiling and buy-and-hold curves from the same start bar with taker fee, gate table per coin, monthly inflow table, counters, run checks, survivorship disclosure; `results.json`, `results.md`, `summary.md`), test file `tests/test_harvester_r07_report.py`. Use `metrics.assess(df, cfg, role, start_time)` (base, stress, verdict, runs) and `metrics.hold_curve`. Open for the user: the CONDITIONAL GO 2018-trough condition (R6 design) and the 0.5 pp tie band in `rank_candidates`.
+- State: R1–R7 done (…, metrics and gates, benchmarks and report tool); harvester tests 98 pass. R6: CONDITIONAL GO has no calendar-year condition; 0.5 pp tie band kept (user).
+- Disclosure: one smoke run of BTCUSDT step 0.025 / K 0.5 on the calibration span was seen during R7 (NO-GO, MDD 34.4%, yield 5.75%); recorded in the R8 design and to be repeated in the R8 PLAN.
+- Next: R8 calibration: write and commit `reports/harvester-calibration/PLAN.md` (selection rule, candidates, disclosure) BEFORE running `harvester_report sweep --role calibration` for BTC (Tier A) and ETH + BNB (Tier B); freeze the chosen config hashes; test file `tests/test_harvester_r08_calibration.py` (selection rule on synthetic metrics, run count, PLAN-before-run guard).
 - Test (per section): `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_harvester_rNN_*.py`
 - Data CSVs live in the root checkout's `data/`; symlink the needed files into the worktree's `data/` (gitignored).
 
@@ -19,7 +20,7 @@ Strategy v1 (Pyramid VWAP-ATR-ADX grid) is closed as NO-GO (`docs/BACKTEST_RESUL
 | R4 | [Lot engine, fills and wallet](r04-lot-engine/requirements.md) | `r04-lot-engine/` | Done |
 | R5 | [Entry, sell-out and re-anchoring](r05-cycles/requirements.md) | `r05-cycles/` | Done |
 | R6 | [Metrics and hard gates](r06-metrics-gates/requirements.md) | `r06-metrics-gates/` | Done |
-| R7 | [Benchmarks and report tool](r07-report/requirements.md) | `r07-report/` | Draft |
+| R7 | [Benchmarks and report tool](r07-report/requirements.md) | `r07-report/` | Done |
 | R8 | [Calibration study](r08-calibration/requirements.md) | `r08-calibration/` | Draft |
 | R9 | [Hold-outs](r09-holdouts/requirements.md) | `r09-holdouts/` | Draft |
 | R10 | [Documentation](r10-docs/requirements.md) | `r10-docs/` | Draft |
@@ -31,7 +32,7 @@ Strategy v1 (Pyramid VWAP-ATR-ADX grid) is closed as NO-GO (`docs/BACKTEST_RESUL
 
 ## Decisions (user, 2026-12-24)
 1. **Selection** (R8): eligible = passes all 5 gates on calibration (Tier B on both ETH and BNB); highest annualized cash yield, tie → lower equity MDD; none eligible → tier NO-GO. **Gate 2 yield ≥ 8.0%/yr and gate 5 stress yield ≥ 6.0%/yr** (lowered from 10% / 7% before any run because 40–60% of capital is a 0%-yield USDT buffer); MDD ≤ 25% and integrity ≥ 1.00 unchanged.
-2. **Hold-out outcome** (R9): one frozen config per tier, eligibility **per coin**. Temporal hold-out: a coin that passes gates 2–5 and breaches the 25% MDD only because of the 2018 collapse, with MDD < 40% and below its hold-ceiling MDD, is **CONDITIONAL GO (extreme-crash regime bounded)**. Mechanics are not changed to fit 2018.
+2. **Hold-out outcome** (R9): one frozen config per tier, eligibility **per coin**. Temporal hold-out: a coin that passes gates 2–5 and breaches the 25% MDD only, with MDD < 40% and below its hold-ceiling MDD on both runs (no calendar-year condition, user 2026-12-24), is **CONDITIONAL GO (extreme-crash regime bounded)**. Mechanics are not changed to fit 2018.
 3. **Active calendar month** (R6, gate 4): at least 7 days (42 4h bars = 168 h) in ACTIVE within the month; other months are WAIT / transitional and counted separately.
 4. **Base purchase** (R5): X_init is a taker order at open_{t+1} after a qualifying close t (taker fee + half spread + 3-term slippage); P0 = that fill price; then the 5 base-lot sells and N rung buys are placed.
 5. **Dust** (R3): pooled, attached to a later sell once it crosses stepSize; residual below MIN_NOTIONAL never blocks a sell-out.

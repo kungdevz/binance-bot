@@ -7,6 +7,13 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester) R7: benchmarks, report tool; CONDITIONAL GO rule update
+
+- R6 change (user): CONDITIONAL GO no longer requires the MDD trough to lie in 2018; all other guards stay (temporal role only, gates 2–4, stress yield ≥ 6%, MDD < 40% and below the hold-ceiling MDD on both runs). Ranking keeps the 0.5 pp tie band.
+- Added `grid_bot/strategy/harvester/report.py` and `grid_bot/tools/harvester_report.py` (`run`, `sweep`): informational benchmarks (hold X_init, hold ceiling, 100% buy-and-hold from the first scored close, taker fee), per-coin gate and verdict table, strategy vs benchmark table, counters and run checks, monthly inflow lines, equal-weight portfolio over the common scored window, survivorship / data-reuse disclosure, config hashes; files `results.json`, `results.md`, `summary.md`. Benchmarks never affect a verdict.
+- Tests: `tests/test_harvester_r07_report.py` (11 pass; harvester R1–R7 together 98): benchmark hand calculation per tier, curve summary, record contents and run checks, verdict independent of benchmarks, portfolio (identical coins, common window and rebasing, none cases), markdown and JSON content, tool run and sweep writing files.
+- Disclosure: a smoke run of BTCUSDT step 0.025 / K 0.5 on the calibration span was executed to look at the report layout and its result was seen (NO-GO: MDD 34.4%, yield 5.75%, integrity 1.088). Recorded in the R8 design; the R8 PLAN will repeat it.
+
 ## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester) R6: metrics and the 5 hard gates
 
 - Added `grid_bot/strategy/harvester/metrics.py`: metrics over the scored range only (combined-equity MDD with the ≤ 20% stretch flag, simple annualized cash yield, integrity, active-month table with the 168-bar rule, Sharpe / Sortino, % WAIT, gap-fill losses, lots held at the end, hold-ceiling MDD), the five gates (MDD ≤ 25%, yield ≥ 8%, integrity ≥ 1.00, ≥ 75% of active months with inflow and at least one active month, stress yield ≥ 6% and stress MDD ≤ 25%), the verdicts GO / CONDITIONAL GO (temporal hold-out only) / NO-GO, `assess` (1× and 1.5× runs), and `rank_candidates` (GO on every calibration coin, then highest mean yield, 0.5 pp band → lower MDD, then name).

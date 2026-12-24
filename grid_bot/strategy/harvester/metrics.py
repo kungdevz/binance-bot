@@ -5,7 +5,7 @@ Gates (user thresholds, 2026-12-24): (1) combined equity MDD <= 25% (<= 20% stre
 of the active calendar months (>= 168 ACTIVE 1h bars in a UTC month) have wallet inflow > 0, and at least one active month must
 exist; (5) the 1.5x cost run has yield >= 6.0% and MDD <= 25%.
 Verdict: GO = all 5; CONDITIONAL GO = temporal hold-out only, fails gate 1 (base and/or stress) and nothing else, with MDD < 40% and
-below the hold-ceiling MDD on both runs and the base-run MDD trough in 2018; NO-GO otherwise.
+below the hold-ceiling MDD on both runs (no calendar-year condition: the 2017-2021 span has several crashes); NO-GO otherwise.
 """
 import math
 from dataclasses import dataclass, field, replace
@@ -21,7 +21,6 @@ MDD_LIMIT, MDD_STRETCH, MDD_COND = 0.25, 0.20, 0.40
 YIELD_MIN, YIELD_STRESS_MIN, INTEGRITY_MIN = 0.08, 0.06, 1.00
 CONSISTENCY_MIN, ACTIVE_MONTH_HOURS = 0.75, 168
 ROLES = ("calibration", "cross_sectional", "temporal")
-CRASH_2018 = (pd.Timestamp("2018-01-01"), pd.Timestamp("2019-01-01"))
 
 
 def max_drawdown(curve) -> tuple:
@@ -131,14 +130,11 @@ def evaluate(base: dict, stress: dict, role: str = "calibration") -> Verdict:
         yield_ok = g["g2_yield"] and g["g3_integrity"] and g["g4_consistency"] and stress["cash_yield"] >= YIELD_STRESS_MIN
         breach_only_mdd = (not g["g1_mdd"] or stress["mdd"] > MDD_LIMIT)
         bounded = all(x["mdd"] < MDD_COND and x["mdd"] < x["hold_ceiling_mdd"] for x in (base, stress))
-        t = pd.Timestamp(base["mdd_trough_time"])
-        in_2018 = CRASH_2018[0] <= t < CRASH_2018[1]
-        if yield_ok and breach_only_mdd and bounded and in_2018:
-            notes.append("extreme-crash regime bounded (2018)")
+        if yield_ok and breach_only_mdd and bounded:
+            notes.append("extreme-crash regime bounded (MDD < 40% and below the hold-ceiling MDD)")
             return Verdict("CONDITIONAL GO", g, v, notes)
-        if yield_ok and breach_only_mdd and not (bounded and in_2018):
-            notes.append("MDD breach not bounded: " + ("trough outside 2018; " if not in_2018 else "") +
-                         ("MDD >= 40% or >= hold ceiling" if not bounded else ""))
+        if yield_ok and breach_only_mdd:
+            notes.append("MDD breach not bounded: MDD >= 40% or >= hold ceiling")
     return Verdict("NO-GO", g, v, notes)
 
 

@@ -169,7 +169,7 @@ class TestConditionalGo(unittest.TestCase):
         v = pair("temporal", **self.CG)
         self.assertEqual(v.verdict, "CONDITIONAL GO")
         self.assertFalse(v.gates["g1_mdd"])
-        self.assertTrue(any("2018" in x for x in v.notes))
+        self.assertTrue(any("extreme-crash regime bounded" in x for x in v.notes))
 
     def test_only_temporal(self):
         self.assertEqual(pair("calibration", **self.CG).verdict, "NO-GO")
@@ -185,15 +185,15 @@ class TestConditionalGo(unittest.TestCase):
         self.assertEqual(pair("temporal", **{**self.CG, "hold_ceiling_mdd": 0.30}).verdict, "NO-GO")  # must be below hold ceiling
         self.assertEqual(pair("temporal", **{**self.CG, "hold_ceiling_mdd": 0.3301}).verdict, "CONDITIONAL GO")
         self.assertEqual(pair("temporal", **{**self.CG, "hold_ceiling_mdd": 0.33}).verdict, "NO-GO")         # stress MDD 0.33 is not below 0.33
+        self.assertTrue(any("not bounded" in x for x in pair("temporal", **{**self.CG, "mdd": 0.40}).notes))
 
     def test_other_gate_failures_block(self):
         for bad in (dict(cash_yield=0.0799), dict(integrity=0.99), dict(consistency=0.5), dict(s_yield=0.0599), dict(active_months=0)):
             self.assertEqual(pair("temporal", **{**self.CG, **bad}).verdict, "NO-GO", bad)
 
-    def test_trough_must_be_2018(self):
-        self.assertEqual(pair("temporal", **{**self.CG, "mdd_trough_time": "2019-03-01"}).verdict, "NO-GO")
-        self.assertEqual(pair("temporal", **{**self.CG, "mdd_trough_time": "2018-01-01"}).verdict, "CONDITIONAL GO")
-        self.assertEqual(pair("temporal", **{**self.CG, "mdd_trough_time": "2019-01-01"}).verdict, "NO-GO")
+    def test_no_calendar_year_condition(self):
+        for trough in ("2018-12-15", "2019-03-01", "2020-03-13", "2021-05-19"):
+            self.assertEqual(pair("temporal", **{**self.CG, "mdd_trough_time": trough}).verdict, "CONDITIONAL GO", trough)
 
     def test_stress_only_mdd_breach(self):
         v = pair("temporal", mdd=0.20, s_mdd=0.31, hold_ceiling_mdd=0.45, mdd_trough_time="2018-06-01")
