@@ -7,6 +7,17 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Pyramid grid: manual alignment (entry zone, futures hedge, hard gates, calibrated c / ADX)
+
+- Merged `main` (final manual `536c9dc`, math spec `48f48db`) into `strategy-concept`. Root `.gitignore` no longer lists `.worktrees/` (moved to `.git/info/exclude`, commit `0ba9936` on main) because Kiro turns `.gitignore` lines into file-tool deny rules.
+- S0 base build only while −2.2 ≤ D_ATR ≤ 0 (`state_machine.base_ok`, `PyramidConfig.entry_zone_min`). Behavior change for every run with X > 0: fewer base tranches during falls (old study results are not comparable).
+- New `grid_bot/strategy/pyramid/hedge.py` (`FuturesHedge`) and `below_d = "hedge"`: at a lower reset the main grid freezes and a perp short of 50% of the coin held opens at the next perp open (taker 0.05% + half spread), 2× isolated, capped by the futures wallet; 8 h funding; isolated liquidation at 0.4% maintenance margin; closes at the return rule. 15% of capital is the futures margin reserve; the Cash-Flow Wallet is never used. Closed hedges count as trades. Ledger identity extended (`cashflow_gap` includes the futures wallet). Default stays `subgrid`.
+- New `grid_bot/tools/pyramid_study3.py`: Tier 1 60 / 20 / 20 split (IS calibrates k, c, K, θ_lock per coin and W; validation picks W; final 20% = hold-out), Tier 2 walk-forward on the first 80% (21 windows) with per-window per-coin picks and flat stand-aside, hard gates per coin (auto-rejects incl. DDR, WFE ≥ 50%, stability ±15%, regime 40/20/20, 1.5× cost). 216 settings (c {0.5, 0.65, 0.8} × θ_lock {22, 25, 28} added).
+- Study 2 superseded; its outputs moved unread to `reports/pyramid-calibration-2/superseded-unread/`.
+- Data-only regime check on the 21 walk-forward OOS windows: BTC 44 / 30 / 27%, ETH 47 / 25 / 28%, BNB 50 / 26 / 23% (sideways / bull / bear by DI; 179 weeks each): all meet the 40 / 20 / 20 minimums.
+- Smoke run (seen; full calibration span, default settings, not part of any study): hedge mode BTC 931 vs sub-grid 731 final equity, ETH 474 vs 418, BNB 713 vs 1033; hedges lost money on all three (PnL −67 / −125 / −131 USDT before funding +36 / +20 / −3).
+- Specs: amendments in `r02`, `r08`, `r10`, `r11`, `r12` design files; tasks updated. Tests: `tests/test_pyramid_r08_hedge.py`, `tests/test_pyramid_r11_study3.py` (R3–R11 together 234 pass).
+
 ## [Unreleased] – 2026-12-24 – Pyramid grid R11 follow-up: diagnostics, trend-exit experiment, pre-PLAN checks
 
 - Added opt-in experiment `trend_exit` (`off` default / `grid` / `all`) with `exit_trigger` (`lock` = buy lock S2, `adx_fast`, `vwap`), `engine.liquidate`, session phase EXITED (sell at a close with taker fee and bulk slippage, stay flat, re-enter at unlock through S0 and recenter). Defaults unchanged: an `off` run is byte-identical to before.

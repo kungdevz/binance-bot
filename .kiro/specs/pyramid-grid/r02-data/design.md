@@ -45,3 +45,8 @@ Warm-up rules:
 
 - Gaps are Binance outages (the same hours on all three coins, e.g. 2018-02-08 33 h). The engine (R6) treats a gap as time passing: the next bar may open beyond a trigger and fill at its open (R5 gap rule).
 - Last bar is 2026-12-21 23:00 because `--end 2026-12-22` is exclusive.
+
+
+## Amendment 2026-12-24: manual alignment (user decision)
+- Hold-out redefined (user, option b): the final 20% of the scored calibration span, 2025-12-22 → 2026-12-22 (after a 7-day embargo), is the single-shot hold-out; the 2017–2021 file is no longer used (no perp data before 2019–2020). Perp klines and 8 h funding (`data/<SYM>_PERP_1h_1857d.csv`, `<SYM>_FUNDING_1857d.csv`, from 2021-11-22 05:00) price the STATE 4 hedge.
+- Caveat: studies 1, the diagnostics and the pre-checks already ran on windows up to 2026-11-22, so this hold-out period has been seen (see the study 3 PLAN).
