@@ -7,6 +7,13 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Pyramid grid R3: indicators
+
+- Added `grid_bot/strategy/pyramid/indicators.py`: UTC 4h/1d resampling (closed bars only), VWAP with typical-price fallback, Wilder ATR (1h/4h/1d), +DI/−DI/ADX on 4h, ATR_4h_mean50, NATR_w, D_ATR, and single-step functions (`tr_step`, `wilder_step`, `dm_step`, `dx`).
+- Why: R3 of `.kiro/specs/pyramid-grid/`. Higher-timeframe values appear on the 1h row whose close reaches the bar close (no look-ahead).
+- Tests: `tests/test_pyramid_r03_indicators.py` (12 pass): manual Case 1, hand series, fallback, visibility, look-ahead. No backtest result changes.
+- Demo (ETH, 2022-06-15 12:00): ADX 58.1, +DI 6.9, −DI 37.3, ATR_1d 143.2, NATR_w 27.9%, D_ATR −1.71.
+
 ## [Unreleased] – 2026-12-24 – Lower token cost: agents load only the git MCP server
 
 ### Changed
