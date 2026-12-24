@@ -76,11 +76,12 @@ def week_start(ts) -> pd.Timestamp:
     return ts.normalize() - pd.Timedelta(days=ts.weekday())
 
 
-def weekly_net(sales: list, times, start: int) -> pd.Series:
-    """Net realized PnL per UTC week (Mon-Sun), zero for weeks without a sale. First and last week may be partial."""
+def weekly_net(sales: list, times, start: int = 0) -> pd.Series:
+    """Net realized PnL per UTC week (Mon-Sun) that contains scored bars; zero for weeks without a sale.
+    The first and last week may be partial. Weeks with no data at all (gaps between stitched windows) are not counted."""
     idx = pd.DatetimeIndex(times)
-    weeks = pd.date_range(week_start(idx[start]), week_start(idx[-1]), freq="7D")
-    net = pd.Series(0.0, index=weeks)
+    present = (idx[start:].normalize() - pd.to_timedelta(idx[start:].weekday, unit="D")).unique().sort_values()
+    net = pd.Series(0.0, index=present)
     for t, r in sales:
         net[week_start(idx[t])] += r
     return net
@@ -110,21 +111,17 @@ def regime_mix(adx: np.ndarray, times, start: int) -> dict:
     return {k: v / n for k, v in out.items()}
 
 
-def compute_metrics(result: dict, capital: float, months_days: float = 30.4375) -> dict:
-    """Full manual §8.2 metrics for one backtest result of `session.run_backtest`."""
-    s, start = result["session"], result["start"]
-    times = pd.DatetimeIndex(result["times"])
-    eq = result["equity"][start:]
-    tm = times[start:]
-    sales = [(t, r) for t, r in s.sales_log if t >= start]
+def metrics_from_parts(eq, tm, sales: list, fees: float, slip: float, capital: float, counters: dict, adx_mix: dict,
+                       months_days: float = 30.4375) -> dict:
+    """Manual §8.2 metrics from an equity curve, its times, sales [(index into eq, realized)], costs and counters."""
+    eq = np.asarray(eq, float)
     out = curve_metrics(eq, tm, capital)
     pos = sum(r for _, r in sales if r > 0)
     neg = -sum(r for _, r in sales if r < 0)
     pf = (CAP if pos > 0 else 0.0) if neg == 0 else min(pos / neg, CAP)
-    fees, slip = s.fees_total(), s.slippage_total()
     fee_drag = (fees + slip) / pos if pos > 0 else CAP
-    net = weekly_net(sales, times, start)
-    bal = capital + np.cumsum(np.bincount([t - start for t, _ in sales], weights=[r for _, r in sales], minlength=len(eq))[:len(eq)])
+    net = weekly_net(sales, tm, 0)
+    bal = capital + np.cumsum(np.bincount([t for t, _ in sales], weights=[r for _, r in sales], minlength=len(eq))[:len(eq)])
     bal_mdd = max_drawdown(bal)
     ddr = out["eq_mdd"] / bal_mdd if bal_mdd >= 0.01 else None
     days = max(len(eq) - 1, 1) / 24.0
@@ -134,16 +131,26 @@ def compute_metrics(result: dict, capital: float, months_days: float = 30.4375) 
         "max_neg_weeks": longest_negative_run(net), "weeks": len(net), "profit_factor": float(pf),
         "fees": float(fees), "slippage": float(slip), "fee_drag": float(min(fee_drag, CAP)),
         "bal_mdd": bal_mdd, "ddr": ddr, "ddr_text": "n/a (no realized drawdown)" if ddr is None else f"{ddr:.2f}",
-        "cycles_per_week": n_sells / max(len(net), 1),
-        "lock_activations": s.main.lock_buy_activations + s.main.lock_sell_activations,
-        "pct_time_s1": s.main.hours["S1"] / max(len(eq) - 1, 1),
-        "resets_per_month": (s.upper_resets + s.lower_resets) / (days / months_days),
-        "regime_mix": regime_mix(result["adx"], times, start), "sells": n_sells,
-        "upper_resets": s.upper_resets, "lower_resets": s.lower_resets, "returns": s.returns,
-        "pct_frozen": s.hours["FROZEN"] / max(len(eq) - 1, 1), "s0_timeouts": s.s0_timeouts,
-        "config_hash": result["config_hash"], "cashflow_gap": float(result["cashflow_gap"]),
+        "cycles_per_week": n_sells / max(len(net), 1), "sells": n_sells, "regime_mix": adx_mix,
+        "resets_per_month": (counters["upper_resets"] + counters["lower_resets"]) / (days / months_days),
+        **counters,
     })
     return out
+
+
+def compute_metrics(result: dict, capital: float) -> dict:
+    """Full manual §8.2 metrics for one backtest result of `session.run_backtest`."""
+    s, start = result["session"], result["start"]
+    times = pd.DatetimeIndex(result["times"])
+    eq, tm = result["equity"][start:], times[start:]
+    sales = [(t - start, r) for t, r in s.sales_log if t >= start]
+    n = max(len(eq) - 1, 1)
+    counters = {"lock_activations": s.main.lock_buy_activations + s.main.lock_sell_activations,
+                "pct_time_s1": s.main.hours["S1"] / n, "upper_resets": s.upper_resets, "lower_resets": s.lower_resets,
+                "returns": s.returns, "pct_frozen": s.hours["FROZEN"] / n, "s0_timeouts": s.s0_timeouts,
+                "config_hash": result["config_hash"], "cashflow_gap": float(result["cashflow_gap"])}
+    return metrics_from_parts(eq, tm, sales, s.fees_total(), s.slippage_total(), capital, counters,
+                              regime_mix(np.asarray(result["adx"])[start:], tm, 0))
 
 
 # ---- asset screening (manual Category 1) ---------------------------------------------------------------

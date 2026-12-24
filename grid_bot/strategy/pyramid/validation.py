@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 from .config import PyramidConfig
-from .metrics import compute_metrics, curve_metrics, score_settings
+from .metrics import compute_metrics, curve_metrics, hold_curve, metrics_from_parts, regime_mix, score_settings
 from .session import run_backtest
 
 WARMUP_DAYS = 100
@@ -49,8 +49,11 @@ def run_window(df: pd.DataFrame, symbol: str, cfg: PyramidConfig, start, end) ->
     r = run_backtest(sl, cfg, symbol, start_time=start)
     eq = r["equity"][r["start"]:]
     m = compute_metrics(r, cfg.capital)
+    s, i0 = r["session"], r["start"]
     return {"ret": float(eq[-1] / cfg.capital - 1), "days": (len(eq) - 1) / 24.0, "metrics": m, "curve": eq,
-            "times": sl["Time"].to_numpy()[r["start"]:], "first_scored": sl["Time"].iloc[r["start"]]}
+            "times": sl["Time"].to_numpy()[i0:], "first_scored": sl["Time"].iloc[i0],
+            "sales": [(t - i0, x) for t, x in s.sales_log if t >= i0], "fees": s.fees_total(), "slippage": s.slippage_total(),
+            "adx": np.asarray(r["adx"])[i0:], "close": sl["Close"].to_numpy(float)[i0:]}
 
 
 def annualize(ret: float, days: float) -> float:
@@ -69,10 +72,41 @@ def stitch(curves: list, times: list, capital: float) -> tuple:
     out, level, tt = [], capital, []
     for c, t in zip(curves, times):
         c = np.asarray(c, float)
-        out.append(c / c[0] * level)
+        out.append(c / capital * level)   # each window starts from fresh capital; a start cost (hold-X entry fee) is kept
         level = out[-1][-1]
         tt.append(np.asarray(t))
     return (np.concatenate(out), np.concatenate(tt)) if out else (np.array([capital]), np.array([], dtype="datetime64[ns]"))
+
+
+def stitched_metrics(runs: list, capital: float) -> dict:
+    """Full §8.2 metrics of the chained OOS windows. Sales, fees and slippage are scaled like the equity (compounding)."""
+    curve, times = stitch([r["curve"] for r in runs], [r["times"] for r in runs], capital)
+    sales, fees, slip, adx, offset, level = [], 0.0, 0.0, [], 0, capital
+    for r in runs:
+        scale = level / capital
+        sales += [(offset + t, x * scale) for t, x in r["sales"]]
+        fees += r["fees"] * scale
+        slip += r["slippage"] * scale
+        adx.append(r["adx"])
+        level = curve[offset + len(r["curve"]) - 1]
+        offset += len(r["curve"])
+    n = [len(r["curve"]) for r in runs]
+    ms = [r["metrics"] for r in runs]
+    w = lambda k: float(sum(m[k] * x for m, x in zip(ms, n)) / sum(n))  # noqa: E731
+    counters = {"lock_activations": sum(m["lock_activations"] for m in ms), "pct_time_s1": w("pct_time_s1"),
+                "upper_resets": sum(m["upper_resets"] for m in ms), "lower_resets": sum(m["lower_resets"] for m in ms),
+                "returns": sum(m["returns"] for m in ms), "pct_frozen": w("pct_frozen"),
+                "s0_timeouts": sum(m["s0_timeouts"] for m in ms), "config_hash": ms[0]["config_hash"],
+                "cashflow_gap": max(abs(m["cashflow_gap"]) for m in ms)}
+    tm = pd.DatetimeIndex(times)
+    return metrics_from_parts(curve, tm, sales, fees, slip, capital, counters, regime_mix(np.concatenate(adx), tm, 0))
+
+
+def stitched_benchmark(runs: list, capital: float, x: float, taker_fee: float = 0.001) -> dict:
+    """Hold X (or buy-and-hold with x = 1) over the same OOS windows, each with fresh capital, chained like the strategy."""
+    curves = [hold_curve(r["close"], capital, x, taker_fee) for r in runs]
+    curve, times = stitch(curves, [r["times"] for r in runs], capital)
+    return curve_metrics(curve, pd.DatetimeIndex(times), capital)
 
 
 def window_stats(rets: list) -> dict:
