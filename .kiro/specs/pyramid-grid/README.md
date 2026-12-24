@@ -5,7 +5,7 @@ Source manual #[[file:docs/CEX_Crypto_Weekly_Grid_Complete_Manual_EN.md]] · res
 
 ## Next session (handoff)
 - Done: R1 spec, R2 data (commit 4260145), R3 indicators (12 tests), R4 grid math (`grid_math.py`, 15 tests), R5 fills (`fills.py`, 25 tests), R6 engine/ledger (`config.py`, `engine.py`, 19 tests), R7 locks (`state_machine.py`, 18 tests), R8 base and resets (`session.py`, 26 tests; `run_backtest` now lives in `session.py`), R9 metrics (`metrics.py`, `tools/pyramid_report.py`, 26 tests), R10 validation (`validation.py`, `tools/pyramid_guard.py`, 24 tests), R11 calibration (`tools/pyramid_calibrate.py`, 12 tests; NO-GO). Work branch: `strategy-concept`, worktree `.worktrees/strategy-concept` (data CSVs stay in the main checkout's `data/`). Data in `data/*_1h_pyr_{calib,holdout}.csv` (gitignored).
-- Next: user sign-off of `reports/pyramid-calibration-3/PLAN.md` (study 3, manual-aligned: −2.2 entry zone, perp short hedge below D, 60/20/20 + walk-forward with hard gates WFE / stability / regime / cost, 216 settings with c and ADX calibrated per coin). Then run `python -m grid_bot.tools.pyramid_study3 --name pyramid-calibration-3 --workers 4` in the background (~15 min, log /tmp/pyr_calib3.log). Study 2 superseded unread.
+- Next: user decision after study 3 NO-GO (`reports/pyramid-calibration-3/summary.md`): no coin passes all hard gates; Tier 1 finds no setting passing the auto-rejects on the 3-year in-sample; BTC walk-forward is closest (+97.7%, eqMDD 23.4%, beats hold X) but fails PF 1.31, WFE 43%, stability −19%. Not run: hold-out (R12), grid-reviewer review of studies 1–3. Do not tune on these windows again without a new PLAN.
 - Test: `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_pyramid_r11_*.py (the R11 file)` (offline `--with-requirements requirements.txt` fails: aiodns not in uv cache)
 - Model: Auto (Effort default). Reviews with grid-reviewer: Sonnet 5.5. Per-section model: index table below.
 - Open decisions: D-R11, what to do after the NO-GO (options in the Next line above). Hold-out guard needs `reports/<name>/PLAN.md` committed with `Config hash:`; `pyramid_report hash` prints it.
@@ -30,7 +30,7 @@ Each section has its own folder with three small files: `requirements.md`, `desi
 | R8 | [Base position and resets](r08-base-resets/requirements.md) | `r08-base-resets/` | Done | Opus 5.5 |
 | R9 | [Metrics and benchmarks](r09-metrics-benchmarks/requirements.md) | `r09-metrics-benchmarks/` | Done | Auto |
 | R10 | [Validation harness](r10-validation-harness/requirements.md) | `r10-validation-harness/` | Done | Auto |
-| R11 | [Calibration study](r11-calibration-study/requirements.md) | `r11-calibration-study/` | Study 1 NO-GO; study 3 (manual-aligned) PLAN awaiting sign-off | Haiku 5.5 |
+| R11 | [Calibration study](r11-calibration-study/requirements.md) | `r11-calibration-study/` | Studies 1 and 3 NO-GO (hold-out unused) | Haiku 5.5 |
 | R12 | [Hold-out and documentation](r12-holdout-docs/requirements.md) | `r12-holdout-docs/` | Not started | Haiku 5.5 |
 
 ## Review log

@@ -9,4 +9,4 @@ Section R11 of [pyramid-grid](../README.md) Â· [requirements](requirements.md) Â
 - [ ] `grid-reviewer` review (not run; user chose direct work)
 - [x] Report: rubric table vs hold X on the same windows (current engine not rerun: needs local DynamoDB; reference only)
 - [x] `CHANGELOG.md` entry
-- [ ] Study 3 (manual-aligned): PLAN signed off, run, run checks, report (tests `tests/test_pyramid_r11_study3.py`)
+- [x] Study 3 (manual-aligned): PLAN signed off, run, run checks, report (NO-GO all coins) (tests `tests/test_pyramid_r11_study3.py`)

@@ -7,6 +7,12 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-24 – Pyramid grid study 3 (manual-aligned): NO-GO on all coins
+
+- Ran `pyramid_study3` per the signed-off PLAN (`ae0b10e`): 14,388 runs (expected 14,388), 0 errors, max |cashflow_gap| 4e-12 USDT, 0 warm-up bars scored. Report `reports/pyramid-calibration-3/summary.md`.
+- Result: **NO-GO for BTC, ETH and BNB; the hold-out is not run.** Tier 1: no setting of the 216 passes the auto-rejects on the 2021-11 → 2024-12 in-sample part for any W on any coin. Walk-forward stitched OOS (selection set): BTC +97.7% (CAGR 24.5%, eqMDD 23.4%, DDR 2.12, Sharpe 1.13) but PF 1.31 < 1.5, WFE 43% < 50%, Sharpe −19% at W × 0.85; ETH −0.6% with eqMDD 45.9%; BNB −3.9% with PF 0.72. Hold X on the same windows: BTC +72.7% / 31.8%, ETH +31.8% / 37.4%, BNB +53.5% / 31.4%. Regime gate passes on all coins.
+- No parameter changed after reading results (PLAN rule).
+
 ## [Unreleased] – 2026-12-24 – Pyramid grid: manual alignment (entry zone, futures hedge, hard gates, calibrated c / ADX)
 
 - Merged `main` (final manual `536c9dc`, math spec `48f48db`) into `strategy-concept`. Root `.gitignore` no longer lists `.worktrees/` (moved to `.git/info/exclude`, commit `0ba9936` on main) because Kiro turns `.gitignore` lines into file-tool deny rules.
