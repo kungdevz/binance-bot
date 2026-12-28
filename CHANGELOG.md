@@ -7,6 +7,12 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-25 – Strategy v2.1 (harvester-v2-1): spec draft from the PDF
+
+- Branch `harvester-v2-1` (worktree `.worktrees/harvester-v2-1`) from `cashflow-harvester` `1e65bf3`; the source `docs/Harvester_v2_1_Mathematical_Specification_EN.pdf` copied in.
+- New spec `.kiro/specs/harvester-v2-1/` (README + R1–R7: scope and config, ladder and drawdown bound, sub-floor elastic recycler, cycle end with sinking-fund unlock, gates v2.1, calibration, hold-outs and docs) with a PDF-step → file change map. No code, no backtests.
+- Findings while reading the PDF: (1) D_ATR denominator ATR_4h in the text vs "identical baseline" (ATR_1d) in its own table, and VWAP defined with typical price vs the code's quote-volume VWAP; (2) the 8% / 6% yield gates become 5% / 4% after the v2.0 R8 result was seen on the same data; (3) the analytic worst-case MDD (21.8% / 22.7%) recomputes to 22.8% / 23.3% and holds only down to −75.7% (BTC) / −83.8% (alts) from the anchor; (4) recycler and sinking-fund rules leave gaps (drift sign, behavior when D_ATR leaves the zone, ≤ 4 lots trigger vs 13–19 lots held at the v2.0 end states).
+
 ## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester) R8: calibration study (NO-GO both tiers)
 
 - Code: `harvester_report sweep` now needs `--plan` (PLAN.md tracked, clean, listing every candidate config hash), covers one tier per run, writes gate flags, failure-mode columns (WAIT share, hours below the floor, lots held and unrealized PnL, gap-fill losses, cycles / sell-outs), benchmarks, run checks and the frozen config; `plan_table()`. Tests `tests/test_harvester_r08_calibration.py` (8; harvester R1–R8 together 106 pass).
