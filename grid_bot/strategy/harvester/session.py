@@ -17,11 +17,11 @@ import pandas as pd
 
 import grid_bot.strategy.pyramid.fills as FL
 from grid_bot.strategy.pyramid.grid_math import floor_to
-from grid_bot.strategy.pyramid.indicators import compute_indicators
 
 from . import filters as F
 from .config import HarvesterConfig
 from .engine import HarvesterEngine
+from .indicators21 import indicators_for
 from .ladder import build
 
 WAIT, ACTIVE = 0, 1
@@ -119,7 +119,7 @@ class HarvesterSession:
 def run(df: pd.DataFrame, cfg: HarvesterConfig, start_time=None, flt: Optional[F.Filters] = None, ind: Optional[pd.DataFrame] = None) -> dict:
     """Continuous run of one coin. Bars before start_time (and before the indicators exist) only warm up D_ATR."""
     df = df.sort_values("Time").reset_index(drop=True)
-    ind = compute_indicators(df) if ind is None else ind
+    ind = indicators_for(cfg, df) if ind is None else ind
     d_atr = ind["d_atr"].to_numpy(float)
     atr_1h = ind["atr_1h"].to_numpy(float)
     o, h, l, c, v = (df[x].to_numpy(float) for x in ("Open", "High", "Low", "Close", "Volume"))

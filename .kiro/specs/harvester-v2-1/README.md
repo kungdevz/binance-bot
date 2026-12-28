@@ -3,8 +3,8 @@
 Source: `docs/Harvester_v2_1_Mathematical_Specification_EN.pdf` (user, 2026-12-25). Builds on `.kiro/specs/cashflow-harvester/` (v2.0, closed NO-GO at R8). Branch `harvester-v2-1`, worktree `.worktrees/harvester-v2-1`, same package `grid_bot/strategy/harvester/` (v2.0 stays reproducible).
 
 ## Next session (handoff)
-- State: requirements, design and tasks R1–R7 drafted from the PDF; the user's decisions 1–6 are recorded below (2026-12-25); no code yet.
-- Next: R1 (tiers, `version` in the config, v2.1 VWAP / D_ATR indicator + data-only difference check), then R2 (ladder), R3 (recycler), R4 (cycle end), R5 (gates), R6 (PLAN, then sweep), R7.
+- State: requirements, design and tasks R1–R7 drafted from the PDF; the user's decisions 1–6 are recorded below (2026-12-25); R1 code done (tiers, version, indicators21, vwapdiff).
+- Next: R2 (ladder), R3 (recycler), R4 (cycle end), R5 (gates), R6 (PLAN, then sweep), R7.
 - Test: `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_harvester21_rNN_*.py`; the v2.0 tests (`tests/test_harvester_r0*.py`, 106) must stay green.
 - Data: unchanged (symlinks in the worktree's `data/`); hold-out files are not to be loaded before R7.
 
@@ -13,7 +13,7 @@ Deeper main grid (floor −60% A / −70% B, 25 / 22 rungs), smaller base (10% /
 
 | Section | Title | Folder | Status |
 |---|---|---|---|
-| R1 | [Scope, constants and config](r01-scope-config/requirements.md) | `r01-scope-config/` | Draft |
+| R1 | [Scope, constants and config](r01-scope-config/requirements.md) | `r01-scope-config/` | Done |
 | R2 | [Ladder, partition and drawdown bound](r02-ladder/requirements.md) | `r02-ladder/` | Draft |
 | R3 | [Sub-floor elastic recycler](r03-recycler/requirements.md) | `r03-recycler/` | Draft |
 | R4 | [Cycle end: sell-out, sinking-fund unlock, compounding](r04-cycle-end/requirements.md) | `r04-cycle-end/` | Draft |

@@ -7,6 +7,13 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-25 – Strategy v2.1 R1: tiers, config version, indicators, VWAP diff check
+- Added v2.1 tiers (`TIER_A_V21`, `TIER_B_V21`, `tier_of(symbol, version)`), `HarvesterConfig.version` (default "2.0", omitted from the hash JSON, so the 18 R8 PLAN hashes stay valid), `candidates(..., version)`.
+- Added `indicators21.py` (`vwap_typ_quote`, `indicators_v21`, `indicators_for`, `zone_diff`); `session.run` and `metrics.assess` use `indicators_for` (v2.0 output identical).
+- Added `harvester_data vwapdiff` (calibration files only, no strategy run): mean |ΔD_ATR| 0.021–0.027, p99 0.15–0.18, entry-zone membership shift 0.6–1.0% of bars (BTC/ETH/BNB). Report `reports/harvester-v2-1/vwap_diff.{json,md}`.
+- Files: `grid_bot/strategy/harvester/{tiers,config,indicators21,session,metrics}.py`, `grid_bot/tools/harvester_data.py`, `tests/test_harvester21_r01_config.py`.
+- Verification: 120 harvester tests pass (106 v2.0 + 14 new). No backtest results changed.
+
 ## [Unreleased] – 2026-12-25 – Strategy v2.1 (harvester-v2-1): spec draft from the PDF
 
 - Branch `harvester-v2-1` (worktree `.worktrees/harvester-v2-1`) from `cashflow-harvester` `1e65bf3`; the source `docs/Harvester_v2_1_Mathematical_Specification_EN.pdf` copied in.

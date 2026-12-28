@@ -2,6 +2,7 @@
 
     python -m grid_bot.tools.harvester_data filters        # public spot exchangeInfo -> grid_bot/strategy/harvester/filters.json
     python -m grid_bot.tools.harvester_data check          # all calibration / hold-out files: v1 data check + scored ranges
+    python -m grid_bot.tools.harvester_data vwapdiff       # v2.1 vs v2.0 D_ATR on the calibration files only (no strategy run)
     # downloads: python -m grid_bot.tools.fetch_ohlcv SOLUSDT --interval 1h --quote-volume --start 2021-08-14 --end 2026-12-22 \\
     #            --out data/SOLUSDT_1h_harv_xs.csv
     # behind a TLS-intercepting proxy: EXTRA_CA_BUNDLE=/path/to/corp-ca.crt
@@ -87,14 +88,49 @@ def cmd_check() -> int:
     return bad
 
 
+def vwap_diff(frames: Dict[str, pd.DataFrame]) -> Dict[str, Any]:
+    """Data-only comparison of the v2.1 D_ATR (quote-weighted typical-price VWAP) with the v2.0 D_ATR over each coin's scored range."""
+    from grid_bot.strategy.harvester.indicators21 import indicators_v21, zone_diff
+    from grid_bot.strategy.pyramid.indicators import compute_indicators
+    out = {}
+    for s, df in frames.items():
+        df = df.sort_values("Time").reset_index(drop=True)
+        a, b = compute_indicators(df), indicators_v21(df)
+        start, end = scored_range(df, "calibration")
+        t = pd.DatetimeIndex(df["Time"])
+        m = (t >= start) & (t < end)
+        d = zone_diff(a["d_atr"].to_numpy(), b["d_atr"].to_numpy(), mask=m)
+        d["vwap_ratio_mean"] = float((b["vwap_168"] / a["vwap_168"])[m].mean())
+        out[s] = d
+    return out
+
+
+def cmd_vwapdiff(out_dir: str = "reports/harvester-v2-1") -> Dict[str, Any]:
+    frames = {d["symbol"]: pd.read_csv(d["path"], parse_dates=["Time"]) for d in datasets() if d["role"] == "calibration"}
+    res = vwap_diff(frames)
+    os.makedirs(out_dir, exist_ok=True)
+    json.dump(res, open(os.path.join(out_dir, "vwap_diff.json"), "w"), indent=2)
+    L = ["# v2.1 vs v2.0 D_ATR (data only, calibration files, scored range; no strategy run)", "",
+         "v2.1 VWAP = sum(P_typ x V_quote) / sum(V_quote); v2.0 VWAP = sum(V_quote) / sum(V_coin); both over 168 h; denominator ATR_1d.", "",
+         "| coin | bars | mean abs delta D_ATR | p99 | max | VWAP ratio (mean) | in zone v2.0 | in zone v2.1 | membership changed | entered | left |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for s, d in res.items():
+        L.append(f"| {s} | {d['bars']} | {d['mean_abs']:.4f} | {d['p99_abs']:.4f} | {d['max_abs']:.3f} | {d['vwap_ratio_mean']:.5f} | {d['zone_old']:.2%} | "
+                 f"{d['zone_new']:.2%} | {d['zone_changed']:.2%} | {d['entered']:.2%} | {d['left']:.2%} |")
+    open(os.path.join(out_dir, "vwap_diff.md"), "w").write("\n".join(L) + "\n")
+    return res
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("cmd", choices=["filters", "check"])
+    ap.add_argument("cmd", choices=["filters", "check", "vwapdiff"])
     a = ap.parse_args()
     if a.cmd == "filters":
         snap = cmd_filters()
         for s, f in snap["symbols"].items():
             print(s, f)
+        return
+    if a.cmd == "vwapdiff":
+        print(open(os.path.join("reports/harvester-v2-1", "vwap_diff.md")).read() if cmd_vwapdiff() else "")
         return
     sys.exit(1 if cmd_check() else 0)
 

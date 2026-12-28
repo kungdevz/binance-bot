@@ -140,8 +140,8 @@ def evaluate(base: dict, stress: dict, role: str = "calibration") -> Verdict:
 
 def assess(df: pd.DataFrame, cfg: HarvesterConfig, role: str = "calibration", start_time=None, ind: Optional[pd.DataFrame] = None) -> dict:
     """Run the config at 1x and 1.5x costs on the same data and evaluate. Returns base / stress metrics and the verdict."""
-    from grid_bot.strategy.pyramid.indicators import compute_indicators
-    ind = compute_indicators(df.sort_values("Time").reset_index(drop=True)) if ind is None else ind
+    from .indicators21 import indicators_for
+    ind = indicators_for(cfg, df) if ind is None else ind
     b = run(df, cfg, start_time=start_time, ind=ind)
     s = run(df, replace(cfg, cost_mult=1.5), start_time=start_time, ind=ind)
     base, stress = compute(b, cfg), compute(s, replace(cfg, cost_mult=1.5))
