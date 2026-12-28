@@ -209,8 +209,37 @@ class HarvesterEngine:
         else:
             w = 0.0
             self.cash += proceeds                     # a loss (gap fills only) stays in operating cash
-        self.closes.append(Close(self.bar, {"R": "rung", "C": "rec", "B": "base"}[kind], ref, proceeds, cost, realized, w,
+        self.closes.append(Close(self.bar, {"R": "rung", "C": "rec", "B": "base", "U": "unlock"}[kind], ref, proceeds, cost, realized, w,
                                  realized - w if realized > 0 else 0.0, f.kind != "maker"))
+
+    def held_lots(self) -> List[Tuple[str, int, float, float]]:
+        """Every held lot as (kind, ref, coin, cost); dust is not a lot."""
+        out = [("R", r.i, r.lot_coin, r.lot_cost) for r in self.rungs if r.state == HOLDING_LOT]
+        out += [("C", x.j, x.lot_coin, x.lot_cost) for x in self.rec if x.state == RC.HOLDING_LOT]
+        out += [("B", b.m, b.coin, b.cost) for b in self.base if b.state == HOLDING_BASE]
+        return out
+
+    def liquidate_all(self, f: FL.Fill) -> float:
+        """v2.1 sinking-fund unlock: sell every held lot as one taker order (fill f, qty = total lot coin) and book it as one close.
+        Resting sells are dropped with the lots. Returns the realized result (loss < 0)."""
+        held = self.held_lots()
+        if not held or abs(f.qty - sum(h[2] for h in held)) > 1e-12:
+            raise RuntimeError("liquidation quantity must equal the coin of the held lots")
+        cost = sum(h[3] for h in held)
+        for r in self.rungs:
+            if r.state == HOLDING_LOT:
+                r.lot_coin, r.lot_cost, r.state, r.since = 0.0, 0.0, ARMED_BUY, self.bar
+        for x in self.rec:
+            if x.state == RC.HOLDING_LOT:
+                x.lot_coin, x.lot_cost, x.state, x.buy_price, x.sell_price, x.since = 0.0, 0.0, RC.IDLE, 0.0, 0.0, self.bar
+        for b in self.base:
+            if b.state == HOLDING_BASE:
+                b.coin, b.cost, b.state = 0.0, 0.0, SOLD
+        if f.kind != "maker":
+            self.taker_fills += 1
+        self._fee(f)
+        self._book_close("U", len(held), f, cost)
+        return self.closes[-1].realized
 
     def run_bar(self, t: int, o: float, h: float, l: float, c: float) -> List[FL.Fill]:
         """Walk bar t. Orders created in bar t are not offered again in bar t."""

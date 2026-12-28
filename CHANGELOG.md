@@ -7,6 +7,14 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-25 – Strategy v2.1 R4: sinking-fund unlock and cycle end
+
+- New `sinkfund.py` (L_rem estimate, trigger D_ATR > 0, 1–4 lots, R_op ≥ 1.10 × L_rem). `engine.py`: `held_lots`, `liquidate_all` (one taker close of kind `unlock`). `session.py`: decision at the close, taker sale at the next open with slippage, then the sell-out path to WAIT; counters `sinking_unlocks`, `deficit_paid`, `unamortized_deficit`. `metrics.py`: reports the counters; unlock closes are not counted as gap fills.
+- Why: PDF §3 step 7, user decisions 1–3 of R4. Organic sell-out already counted recycler lots (R3). Compounding: C_op,next = C_op,prev + R_op − L; the wallet is never touched.
+- v2.0: no unlock (version check); `assess` output gains three keys (0 for v2.0); v2.0 results unchanged.
+- Files: `grid_bot/strategy/harvester/{sinkfund,engine,session,metrics}.py`, `tests/test_harvester21_r04_cycle_end.py`, spec `r04-cycle-end/`.
+- Verification: 169 harvester tests pass (106 v2.0 + 14 R1 + 14 R2 + 16 R3 + 19 R4). No backtest on real data was run.
+
 ## [Unreleased] – 2026-12-25 – Strategy v2.1 R3: sub-floor elastic recycler
 
 - New `recycler.py` (slot state IDLE → ARMED_BUY → HOLDING_LOT, P_ref = min(P_floor, VWAP_7d), targets P_ref × (1 − j δ_rec), unsigned drift re-quote, anti-stacking, purge when D_ATR leaves [−2.2, 0] or Close ≥ P_floor). `engine.py`: recycler slots in `best_buy` / `best_sell`, `update_recycler`, recycler lots in `lots_held` / `coin_held` / `cost_held`, closes of kind `rec` with the 80/20 split. `session.py`: passes VWAP_7d; calls `update_recycler` at each close of an active cycle.

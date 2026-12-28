@@ -86,15 +86,17 @@ def compute(res: dict, cfg: HarvesterConfig) -> Dict[str, object]:
     sharpe, sortino = sharpe_sortino(eq, times)
     final = float(eq[-1])
     last = float(close[-1])
-    gap_losses = float(sum(c.realized for c in e.closes if c.taker and c.realized < 0 and c.bar >= st))
+    gap_losses = float(sum(c.realized for c in e.closes if c.taker and getattr(c, "kind", "") != "unlock" and c.realized < 0 and c.bar >= st))
     return {
         "years": years, "bars": n, "mdd": mdd, "mdd_stretch_ok": mdd <= MDD_STRETCH, "mdd_trough_time": str(pd.Timestamp(times[j])),
         "hold_ceiling_mdd": hold, "wallet_inflows": inflows, "cash_yield": inflows / cfg.capital / years,
         "final_equity": final, "integrity": final / cfg.capital, "cagr": (final / cfg.capital) ** (1 / years) - 1 if final > 0 else -1.0,
         "active_months": len(act), "inactive_months": int((~mo["active"]).sum()), "positive_active_months": pos, "consistency": consistency,
         "sharpe": sharpe, "sortino": sortino, "pct_wait": float((phase == WAIT).mean()), "hours_below_floor": s.hours["BELOW_FLOOR"],
-        "gap_fill_losses": gap_losses, "gap_fill_closes": int(sum(c.taker for c in e.closes if c.bar >= st)), "lots_held_end": e.lots_held(),
+        "gap_fill_losses": gap_losses, "gap_fill_closes": int(sum(c.taker and getattr(c, "kind", "") != "unlock" for c in e.closes if c.bar >= st)), "lots_held_end": e.lots_held(),
         "unrealized_end": float(e.coin_held() * last - e.cost_held()), "cycles": s.cycles, "sellouts": s.sellouts, "closes": len(e.closes),
+        "sinking_unlocks": getattr(s, "sinking_unlocks", 0), "deficit_paid": getattr(s, "deficit_paid", 0.0),
+        "unamortized_deficit": getattr(s, "unamortized_deficit", 0.0),
         "cashflow_gap": float(res["cashflow_gap"]), "config_hash": cfg.hash(), "cost_mult": cfg.cost_mult,
         "monthly": {str(k): [int(v.active_bars), float(v.inflow), bool(v.active)] for k, v in mo.iterrows()},
     }

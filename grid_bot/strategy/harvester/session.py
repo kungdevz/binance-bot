@@ -22,6 +22,7 @@ from . import filters as F
 from .config import HarvesterConfig
 from .engine import HarvesterEngine
 from .indicators21 import indicators_for
+from . import sinkfund as SF
 from .ladder import build
 
 WAIT, ACTIVE = 0, 1
@@ -61,6 +62,10 @@ class HarvesterSession:
     entry_cost: float = 0.0                # fees + slippage of base purchases, USDT
     hours: dict = field(default_factory=lambda: {"WAIT": 0, "ACTIVE": 0, "BELOW_FLOOR": 0})
     events: list = field(default_factory=list)
+    pending_unlock: Optional[int] = None   # v2.1: bar t of the close that fired the sinking fund (executes at open t + 1)
+    sinking_unlocks: int = 0
+    deficit_paid: float = 0.0              # unlock loss covered by the operating reserve
+    unamortized_deficit: float = 0.0       # part of an unlock loss above the reserve (stays a loss of operating cash)
 
     def __post_init__(self):
         self.flt = self.flt or F.get(self.cfg.symbol, self.cfg.period)
@@ -86,19 +91,49 @@ class HarvesterSession:
         self.entry_cost += qty * (px - o) + fill.fee * px
         self.events.append((t, "ENTER", px, c_op))
 
-    def _sellout(self, t: int) -> None:
+    def _unlock(self, t: int, o: float, prev: tuple) -> None:
+        """Sinking-fund unlock at open t: one taker sell of every held lot, then the normal sell-out path (cancel buys, roll reserve)."""
+        e, cfg = self.engine, self.cfg
+        _, p_atr, p_vol, p_close = prev
+        qty = sum(h[2] for h in e.held_lots())
+        px = o * (1 - taker_slippage(cfg.symbol, qty, p_atr, p_close, p_vol, cfg.cost_mult))
+        e.bar = t                                       # decided at the close of t - 1, filled at the open of t
+        realized = e.liquidate_all(FL.make_fill("sell", "taker", px, qty, cfg.cost_mult))
+        deficit = max(0.0, -realized)
+        self.deficit_paid += min(e.reserve, deficit)
+        self.unamortized_deficit += max(0.0, deficit - e.reserve)
+        self.sinking_unlocks += 1
+        self.events.append((t, "UNLOCK", px, realized))
+        self._sellout(t, organic=False)
+
+    def _sellout(self, t: int, organic: bool = True) -> None:
         e = self.engine
         e.cancel_buys()
         e.cash += e.reserve                    # reserve roll: next cycle's operating capital
         e.reserve = 0.0
         self.phase, self.p0 = WAIT, float("nan")
-        self.sellouts += 1
+        self.sellouts += 1 if organic else 0
         self.events.append((t, "SELLOUT", e.cash))
+
+    def _sinking_fund_fires(self, c: float, d_atr: float, atr_1h: float, vol_1h: float) -> bool:
+        """v2.1 only: D_ATR > 0, 1-4 lots, reserve >= 1.10 x estimated loss of selling them now."""
+        e, cfg = self.engine, self.cfg
+        if cfg.version != "2.1" or not d_atr == d_atr or d_atr <= 0:
+            return False
+        held = e.held_lots()
+        if not 1 <= len(held) <= SF.MAX_LOTS:
+            return False
+        qty, cost = sum(h[2] for h in held), sum(h[3] for h in held)
+        loss = SF.l_rem(cost, qty, c, cfg.taker_fee * cfg.cost_mult, taker_slippage(cfg.symbol, qty, atr_1h, c, vol_1h, cfg.cost_mult))
+        return SF.fires(d_atr, len(held), loss, e.reserve)
 
     def step(self, t: int, o: float, h: float, l: float, c: float, d_atr: float, atr_1h: float, vol_1h: float,
              scored: bool, prev: tuple, vwap: float = float("nan")) -> None:
         """Bar t: pending entry at the open, trading, then the decision at the close (applies from bar t + 1)."""
         e, cfg = self.engine, self.cfg
+        if self.pending_unlock is not None:
+            self._unlock(t, o, prev)
+            self.pending_unlock = None
         if self.pending_entry is not None:
             pt, p_atr, p_vol, p_close = prev
             self._enter(t, o, p_atr, p_vol, p_close)
@@ -110,6 +145,8 @@ class HarvesterSession:
                 self.hours["BELOW_FLOOR"] += 1
             if e.lots_held() == 0 and not e.dust.blocks_sellout(c, self.flt.min_notional):
                 self._sellout(t)
+            elif self._sinking_fund_fires(c, d_atr, atr_1h, vol_1h):
+                self.pending_unlock = t
             else:
                 e.update_recycler(t, c, d_atr, vwap)
         else:
