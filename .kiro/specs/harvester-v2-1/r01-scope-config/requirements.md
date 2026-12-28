@@ -8,3 +8,6 @@ Section R1 of [harvester-v2-1](../README.md) · [requirements](requirements.md) 
 4. Gate constants SHALL depend on the version: v2.1 yield ≥ 5.0%/yr, stress yield ≥ 4.0%/yr, MDD ≤ 25% (stretch 20%), integrity ≥ 1.00, ≥ 75% active months, tie band 0.5 pp (v2.0: 8% / 6%).
 5. The import ban of v2 SHALL stay in force.
 6. For version 2.1, D_ATR SHALL be (Close − VWAP_7d) / ATR_1d with VWAP_7d = Σ(P_typ × V_quote) / Σ(V_quote) over 168 hourly bars, P_typ = (H + L + C) / 3 (user decisions 1 and 2); version 2.0 keeps its indicators.
+
+## Acceptance result (2026-12-25)
+All R1 criteria met: tests `tests/test_harvester21_r01_config.py` (14) plus the 106 v2.0 tests pass; the data-only diff is in [design](design.md) "As built".

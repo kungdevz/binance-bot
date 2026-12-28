@@ -34,3 +34,18 @@ Rung spacing: 1 − 0.40^(1/25) = 3.60% (A), 1 − 0.30^(1/22) = 5.33% (B).
 - Recycler P_ref uses the same VWAP_7d.
 - Gate thresholds were lowered from 8% / 6% to 5% / 4% after the v2.0 R8 result was seen (R6 disclosure).
 - Analytical drawdown bound: see R2 (accepted).
+
+## As built (2026-12-25, commit `1e2ca40`)
+- `tiers.py`: `Tier` gains `rec`, `n_rec`, `delta_rec` (default 0, so v2.0 tiers are unchanged). `TIER_A_V21`, `TIER_B_V21`, `TIERS` by version, `VERSIONS`, `tier_of(symbol, version="2.0")`. Exposure ceiling = x_init + grid + rec.
+- `config.py`: `version` ("2.0" default), validated against `VERSIONS`. `to_json` drops `version` when "2.0", so the 18 R8 PLAN hashes stay valid (tested against `reports/harvester-calibration/PLAN.md`). `candidates(symbol, period, version)`.
+- `indicators21.py`: `vwap_typ_quote`, `indicators_v21` (replaces only `vwap_168` and `d_atr`), `indicators_for(cfg, df)` (v2.0 returns `compute_indicators` unchanged), `zone_diff`. `session.run` and `metrics.assess` call `indicators_for`. Import rule: only `pyramid.indicators` is used from v1.
+- `grid_bot/tools/harvester_data.py vwapdiff`: calibration files only, no strategy run; writes `reports/harvester-v2-1/vwap_diff.{json,md}`.
+- Implemented as `indicators_v21` (frame-level) instead of a separate `d_atr_21` function; same result.
+
+### Measured difference (calibration files, data only)
+| coin | mean abs ΔD_ATR | p99 | max | VWAP ratio v2.1/v2.0 | zone membership changed |
+|---|---|---|---|---|---|
+| BTCUSDT | 0.0213 | 0.1485 | 0.231 | 1.00092 | 0.64% |
+| ETHUSDT | 0.0273 | 0.1811 | 0.369 | 1.00160 | 0.95% |
+| BNBUSDT | 0.0221 | 0.1472 | 0.312 | 1.00110 | 0.75% |
+Conclusion: the VWAP choice moves D_ATR by about 0.02 on average and the entry zone by under 1% of bars. It is not a material rule change.
