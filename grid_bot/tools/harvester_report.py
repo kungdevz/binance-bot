@@ -2,6 +2,7 @@
 
     python -m grid_bot.tools.harvester_report run   --symbols BTCUSDT --role calibration --step 0.025 --k 0.5 --name harv_demo
     python -m grid_bot.tools.harvester_report sweep --symbols ETHUSDT BNBUSDT --role calibration --name harv_sweep [--workers 4]
+    ... --version 2.1   (v2.1 tiers, indicators and gates; default 2.0 keeps the R8 hashes and output)
 
 `run` evaluates one config per coin (1x and 1.5x runs, gates, benchmarks, portfolio); `sweep` evaluates the 6 candidates of the
 tier on the symbols and ranks them with the R6 rule. Files: reports/<name>/results.json, results.md, summary.md.
@@ -38,9 +39,9 @@ def load(symbol: str, role: str):
 
 
 def _run_job(a):
-    symbol, role, step, k = a
+    symbol, role, step, k, version = a
     df, start = load(symbol, role)
-    cfg = HarvesterConfig(symbol, step, k, period="temporal" if role == "temporal" else "current")
+    cfg = HarvesterConfig(symbol, step, k, period="temporal" if role == "temporal" else "current", version=version)
     return R.run_coin(df, cfg, role, start)
 
 
@@ -56,10 +57,10 @@ def _sweep_job(a):
     return symbol, cfg.hash(), cfg.step_pct, cfg.k, b, s, v, benches, entry_ok
 
 
-def plan_table() -> list:
-    """(tier, symbol, step_pct, k, config hash) of every R8 candidate: Tier A on BTC, Tier B on ETH and BNB."""
-    return [(tier_of(s).name, s, c.step_pct, c.k, c.hash()) for tier, coins in (("A", CALIBRATION["A"]), ("B", CALIBRATION["B"]))
-            for s in coins for c in candidates(s)]
+def plan_table(version: str = "2.0") -> list:
+    """(tier, symbol, step_pct, k, config hash) of every calibration candidate: Tier A on BTC, Tier B on ETH and BNB."""
+    return [(tier_of(s, version).name, s, c.step_pct, c.k, c.hash()) for tier, coins in (("A", CALIBRATION["A"]), ("B", CALIBRATION["B"]))
+            for s in coins for c in candidates(s, version=version)]
 
 
 def require_plan(plan_path: str, hashes: List[str]) -> str:
@@ -96,6 +97,7 @@ def main(argv: List[str] = None) -> None:
         p.add_argument("--role", choices=["calibration", "cross_sectional", "temporal"], default="calibration")
         p.add_argument("--name", required=True)
         p.add_argument("--workers", type=int, default=1)
+        p.add_argument("--version", choices=["2.0", "2.1"], default="2.0")
     sub.choices["sweep"].add_argument("--plan", required=True, help="committed PLAN.md listing every candidate config hash")
     sub.choices["run"].add_argument("--step", type=float, required=True)
     sub.choices["run"].add_argument("--k", type=float, default=0.0)
@@ -103,18 +105,18 @@ def main(argv: List[str] = None) -> None:
     pool = ProcessPoolExecutor(max_workers=a.workers) if a.workers > 1 else None
     mapper = pool.map if pool else map
     if a.cmd == "run":
-        recs = list(mapper(_run_job, [(s, a.role, a.step, a.k) for s in a.symbols]))
+        recs = list(mapper(_run_job, [(s, a.role, a.step, a.k, a.version) for s in a.symbols]))
         port = R.portfolio(recs)
         md = R.to_markdown(a.name, recs, port)
         write(a.name, md, R.to_json(recs, port), f"# {a.name}\n\n{R.summary_line(recs)}\n\n" + md.split("## Strategy vs benchmarks")[0].split("## Verdicts and gates")[1])
         print(md)
         return
-    tiers = {tier_of(s).name for s in a.symbols}
+    tiers = {tier_of(s, a.version).name for s in a.symbols}
     if len(tiers) != 1:
         raise SystemExit("a sweep covers one tier: run Tier A and Tier B separately")
     tier = tiers.pop()
     period = "temporal" if a.role == "temporal" else "current"
-    jobs = [(s, a.role, c) for s in a.symbols for c in candidates(s, period)]
+    jobs = [(s, a.role, c) for s in a.symbols for c in candidates(s, period, a.version)]
     commit = require_plan(a.plan, [j[2].hash() for j in jobs])
     rows = list(mapper(_sweep_job, jobs))
     results, base, stress, bench, entry = {}, {}, {}, {}, True
@@ -131,9 +133,11 @@ def main(argv: List[str] = None) -> None:
     if order:
         step, k = [x for x in rows if f"{tier}_step{x[2]}_K{x[3]}" == order[0]][0][2:4]
         frozen = {"tier": tier, "candidate": order[0], "step_pct": step, "k": k,
-                  "hashes": {s: HarvesterConfig(s, step, k, period=period).hash() for s in a.symbols}}
+                  "hashes": {s: HarvesterConfig(s, step, k, period=period, version=a.version).hash() for s in a.symbols}}
     p = lambda x, d=1: f"{x:.{d}%}"  # noqa: E731
-    L = [f"# {a.name}: candidate sweep (Tier {tier}, {a.role})", "", f"PLAN commit `{commit[:10]}`. {R.DISCLOSURE}", "",
+    G = M.gates_for(a.version)
+    vtag = "" if a.version == "2.0" else f", v{a.version}"
+    L = [f"# {a.name}: candidate sweep (Tier {tier}, {a.role}{vtag})", "", f"PLAN commit `{commit[:10]}`. {R.DISCLOSURE}", "",
          f"**Selection** (GO on every coin, then mean yield, 0.5 pp band → lower mean MDD): "
          + (f"**{order[0]}** (step_pct {frozen['step_pct']}, K {frozen['k']}). Ranking: {order}" if order else "**none eligible: this tier is NO-GO and its hold-outs are not run.**"), "",
          "## Candidates: gates and failure modes", "",
@@ -147,14 +151,23 @@ def main(argv: List[str] = None) -> None:
             L.append(f"| {n} | {s} | {v.verdict} `{fl}` | {p(b['mdd'])} | {p(b['cash_yield'], 2)} | {b['integrity']:.3f} | {p(b['consistency'], 0)} ({b['active_months']}, {b['positive_active_months']}) | "
                      f"{p(st['cash_yield'], 2)} / {p(st['mdd'])} | {p(b['pct_wait'], 0)} | {b['hours_below_floor']} h ({p(b['hours_below_floor'] / b['bars'], 0)}) | "
                      f"{b['lots_held_end']} ({b['unrealized_end']:.0f}) | {b['gap_fill_losses']:.1f} | {b['cycles']} / {b['sellouts']} |")
-    L += ["", "Gate flags in order: MDD ≤ 25%, yield ≥ 8%, integrity ≥ 1.00, months ≥ 75%, 1.5× stress.", "",
+    if a.version != "2.0":
+        L += ["", "## Recycler and sinking fund (1× run)", "", "| candidate | coin | recycler hours | recycler closes | recycler realized | share of wallet inflow | unlocks | deficit paid | unamortized |",
+              "|---|---|---|---|---|---|---|---|---|"]
+        for n in sorted(results):
+            for s in results[n]:
+                b = base[n][s]
+                L.append(f"| {n} | {s} | {b['rec_hours']} | {b['rec_closes']} | {b['rec_realized']:.1f} | {p(b['rec_inflow_share'])} | {b['sinking_unlocks']} | "
+                         f"{b['deficit_paid']:.1f} | {b['unamortized_deficit']:.1f} |")
+    L += ["", f"Gate flags in order: MDD ≤ {G.mdd:.0%}, yield ≥ {G.yield_min:.0%}, integrity ≥ {G.integrity:.2f}, months ≥ {G.consistency:.0%}, "
+          f"1.5× stress (yield ≥ {G.stress_yield:.0%}, MDD ≤ {G.mdd:.0%}).", "",
           "## Benchmarks (informational, same scored bars, 10,000 USDT)", "", "| coin | hold X_init return / MDD | hold ceiling return / MDD | buy&hold return / MDD |", "|---|---|---|---|"]
     for s, bm in bench.items():
         L.append(f"| {s} | " + " | ".join(f"{p(bm[x]['return'])} / {p(bm[x]['mdd'])}" for x in R.BENCH) + " |")
     L += ["", "## Run checks", "", f"runs {2 * len(jobs)} (candidates × coins × 2 costs), errors 0, max |cashflow_gap| {gap:.1e} USDT, entry before scoring: {'none' if entry else 'FOUND'} → "
           f"{'PASS' if gap <= 0.01 and entry else 'FAIL'}", ""]
     md = "\n".join(L) + "\n"
-    write(a.name, md, {"plan_commit": commit, "tier": tier, "ranking": order, "frozen": frozen, "disclosure": R.DISCLOSURE,
+    write(a.name, md, {"plan_commit": commit, "version": a.version, "tier": tier, "ranking": order, "frozen": frozen, "disclosure": R.DISCLOSURE,
                        "rows": [{"candidate": n, "coin": s, "verdict": v.verdict, "gates": v.gates, "notes": v.notes,
                                  "base": {k: x for k, x in base[n][s].items() if k != "monthly"},
                                  "stress": {k: x for k, x in stress[n][s].items() if k != "monthly"}}
