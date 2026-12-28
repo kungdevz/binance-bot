@@ -7,6 +7,13 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-25 – Strategy v2.1 R6: calibration study (NO-GO both tiers)
+
+- Code: `harvester_report run|sweep --version` (default 2.0 unchanged), `plan_table(version)`, version gate text, recycler / sinking-fund table (`8111867`; tests `tests/test_harvester21_r06_calibration.py`, 5; harvester total 187 pass).
+- PLAN `reports/harvester-v2-1-calibration/PLAN.md` committed first (`0fae511`): 18 v2.1 hashes, gates 5% / 4%, disclosure that v2.1 and the lowered gates were set after the v2.0 R8 result.
+- Result (calibration 2021-11-22 → 2026-12-21, 10,000 USDT per coin; 36 runs, 0 errors, max |cashflow_gap| 8.8e-11): **no candidate eligible in Tier A (BTC) or Tier B (ETH + BNB); nothing frozen; hold-outs not loaded.** All 18 runs fail gate 2 (BTC 3.0–3.2%, ETH 3.3–3.5%, BNB 2.9–3.1%) and gate 5; all pass MDD (9–18%), integrity (1.05–1.09) and months (95–100%). Versus v2.0: MDD and consistency better, yield about 2 pp lower. Recycler 6–9% of inflow (BNB never below its floor), 5–21 sinking-fund unlocks per run, 23–30 lots still held at the end.
+- Reports `reports/harvester-v2-1-calibration-{A,B}/`; spec `r06-calibration/`.
+
 ## [Unreleased] – 2026-12-25 – Strategy v2.1 R5: gates by version, recycler metrics
 
 - `metrics.py`: `Gates`, `GATES_V20` (8% / 6%), `GATES_V21` (5% / 4%; MDD 25%, integrity 1.00, months 75%, CONDITIONAL GO MDD < 40% unchanged), `gates_for(version)`; `evaluate` takes the thresholds from `gates` or the metrics' `version` (absent = v2.0); `compute` reports `version`, `rec_hours`, `rec_closes`, `rec_realized`, `rec_inflow_share`. `session.py`: counts `REC_ACTIVE` hours. `report.py`: version thresholds in the gate header.
