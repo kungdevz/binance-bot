@@ -364,10 +364,12 @@ def run_backtest(df: pd.DataFrame, cfg: PyramidConfig, symbol: str, io=None, sta
         s.hedge.last_px = float(pc[i0]) if pc[i0] == pc[i0] else float("nan")
     row = lambda t: {k: float(v[t]) for k, v in cols.items()}
     equity = np.full(len(df), np.nan)
+    wallet = np.full(len(df), np.nan)
     fills: list = []
     s.main.set_context(cols["atr_1h"][i0], c[i0], cols["volume"][i0])
     s.start(i0, float(c[i0]), row(i0), float(pm[i0]))
     equity[i0] = s.equity(c[i0])
+    wallet[i0] = sum(e.wallet for e in s.engines())
     rec = {"coin_base": np.zeros(len(df)), "coin_grid": np.zeros(len(df)), "state": np.zeros(len(df), dtype=np.int8)} if record else None
 
     def snap(t):
@@ -388,8 +390,9 @@ def run_backtest(df: pd.DataFrame, cfg: PyramidConfig, symbol: str, io=None, sta
                 s._perp_close = float(pc[t])
             s._collect_sales()
         equity[t] = s.equity(c[t])
+        wallet[t] = sum(e.wallet for e in s.engines())
         s.close_bar(t, float(c[t]), row(t), float(pm[t]))
         snap(t)
-    return {"session": s, "engine": s.main, "fills": fills, "equity": equity, "start": i0, "events": s.events,
+    return {"session": s, "engine": s.main, "fills": fills, "equity": equity, "wallet": wallet, "start": i0, "events": s.events,
             "phase_events": s.phase_events, "adx": cols["adx"], "times": df["Time"].to_numpy(), "hours": s.hours, "config_hash": cfg.hash(),
             "cashflow_gap": s.cashflow_gap(float(c[-1])), "rec": rec}

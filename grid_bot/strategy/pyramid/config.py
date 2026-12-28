@@ -43,11 +43,14 @@ class PyramidConfig:
     adx_unlock: float = 22.0
     shock: float = 2.5
     atr_unlock_ratio: float = 1.15
+    profit_to_wallet: float = 1.0    # share of each sale's positive realized profit moved to the Cash-Flow Wallet; the rest stays in operating cash (barbell Sleeve A: 0.80)
 
     def to_json(self) -> str:
         d = asdict(self)
         if d["hedge_enabled"]:
             del d["hedge_enabled"]       # default True is omitted so every pre-existing config hash stays unchanged
+        if d["profit_to_wallet"] == 1.0:
+            del d["profit_to_wallet"]    # same rule: default 1.0 is omitted
         return json.dumps(d, sort_keys=True)
 
     def hash(self) -> str:

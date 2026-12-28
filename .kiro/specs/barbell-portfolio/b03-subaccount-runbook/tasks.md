@@ -2,7 +2,7 @@
 
 Section B3 of [barbell-portfolio](../README.md) · [requirements](requirements.md) · [design](design.md) · [tasks](tasks.md)
 
-- [ ] Resolve D-B5
+- [x] Resolve D-B5 (design only, see requirements)
 - [ ] Configs
 - [ ] Runbook
 - [ ] Review and handoff

@@ -282,7 +282,7 @@ class PyramidGridEngine:
         self.sales.append(realized)
         self.cash += f.cash_delta
         self.realized += realized
-        move = max(0.0, realized)
+        move = max(0.0, realized) * self.cfg.profit_to_wallet
         self.wallet += move
         self.cash -= move
         self.p += 1
@@ -369,7 +369,7 @@ class PyramidGridEngine:
         self.bulk_orders += 1
         self.bulk_slip_cost += abs(price - f.price) * q
         self.cash += f.cash_delta
-        move = max(0.0, realized)
+        move = max(0.0, realized) * self.cfg.profit_to_wallet
         self.wallet += move
         self.cash -= move
         self.n_fills += 1

@@ -2,7 +2,7 @@
 
 Section B2 of [barbell-portfolio](../README.md) · [requirements](requirements.md) · [design](design.md) · [tasks](tasks.md)
 
-- [ ] Resolve D-B1..D-B4 with the user
-- [ ] `reports/barbell-portfolio/PLAN.md` committed
-- [ ] Sleeve A runner, aggregator, tests (one file per section)
-- [ ] Foreground run, `reports/barbell-portfolio/SUMMARY.md`, CHANGELOG, handoff
+- [x] Resolve D-B1..D-B5 with the user
+- [ ] `reports/barbell-portfolio-v1/PLAN.md` committed
+- [x] `profit_to_wallet`, `barbell_report.py`, `tests/test_barbell_r02.py` (11 tests; 454 with the engine suites)
+- [ ] Foreground run, `reports/barbell-portfolio-v1/SUMMARY.md`, CHANGELOG, handoff
