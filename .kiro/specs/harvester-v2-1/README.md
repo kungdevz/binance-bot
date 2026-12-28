@@ -3,8 +3,8 @@
 Source: `docs/Harvester_v2_1_Mathematical_Specification_EN.pdf` (user, 2026-12-25). Builds on `.kiro/specs/cashflow-harvester/` (v2.0, closed NO-GO at R8). Branch `harvester-v2-1`, worktree `.worktrees/harvester-v2-1`, same package `grid_bot/strategy/harvester/` (v2.0 stays reproducible).
 
 ## Next session (handoff)
-- State: requirements, design and tasks R1–R7 drafted from the PDF for user review; no code yet.
-- Next: user answers to the open points below; then R1 (tiers, config version), R2 (ladder), R3 (recycler), R4 (cycle end), R5 (gates), R6 (PLAN, then sweep), R7.
+- State: requirements, design and tasks R1–R7 drafted from the PDF; the user's decisions 1–6 are recorded below (2026-12-25); no code yet.
+- Next: R1 (tiers, `version` in the config, v2.1 VWAP / D_ATR indicator + data-only difference check), then R2 (ladder), R3 (recycler), R4 (cycle end), R5 (gates), R6 (PLAN, then sweep), R7.
 - Test: `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_harvester21_rNN_*.py`; the v2.0 tests (`tests/test_harvester_r0*.py`, 106) must stay green.
 - Data: unchanged (symlinks in the worktree's `data/`); hold-out files are not to be loaded before R7.
 
@@ -21,15 +21,13 @@ Deeper main grid (floor −60% A / −70% B, 25 / 22 rungs), smaller base (10% /
 | R6 | [Calibration study](r06-calibration/requirements.md) | `r06-calibration/` | Draft |
 | R7 | [Hold-outs and documentation](r07-holdouts-docs/requirements.md) | `r07-holdouts-docs/` | Draft |
 
-## Open points for the user (agent defaults in brackets; nothing is coded on them yet)
-1. **D_ATR denominator:** PDF text says ATR_4h; its own table says "identical baseline" to v1 / v2.0 (ATR_1d, manual). [keep ATR_1d]
-2. **VWAP:** PDF uses typical price × base volume; code uses exact USDT quote volume. [keep quote volume]
-3. **Gate thresholds 5% / 4%** were lowered after the v2.0 R8 result was seen on the same calibration data; the PLAN will disclose it, and only the untouched R9 hold-outs are clean. [as specified]
-4. **Drawdown bound:** the PDF's 21.8% / 22.7% do not reproduce; recomputed 22.8% / 23.3% (≤ 25%), valid to −75.7% (A) / −83.8% (B) from P0; BTC 2022 and 2018 from a top anchor would exceed 25%. [no change]
-5. **Recycler:** absolute drift for re-quotes; cancel resting recycler bids when D_ATR leaves [−2.2, 0]. [as written]
-6. **Sinking fund:** fires only with ≤ 4 lots held; executes at the next open as a taker; the cost estimate is not re-checked. [as written]
-7. **CONDITIONAL GO** for the temporal hold-out: PDF silent. [keep the v2 rule at the v2.1 thresholds]
-8. **Hold-outs:** the v2.0 hold-out sets were never loaded and are reused once for v2.1. [yes]
+## Decisions (user, 2026-12-25)
+1. **D_ATR = (Close − VWAP_7d) / ATR_1d** (identical to v1 / v2.0; no ATR_4h distortion).
+2. **VWAP_7d = Σ(P_typ × V_quote) / Σ(V_quote)** over 168 hourly bars, P_typ = (H + L + C) / 3. Agent note: this is neither the manual's primary (Σ V_quote / Σ V_coin, what v1 / v2.0 code uses) nor its fallback (P_typ weighted by base volume); it weights hours by quote turnover, so it sits slightly above the exact average cost. It moves D_ATR a little against v2.0. R1 adds a data-only check of the difference (no strategy result) and the v2.0 code path stays as it is.
+3. **Worst-case drawdown bounds** as recomputed: Tier A 22.8% at −73% (holds to −75.7%), Tier B 23.3% at −82% (holds to −83.8%); a monotonic drop like 2022 (−77%) or 2018 (−84%) crosses 25% if entered at the absolute peak.
+4. **Recycler:** re-quote when |P_target,j − P_armed,j| / P_armed,j ≥ δ_rec (unsigned); resting ARMED_BUY orders are purged to IDLE when D_ATR leaves [−2.2, 0] or Close ≥ P_floor.
+5. **Sinking fund:** fires when D_ATR > 0 and the remaining lots are between 1 and 4 inclusive, with solvency guard R_op ≥ 1.10 × L_rem; the loss comes only from the operating reserve, the Cash-Flow Wallet is never touched.
+6. **Gates:** yield ≥ 5.0%/yr, 1.5× stress yield ≥ 4.0%/yr (MDD ≤ 25%, integrity ≥ 1.00, ≥ 75% active months unchanged). The temporal hold-out (2017–2021) is evaluated under CONDITIONAL GO (v2 rule at these thresholds); the R9 hold-out sets stay completely untouched until a tier is frozen.
 
 ## Out of scope
 Futures, hedges, funding, live or paper orders, changes to the current engine, v1 and v2.0 results.

@@ -28,8 +28,9 @@ Rung spacing: 1 − 0.40^(1/25) = 3.60% (A), 1 − 0.30^(1/22) = 5.33% (B).
 | §3 step 7 | `session.py` sell-out | recycler lots in the sell-out test; sinking-fund unlock (R4) |
 | §3 step 8 | `metrics.py` | version-dependent thresholds (R5) |
 
-## Discrepancies inside or against the PDF (agent defaults; please confirm)
-1. **D_ATR denominator.** The PDF text gives D_ATR = (Close − VWAP_7d) / ATR_4h, while its own table calls the entry filter "identical baseline" to v1 / v2.0 and the manual uses ATR_1d. They differ by about 2.4× in price distance. Default: keep ATR_1d (code unchanged).
-2. **VWAP.** The PDF defines VWAP_7d with the typical price × base volume (the manual's fallback); the code uses exact USDT quote volume (the manual's primary). Default: keep quote volume.
-3. **Gate thresholds** 8% / 6% → 5% / 4% were set after the R8 result was seen (see R6 disclosure).
-4. **Drawdown bound numbers** do not reproduce (R2).
+## Indicator decisions (user, 2026-12-25)
+- D_ATR denominator: ATR_1d (as v1 / v2.0). VWAP_7d = Σ(P_typ × V_quote) / Σ(V_quote), P_typ = (H + L + C) / 3: a new function `indicators21.vwap_typ_quote` (the v2.0 `compute_indicators` path stays unchanged) and `d_atr_21(df)` using it with the existing ATR_1d and the same "closed bars only" visibility rule.
+- The formula differs from the manual's primary (Σ V_quote / Σ V_coin). Weights ∝ P² × V_coin, so it is slightly above the exact average cost. R1 reports, on the calibration files and without any strategy run, the mean and the 99th percentile of |D_ATR(v2.1) − D_ATR(v2.0)| and the share of bars whose entry-zone membership [−2.2, 0] differs.
+- Recycler P_ref uses the same VWAP_7d.
+- Gate thresholds were lowered from 8% / 6% to 5% / 4% after the v2.0 R8 result was seen (R6 disclosure).
+- Analytical drawdown bound: see R2 (accepted).
