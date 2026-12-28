@@ -7,6 +7,12 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-28 – Pyramid v1 spot-only ablation (hedge_enabled=False): NO-GO on all variants and coins
+- What: opt-in `PyramidConfig.hedge_enabled` (default True, omitted from the config hash), `wallet_end` metric, `grid_bot/tools/pyramid_nohedge.py`, `tests/test_pyramid_r13_nohedge.py`; one-shot post-hoc ablation (variants A 85% spot X 0.5, B 100% spot, C 85% spot X 0.3) on the Study 3 data and gates. Why: isolate the regime logic from hedge whipsaws.
+- Files: `grid_bot/strategy/pyramid/{config,session,metrics}.py`, `grid_bot/tools/pyramid_study3.py` (adds `window_wallet`), `reports/pyramid-v1-no-hedge/`.
+- Result: no coin GO in any variant; Study 3 control reproduced exactly (hedged path unchanged). Best: C on BTC/BNB clears OOS auto-rejects but fails Tier 1, stress, WFE. Numbers in `reports/pyramid-v1-no-hedge/SUMMARY.md`.
+- Verification: `tests/test_pyramid_r*.py` 256 passed; runs 14388-14394 per variant, 0 errors, max |cashflow_gap| 5e-12.
+
 ## [Unreleased] – 2026-12-24 – Pyramid grid: research closed (R12 docs)
 
 - User decision: close the Pyramid line (option 1). Added `docs/BACKTEST_RESULTS.md` §11 (what was built, studies 1–3, study 3 gates, Tier-1 reject breakdown, BTC spot vs hedge split, lessons, what was not done) and a summary bullet in §1; `reports/README.md` points to the Pyramid folders; steering `product.md` status updated; R12 tasks closed (hold-out, charts and the current-engine comparison not run).
