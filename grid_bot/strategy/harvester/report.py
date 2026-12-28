@@ -105,10 +105,12 @@ def _p(x, d=1):
 
 
 def to_markdown(name: str, records: List[dict], port: Optional[dict]) -> str:
+    vers = {r["base"].get("version", "2.0") for r in records} or {"2.0"}
+    G = M.gates_for(vers.pop()) if len(vers) == 1 else M.GATES_V20
     L = [f"# {name}: harvester report", "", f"*{DISCLOSURE}*", "",
-         "Benchmarks are informational only (never gates): hold X_init, hold ceiling (60% / 40%) and 100% buy-and-hold from the first scored close.", "",
+         "Benchmarks are informational only (never gates): hold X_init, hold ceiling (tier ceiling: 60% / 40% in v2.0, 45% / 40% in v2.1) and 100% buy-and-hold from the first scored close.", "",
          "## Verdicts and gates", "",
-         "| coin | tier | role | verdict | MDD ≤ 25% | yield ≥ 8% | integrity ≥ 1 | months ≥ 75% | 1.5× stress | MDD | yield | integrity | active months (pos) |",
+         f"| coin | tier | role | verdict | MDD ≤ {G.mdd:.0%} | yield ≥ {G.yield_min:.0%} | integrity ≥ 1 | months ≥ 75% | 1.5× stress | MDD | yield | integrity | active months (pos) |",
          "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     ok = lambda g: "pass" if g else "FAIL"  # noqa: E731
     for r in records:

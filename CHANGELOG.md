@@ -7,6 +7,14 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-25 – Strategy v2.1 R5: gates by version, recycler metrics
+
+- `metrics.py`: `Gates`, `GATES_V20` (8% / 6%), `GATES_V21` (5% / 4%; MDD 25%, integrity 1.00, months 75%, CONDITIONAL GO MDD < 40% unchanged), `gates_for(version)`; `evaluate` takes the thresholds from `gates` or the metrics' `version` (absent = v2.0); `compute` reports `version`, `rec_hours`, `rec_closes`, `rec_realized`, `rec_inflow_share`. `session.py`: counts `REC_ACTIVE` hours. `report.py`: version thresholds in the gate header.
+- Why: PDF §8 gates and user decision 6. v2.0 verdicts unchanged (same thresholds; metrics without `version` are v2.0).
+- Open for R6: `harvester_report sweep` is still v2.0-only.
+- Files: `grid_bot/strategy/harvester/{metrics,session,report}.py`, `tests/test_harvester21_r05_gates.py`, spec `r05-metrics-gates/`.
+- Verification: 182 harvester tests pass (106 v2.0 + 14 + 14 + 16 + 19 + 13). No backtest on real data was run.
+
 ## [Unreleased] – 2026-12-25 – Strategy v2.1 R4: sinking-fund unlock and cycle end
 
 - New `sinkfund.py` (L_rem estimate, trigger D_ATR > 0, 1–4 lots, R_op ≥ 1.10 × L_rem). `engine.py`: `held_lots`, `liquidate_all` (one taker close of kind `unlock`). `session.py`: decision at the close, taker sale at the next open with slippage, then the sell-out path to WAIT; counters `sinking_unlocks`, `deficit_paid`, `unamortized_deficit`. `metrics.py`: reports the counters; unlock closes are not counted as gap fills.

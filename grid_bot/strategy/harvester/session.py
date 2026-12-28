@@ -149,6 +149,8 @@ class HarvesterSession:
                 self.pending_unlock = t
             else:
                 e.update_recycler(t, c, d_atr, vwap)
+                if c < self.p0 * cfg.tier.floor and any(x.state != "IDLE" for x in e.rec):
+                    self.hours["REC_ACTIVE"] = self.hours.get("REC_ACTIVE", 0) + 1
         else:
             self.hours["WAIT"] += 1
         if self.phase == WAIT and scored and d_atr == d_atr and cfg.entry_min <= d_atr <= cfg.entry_max:

@@ -3,8 +3,8 @@
 Source: `docs/Harvester_v2_1_Mathematical_Specification_EN.pdf` (user, 2026-12-25). Builds on `.kiro/specs/cashflow-harvester/` (v2.0, closed NO-GO at R8). Branch `harvester-v2-1`, worktree `.worktrees/harvester-v2-1`, same package `grid_bot/strategy/harvester/` (v2.0 stays reproducible).
 
 ## Next session (handoff)
-- State: requirements, design and tasks R1–R7 drafted from the PDF; the user's decisions 1–6 are recorded below (2026-12-25); R1–R4 code done (R4: `sinkfund.py`, `engine.liquidate_all`, session unlock at the next open; R3: `recycler.py`, engine hooks `update_recycler`; R2: recycler budget in the partition, `rec_slots`, `check_rec_slot`, drawdown bound with recycler).
-- Next: R5 (gates), R6 (PLAN, then sweep), R7.
+- State: requirements, design and tasks R1–R7 drafted from the PDF; the user's decisions 1–6 are recorded below (2026-12-25); R1–R5 code done (R5: `Gates` by version, recycler metrics; R4: `sinkfund.py`, `engine.liquidate_all`, session unlock at the next open; R3: `recycler.py`, engine hooks `update_recycler`; R2: recycler budget in the partition, `rec_slots`, `check_rec_slot`, drawdown bound with recycler).
+- Next: R6 (make `harvester_report sweep` version-aware, then PLAN with the gate-lowering disclosure, then sweep), R7.
 - Test: `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_harvester21_rNN_*.py`; the v2.0 tests (`tests/test_harvester_r0*.py`, 106) must stay green.
 - Data: unchanged (symlinks in the worktree's `data/`); hold-out files are not to be loaded before R7.
 
@@ -17,7 +17,7 @@ Deeper main grid (floor −60% A / −70% B, 25 / 22 rungs), smaller base (10% /
 | R2 | [Ladder, partition and drawdown bound](r02-ladder/requirements.md) | `r02-ladder/` | Done |
 | R3 | [Sub-floor elastic recycler](r03-recycler/requirements.md) | `r03-recycler/` | Done |
 | R4 | [Cycle end: sell-out, sinking-fund unlock, compounding](r04-cycle-end/requirements.md) | `r04-cycle-end/` | Done |
-| R5 | [Metrics and gates v2.1](r05-metrics-gates/requirements.md) | `r05-metrics-gates/` | Draft |
+| R5 | [Metrics and gates v2.1](r05-metrics-gates/requirements.md) | `r05-metrics-gates/` | Done |
 | R6 | [Calibration study](r06-calibration/requirements.md) | `r06-calibration/` | Draft |
 | R7 | [Hold-outs and documentation](r07-holdouts-docs/requirements.md) | `r07-holdouts-docs/` | Draft |
 

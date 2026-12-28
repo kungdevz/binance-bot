@@ -4,6 +4,7 @@ Gates (user thresholds, 2026-12-24): (1) combined equity MDD <= 25% (<= 20% stre
 = wallet inflows / initial capital / scored years >= 8.0%; (3) final combined equity / initial capital >= 1.00; (4) at least 75%
 of the active calendar months (>= 168 ACTIVE 1h bars in a UTC month) have wallet inflow > 0, and at least one active month must
 exist; (5) the 1.5x cost run has yield >= 6.0% and MDD <= 25%.
+v2.1 (user, 2026-12-25): the same five gates with yield >= 5.0% and stress yield >= 4.0% (`Gates` selected by the config version).
 Verdict: GO = all 5; CONDITIONAL GO = temporal hold-out only, fails gate 1 (base and/or stress) and nothing else, with MDD < 40% and
 below the hold-ceiling MDD on both runs (no calendar-year condition: the 2017-2021 span has several crashes); NO-GO otherwise.
 """
@@ -21,6 +22,27 @@ MDD_LIMIT, MDD_STRETCH, MDD_COND = 0.25, 0.20, 0.40
 YIELD_MIN, YIELD_STRESS_MIN, INTEGRITY_MIN = 0.08, 0.06, 1.00
 CONSISTENCY_MIN, ACTIVE_MONTH_HOURS = 0.75, 168
 ROLES = ("calibration", "cross_sectional", "temporal")
+
+
+@dataclass(frozen=True)
+class Gates:
+    mdd: float
+    yield_min: float
+    integrity: float
+    consistency: float
+    stress_yield: float
+    mdd_cond: float = MDD_COND
+
+
+GATES_V20 = Gates(MDD_LIMIT, YIELD_MIN, INTEGRITY_MIN, CONSISTENCY_MIN, YIELD_STRESS_MIN)
+GATES_V21 = Gates(0.25, 0.05, 1.00, 0.75, 0.04)
+GATES = {"2.0": GATES_V20, "2.1": GATES_V21}
+
+
+def gates_for(version: str) -> Gates:
+    if version not in GATES:
+        raise ValueError(f"unknown version {version!r}")
+    return GATES[version]
 
 
 def max_drawdown(curve) -> tuple:
@@ -86,6 +108,8 @@ def compute(res: dict, cfg: HarvesterConfig) -> Dict[str, object]:
     sharpe, sortino = sharpe_sortino(eq, times)
     final = float(eq[-1])
     last = float(close[-1])
+    rc = [c for c in e.closes if getattr(c, "kind", "") == "rec" and c.bar >= st]
+    rec_wallet = float(sum(c.to_wallet for c in rc))
     gap_losses = float(sum(c.realized for c in e.closes if c.taker and getattr(c, "kind", "") != "unlock" and c.realized < 0 and c.bar >= st))
     return {
         "years": years, "bars": n, "mdd": mdd, "mdd_stretch_ok": mdd <= MDD_STRETCH, "mdd_trough_time": str(pd.Timestamp(times[j])),
@@ -97,6 +121,8 @@ def compute(res: dict, cfg: HarvesterConfig) -> Dict[str, object]:
         "unrealized_end": float(e.coin_held() * last - e.cost_held()), "cycles": s.cycles, "sellouts": s.sellouts, "closes": len(e.closes),
         "sinking_unlocks": getattr(s, "sinking_unlocks", 0), "deficit_paid": getattr(s, "deficit_paid", 0.0),
         "unamortized_deficit": getattr(s, "unamortized_deficit", 0.0),
+        "rec_hours": s.hours.get("REC_ACTIVE", 0), "rec_closes": len(rc), "rec_realized": float(sum(c.realized for c in rc)),
+        "rec_inflow_share": rec_wallet / inflows if inflows > 0 else 0.0, "version": cfg.version,
         "cashflow_gap": float(res["cashflow_gap"]), "config_hash": cfg.hash(), "cost_mult": cfg.cost_mult,
         "monthly": {str(k): [int(v.active_bars), float(v.inflow), bool(v.active)] for k, v in mo.iterrows()},
     }
@@ -110,16 +136,18 @@ class Verdict:
     notes: List[str] = field(default_factory=list)
 
 
-def evaluate(base: dict, stress: dict, role: str = "calibration") -> Verdict:
-    """Five gates and the verdict of one coin from its 1x metrics and its 1.5x stress metrics."""
+def evaluate(base: dict, stress: dict, role: str = "calibration", gates: Optional[Gates] = None) -> Verdict:
+    """Five gates and the verdict of one coin from its 1x metrics and its 1.5x stress metrics.
+    Thresholds: `gates`, else those of base["version"] (v2.0 when the key is absent)."""
     if role not in ROLES:
         raise ValueError(f"unknown role {role!r}")
+    G = gates or gates_for(base.get("version", "2.0"))
     g = {
-        "g1_mdd": base["mdd"] <= MDD_LIMIT,
-        "g2_yield": base["cash_yield"] >= YIELD_MIN,
-        "g3_integrity": base["integrity"] >= INTEGRITY_MIN,
-        "g4_consistency": base["active_months"] > 0 and base["consistency"] >= CONSISTENCY_MIN,
-        "g5_stress": stress["cash_yield"] >= YIELD_STRESS_MIN and stress["mdd"] <= MDD_LIMIT,
+        "g1_mdd": base["mdd"] <= G.mdd,
+        "g2_yield": base["cash_yield"] >= G.yield_min,
+        "g3_integrity": base["integrity"] >= G.integrity,
+        "g4_consistency": base["active_months"] > 0 and base["consistency"] >= G.consistency,
+        "g5_stress": stress["cash_yield"] >= G.stress_yield and stress["mdd"] <= G.mdd,
     }
     v = {"mdd": base["mdd"], "cash_yield": base["cash_yield"], "integrity": base["integrity"], "consistency": base["consistency"],
          "active_months": base["active_months"], "stress_yield": stress["cash_yield"], "stress_mdd": stress["mdd"]}
@@ -129,9 +157,9 @@ def evaluate(base: dict, stress: dict, role: str = "calibration") -> Verdict:
     if all(g.values()):
         return Verdict("GO", g, v, notes)
     if role == "temporal":
-        yield_ok = g["g2_yield"] and g["g3_integrity"] and g["g4_consistency"] and stress["cash_yield"] >= YIELD_STRESS_MIN
-        breach_only_mdd = (not g["g1_mdd"] or stress["mdd"] > MDD_LIMIT)
-        bounded = all(x["mdd"] < MDD_COND and x["mdd"] < x["hold_ceiling_mdd"] for x in (base, stress))
+        yield_ok = g["g2_yield"] and g["g3_integrity"] and g["g4_consistency"] and stress["cash_yield"] >= G.stress_yield
+        breach_only_mdd = (not g["g1_mdd"] or stress["mdd"] > G.mdd)
+        bounded = all(x["mdd"] < G.mdd_cond and x["mdd"] < x["hold_ceiling_mdd"] for x in (base, stress))
         if yield_ok and breach_only_mdd and bounded:
             notes.append("extreme-crash regime bounded (MDD < 40% and below the hold-ceiling MDD)")
             return Verdict("CONDITIONAL GO", g, v, notes)
@@ -147,7 +175,7 @@ def assess(df: pd.DataFrame, cfg: HarvesterConfig, role: str = "calibration", st
     b = run(df, cfg, start_time=start_time, ind=ind)
     s = run(df, replace(cfg, cost_mult=1.5), start_time=start_time, ind=ind)
     base, stress = compute(b, cfg), compute(s, replace(cfg, cost_mult=1.5))
-    return {"base": base, "stress": stress, "verdict": evaluate(base, stress, role), "runs": (b, s)}
+    return {"base": base, "stress": stress, "verdict": evaluate(base, stress, role, gates_for(cfg.version)), "runs": (b, s)}
 
 
 def rank_candidates(results: Dict[str, Dict[str, Verdict]], base_metrics: Dict[str, Dict[str, dict]], tie_pp: float = 0.005) -> List[str]:
