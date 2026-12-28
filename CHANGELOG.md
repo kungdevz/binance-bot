@@ -7,6 +7,11 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-28 – Barbell portfolio closed as NO-GO (documentation only)
+- What: user closed the line after B2. B3 (sub-account configs, runbook, adapter spec) marked skipped in its three spec files; spec README status "closed (NO-GO)"; new `docs/BACKTEST_RESULTS.md` §13 (setup, gate table, Sleeve A continuous failure, Sleeve B scaling) with contents and summary bullet; `.kiro/steering/product.md` status. No code or config change, no parameter tuned, no rerun.
+- Sanity checks before writing: Sleeve A had a 100-day indicator warm-up (data from 2021-08-14, scored from 2021-11-22; indicators complete from 2021-08-28); operating equity subtracts the wallet once (`equity - wallet`, equity = cash + wallet + coin); combined = operating + wallet.
+- Verification: 454 tests passed (`tests/test_pyramid_r*.py tests/test_harvester*.py tests/test_barbell_r02.py`); hold-out files never opened.
+
 ## [Unreleased] – 2026-12-28 – Barbell portfolio B2: continuous portfolio verification, NO-GO
 - What: opt-in `PyramidConfig.profit_to_wallet` (default 1.0, omitted from the hash; Sleeve A 0.80), `run_backtest()["wallet"]` series, `grid_bot/tools/barbell_report.py` (continuous Sleeve A + 3 Harvester v2.1 sleeves, synchronized hourly aggregator, Earn overlay, unified gates), `tests/test_barbell_r02.py`; `reports/barbell-portfolio-v1/{PLAN,SUMMARY}.md` + `results.json`. PLAN committed (704d95a) before the run; post-hoc on seen span 2021-11-22 -> 2025-12-15; no hold-out opened.
 - Why: test whether the two NO-GO engines combine into a portfolio that passes one cash-flow framework (100,000 USDT, A 40,000 + B 3 x 20,000).

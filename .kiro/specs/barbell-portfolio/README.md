@@ -3,10 +3,10 @@
 Branch `barbell-portfolio`, worktree `.worktrees/barbell-portfolio` (from `main` d5a6224, merged with `harvester-v2-1` dd28df6). Data CSVs stay in the main checkout's `data/`.
 
 ## Next session (handoff)
-- B1 and B2 done. B2 verdict **NO-GO** (`reports/barbell-portfolio-v1/SUMMARY.md`): yield 2.12% / 3.35% (earn 0 / 0.035) vs 6.0%, MDD 31.5% vs 25%, min operating ratio 0.674 vs 0.75; only the months-with-inflow gate passes. Sleeve A drives the failure (wallet yield 0.18%, own MDD 60.5%); Sleeve B coins yield 3.2-3.7% with MDD 9-18%.
-- B3 (configs, runbook, adapter interface spec, design only) is open but depends on the user's decision after reading B2: proceed anyway, drop Sleeve A, or close the line. Do not tune parameters on this span.
+**Status: closed (NO-GO), 2026-12-28.** B1 and B2 done; B3 not applicable (skipped).
+- B2 verdict NO-GO (`reports/barbell-portfolio-v1/SUMMARY.md`, `docs/BACKTEST_RESULTS.md` §13): yield 2.12% / 3.35% (earn 0 / 0.035) vs 6.0%, MDD 31.5% vs 25%, min operating ratio 0.674 vs 0.75; only months-with-inflow passes. Sleeve A (continuous Pyramid) failed; Sleeve B coins ran 3.2-3.7% yield with MDD 9-18%.
+- No rescue variant and no re-tuning on this span. Any new portfolio design (for example Harvester-only) is a new post-hoc spec on seen data; hold-outs stay unloaded.
 - Test: `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest --with requests python -m pytest -q -p no:cacheprovider tests/test_pyramid_r*.py tests/test_harvester*.py tests/test_barbell_r02.py` -> 454 passed.
-- Rerun: `BARBELL_DATA=../../data uv run ... python -m grid_bot.tools.barbell_report run --plan reports/barbell-portfolio-v1/PLAN.md --workers 4` (6 s, foreground).
 
 ## Introduction
 Two existing, tested spot engines combined at portfolio level with zero parameter sweeps, judged by one unified cash-flow framework. Reference capital 100,000 USDT in two isolated sleeves (two Binance sub-accounts, so BTCUSDT orders and balances never collide). Both source strategies were closed NO-GO on their own gates; this portfolio test is a post-hoc verification on the already seen span 2021-11-22 → 2025-12-15, not a new out-of-sample test.
@@ -20,7 +20,7 @@ Two existing, tested spot engines combined at portfolio level with zero paramete
 |---|---|---|---|
 | B1 | [Workspace and spec](b01-workspace-spec/requirements.md) | `b01-workspace-spec/` | Done |
 | B2 | [Continuous Sleeve A runner, synchronized aggregator, foreground verification report](b02-sleeve-a-aggregator-report/requirements.md) | `b02-sleeve-a-aggregator-report/` | Done (NO-GO) |
-| B3 | [Sub-account configs and runbook](b03-subaccount-runbook/requirements.md) | `b03-subaccount-runbook/` | Open |
+| B3 | [Sub-account configs and runbook](b03-subaccount-runbook/requirements.md) | `b03-subaccount-runbook/` | Skipped (line closed NO-GO) |
 
 ## Decisions (confirmed by the user before B2)
 - **D-B1 Sleeve A sweep share:** opt-in `PyramidConfig.profit_to_wallet` (default 1.0, omitted from `to_json()` at default, so old hashes are unchanged). Sleeve A uses 0.80: 80% of each sale's positive realized profit goes to the Cash-Flow Wallet, 20% stays in operating cash.

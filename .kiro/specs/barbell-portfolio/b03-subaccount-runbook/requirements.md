@@ -1,5 +1,7 @@
 # B3 – Sub-account configs and runbook: requirements
 
+> **Not applicable / skipped (2026-12-28).** B2 failed 4 of 5 hard gates (NO-GO), so the line is closed and B3 is not built.
+
 Section B3 of [barbell-portfolio](../README.md) · [requirements](requirements.md) · [design](design.md) · [tasks](tasks.md)
 
 - Per-sleeve configuration files for two Binance sub-accounts (A: BTCUSDT Pyramid; B: BTC/ETH/BNB Harvester), env/secret-store key names only, no keys in the repo.
