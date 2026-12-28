@@ -17,7 +17,9 @@ import grid_bot.strategy.pyramid.fills as FL
 
 from . import filters as F
 from .config import HarvesterConfig
-from .ladder import DustPool, Ladder, sell_qty, split_base
+from . import recycler as RC
+from .ladder import DustPool, Ladder, check_rec_slot, rec_slots, sell_qty, split_base
+from grid_bot.strategy.pyramid.grid_math import ceil_to, floor_to
 
 ARMED_BUY, HOLDING_LOT = "ARMED_BUY", "HOLDING_LOT"
 HOLDING_BASE, SOLD = "HOLDING_BASE", "SOLD"
@@ -80,6 +82,8 @@ class HarvesterEngine:
     coin_out: float = 0.0            # coin sold
     active: bool = False
     ladder: Optional[Ladder] = None
+    rec: List[RC.RecSlot] = field(default_factory=list)       # v2.1 recycler slots (empty in v2.0)
+    rec_buys: int = 0
 
     def __post_init__(self):
         self.flt = self.flt or F.get(self.cfg.symbol, self.cfg.period)
@@ -108,6 +112,7 @@ class HarvesterEngine:
             self._attach_dust(st)
             self.base.append(st)
         self.rungs = [RungState(r.i, r.buy_price, r.sell_price, r.qty, since=bar) for r in ladder.rungs]
+        self.rec = [RC.RecSlot(j) for j in range(1, self.cfg.tier.n_rec + 1)]
         if self.cash < -1e-9:
             raise RuntimeError("base purchase overdrew operating cash")
 
@@ -115,7 +120,7 @@ class HarvesterEngine:
         """End of cycle (R5): armed rung buys are cancelled; must only be called when no lot is held."""
         if self.lots_held():
             raise RuntimeError("cannot cancel buys while lots are held")
-        self.rungs, self.base, self.active = [], [], False
+        self.rungs, self.base, self.rec, self.active = [], [], [], False
 
     # ---- orders for the fill walker ---------------------------------------------------------------------------
     def _eligible(self, since: int) -> bool:
@@ -123,13 +128,14 @@ class HarvesterEngine:
 
     def best_buy(self) -> Optional[Tuple[float, float, tuple]]:
         c = [r for r in self.rungs if r.state == ARMED_BUY and self._eligible(r.since) and r.qty * r.buy_price <= self.cash + 1e-9]
-        if not c:
-            return None
-        r = max(c, key=lambda x: x.buy_price)
-        return r.buy_price, r.qty, ("R", r.i, r.since)
+        cand = [(r.buy_price, r.qty, ("R", r.i, r.since)) for r in c]
+        cand += [(x.buy_price, x.qty, ("C", x.j, x.since)) for x in self.rec
+                 if x.state == RC.ARMED_BUY and self._eligible(x.since) and x.qty * x.buy_price <= self.cash + 1e-9]
+        return max(cand, key=lambda x: x[0]) if cand else None
 
     def best_sell(self) -> Optional[Tuple[float, float, tuple]]:
         c = [(r.sell_price, r.lot_coin, ("R", r.i, r.since)) for r in self.rungs if r.state == HOLDING_LOT and self._eligible(r.since)]
+        c += [(x.sell_price, x.lot_coin, ("C", x.j, x.since)) for x in self.rec if x.state == RC.HOLDING_LOT and self._eligible(x.since)]
         c += [(b.sell_price, b.coin, ("B", b.m, b.since)) for b in self.base if b.state == HOLDING_BASE and self._eligible(b.since) and b.coin > 0]
         return min(c, key=lambda x: x[0]) if c else None
 
@@ -140,7 +146,7 @@ class HarvesterEngine:
     def _attach_dust(self, holder) -> None:
         q, cost = self.dust.take(self.flt.step)
         if q > 0:
-            if isinstance(holder, RungState):
+            if isinstance(holder, (RungState, RC.RecSlot)):
                 holder.lot_coin += q
                 holder.lot_cost += cost
             else:
@@ -153,8 +159,8 @@ class HarvesterEngine:
             self.taker_fills += 1
         self._fee(f)
         if f.side == "buy":
-            r = self.rungs[ref - 1]
-            assert kind == "R" and r.state == ARMED_BUY
+            r = self.rec[ref - 1] if kind == "C" else self.rungs[ref - 1]
+            assert kind in ("R", "C") and r.state == ARMED_BUY
             cost = -f.cash_delta
             self.cash += f.cash_delta
             self.coin_in += f.coin_delta
@@ -164,11 +170,20 @@ class HarvesterEngine:
             self.dust.add(d, d * per)
             self._attach_dust(r)
             r.state, r.since = HOLDING_LOT, self.bar
+            if kind == "C":
+                r.buy_price, r.sell_price = f.price, ceil_to(f.price * (1 + self.cfg.step_pct), self.flt.tick)
+                self.rec_buys += 1
             self.buys += 1
             if self.cash < -1e-9:
                 raise RuntimeError("buy overdrew operating cash")
             return
-        if kind == "R":
+        if kind == "C":
+            r = self.rec[ref - 1]
+            assert r.state == HOLDING_LOT
+            cost, r.lot_coin, r.lot_cost = r.lot_cost, 0.0, 0.0
+            r.state, r.since, r.buy_price, r.sell_price = RC.IDLE, self.bar, 0.0, 0.0
+            r.cycles += 1
+        elif kind == "R":
             r = self.rungs[ref - 1]
             assert r.state == HOLDING_LOT
             cost, r.lot_coin, r.lot_cost = r.lot_cost, 0.0, 0.0
@@ -194,7 +209,7 @@ class HarvesterEngine:
         else:
             w = 0.0
             self.cash += proceeds                     # a loss (gap fills only) stays in operating cash
-        self.closes.append(Close(self.bar, "rung" if kind == "R" else "base", ref, proceeds, cost, realized, w,
+        self.closes.append(Close(self.bar, {"R": "rung", "C": "rec", "B": "base"}[kind], ref, proceeds, cost, realized, w,
                                  realized - w if realized > 0 else 0.0, f.kind != "maker"))
 
     def run_bar(self, t: int, o: float, h: float, l: float, c: float) -> List[FL.Fill]:
@@ -215,15 +230,46 @@ class HarvesterEngine:
         triggers(out)
         return out
 
+    # ---- v2.1 recycler (decisions at a close apply from the next bar) ---------------------------------------------
+    def update_recycler(self, t: int, close: float, d_atr: float, vwap: float) -> None:
+        """At the close of bar t: arm / re-quote / purge recycler buys. Orders created here fill from bar t + 1."""
+        if not self.active or not self.rec:
+            return
+        tier, cfg, f = self.cfg.tier, self.cfg, self.flt
+        p_floor = self.ladder.p0 * tier.floor
+        if not RC.qualifies(close, d_atr, p_floor, cfg.entry_min, cfg.entry_max):
+            for x in self.rec:
+                if x.state == RC.ARMED_BUY:
+                    x.state, x.buy_price, x.qty, x.since = RC.IDLE, 0.0, 0.0, t
+            return
+        ref = RC.p_ref(p_floor, vwap)
+        held = [x.buy_price for x in self.rec if x.state == RC.HOLDING_LOT]
+        slot_usdt = rec_slots(cfg, self.ladder.operating)[0]
+        for x in self.rec:
+            if x.state == RC.HOLDING_LOT:
+                continue
+            tgt = RC.target(ref, x.j, tier.delta_rec)
+            if x.state == RC.ARMED_BUY:
+                if not RC.drifted(tgt, x.buy_price, tier.delta_rec):
+                    continue
+                x.requotes += 1
+            if RC.stacked(tgt, held, tier.delta_rec):
+                x.state, x.buy_price, x.qty, x.since = RC.IDLE, 0.0, 0.0, t
+                continue
+            px = floor_to(tgt, f.tick)
+            check_rec_slot(cfg, px, self.ladder.operating, f)
+            x.state, x.buy_price, x.qty, x.since = RC.ARMED_BUY, px, floor_to(slot_usdt / px, f.step), t
+
     # ---- ledger --------------------------------------------------------------------------------------------------
     def coin_held(self) -> float:
-        return sum(r.lot_coin for r in self.rungs) + sum(b.coin for b in self.base) + self.dust.coin
+        return sum(r.lot_coin for r in self.rungs) + sum(b.coin for b in self.base) + sum(x.lot_coin for x in self.rec) + self.dust.coin
 
     def cost_held(self) -> float:
-        return sum(r.lot_cost for r in self.rungs) + sum(b.cost for b in self.base) + self.dust.cost
+        return sum(r.lot_cost for r in self.rungs) + sum(b.cost for b in self.base) + sum(x.lot_cost for x in self.rec) + self.dust.cost
 
     def lots_held(self) -> int:
-        return sum(r.state == HOLDING_LOT for r in self.rungs) + sum(b.state == HOLDING_BASE for b in self.base)
+        return (sum(r.state == HOLDING_LOT for r in self.rungs) + sum(b.state == HOLDING_BASE for b in self.base)
+                + sum(x.state == RC.HOLDING_LOT for x in self.rec))
 
     def equity(self, close: float) -> float:
         return self.cash + self.reserve + self.wallet + self.coin_held() * close

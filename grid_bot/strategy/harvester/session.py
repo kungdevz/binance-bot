@@ -96,7 +96,7 @@ class HarvesterSession:
         self.events.append((t, "SELLOUT", e.cash))
 
     def step(self, t: int, o: float, h: float, l: float, c: float, d_atr: float, atr_1h: float, vol_1h: float,
-             scored: bool, prev: tuple) -> None:
+             scored: bool, prev: tuple, vwap: float = float("nan")) -> None:
         """Bar t: pending entry at the open, trading, then the decision at the close (applies from bar t + 1)."""
         e, cfg = self.engine, self.cfg
         if self.pending_entry is not None:
@@ -110,6 +110,8 @@ class HarvesterSession:
                 self.hours["BELOW_FLOOR"] += 1
             if e.lots_held() == 0 and not e.dust.blocks_sellout(c, self.flt.min_notional):
                 self._sellout(t)
+            else:
+                e.update_recycler(t, c, d_atr, vwap)
         else:
             self.hours["WAIT"] += 1
         if self.phase == WAIT and scored and d_atr == d_atr and cfg.entry_min <= d_atr <= cfg.entry_max:
@@ -122,6 +124,7 @@ def run(df: pd.DataFrame, cfg: HarvesterConfig, start_time=None, flt: Optional[F
     ind = indicators_for(cfg, df) if ind is None else ind
     d_atr = ind["d_atr"].to_numpy(float)
     atr_1h = ind["atr_1h"].to_numpy(float)
+    vwap = ind["vwap_168"].to_numpy(float) if "vwap_168" in ind else np.full(len(ind), np.nan)
     o, h, l, c, v = (df[x].to_numpy(float) for x in ("Open", "High", "Low", "Close", "Volume"))
     times = df["Time"].to_numpy()
     start = 0 if start_time is None else int(np.searchsorted(times, np.datetime64(pd.Timestamp(start_time))))
@@ -132,7 +135,7 @@ def run(df: pd.DataFrame, cfg: HarvesterConfig, start_time=None, flt: Optional[F
     for t in range(n):
         w0 = e.wallet
         prev = (t - 1, float(atr_1h[t - 1]), float(v[t - 1]), float(c[t - 1])) if t > 0 else None
-        s.step(t, float(o[t]), float(h[t]), float(l[t]), float(c[t]), float(d_atr[t]), float(atr_1h[t]), float(v[t]), t >= start, prev)
+        s.step(t, float(o[t]), float(h[t]), float(l[t]), float(c[t]), float(d_atr[t]), float(atr_1h[t]), float(v[t]), t >= start, prev, float(vwap[t]))
         coin = e.coin_held()
         tel.phase[t] = s.phase
         tel.operating_equity[t] = e.cash + e.reserve + coin * c[t]

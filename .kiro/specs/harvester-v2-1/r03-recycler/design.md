@@ -17,3 +17,11 @@ Activation and anchor as above; targets spaced δ_rec (3% A, 4% B) below P_ref: 
 
 ## Implementation
 New `recycler.py` (`RecyclerSlot`, targets, drift, anti-stacking, pure functions) and engine hooks: the engine's `best_buy` / `best_sell` include armed recycler buys and holding recycler sells with keys ("C", j, since); `engine.update_recycler(t, close, d_atr, vwap)` runs at each close before the next bar; ledger and dust as for rungs.
+
+## As built (2026-12-25)
+- `recycler.py`: `RecSlot`, pure rules `qualifies`, `p_ref`, `target`, `drifted` (unsigned, inclusive), `stacked` (0.5 × δ_rec × P_target). P_ref falls back to P_floor while VWAP_7d is NaN.
+- `engine.py`: `rec` slots created at `open_cycle` (v2.1 tiers only); `best_buy` / `best_sell` include armed buys and held sells with keys ("C", j, since); `update_recycler(t, close, d_atr, vwap)` runs at each close of an ACTIVE cycle (not on the sell-out bar) and stamps new orders with since = t, so they fill from t + 1. Closes of recycler lots have `kind="rec"` and use the same 80/20 split. `lots_held`, `coin_held`, `cost_held` include recycler lots, so they block the sell-out and enter the cash-flow gap. `session.step` takes `vwap` (from `vwap_168`); `run` passes it.
+- The sell price is set from the actual buy fill price (gap fills included): ceil(P_buy × (1 + step_pct) / tick) × tick.
+- Choices the spec left open: (1) a slot whose re-quoted target is blocked by anti-stacking returns to IDLE; (2) slots only quote inside an active cycle, because P_floor is defined from the cycle anchor P0; (3) a slot quote that is not a valid order (< 2 × MinNotional or minQty) raises `LadderError`, never skipped silently; (4) all armed recycler buys are purged at a sell-out with the other buys.
+- Tests: `tests/test_harvester21_r03_recycler.py` (16); harvester total 150 pass.
+

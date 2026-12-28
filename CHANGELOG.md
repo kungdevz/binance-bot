@@ -7,6 +7,13 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-25 – Strategy v2.1 R3: sub-floor elastic recycler
+
+- New `recycler.py` (slot state IDLE → ARMED_BUY → HOLDING_LOT, P_ref = min(P_floor, VWAP_7d), targets P_ref × (1 − j δ_rec), unsigned drift re-quote, anti-stacking, purge when D_ATR leaves [−2.2, 0] or Close ≥ P_floor). `engine.py`: recycler slots in `best_buy` / `best_sell`, `update_recycler`, recycler lots in `lots_held` / `coin_held` / `cost_held`, closes of kind `rec` with the 80/20 split. `session.py`: passes VWAP_7d; calls `update_recycler` at each close of an active cycle.
+- Why: PDF §3 step 6, user decisions 4 and 5. v2.0 configs have no slots, so v2.0 behavior and hashes are unchanged.
+- Files: `grid_bot/strategy/harvester/{recycler,engine,session}.py`, `tests/test_harvester21_r03_recycler.py`, spec `r03-recycler/`.
+- Verification: 150 harvester tests pass (106 v2.0 + 14 R1 + 14 R2 + 16 R3), including random-walk runs with cash ≥ C_buf, cost held ≤ ceiling and cash-flow gap 0. No backtest on real data was run.
+
 ## [Unreleased] – 2026-12-25 – Strategy v2.1 R2: ladder partition, recycler slots, drawdown bound
 
 - `ladder.py`: `Ladder.rec_usdt`; `buffer_usdt` now excludes the recycler budget (A 5,500 / B 6,000; v2.0 unchanged); `rec_slots`, `check_rec_slot`; `worst_case_drawdown` / `crash_for_drawdown` include the recycler (8 slots filled at 0.85 × P_floor below the floor).
