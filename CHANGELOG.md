@@ -7,11 +7,122 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-28 – Barbell portfolio B1: worktree, Harvester v2.1 merged, spec scaffold
+- What: branch `barbell-portfolio` from `main` d5a6224, `harvester-v2-1` dd28df6 merged (no engine code changed); `.kiro/specs/barbell-portfolio/` with B1–B3 and open decisions D-B1..D-B5. Conflicts: CHANGELOG (both kept), Harvester v2.1 PDF (main's copy kept).
+- Verification: `tests/test_pyramid_r*.py` + `tests/test_harvester*.py` 443 passed together.
+
 ## [Unreleased] – 2026-12-28 – Pyramid v1 spot-only ablation (hedge_enabled=False): NO-GO on all variants and coins
 - What: opt-in `PyramidConfig.hedge_enabled` (default True, omitted from the config hash), `wallet_end` metric, `grid_bot/tools/pyramid_nohedge.py`, `tests/test_pyramid_r13_nohedge.py`; one-shot post-hoc ablation (variants A 85% spot X 0.5, B 100% spot, C 85% spot X 0.3) on the Study 3 data and gates. Why: isolate the regime logic from hedge whipsaws.
 - Files: `grid_bot/strategy/pyramid/{config,session,metrics}.py`, `grid_bot/tools/pyramid_study3.py` (adds `window_wallet`), `reports/pyramid-v1-no-hedge/`.
 - Result: no coin GO in any variant; Study 3 control reproduced exactly (hedged path unchanged). Best: C on BTC/BNB clears OOS auto-rejects but fails Tier 1, stress, WFE. Numbers in `reports/pyramid-v1-no-hedge/SUMMARY.md`.
 - Verification: `tests/test_pyramid_r*.py` 256 passed; runs 14388-14394 per variant, 0 errors, max |cashflow_gap| 5e-12.
+## [Unreleased] – 2026-12-25 – Strategy v2.1 R7: line closed (NO-GO), documentation only
+
+- User decision: close v2.1 as NO-GO under the pre-committed gates; R7 documentation only; hold-out sets never loaded (no tier was GO at R6).
+- `docs/BACKTEST_RESULTS.md`: new §12 (harvester v2.0 and v2.1 design and calibration results side by side; v2.1 halves BTC MDD ≈ 34% → ≈ 17%, BNB ≈ 9.5%, months with inflow 63–85% → 95–100%, recycler 6–9% of BTC/ETH inflow, 5–21 sinking-fund unlocks with no uncovered deficit; yield 2.9–3.5%/yr vs the 5% gate, explained by capital-density dilution: 100 USDT rungs spread to −60% / −70% and a 55–60% idle buffer); summary bullet; contents.
+- `reports/README.md` index line; `.kiro/steering/product.md` status line; spec `harvester-v2-1` README (closed) and `r07-holdouts-docs/`.
+- No code change; 187 harvester tests pass. grid-reviewer review not run.
+
+## [Unreleased] – 2026-12-25 – Strategy v2.1 R6: calibration study (NO-GO both tiers)
+
+- Code: `harvester_report run|sweep --version` (default 2.0 unchanged), `plan_table(version)`, version gate text, recycler / sinking-fund table (`8111867`; tests `tests/test_harvester21_r06_calibration.py`, 5; harvester total 187 pass).
+- PLAN `reports/harvester-v2-1-calibration/PLAN.md` committed first (`0fae511`): 18 v2.1 hashes, gates 5% / 4%, disclosure that v2.1 and the lowered gates were set after the v2.0 R8 result.
+- Result (calibration 2021-11-22 → 2026-12-21, 10,000 USDT per coin; 36 runs, 0 errors, max |cashflow_gap| 8.8e-11): **no candidate eligible in Tier A (BTC) or Tier B (ETH + BNB); nothing frozen; hold-outs not loaded.** All 18 runs fail gate 2 (BTC 3.0–3.2%, ETH 3.3–3.5%, BNB 2.9–3.1%) and gate 5; all pass MDD (9–18%), integrity (1.05–1.09) and months (95–100%). Versus v2.0: MDD and consistency better, yield about 2 pp lower. Recycler 6–9% of inflow (BNB never below its floor), 5–21 sinking-fund unlocks per run, 23–30 lots still held at the end.
+- Reports `reports/harvester-v2-1-calibration-{A,B}/`; spec `r06-calibration/`.
+
+## [Unreleased] – 2026-12-25 – Strategy v2.1 R5: gates by version, recycler metrics
+
+- `metrics.py`: `Gates`, `GATES_V20` (8% / 6%), `GATES_V21` (5% / 4%; MDD 25%, integrity 1.00, months 75%, CONDITIONAL GO MDD < 40% unchanged), `gates_for(version)`; `evaluate` takes the thresholds from `gates` or the metrics' `version` (absent = v2.0); `compute` reports `version`, `rec_hours`, `rec_closes`, `rec_realized`, `rec_inflow_share`. `session.py`: counts `REC_ACTIVE` hours. `report.py`: version thresholds in the gate header.
+- Why: PDF §8 gates and user decision 6. v2.0 verdicts unchanged (same thresholds; metrics without `version` are v2.0).
+- Open for R6: `harvester_report sweep` is still v2.0-only.
+- Files: `grid_bot/strategy/harvester/{metrics,session,report}.py`, `tests/test_harvester21_r05_gates.py`, spec `r05-metrics-gates/`.
+- Verification: 182 harvester tests pass (106 v2.0 + 14 + 14 + 16 + 19 + 13). No backtest on real data was run.
+
+## [Unreleased] – 2026-12-25 – Strategy v2.1 R4: sinking-fund unlock and cycle end
+
+- New `sinkfund.py` (L_rem estimate, trigger D_ATR > 0, 1–4 lots, R_op ≥ 1.10 × L_rem). `engine.py`: `held_lots`, `liquidate_all` (one taker close of kind `unlock`). `session.py`: decision at the close, taker sale at the next open with slippage, then the sell-out path to WAIT; counters `sinking_unlocks`, `deficit_paid`, `unamortized_deficit`. `metrics.py`: reports the counters; unlock closes are not counted as gap fills.
+- Why: PDF §3 step 7, user decisions 1–3 of R4. Organic sell-out already counted recycler lots (R3). Compounding: C_op,next = C_op,prev + R_op − L; the wallet is never touched.
+- v2.0: no unlock (version check); `assess` output gains three keys (0 for v2.0); v2.0 results unchanged.
+- Files: `grid_bot/strategy/harvester/{sinkfund,engine,session,metrics}.py`, `tests/test_harvester21_r04_cycle_end.py`, spec `r04-cycle-end/`.
+- Verification: 169 harvester tests pass (106 v2.0 + 14 R1 + 14 R2 + 16 R3 + 19 R4). No backtest on real data was run.
+
+## [Unreleased] – 2026-12-25 – Strategy v2.1 R3: sub-floor elastic recycler
+
+- New `recycler.py` (slot state IDLE → ARMED_BUY → HOLDING_LOT, P_ref = min(P_floor, VWAP_7d), targets P_ref × (1 − j δ_rec), unsigned drift re-quote, anti-stacking, purge when D_ATR leaves [−2.2, 0] or Close ≥ P_floor). `engine.py`: recycler slots in `best_buy` / `best_sell`, `update_recycler`, recycler lots in `lots_held` / `coin_held` / `cost_held`, closes of kind `rec` with the 80/20 split. `session.py`: passes VWAP_7d; calls `update_recycler` at each close of an active cycle.
+- Why: PDF §3 step 6, user decisions 4 and 5. v2.0 configs have no slots, so v2.0 behavior and hashes are unchanged.
+- Files: `grid_bot/strategy/harvester/{recycler,engine,session}.py`, `tests/test_harvester21_r03_recycler.py`, spec `r03-recycler/`.
+- Verification: 150 harvester tests pass (106 v2.0 + 14 R1 + 14 R2 + 16 R3), including random-walk runs with cash ≥ C_buf, cost held ≤ ceiling and cash-flow gap 0. No backtest on real data was run.
+
+## [Unreleased] – 2026-12-25 – Strategy v2.1 R2: ladder partition, recycler slots, drawdown bound
+
+- `ladder.py`: `Ladder.rec_usdt`; `buffer_usdt` now excludes the recycler budget (A 5,500 / B 6,000; v2.0 unchanged); `rec_slots`, `check_rec_slot`; `worst_case_drawdown` / `crash_for_drawdown` include the recycler (8 slots filled at 0.85 × P_floor below the floor).
+- Why: PDF §3 steps 2–5 and §8 partition and bound. Result: Tier A 22.8% at −73% (25% at −75.7%), Tier B 23.3% at −82% (25% at −83.8%).
+- Files: `grid_bot/strategy/harvester/ladder.py`, `tests/test_harvester21_r02_ladder.py`, spec `r02-ladder/`.
+- Verification: 134 harvester tests pass (106 v2.0 + 14 R1 + 14 R2). No backtest results changed.
+
+## [Unreleased] – 2026-12-25 – Strategy v2.1 R1: tiers, config version, indicators, VWAP diff check
+- Added v2.1 tiers (`TIER_A_V21`, `TIER_B_V21`, `tier_of(symbol, version)`), `HarvesterConfig.version` (default "2.0", omitted from the hash JSON, so the 18 R8 PLAN hashes stay valid), `candidates(..., version)`.
+- Added `indicators21.py` (`vwap_typ_quote`, `indicators_v21`, `indicators_for`, `zone_diff`); `session.run` and `metrics.assess` use `indicators_for` (v2.0 output identical).
+- Added `harvester_data vwapdiff` (calibration files only, no strategy run): mean |ΔD_ATR| 0.021–0.027, p99 0.15–0.18, entry-zone membership shift 0.6–1.0% of bars (BTC/ETH/BNB). Report `reports/harvester-v2-1/vwap_diff.{json,md}`.
+- Files: `grid_bot/strategy/harvester/{tiers,config,indicators21,session,metrics}.py`, `grid_bot/tools/harvester_data.py`, `tests/test_harvester21_r01_config.py`.
+- Verification: 120 harvester tests pass (106 v2.0 + 14 new). No backtest results changed.
+
+## [Unreleased] – 2026-12-25 – Strategy v2.1 (harvester-v2-1): spec draft from the PDF
+
+- Branch `harvester-v2-1` (worktree `.worktrees/harvester-v2-1`) from `cashflow-harvester` `1e65bf3`; the source `docs/Harvester_v2_1_Mathematical_Specification_EN.pdf` copied in.
+- New spec `.kiro/specs/harvester-v2-1/` (README + R1–R7: scope and config, ladder and drawdown bound, sub-floor elastic recycler, cycle end with sinking-fund unlock, gates v2.1, calibration, hold-outs and docs) with a PDF-step → file change map. No code, no backtests.
+- Findings while reading the PDF: (1) D_ATR denominator ATR_4h in the text vs "identical baseline" (ATR_1d) in its own table, and VWAP defined with typical price vs the code's quote-volume VWAP; (2) the 8% / 6% yield gates become 5% / 4% after the v2.0 R8 result was seen on the same data; (3) the analytic worst-case MDD (21.8% / 22.7%) recomputes to 22.8% / 23.3% and holds only down to −75.7% (BTC) / −83.8% (alts) from the anchor; (4) recycler and sinking-fund rules leave gaps (drift sign, behavior when D_ATR leaves the zone, ≤ 4 lots trigger vs 13–19 lots held at the v2.0 end states).
+- User decisions 1–6 (2026-12-25) recorded in the spec: ATR_1d denominator, VWAP = Σ(P_typ × V_quote) / Σ V_quote (differs from the manual's primary; a data-only difference check is in R1), accepted drawdown bounds, unsigned recycler drift and cancellation outside [−2.2, 0] or above the floor, sinking fund with 1–4 lots and R_op ≥ 1.10 × L_rem, gates 5% / 4%, temporal hold-out under CONDITIONAL GO, R9 hold-outs untouched.
+
+## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester) R8: calibration study (NO-GO both tiers)
+
+- Code: `harvester_report sweep` now needs `--plan` (PLAN.md tracked, clean, listing every candidate config hash), covers one tier per run, writes gate flags, failure-mode columns (WAIT share, hours below the floor, lots held and unrealized PnL, gap-fill losses, cycles / sell-outs), benchmarks, run checks and the frozen config; `plan_table()`. Tests `tests/test_harvester_r08_calibration.py` (8; harvester R1–R8 together 106 pass).
+- PLAN `reports/harvester-calibration/PLAN.md` committed first (`bb90066`) with the 18 config hashes, selection rule and the BTC (0.025, 0.5) smoke-run disclosure; no rule, grid or threshold changed after that glimpse.
+- Result (calibration 2021-11-22 → 2026-12-21, 10,000 USDT per coin; 36 runs, 0 errors, max |cashflow_gap| 5.5e-11): **no candidate is eligible in Tier A (BTC) or Tier B (ETH + BNB); nothing frozen; the R9 hold-outs were not loaded or run.** Gate 2 (yield ≥ 8%) fails in all 18 runs (BTC 5.1–5.9%, ETH 4.2–4.7%, BNB 4.7–5.1%), gate 5 fails in all 18; BTC fails MDD (32.5–34.7%) and months (63–65%); ETH fails months (65%); BNB passes MDD (13–16%), integrity and months (76–85%). Strategy return over the period beats all three benchmarks on every coin (BTC about +9% vs hold X_init −3.4%, ceiling −13.5%, buy-and-hold −22.6%).
+- Failure modes: 42–45% of the bars (BTC, ETH) and 27–28% (BNB) are spent below the floor with every rung filled, so nothing harvests; 13–19 lots are still held at the end (−1.5k to −3.3k USDT unrealized); ETH completes only 1–3 cycles.
+- Reports: `reports/harvester-calibration-A/`, `reports/harvester-calibration-B/`.
+
+## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester) R7: benchmarks, report tool; CONDITIONAL GO rule update
+
+- R6 change (user): CONDITIONAL GO no longer requires the MDD trough to lie in 2018; all other guards stay (temporal role only, gates 2–4, stress yield ≥ 6%, MDD < 40% and below the hold-ceiling MDD on both runs). Ranking keeps the 0.5 pp tie band.
+- Added `grid_bot/strategy/harvester/report.py` and `grid_bot/tools/harvester_report.py` (`run`, `sweep`): informational benchmarks (hold X_init, hold ceiling, 100% buy-and-hold from the first scored close, taker fee), per-coin gate and verdict table, strategy vs benchmark table, counters and run checks, monthly inflow lines, equal-weight portfolio over the common scored window, survivorship / data-reuse disclosure, config hashes; files `results.json`, `results.md`, `summary.md`. Benchmarks never affect a verdict.
+- Tests: `tests/test_harvester_r07_report.py` (11 pass; harvester R1–R7 together 98): benchmark hand calculation per tier, curve summary, record contents and run checks, verdict independent of benchmarks, portfolio (identical coins, common window and rebasing, none cases), markdown and JSON content, tool run and sweep writing files.
+- Disclosure: a smoke run of BTCUSDT step 0.025 / K 0.5 on the calibration span was executed to look at the report layout and its result was seen (NO-GO: MDD 34.4%, yield 5.75%, integrity 1.088). Recorded in the R8 design; the R8 PLAN will repeat it.
+
+## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester) R6: metrics and the 5 hard gates
+
+- Added `grid_bot/strategy/harvester/metrics.py`: metrics over the scored range only (combined-equity MDD with the ≤ 20% stretch flag, simple annualized cash yield, integrity, active-month table with the 168-bar rule, Sharpe / Sortino, % WAIT, gap-fill losses, lots held at the end, hold-ceiling MDD), the five gates (MDD ≤ 25%, yield ≥ 8%, integrity ≥ 1.00, ≥ 75% of active months with inflow and at least one active month, stress yield ≥ 6% and stress MDD ≤ 25%), the verdicts GO / CONDITIONAL GO (temporal hold-out only) / NO-GO, `assess` (1× and 1.5× runs), and `rank_candidates` (GO on every calibration coin, then highest mean yield, 0.5 pp band → lower MDD, then name).
+- Reading kept from the approved R9 design: CONDITIONAL GO also needs the base-run MDD trough in 2018 (the latest instruction did not repeat it).
+- Tests: `tests/test_harvester_r06_metrics_gates.py` (28 pass; harvester R1–R6 together 87): boundaries of all five gates, exact 168-bar month cutoff, zero active months fails, scored range only, annualization (not compounded), conditional rules per role, bounds (< 40%, < hold ceiling, both runs, 2018 trough), other failures block, ranking rules and determinism, an end-to-end assess on a synthetic year. No backtest results.
+
+## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester) R5: cycles, re-anchoring, reserve roll
+
+- Added `grid_bot/strategy/harvester/session.py`: WAIT ↔ ACTIVE on 1h closes (entry −2.2 ≤ D_ATR ≤ 0 once warmed up and scored), base X_init bought as a taker at open_{t+1} with taker fee + half spread + 3-term slippage from the signal bar (P0 = fill price), ladder from P0 and the cycle's operating capital, sell-out when no base or rung lot is held (sub-minNotional dust ignored) → cancel armed buys, roll the reserve into operating cash, WAIT; never re-anchors while a lot is held. Hourly `Telemetry` for R6/R7. Engine: `coin_in` / `coin_out` counters.
+- Choice: half spread 0.03% for SOL, XRP, LINK, UNI, AVAX, NEAR, AAVE, SUI (manual mid-cap lower bound); BTC/ETH 0.015%, BNB 0.02%. Ladder orders of a new cycle fill from bar t+2 (R4 rule).
+- Tests: `tests/test_harvester_r05_cycles.py` (13 pass; harvester R1–R5 together 59): warm-up and start-time gating, zone bounds, base at next open with costs, slippage terms, WAIT → ACTIVE → WAIT → ACTIVE → WAIT, reserve compounding (C_op2 = 10,000 + 20% of cycle-1 profit) and scaled allocations, telemetry identities, never re-anchoring 70% below the anchor (60% buffer untouched, MDD < 40%), dust and coin conservation across cycles on real BTC filters, 20,000-bar random walk, look-ahead, 5-year speed. No backtest results.
+
+## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester) R4: LIFO lot engine, 80/20 split, ledger
+
+- Added `grid_bot/strategy/harvester/engine.py` (`HarvesterEngine`): independent rungs ARMED_BUY → HOLDING_LOT → ARMED_BUY with paired maker sells, 5 static base lots HOLDING_BASE → SOLD (never re-bought), orders fill only from the bar after their creation (no same-bar round trip), sells never cancelled while active, fills through `pyramid.fills.walk_bar` (highest eligible buy, lowest eligible sell; gap fills at the open as taker), buy fee in coin with dust pooled and attached in whole steps, 80% of each profitable close to the wallet and 20% to a separate reserve with exact principal back to operating cash, ledger identity `cashflow_gap`.
+- Tests: `tests/test_harvester_r04_lot_engine.py` (16 pass; harvester R1–R4 together 46): rung cycle, no same-bar round trip, deep rungs bouncing while upper rungs stay underwater, gap at open, base one-shot sales, rally keeps sells, 80/20 and principal, wallet never funds orders, buffer and exposure ceiling on a 3,000-bar random walk, every maker close profitable, dust whole steps on real BTC filters, cash and coin conservation (≤ 1e-9 on short runs, ≤ 1e-6 after thousands of bars), determinism. No backtest results.
+
+## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester) R3: ladder math and exchange precision
+
+- Added `grid_bot/strategy/harvester/config.py` (`HarvesterConfig`, frozen, SHA-256 hash, `candidates()` = 3 step_pct × 2 K per tier) and `ladder.py` (geometric rung levels to 0.65 / 0.50 × P0, normalized linear weights, paired sells at P_buy × (1 + step_pct), 5 base lots at P0 × (1 + m × step_pct), buy price floor / sell price ceil to tick, qty floor to step, ≥ 2 × minNotional and ≥ minQty or `LadderError`, base split and sell quantities with dust, `DustPool`, worst-case drawdown bound and the crash level for a given drawdown).
+- `filters.json`: BNB temporal override tickSize 0.0001 (user approval); stepSize and minNotional unchanged.
+- Tests: `tests/test_harvester_r03_ladder.py` (16 pass; harvester R1–R3 together 30): level and notional tables (300 / 250 USDT flat; 240–360 / 200–300 at K 0.5), rounding against real filters, every coin valid at its lowest 2021–2026 price, BNB override (0.1 tick distorts rungs > 1% at 4.12 USDT, 0.0001 < 0.01%), drawdown table (Tier A 13.2 / 12.6% at the floor, 20.4 / 19.9% at −45%; Tier B 12.8 / 12.2%, 20.9 / 20.5% at −65%), 25% reached at −51% (A) / −72% (B). No backtest results.
+
+## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester): decisions, universe, R1 skeleton, R2 data tooling
+
+- Spec: user decisions 1–6 and the 2018 note (gate 2 ≥ 8%/yr, gate 5 ≥ 6%/yr, per-coin hold-out outcome with CONDITIONAL GO, active month = ≥ 168 h ACTIVE, base entry as taker at the next open, dust pooling, exchangeInfo snapshot). Universe and capital update: 10,000 USDT per coin; Tier A BTC, Tier B ETH, BNB, SOL, XRP, LINK, UNI, AVAX, NEAR, AAVE, SUI (ADA, DOGE dropped).
+- R1: `grid_bot/strategy/harvester/` (`__init__`, `tiers.py`); strict import ban test (current engine, DynamoDB, v1 strategy modules; only `pyramid.indicators`, `.fills`, `.grid_math` allowed). Tests `tests/test_harvester_r01_scope.py`.
+- R2: `grid_bot/strategy/harvester/filters.py` and the committed snapshot `filters.json` from public spot exchangeInfo (11 symbols); `grid_bot/tools/harvester_data.py filters|check`; tests `tests/test_harvester_r02_data.py`. Finding: BNB tickSize is now 0.1 (too coarse for 2017–2021 prices); history override proposed, not applied.
+- Data: spot 1h with quote volume for SOL, XRP, LINK, UNI, AVAX, NEAR, AAVE, SUI (2021-08-14 → 2026-12-22, `data/<SYM>_1h_harv_xs.csv`, gitignored). Check: all 14 files OK (0 violations; 2 gaps of 3 h in 2021–2026, 26–27 gaps in 2017–2021). R1–R2 tests: 14 pass. No backtest results.
+
+## [Unreleased] – 2026-12-24 – Strategy v2 (cashflow-harvester): spec draft; v1 housekeeping
+
+- Housekeeping: merged `strategy-concept` into `main` (`ea0dca4`), kept `reports/pyramid-calibration-3/results.json` (`5081c03`), removed the `.worktrees/strategy-concept` worktree (branch kept, fully merged) and the v1 temp files in /tmp. `docs/BACKTEST_RESULTS.md` is kept: §1–10 are the only summary of the current-engine studies (referenced by steering `product.md`), §11 the only summary across Pyramid studies 1–3.
+- New branch `cashflow-harvester` (worktree `.worktrees/cashflow-harvester`) from `main` `5081c03`. Spec `.kiro/specs/cashflow-harvester/` (README + R1–R10 requirements, design, tasks) for user review; no code.
 
 ## [Unreleased] – 2026-12-24 – Pyramid grid: research closed (R12 docs)
 

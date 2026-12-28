@@ -7,6 +7,8 @@ Tool: `python -m grid_bot.tools.backtest_report` (see its docstring). Raw number
 
 **Pyramid VWAP-ATR-ADX grid (closed, NO-GO):** `pyramid-calibration/` (study 1), `pyramid-calibration-2/` (study 2, superseded, outputs unread), `pyramid-calibration-3/` (study 3, manual-aligned, with `diagnostics.md`), demos `pyr_demo/`, `pyr_wf_demo/`, `pyr_stress_demo/`. Summary: [docs/BACKTEST_RESULTS.md §11](../docs/BACKTEST_RESULTS.md#11-pyramid-vwap-atr-adx-grid-research-closed-no-go).
 
+**Pure cash-flow harvester (closed, NO-GO):** v2.0 `harvester-calibration/` (PLAN), `harvester-calibration-A/`, `harvester-calibration-B/`; v2.1 `harvester-v2-1-calibration/` (PLAN), `harvester-v2-1-calibration-A/`, `harvester-v2-1-calibration-B/`, indicator check `harvester-v2-1/`. Summary: [docs/BACKTEST_RESULTS.md §12](../docs/BACKTEST_RESULTS.md#12-pure-cash-flow-harvester-v20-and-v21-research-closed-no-go).
+
 **Overview with charts of all results:** [docs/BACKTEST_RESULTS.md](../docs/BACKTEST_RESULTS.md) (figures in `overview/`).
 ## Datasets
 `data/windows/` (gitignored): for BNB, BTC and ETH, the strongest **up**, strongest **down** and flattest **sideways** 1,500-bar window (+100 warm-up bars) in 2024-12 → 2026-12:
