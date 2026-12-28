@@ -49,6 +49,7 @@ class Ladder:
     base_lots: Tuple[BaseLot, ...]
     x_init_usdt: float
     buffer_usdt: float
+    rec_usdt: float = 0.0      # v2.1: sub-floor recycler budget (0 in v2.0)
 
 
 # ---- unrounded math -----------------------------------------------------------------------------------------
@@ -93,7 +94,26 @@ def build(cfg: HarvesterConfig, p0: float, operating: float = None, flt: F.Filte
     for m in range(1, tier.base_lots + 1):
         _check(floor_to(lot_usdt / p0, f.step), p0, f, f"base lot {m}")
         lots.append(BaseLot(m, ceil_to(p0 * (1 + m * cfg.step_pct), f.tick), lot_usdt))
-    return Ladder(p0, c, tuple(rungs), tuple(lots), x_usdt, c - grid_usdt - x_usdt)
+    rec_usdt = tier.rec * c
+    if tier.n_rec:                                               # v2.1: the slot size must be a valid order at the cycle anchor
+        _check(floor_to(rec_usdt / tier.n_rec / p0, f.step), p0, f, "recycler slot")
+    return Ladder(p0, c, tuple(rungs), tuple(lots), x_usdt, c - grid_usdt - x_usdt - rec_usdt, rec_usdt)
+
+
+def rec_slots(cfg: HarvesterConfig, c_op: float = None) -> List[float]:
+    """v2.1 recycler slot notionals: C_rec split equally over N_rec slots ([] in v2.0)."""
+    tier, c = cfg.tier, (cfg.capital if c_op is None else c_op)
+    return [tier.rec * c / tier.n_rec] * tier.n_rec if tier.n_rec else []
+
+
+def check_rec_slot(cfg: HarvesterConfig, price: float, c_op: float = None, flt: F.Filters = None) -> None:
+    """Raise LadderError when a recycler slot quoted at `price` is below 2 x minNotional or minQty after rounding."""
+    slots = rec_slots(cfg, c_op)
+    if not slots:
+        return
+    f = flt or F.get(cfg.symbol, cfg.period)
+    bp = floor_to(price, f.tick)
+    _check(floor_to(slots[0] / bp, f.step), bp, f, "recycler slot")
 
 
 def split_base(net_coin: float, n_lots: int, step: float) -> Tuple[List[float], float]:
@@ -135,23 +155,27 @@ class DustPool:
 
 
 # ---- worst-case drawdown bound ------------------------------------------------------------------------------------
-def worst_case_drawdown(tier: Tier, k: float, price_frac: float, fee: float = 0.001) -> float:
-    """Loss of capital share when the base and every rung are filled and price sits at price_frac x P0 (no profits yet)."""
+def worst_case_drawdown(tier: Tier, k: float, price_frac: float, fee: float = 0.001, rec_price_frac: float = 0.85) -> float:
+    """Loss of capital share when the base and every rung are filled and price sits at price_frac x P0 (no profits yet).
+    v2.1: below the floor all recycler slots are also filled, at an average rec_price_frac x P_floor (no bounce)."""
     q = rung_notionals(tier.grid, tier.n_rungs, k)
     filled = [(qi, lv) for qi, lv in zip(q, buy_levels(1.0, tier)) if lv >= price_frac]
     coin = tier.x_init * (1 - fee) + sum(qi / lv * (1 - fee) for qi, lv in filled)
     spent = tier.x_init + sum(qi for qi, _ in filled)
+    if tier.rec and price_frac < tier.floor:
+        coin += tier.rec * (1 - fee) / (rec_price_frac * tier.floor)
+        spent += tier.rec
     return spent - coin * price_frac
 
 
-def crash_for_drawdown(tier: Tier, k: float, target: float, fee: float = 0.001) -> float:
+def crash_for_drawdown(tier: Tier, k: float, target: float, fee: float = 0.001, rec_price_frac: float = 0.85) -> float:
     """Price fraction of P0 at which the worst-case drawdown reaches target (bisection on price below the floor)."""
     lo, hi = 0.0, tier.floor
-    if worst_case_drawdown(tier, k, hi, fee) >= target:
+    if worst_case_drawdown(tier, k, hi, fee, rec_price_frac) >= target:
         return hi
     for _ in range(80):
         mid = (lo + hi) / 2
-        if worst_case_drawdown(tier, k, mid, fee) > target:
+        if worst_case_drawdown(tier, k, mid, fee, rec_price_frac) > target:
             lo = mid
         else:
             hi = mid

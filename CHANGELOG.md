@@ -7,6 +7,13 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-25 – Strategy v2.1 R2: ladder partition, recycler slots, drawdown bound
+
+- `ladder.py`: `Ladder.rec_usdt`; `buffer_usdt` now excludes the recycler budget (A 5,500 / B 6,000; v2.0 unchanged); `rec_slots`, `check_rec_slot`; `worst_case_drawdown` / `crash_for_drawdown` include the recycler (8 slots filled at 0.85 × P_floor below the floor).
+- Why: PDF §3 steps 2–5 and §8 partition and bound. Result: Tier A 22.8% at −73% (25% at −75.7%), Tier B 23.3% at −82% (25% at −83.8%).
+- Files: `grid_bot/strategy/harvester/ladder.py`, `tests/test_harvester21_r02_ladder.py`, spec `r02-ladder/`.
+- Verification: 134 harvester tests pass (106 v2.0 + 14 R1 + 14 R2). No backtest results changed.
+
 ## [Unreleased] – 2026-12-25 – Strategy v2.1 R1: tiers, config version, indicators, VWAP diff check
 - Added v2.1 tiers (`TIER_A_V21`, `TIER_B_V21`, `tier_of(symbol, version)`), `HarvesterConfig.version` (default "2.0", omitted from the hash JSON, so the 18 R8 PLAN hashes stay valid), `candidates(..., version)`.
 - Added `indicators21.py` (`vwap_typ_quote`, `indicators_v21`, `indicators_for`, `zone_diff`); `session.run` and `metrics.assess` use `indicators_for` (v2.0 output identical).

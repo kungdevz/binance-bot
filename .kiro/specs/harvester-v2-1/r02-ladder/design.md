@@ -18,3 +18,10 @@ The PDF's two figures cannot be reproduced under its stated assumptions (they si
 
 ## Implementation notes
 `ladder.build` is generalized by the tier's N, floor and lot count; `ladder.rec_slots(cfg, c_op)` returns the slot notionals; `ladder.worst_case_drawdown` gains the recycler term (`rec_share`, `rec_price_frac = 0.85`).
+
+## As built (2026-12-25)
+- `ladder.build` already used the tier's N, floor and lot count, so the 25 / 22 rungs and 5 / 4 lots needed no change. New: `Ladder.rec_usdt`; `buffer_usdt` now subtracts the recycler budget (5,500 A / 6,000 B; v2.0 unchanged because `rec` is 0). `build` also checks that one recycler slot (125 USDT at the anchor) is a valid order.
+- `rec_slots(cfg, c_op)` returns the 8 slot notionals ([] in v2.0). `check_rec_slot(cfg, price, c_op, flt)` raises `LadderError` for a slot quoted at `price`; the slot price is dynamic, so the engine (R3) calls it per quote.
+- `worst_case_drawdown` adds the recycler term (below the floor all slots filled at `rec_price_frac` = 0.85 × P_floor); `crash_for_drawdown` passes it through. Results: Tier A 22.8% at −73% and 25% at −75.7%; Tier B 23.3% at −82% and 25% at −83.8%; price → 0 gives 45.0% / 40.0%.
+- Test: `tests/test_harvester21_r02_ladder.py` (14). The per-bar invariant is checked on the end state of a random-walk run (cash ≥ C_buf, cost held ≤ (1 − α_buf) × C_op, cash-flow gap 0); the engine has no recycler yet, so the recycler budget is not exercised until R3.
+
