@@ -277,3 +277,5 @@ Every earlier study used the same two years (2024-12 → 2026-12). This test ran
 
 ### Limits
 Fills at candle close, no slippage, no liquidation model for the short (margin use stayed far below the futures wallet). 62-day study: one window per regime and symbol. 30-day blocks: each block starts flat (no carried positions from the previous block). Order-flow gate: candle approximation (volume spread evenly over each candle's range; aggressor split per candle, not per price level); heatmap / order-book signals are not testable with public history. Footprint gate: one symbol (BNB), 23 blocks (only 4 down, 1 sideways), 1h candles (footprint signals are usually read on shorter bars).
+
+- `barbell-portfolio-v1/`: continuous Sleeve A (Pyramid BTC, 40,000) + Sleeve B (Harvester v2.1 BTC/ETH/BNB, 3 x 20,000) portfolio, 2021-11-22 -> 2025-12-15, post-hoc. NO-GO: yield 2.1-3.4% (gate 6%), MDD 31% (gate 25%), min operating ratio 0.67.

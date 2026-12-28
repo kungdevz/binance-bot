@@ -7,6 +7,14 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-28 – Barbell portfolio B2: continuous portfolio verification, NO-GO
+- What: opt-in `PyramidConfig.profit_to_wallet` (default 1.0, omitted from the hash; Sleeve A 0.80), `run_backtest()["wallet"]` series, `grid_bot/tools/barbell_report.py` (continuous Sleeve A + 3 Harvester v2.1 sleeves, synchronized hourly aggregator, Earn overlay, unified gates), `tests/test_barbell_r02.py`; `reports/barbell-portfolio-v1/{PLAN,SUMMARY}.md` + `results.json`. PLAN committed (704d95a) before the run; post-hoc on seen span 2021-11-22 -> 2025-12-15; no hold-out opened.
+- Why: test whether the two NO-GO engines combine into a portfolio that passes one cash-flow framework (100,000 USDT, A 40,000 + B 3 x 20,000).
+- Result (1.0x, earn 0.00 / 0.035): wallet yield 2.12% / 3.35% (gate 6.0%), combined MDD 31.5% / 30.9% (gate 25%), min operating ratio 0.674 (gate 0.75, trough 2022-06-18), integrity 1.22 / 1.27, months with inflow 100%. 1.5x: yield 2.06% / 3.28%, MDD 31.6%. **NO-GO** on gates 1, 2, 3, 5. Sleeve A: wallet yield 0.18%, own MDD 60.5% (spot X 0.30 without hedge in the 2022 fall); Sleeve B coins 3.2-3.7% yield, MDD 9-18%.
+- Behavior: the default engine output is unchanged (`profit_to_wallet` 1.0, hashes unchanged; 443 existing tests still pass).
+- Files: `grid_bot/strategy/pyramid/{config,engine,session}.py`, `grid_bot/tools/barbell_report.py`, `tests/test_barbell_r02.py`, `.kiro/specs/barbell-portfolio/`, `reports/barbell-portfolio-v1/`.
+- Verification: `tests/test_pyramid_r*.py tests/test_harvester*.py tests/test_barbell_r02.py` 454 passed; run 8 engine runs in 6 s, max |cashflow_gap| 1.4e-10 USDT.
+
 ## [Unreleased] – 2026-12-28 – Barbell portfolio B1: worktree, Harvester v2.1 merged, spec scaffold
 - What: branch `barbell-portfolio` from `main` d5a6224, `harvester-v2-1` dd28df6 merged (no engine code changed); `.kiro/specs/barbell-portfolio/` with B1–B3 and open decisions D-B1..D-B5. Conflicts: CHANGELOG (both kept), Harvester v2.1 PDF (main's copy kept).
 - Verification: `tests/test_pyramid_r*.py` + `tests/test_harvester*.py` 443 passed together.

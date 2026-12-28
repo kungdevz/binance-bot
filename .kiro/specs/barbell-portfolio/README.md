@@ -3,9 +3,10 @@
 Branch `barbell-portfolio`, worktree `.worktrees/barbell-portfolio` (from `main` d5a6224, merged with `harvester-v2-1` dd28df6). Data CSVs stay in the main checkout's `data/`.
 
 ## Next session (handoff)
-- B1 done. Start **B2** in a new session, but first answer D-B1..D-B4 (below).
-- Test (both engines): `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest --with requests python -m pytest -q -p no:cacheprovider tests/test_pyramid_r*.py tests/test_harvester*.py` → 443 passed at B1.
-- Runs are foreground only (user rule for this spec); runs over the tool limit need the user's terminal.
+- B1 and B2 done. B2 verdict **NO-GO** (`reports/barbell-portfolio-v1/SUMMARY.md`): yield 2.12% / 3.35% (earn 0 / 0.035) vs 6.0%, MDD 31.5% vs 25%, min operating ratio 0.674 vs 0.75; only the months-with-inflow gate passes. Sleeve A drives the failure (wallet yield 0.18%, own MDD 60.5%); Sleeve B coins yield 3.2-3.7% with MDD 9-18%.
+- B3 (configs, runbook, adapter interface spec, design only) is open but depends on the user's decision after reading B2: proceed anyway, drop Sleeve A, or close the line. Do not tune parameters on this span.
+- Test: `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest --with requests python -m pytest -q -p no:cacheprovider tests/test_pyramid_r*.py tests/test_harvester*.py tests/test_barbell_r02.py` -> 454 passed.
+- Rerun: `BARBELL_DATA=../../data uv run ... python -m grid_bot.tools.barbell_report run --plan reports/barbell-portfolio-v1/PLAN.md --workers 4` (6 s, foreground).
 
 ## Introduction
 Two existing, tested spot engines combined at portfolio level with zero parameter sweeps, judged by one unified cash-flow framework. Reference capital 100,000 USDT in two isolated sleeves (two Binance sub-accounts, so BTCUSDT orders and balances never collide). Both source strategies were closed NO-GO on their own gates; this portfolio test is a post-hoc verification on the already seen span 2021-11-22 → 2025-12-15, not a new out-of-sample test.
@@ -18,7 +19,7 @@ Two existing, tested spot engines combined at portfolio level with zero paramete
 | Section | Title | Folder | Status |
 |---|---|---|---|
 | B1 | [Workspace and spec](b01-workspace-spec/requirements.md) | `b01-workspace-spec/` | Done |
-| B2 | [Continuous Sleeve A runner, synchronized aggregator, foreground verification report](b02-sleeve-a-aggregator-report/requirements.md) | `b02-sleeve-a-aggregator-report/` | Open |
+| B2 | [Continuous Sleeve A runner, synchronized aggregator, foreground verification report](b02-sleeve-a-aggregator-report/requirements.md) | `b02-sleeve-a-aggregator-report/` | Done (NO-GO) |
 | B3 | [Sub-account configs and runbook](b03-subaccount-runbook/requirements.md) | `b03-subaccount-runbook/` | Open |
 
 ## Decisions (confirmed by the user before B2)
