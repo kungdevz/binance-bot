@@ -7,6 +7,13 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-25 – Strategy v2.1 R7: line closed (NO-GO), documentation only
+
+- User decision: close v2.1 as NO-GO under the pre-committed gates; R7 documentation only; hold-out sets never loaded (no tier was GO at R6).
+- `docs/BACKTEST_RESULTS.md`: new §12 (harvester v2.0 and v2.1 design and calibration results side by side; v2.1 halves BTC MDD ≈ 34% → ≈ 17%, BNB ≈ 9.5%, months with inflow 63–85% → 95–100%, recycler 6–9% of BTC/ETH inflow, 5–21 sinking-fund unlocks with no uncovered deficit; yield 2.9–3.5%/yr vs the 5% gate, explained by capital-density dilution: 100 USDT rungs spread to −60% / −70% and a 55–60% idle buffer); summary bullet; contents.
+- `reports/README.md` index line; `.kiro/steering/product.md` status line; spec `harvester-v2-1` README (closed) and `r07-holdouts-docs/`.
+- No code change; 187 harvester tests pass. grid-reviewer review not run.
+
 ## [Unreleased] – 2026-12-25 – Strategy v2.1 R6: calibration study (NO-GO both tiers)
 
 - Code: `harvester_report run|sweep --version` (default 2.0 unchanged), `plan_table(version)`, version gate text, recycler / sinking-fund table (`8111867`; tests `tests/test_harvester21_r06_calibration.py`, 5; harvester total 187 pass).

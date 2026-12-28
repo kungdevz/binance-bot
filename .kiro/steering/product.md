@@ -3,6 +3,7 @@
 Spot grid bot for Binance (BNB/BTC/ETH). Two strategies:
 - **Current engine** (`BaseGridStrategy`): USDT-only, lower-only grid with ATR spacing and a short-futures hedge. Backtest and live. Options are opt-in (`recenter_mode`, `of_gate`, `hedge_enabled`, `spacing_mode`, `tp_spacings`); do not change their defaults without explicit user approval.
 - **Pyramid VWAP-ATR-ADX grid** (`.kiro/specs/pyramid-grid/`, manual `docs/CEX_Crypto_Weekly_Grid_Complete_Manual_EN.md`): built (R1–R11), backtest only; **research closed as NO-GO on 2026-12-24** (`docs/BACKTEST_RESULTS.md` §11). It may start holding coin (share X, default 0.5, 0 allowed); the "capital is 100% USDT" rule applies to the current engine only. Pyramid results are always compared with holding X in coin plus cash.
+- **Pure cash-flow harvester v2.0 / v2.1** (`grid_bot/strategy/harvester/`, specs `.kiro/specs/cashflow-harvester/`, `.kiro/specs/harvester-v2-1/`): spot-only LIFO grid, backtest only; **closed as NO-GO on 2026-12-25** (`docs/BACKTEST_RESULTS.md` §12). Hold-out sets never loaded.
 
 Research results: `docs/BACKTEST_RESULTS.md` (summary: no current-engine variant is profitable on average). Project layout: `#structure`. Commands and coding rules: `tech.md` (loaded for Python files, or `#tech`).
 
