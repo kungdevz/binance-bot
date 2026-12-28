@@ -34,6 +34,7 @@ class PyramidConfig:
     below_d: str = "subgrid"         # STATE 4 below D: "subgrid" (wallet sub-grid) or "hedge" (perp short, no sub-grid)
     hedge_share: float = 0.5         # short this share of the coin held
     hedge_leverage: float = 2.0      # isolated
+    hedge_enabled: bool = True       # False: below D the grid freezes and resets as in hedge mode but no perp short is ever opened (ablation)
     margin_reserve: float = 0.15     # share of capital moved to the futures wallet at start (hedge mode only)
     fut_taker_fee: float = 0.0005
     fut_maker_fee: float = 0.0002
@@ -44,7 +45,10 @@ class PyramidConfig:
     atr_unlock_ratio: float = 1.15
 
     def to_json(self) -> str:
-        return json.dumps(asdict(self), sort_keys=True)
+        d = asdict(self)
+        if d["hedge_enabled"]:
+            del d["hedge_enabled"]       # default True is omitted so every pre-existing config hash stays unchanged
+        return json.dumps(d, sort_keys=True)
 
     def hash(self) -> str:
         return hashlib.sha256(self.to_json().encode()).hexdigest()

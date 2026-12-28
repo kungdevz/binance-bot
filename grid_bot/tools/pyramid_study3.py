@@ -263,7 +263,8 @@ def run_study(symbols: List[str], workers: int = 4, limit: int = 0) -> Dict[str,
                  "stability": stability(st["main"]["sharpe"], st["minus"]["sharpe"], st["plus"]["sharpe"]),
                  "regime": regime_weeks(ind, close, mask),
                  "hold_x": curve_metrics(hc[0], pd.DatetimeIndex(hc[1]), CAPITAL),
-                 "window_returns": [r["ret"] for r in runs["main"]]}
+                 "window_returns": [r["ret"] for r in runs["main"]],
+                 "window_wallet": [r["metrics"].get("wallet_end", 0.0) for r in runs["main"]]}
     gates = {s: coin_gates(t1[s], t2[s], s) for s in symbols}
     chk["expected_runs"] = len(symbols) * len(sets) * (1 + len(wins)) + sum(1 for x in res2) + sum(1 for s in symbols if t1[s].get("final"))
     return {"splits": {k: [str(a), str(b)] for k, (a, b) in sp.items()}, "windows": len(wins), "settings": len(sets),

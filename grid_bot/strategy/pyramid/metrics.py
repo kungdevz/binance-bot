@@ -150,6 +150,7 @@ def compute_metrics(result: dict, capital: float) -> dict:
                 "returns": s.returns, "pct_frozen": s.hours["FROZEN"] / n, "pct_hedged": s.hours.get("HEDGED", 0) / n,
                 "hedge_pnl": s.hedge.realized if s.hedge else 0.0, "hedge_funding": s.hedge.funding if s.hedge else 0.0,
                 "hedge_fees": s.hedge.fees if s.hedge else 0.0, "hedge_liquidations": s.hedge.liquidations if s.hedge else 0, "trend_exits": s.trend_exits, "pct_exited": s.hours["EXITED"] / n, "s0_timeouts": s.s0_timeouts,
+                "wallet_end": float(sum(e.wallet for e in s.engines())) if hasattr(s, "engines") else 0.0,
                 "config_hash": result["config_hash"], "cashflow_gap": float(result["cashflow_gap"])}
     fees = s.fees_total() + (s.hedge.fees if s.hedge else 0.0)
     return metrics_from_parts(eq, tm, sales, fees, s.slippage_total(), capital, counters,

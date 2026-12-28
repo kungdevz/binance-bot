@@ -263,6 +263,8 @@ class PyramidSession:
     def _maybe_open_hedge(self, c: float, row: dict) -> None:
         """Open the 50% perp short only while close <= D and -DI_4h > +DI_4h (bearish pressure, not a wick)."""
         h = self.hedge
+        if not self.cfg.hedge_enabled:
+            return
         if h.is_open or h.pending or self.await_base or c > self.frozen_d:
             return
         if not row["minus_di"] > row["plus_di"]:
