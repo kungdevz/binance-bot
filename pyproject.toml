@@ -2,7 +2,9 @@
 name = "binance-grid-bot"
 version = "0.1.0"
 requires-python = ">=3.10"
-
 [build-system]
 requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["archive", ".worktrees", "data", "reports", ".git", ".kiro", "docs"]

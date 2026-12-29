@@ -8,7 +8,7 @@ days that exist (gaps are bridged).
 import numpy as np
 import pandas as pd
 
-from grid_bot.strategy.pyramid.indicators import atr_series, resample_ohlcv
+from grid_bot.core.indicators import atr_series, resample_ohlcv
 
 from . import config as C
 

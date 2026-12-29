@@ -283,7 +283,8 @@ def test_guard_requires_tracked_clean_plan_at_fixed_path(tmp_path):
 def test_import_isolation():
     code = ("import sys; import grid_bot.strategy.trend_v1.indicators, grid_bot.strategy.trend_v1.config; "
             "bad=[m for m in sys.modules if m.startswith(('grid_bot.base_strategy','grid_bot.live_strategy',"
-            "'grid_bot.backtest_strategy','grid_bot.database','grid_bot.strategy.regime_v3'))]; "
+            "'grid_bot.backtest_strategy','grid_bot.database','grid_bot.strategy.regime_v3','grid_bot.strategy.harvester',"
+            "'grid_bot.strategy.pyramid','archive'))]; "
             "print(bad); sys.exit(1 if bad else 0)")
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
                        cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

@@ -33,8 +33,7 @@ OUT_DIR = os.path.join(REPO, "reports", "trend-v1-study")
 DATA_DIR = os.path.join(REPO, "data")
 WARMUP_DAYS = 120
 EARN_RUNS = (C.R_EARN,)               # Binance TH: r_earn 0.0 only (no Earn variants)
-CODE_PATHS = ("grid_bot/strategy/trend_v1", "grid_bot/strategy/harvester", "grid_bot/strategy/pyramid",
-              "grid_bot/tools/trend_v1_report.py")
+CODE_PATHS = ("grid_bot/strategy/trend_v1", "grid_bot/core", "grid_bot/tools/trend_v1_report.py")
 END_2026 = "2026-12-22"
 HOLD = "{s}_1h_pyr_holdout.csv"
 CALIB = "{s}_1h_pyr_calib.csv"

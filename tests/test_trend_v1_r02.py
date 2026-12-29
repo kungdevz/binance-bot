@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from grid_bot.strategy.harvester.filters import Filters
+from grid_bot.core.filters import Filters
 from grid_bot.strategy.trend_v1 import position as P
 from grid_bot.strategy.trend_v1.sizing import SizingResult, floor_step, size_entry
 

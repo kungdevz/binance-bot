@@ -11,7 +11,7 @@ from typing import Optional
 
 import pandas as pd
 
-from grid_bot.strategy.harvester import filters as _filters
+from grid_bot.core import filters as _filters
 
 # ---- daily indicator windows (spec section 2) -----------------------------------------------------------------
 DONCHIAN_ENTRY_DAYS = 20        # H_20d over days d-20 .. d-1
@@ -118,7 +118,7 @@ class TrendV1Config:
 
 
 def exchange_filters(symbol: str, period: str = "standard") -> _filters.Filters:
-    """Spot filters (step, min_qty, tick, min_notional) from the committed Harvester snapshot."""
+    """Spot filters (step, min_qty, tick, min_notional) from the committed snapshot `grid_bot/core/spot_filters.json`."""
     if period not in PERIODS:
         raise ValueError(f"period must be one of {PERIODS}, got {period!r}")
     return _filters.get(symbol, "current" if period == "standard" else "temporal")
