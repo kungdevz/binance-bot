@@ -342,3 +342,28 @@ All three had positive inflow in every active month. The Earn column adds buffer
 - Closed as NO-GO. B3 (sub-account configs, runbook, adapter spec) is skipped. No rescue variant, no re-tuning on this span.
 - Sleeve B alone passes the MDD, operating ratio, integrity and consistency gates but not the 6% yield gate without Earn. A Harvester-only portfolio was not tested and would be a new post-hoc design on seen data.
 - Hold-outs (2017–2021, the 8 unseen Tier B altcoins, 2025-12-22 → 2026-12-22) were never loaded.
+
+## 14. Regime-Adaptive Concentrated LIFO v3.0: one-shot hold-outs (closed, NO-GO)
+Plan and results: `reports/regime-v3-holdouts/` (`PLAN.md`, `runs.json`, `results.json`, `SUMMARY.md`), run-set hash `0430f3f0327d918e2ae0be05849a9cdd260c74626d297fcccb71b6105c3f0c8d`. 68 runs, 0 errors, zero parameter sweeps. Gates (all at `r_earn` 0.035, 1.0x and 1.5x costs): core MDD ≤ 25%, I_op ≥ 0.80 at every bar and ≥ 1.00 at the end, wallet yield ≥ 6.5%/yr, ≥ 90% positive months, 1.5x yield ≥ 5.0% and MDD ≤ 25%.
+
+### 14.1 Verdict
+| Cohort | Span | Coins GO | Verdict |
+|---|---|---|---|
+| 1 | 2017-12 → 2021-11-22, spot only | 1/3 (ETH) | NO-GO |
+| 2 | 2025-12-22 → 2026-12-22, perp + funding, alpha on | 0/3 | NO-GO |
+| 3 | 8 unseen Tier B coins | 0/8 | NO-GO |
+| Line | cohorts 1, 2, 3 all GO | 0/3 cohorts | **NO-GO** |
+
+### 14.2 What failed
+- Gate G2 (integrity) failed in 13 of 14 decisive coin rows. ETH in cohort 1 is the only coin that passes all five gates.
+- Cohort 1 yields at 3.5% Earn: BTC 4.87%, ETH 7.16%, BNB 11.94%. Rollup yield 7.42%, rollup I_op min 0.850 (G2 fail).
+- Cohort 2 yields 3.36–4.80% at 3.5% Earn, below the 6.5% gate; the alpha pod made 0 trades in every run.
+- Cohort 3: MDD above 25% for SOL, LINK, UNI, AVAX, NEAR, AAVE, SUI (28.0–49.2%); XRP fails only G2 (I_op min 0.799).
+- Seen D5 row (information only): 3.89–6.34% yield, ETH MDD 28.6%.
+- Audit: max book gap 2.2e-11, max coin gap 1.2e-10 (per bar, limit 1e-9), end-to-end reconciliation gap ≤ 1.5e-11 (limit 1e-6). Every run passed.
+
+### 14.3 Run disclosure
+The first foreground run was killed after 32 of 68 runs, before `results.json` was written; no result was read. The set was rerun once with `--force --reason "process killed after 32/68 runs; no results.json written, no result read"`, same run-set hash and code. The pass counts in SUMMARY.md count cohorts 1–3 only (D5 excluded).
+
+### 14.4 Conclusion
+Closed as NO-GO. No rescue variant, no re-tuning on these spans. The hold-out data is now spent for this strategy.

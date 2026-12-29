@@ -60,7 +60,8 @@ $UV --with matplotlib python -m grid_bot.tools.results_charts charts
 - **Placebo rule:** a filter that keeps the bot out of the market is compared with the same signals shifted in time; a gain the placebo also gets is "trading less", not signal value.
 - Check derived data against a source of truth before using it (e.g. footprint volume = kline volume).
 - Each result set goes to `reports/<name>/` (results.json, results.md, summary.md, tiles.json) and is summarized in `reports/README.md` + `CHANGELOG.md`.
-- Long runs: start them with the background process tool, log to `/tmp`, poll the log. One current-engine run takes ~7–18 s.
+- Fire and forget (user preference, 2026-12-29): start a long job once with the background process tool, send output to a log file, then end the turn. Do not sleep, poll or wait. Give the user one PowerShell command to check it (`Get-Content <log> -Tail 5`; done when the last line is `exit <code>`) and continue only when the user says it is done.
+- Long runs (rest): log to `/tmp` or `$env:TEMP`. One current-engine run takes ~7–18 s.
 
 ## Agents and tools
 - Agents `grid-engineer`, `grid-researcher`, `grid-reviewer` (`.kiro/agents/`) load the project skills and a git MCP server (`uvx --offline mcp-server-git`, from the uv cache).

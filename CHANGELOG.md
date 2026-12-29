@@ -6,6 +6,12 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] – 2026-12-29 – regime-cashflow-v3 R5: one-shot hold-outs, NO-GO (line closed)
+- What: ran the frozen PLAN (run-set hash `0430f3f0`): 68 runs, 0 errors, audits passed. Cohort 1 1/3 coins GO (ETH), cohort 2 0/3, cohort 3 0/8; line NO-GO. Gate G2 (I_op >= 0.80) failed for 13 of 14 decisive coins; the alpha pod made 0 trades in cohort 2. The first run was killed after 32/68 runs before any result was written or read; rerun once with `--force --reason` (same hash, same code). `SUMMARY.md` cohort count now excludes D5 (0/3, not 0/4). New: `reports/regime-v3-holdouts/` (PLAN, runs, results, SUMMARY), `docs/BACKTEST_RESULTS.md` §14, spec R5 and README status, `product.md` status line, `tech.md` fire-and-forget rule for long jobs.
+- Why: Task R5 of the v3.0 spec.
+- Files: `reports/regime-v3-holdouts/*`, `grid_bot/tools/regime_v3_report.py`, `docs/BACKTEST_RESULTS.md`, `.kiro/specs/regime-cashflow-v3/`, `.kiro/steering/product.md`, `.kiro/steering/tech.md`, `CHANGELOG.md`.
+- Verification: `tests/test_regime_v3_r05.py`; no strategy code changed (`harvester/`, `pyramid/`, `regime_v3/` untouched).
+---
 ## [Unreleased] – 2026-12-29 – steering: network rule for public market data; SUMMARY.md pass counts
 - What: `.kiro/steering/product.md` safety line now reads: this development computer may fetch public market data (fapi/api exchangeInfo, data.binance.vision); anything authenticated, testnet or live (bot-live, preflight, order or account endpoints) needs explicit user approval in the conversation. `regime_v3_report.py` `SUMMARY.md` now shows cohorts GO as X/3 and coins GO per cohort as X/3 and X/8 next to the strict GO / NO-GO verdicts (verdict rules unchanged).
 - Why: the old rule described the previous corporate Mac; user confirmed the wording and the count display on 2026-12-29.

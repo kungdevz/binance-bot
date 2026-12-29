@@ -20,6 +20,7 @@ Research results: `docs/BACKTEST_RESULTS.md` (summary: no current-engine variant
 - Phases 0–1 done; Phase 2 code complete, the ≥ 24 h testnet run is handed off to another machine (`docs/TESTNET_RUNBOOK.md`). Phase 3 (AWS ECS Fargate) needs D5–D9. Each phase starts only after the user accepts the previous one.
 - Pyramid grid: R1–R11 done; studies 1 and 3 NO-GO, hold-out not run; line closed (R12 docs only).
 - Barbell portfolio: B1–B2 done, B2 NO-GO (yield 2.1–3.4% vs 6%, MDD 31% vs 25%); B3 skipped; line closed.
+- Regime v3.0 (.kiro/specs/regime-cashflow-v3/): R1–R5 done; one-shot hold-outs 2026-12-29 NO-GO (c1 1/3, c2 0/3, c3 0/8 coins GO; docs/BACKTEST_RESULTS.md §14); line closed.
 - Open decisions: D16 (current engine default / next step), D19 (live retry cap and alert for a failed hedge close).
 
 ## Change tracking (always apply)

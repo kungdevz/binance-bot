@@ -611,8 +611,8 @@ def render_summary(doc: dict, vd: dict) -> str:
     a(f"Plan commit `{doc['plan_commit']}` · run-set hash `{doc['runset_hash']}` · run at {doc['run_time_utc']} UTC · errors: {len(doc['errors'])} · "
       f"forced rerun: {doc['forced']}.")
     a("")
-    n_go = sum(1 for c in COHORTS if vd["cohorts"][c]["verdict"] == "GO")
-    a(f"**Line verdict: {vd['line']}** ({LINE_RULE}). Cohorts GO: {n_go}/{len(COHORTS)}.")
+    decisive = [c for c in COHORTS if c != "d5"]; n_go = sum(1 for c in decisive if vd["cohorts"][c]["verdict"] == "GO")
+    a(f"**Line verdict: {vd['line']}** ({LINE_RULE}). Cohorts GO: {n_go}/{len(decisive)}.")
     a("")
     a("| Cohort | Verdict | Coins GO | Rule |")
     a("|---|---|---|---|")

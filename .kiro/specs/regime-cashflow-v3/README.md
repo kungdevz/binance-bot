@@ -19,7 +19,7 @@ Spot LIFO grid that runs only in sideways regimes (ER14d), concentrated in 9 run
 | R2 | [Concentrated 9-rung ladder, ATR profit step, inventory skew](r02-concentrated-skew-grid/requirements.md) | `r02-concentrated-skew-grid/` | Done (2026-12-28) |
 | R3 | [Capital partition, 4-vault ledger, watermark split, Earn](r03-four-vault-ledger/requirements.md) | `r03-four-vault-ledger/` | Done (2026-12-28) |
 | R4 | [House-money alpha futures pod](r04-house-money-alpha/requirements.md) | `r04-house-money-alpha/` | Done (2026-12-28) |
-| R5 | [One-shot hold-out evaluation and documentation](r05-one-shot-holdouts/requirements.md) | `r05-one-shot-holdouts/` | Not started |
+| R5 | [One-shot hold-out evaluation and documentation](r05-one-shot-holdouts/requirements.md) | `r05-one-shot-holdouts/` | Done (2026-12-29): NO-GO, see `docs/BACKTEST_RESULTS.md` §14 |
 
 ## Rules for all sections
 - Zero parameter sweeps; every constant comes from the manual.
