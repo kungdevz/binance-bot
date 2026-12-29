@@ -11,6 +11,7 @@ Format per entry: what changed, why, files, verification.
 - What: `docs/HANDOFF_REGIME_V3_R5.md`: repo state (branch `regime-cashflow-v3`, tip `fd13822`, not yet pushed), Windows / PowerShell setup, data files to copy, the full R5 instruction as ordered steps (perp filter snapshot, `regime_v3_report.py`, PLAN.md, single foreground run, SUMMARY and §14), open decisions (cohort pass criteria, MARKET_LOT_SIZE vs LOT_SIZE), disclosures, and the memories to recreate with their content. Spec README points to it.
 - Why: the work moves from the corporate Mac to a personal Windows computer; `fapi.binance.com` was blocked by the corporate web filter (HTTP 403), so the R5 snapshot step could not run here.
 - Files: `docs/HANDOFF_REGIME_V3_R5.md`, `.kiro/specs/regime-cashflow-v3/README.md`, `CHANGELOG.md`.
+- Data: the 20 gitignored R5 CSVs (55 MB, public market data) are on the TEMPORARY orphan branch `regime-v3-data-transfer` (`efc044b`, with SHA256SUMS). **Delete that branch after R5 testing.**
 - Verification: documents only; no code, test, backtest or market CSV touched.
 
 ## [Unreleased] – 2026-12-28 – regime-cashflow-v3 R4: house-money alpha pod; O1 unlock gate fix

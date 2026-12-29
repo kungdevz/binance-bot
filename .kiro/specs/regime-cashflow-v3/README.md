@@ -4,6 +4,7 @@ Source: `docs/NEXT_GEN_CASHFLOW_GRID_V3_MANUAL.md` (English spec) and `docs/Next
 
 ## Next session (handoff)
 **Moving to a new Windows / PowerShell computer (2026-12-28):** read `docs/HANDOFF_REGIME_V3_R5.md` first (repo and data setup, R5 steps, open decisions, memories to recreate).
+**Reminder:** data comes from the TEMPORARY branch `regime-v3-data-transfer`; delete it (`git push origin --delete regime-v3-data-transfer`) when R5 testing is complete.
 **Status (2026-12-28): R1–R4 done.** R4 = `grid_bot/strategy/regime_v3/alpha_pod.py` (isolated house-money perp breakout pod, wired into `RegimeV3Session`); O1 resolved (unlock gate counts downside rungs only). 159 synthetic tests green (R1 69, R2 32, R3 41, R4 17). No real-data run, no hold-out file opened.
 - Next: R5 (one-shot hold-outs): update `r05-one-shot-holdouts/` requirements → design → PLAN.md (committed before any run) → runner. Needs: the data list per D6 cohort (spot `QuoteVolume` CSVs, perp klines + funding where they exist), a committed public snapshot of USD-M perp filters (`PerpFilters`; no exchange call from the dev Mac), config hashes for 1.0× / 1.5× and r_earn 0.035 / 0.00, warm-up rule (`score_from`), and the hold-out guard (`load_hourly(path, plan_path)`). D5: the seen 2021-11-22 → 2025-12-15 span runs once after PLAN.md as an information row only.
 - Runner API: `RegimeV3Session(RegimeV3Config(symbol, r_earn, cost_mult, alpha_enabled, period), flt, perp_flt=...)`, `.run(df_1h, score_from, perp, funding)`; `metrics.run_metrics(tel, c0, session.pod)`, `metrics.gates(base, stress)`.

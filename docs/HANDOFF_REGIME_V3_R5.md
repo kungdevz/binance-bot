@@ -9,7 +9,8 @@ Written 2026-12-28 on the old (corporate) Mac. Target: a personal **Windows** co
 | Branch | `regime-cashflow-v3` (worktree `.worktrees/regime-cashflow-v3` on the old Mac) |
 | Tip | `fd13822` (R4 + O1). R1 `6e54b64`, R2 `7458872`, R3 `50b2a91` |
 | Base | `5f7bbed`; `main` is at `d5a6224` and does not contain the v3 commits |
-| Remote | not pushed yet (`origin` = `https://github.com/kungdevz/binance-grid-bot`) |
+| Remote | pushed to `origin` (`https://github.com/kungdevz/binance-grid-bot`) on 2026-12-28 |
+| Data | TEMPORARY orphan branch `regime-v3-data-transfer` (20 CSVs, 55 MB, `SHA256SUMS.txt`); **delete it after R5 testing** (§2) |
 | Tests | 159 green: `tests/test_regime_v3_r01.py` … `r04.py` (synthetic data only) |
 | R5 work done | nothing committed. One attempt to fetch the USD-M filter snapshot failed (see §3, step 1) |
 
@@ -29,7 +30,13 @@ uv run --no-project --python 3.12 --with pandas --with numpy --with pytest `
 - PowerShell: line continuation is the backtick `` ` ``; set env vars with `$env:PYTHONPATH = "."` (scripts outside tests); no `export`, `sed -i` or heredocs.
 - Expected result: 159 passed. If a test fails only on Windows, check paths (`os.path`), line endings and the `subprocess` import test in `test_regime_v3_r01.py` first.
 
-## 2. Data to copy (gitignored, root `data/`, about 60 MB)
+## 2. Data to copy (gitignored, root `data/`, 55 MB)
+
+The files are on the TEMPORARY orphan branch `regime-v3-data-transfer` (no shared history with `main` or `regime-cashflow-v3`). Its `README.md` has the PowerShell copy commands; verify with `Get-FileHash data\*.csv -Algorithm SHA256` against `data/SHA256SUMS.txt`.
+
+> **REMINDER: delete the data branch when R5 testing is complete** (part of R5's final commit checklist):
+> `git push origin --delete regime-v3-data-transfer` and `git branch -D regime-v3-data-transfer`.
+
 
 Copy these files into the new root checkout's `data/` and also into the worktree's `data/` (Windows symlinks need Developer Mode or admin rights, so plain copies are simpler; `data/` is gitignored in both checkouts). PowerShell: `New-Item -ItemType Directory data -Force; Copy-Item ..\..\data\*_pyr_*.csv, ..\..\data\*_harv_xs.csv, ..\..\data\*_1857d.csv data\` from the worktree.
 
@@ -67,6 +74,7 @@ Freeze: every config hash, exact CSV path, span, warm-up rule, `alpha_enabled` a
 ### Step 3. Single foreground run, then report
 - Run every cohort once (0 errors, conservation ≤ 1e-9 per run, no parameter change after results).
 - `reports/regime-v3-holdouts/SUMMARY.md` (+ `results.json`): per coin and cohort: core MDD, combined MDD, I_op min / end, wallet yield at 3.5% vs 0.0% Earn, 1.5× stress yield, positive months %, regime time share (WAIT / SIDEWAYS_HARVEST / DEFENSIVE_FREEZE / BEAR_CASH_OUT), sinking unlocks, bear cash-outs, alpha trades / +3R sweeps, verdict.
+- Delete the TEMPORARY data branch `regime-v3-data-transfer` (local and `origin`) once testing is complete, and note it in `CHANGELOG.md`.
 - Add `docs/BACKTEST_RESULTS.md` §14 "Regime-Adaptive Concentrated LIFO & House-Money Alpha (v3.0) clean hold-out study"; update `r05-one-shot-holdouts/` (requirements, design, tasks), the spec README status, `CHANGELOG.md`, `.kiro/steering/product.md` status line; rerun tests; commit.
 
 ## 4. Decisions already fixed (do not reopen)
