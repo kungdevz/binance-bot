@@ -1,0 +1,36 @@
+{
+  "fetched_utc": "2026-12-29T12:14:35+00:00",
+  "source": "https://fapi.binance.com/fapi/v1/exchangeInfo",
+  "symbols": {
+    "BNBUSDT": {
+      "contractType": "PERPETUAL",
+      "marketMinQty": 0.01,
+      "marketStepSize": 0.01,
+      "minNotional": 5.0,
+      "minQty": 0.01,
+      "status": "TRADING",
+      "stepSize": 0.01,
+      "tickSize": 0.01
+    },
+    "BTCUSDT": {
+      "contractType": "PERPETUAL",
+      "marketMinQty": 0.001,
+      "marketStepSize": 0.001,
+      "minNotional": 50.0,
+      "minQty": 0.001,
+      "status": "TRADING",
+      "stepSize": 0.001,
+      "tickSize": 0.1
+    },
+    "ETHUSDT": {
+      "contractType": "PERPETUAL",
+      "marketMinQty": 0.001,
+      "marketStepSize": 0.001,
+      "minNotional": 20.0,
+      "minQty": 0.001,
+      "status": "TRADING",
+      "stepSize": 0.001,
+      "tickSize": 0.01
+    }
+  }
+}

@@ -15,6 +15,8 @@ This bot is designed as a **USDT-only spot grid trading system** enhanced with a
 
 **Backtest results with charts:** [docs/BACKTEST_RESULTS.md](docs/BACKTEST_RESULTS.md).
 
+**Next design (proposal only, not built or tested):** [docs/NEXT_GEN_CASHFLOW_GRID_V3_MANUAL.md](docs/NEXT_GEN_CASHFLOW_GRID_V3_MANUAL.md), the Regime-Adaptive Concentrated LIFO & House-Money Alpha System v3.0.
+
 ## 2. Architecture
 
 ### 2.1 Strategy Layer

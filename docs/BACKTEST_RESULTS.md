@@ -1,6 +1,6 @@
 # Backtest Results: Binance Grid Bot
 
-All backtest results of this project in one place, with charts. Status: 2026-12-23, engine after fixes F18–F25.
+All backtest results of this project in one place, with charts. Status: 2026-12-25 (current engine after fixes F18–F25; Pyramid §11, harvester §12 and barbell portfolio §13 closed).
 
 Figures are built from the result files in `reports/` by `grid_bot/tools/results_charts.py` (see [How to reproduce](#9-how-to-reproduce)). Detailed per-study notes stay in [`reports/README.md`](../reports/README.md); the study plan and decisions are in `.kiro/specs/strategy-research/`.
 
@@ -17,6 +17,8 @@ Figures are built from the result files in `reports/` by `grid_bot/tools/results
 - [9. How to reproduce](#9-how-to-reproduce)
 - [10. Limits](#10-limits)
 - [11. Pyramid VWAP-ATR-ADX grid (research closed, NO-GO)](#11-pyramid-vwap-atr-adx-grid-research-closed-no-go)
+- [12. Pure cash-flow harvester v2.0 and v2.1 (research closed, NO-GO)](#12-pure-cash-flow-harvester-v20-and-v21-research-closed-no-go)
+- [13. Barbell portfolio: continuous verification (closed, NO-GO)](#13-barbell-portfolio-continuous-verification-closed-no-go)
 
 ---
 
@@ -30,6 +32,8 @@ Figures are built from the result files in `reports/` by `grid_bot/tools/results
   - The `carry_all` variants **win more blocks** (about half are profitable) but have the **deepest losses** (worst block −11% to −15%).
 - **Run continuously for five years (2021-12 → 2026-12), every variant loses 19–37%.** For BNB and BTC that is worse than simply holding the coin; for ETH (−63%) it is better. See §6.
 - **The Pyramid VWAP-ATR-ADX grid (second strategy, from the manual) is closed as NO-GO** after three pre-registered studies: no coin passes the manual's gates; ETH and BNB lose to holding coin out-of-sample, BTC beats holding but fails profit factor, WFE and stability. See §11.
+- **The pure spot cash-flow harvester (third strategy, v2.0 and v2.1) is closed as NO-GO** after two pre-registered calibration studies: no candidate reaches the cash-yield gate. v2.1 halved BTC drawdown (≈ 34% → ≈ 17%) but earned 2.9–3.5%/yr against a 5% gate. See §12.
+- **The barbell portfolio (Pyramid sleeve 40% + Harvester v2.1 sleeve 60%, 100,000 USDT, continuous) is closed as NO-GO** after one post-hoc verification: yield 2.1–3.4%/yr vs 6%, MDD 31% vs 25%, minimum operating ratio 0.674 vs 0.75. The Pyramid sleeve caused the failure; the Harvester sleeves scaled cleanly. See §13.
 - Most of the improvement comes from **trading less** (half as many buys means half as many forced sells), not from better timing. A placebo test with time-shifted signals gets most of the same gain.
 
 ## 2. How the tests work
@@ -255,3 +259,111 @@ Walk-forward stitched OOS (2021-11 → 2025-12, 1,000 USDT per window, chained):
 ### 11.5 Not done (closed with the line)
 Hold-out run (no GO), Pyramid charts in `results_charts`, the current engine on 2019-09 → 2021-11, and the 7 non-blocking review findings (not received in full).
 
+## 12. Pure cash-flow harvester v2.0 and v2.1 (research closed, NO-GO)
+
+Third strategy: a spot-only LIFO grid that turns price swings into USDT. Each filled rung sells its own lot at P_buy × (1 + step_pct); 80% of each profitable close goes to a segregated Cash-Flow Wallet, 20% to an operating reserve. No futures, no hedge. Code `grid_bot/strategy/harvester/` (one package, `HarvesterConfig.version` "2.0" / "2.1"); specs `.kiro/specs/cashflow-harvester/` (v2.0, R1–R10) and `.kiro/specs/harvester-v2-1/` (v2.1, R1–R7, from `docs/Harvester_v2_1_Mathematical_Specification_EN.md`). Backtest only, 10,000 USDT per coin, 1h bars. Status 2026-12-25: **closed after two calibration studies, each pre-registered with a committed PLAN.md (18 config hashes, gates and selection rule); no candidate was eligible, nothing was frozen, and the hold-outs (2017–2021 BTC/ETH/BNB; SOL, XRP, LINK, UNI, AVAX, NEAR, AAVE, SUI) were never loaded.** All numbers are calibration results on 2021-11-22 → 2026-12-21, a span earlier studies also used.
+
+### 12.1 Design of the two versions
+| | v2.0 | v2.1 |
+|---|---|---|
+| Entry | −2.2 ≤ D_ATR ≤ 0 (ATR_1d), base bought as taker at the next open | same; VWAP_7d weighted by quote turnover |
+| Tier A (BTC): base / main grid / recycler / buffer | 15% / 45% in 15 rungs to −35% / – / 40% | 10% (5 lots) / 25% in 25 rungs to −60% / 10% in 8 slots / 55% |
+| Tier B (ETH, BNB): base / main grid / recycler / buffer | 10% / 30% in 12 rungs to −50% / – / 60% | 8% (4 lots) / 22% in 22 rungs to −70% / 10% in 8 slots / 60% |
+| Main-rung size (K = 0) | 300 USDT (A), 250 USDT (B) | 100 USDT (A and B) |
+| Below the floor | idle | elastic recycler: 8 slots below min(P_floor, VWAP_7d), spaced 3% (A) / 4% (B) |
+| Bag disposal | wait for the price to return | sinking-fund unlock: D_ATR > 0, 1–4 lots left, reserve ≥ 1.10 × estimated loss; taker sale at the next open, loss paid from the reserve only |
+| Yield gate / stress yield gate | 8% / 6% | 5% / 4% (lowered after the v2.0 result was seen; disclosed in the v2.1 PLAN) |
+| Other gates (both) | MDD ≤ 25%, integrity ≥ 1.00, ≥ 75% of active months with inflow, 1.5× costs | same |
+
+### 12.2 Results side by side (6 candidates per tier: step_pct × K ∈ {0, 0.5}; ranges over the candidates)
+| Coin | Version | Cash yield /yr | MDD | Integrity | Months with inflow | Stress yield | Bars below floor | Lots held at end | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| BTC | v2.0 | 5.1–5.9% | 32.5–34.7% | 0.997–1.09 | 63–65% | 4.8–5.7% | 42–45% | 17–19 | NO-GO (yield, MDD, months, stress) |
+| BTC | v2.1 | 3.0–3.2% | 16.5–17.9% | 1.05–1.08 | 97–100% | 2.7–3.0% | 11–14% | 26–30 | NO-GO (yield, stress) |
+| ETH | v2.0 | 4.2–4.7% | 20.6–23.4% | 1.10–1.13 | 65% | 4.1–4.6% | 44–45% | 13–14 | NO-GO (yield, months, stress) |
+| ETH | v2.1 | 3.3–3.5% | 16.4–17.2% | 1.07–1.09 | 97–100% | 3.2–3.5% | 4% | 24 | NO-GO (yield, stress) |
+| BNB | v2.0 | 4.7–5.1% | 13.0–15.6% | 1.11–1.17 | 76–85% | 4.6–5.0% | 27–28% | 13–15 | NO-GO (yield, stress) |
+| BNB | v2.1 | 2.9–3.1% | 9.1–9.8% | 1.06–1.07 | 95–98% | 2.7–3.1% | 0% | 23 | NO-GO (yield, stress) |
+
+Benchmarks over the same bars (informational, never gates): buy-and-hold −22.6% (BTC), −64.9% (ETH), −23.5% (BNB); every v2.1 run ended above its capital (integrity ≥ 1.05 at 1× costs); one v2.0 BTC run ended slightly below (0.997). Run checks for both studies: 36 runs each, 0 errors, max |cash-flow gap| ≤ 9e-11 USDT, no entry before scoring. Reports: `reports/harvester-calibration{,-A,-B}/` (v2.0), `reports/harvester-v2-1-calibration{,-A,-B}/` (v2.1).
+
+### 12.3 What v2.1 fixed
+- **Drawdown:** BTC MDD fell from about 34% to about 17%, ETH from 21–23% to 16–17%, BNB from 13–16% to about 9.5%. All v2.1 runs pass the 25% gate, also under 1.5× costs. This matches the analytic bound (22.8% / 23.3% worst case, valid down to −75.7% / −83.8% from the anchor).
+- **Consistency:** months with wallet inflow rose from 63–85% to 95–100%.
+- **Time below the floor:** from 42–45% (BTC, ETH) and 27–28% (BNB) of the bars to 11–14%, 4% and 0%.
+- **Recycler:** active 4.4k–5.7k h on BTC and 1.1k–1.5k h on ETH, 26–71 closes per run, 126–180 USDT realized, 6–9% of wallet inflow. BNB never fell below its −70% floor, so its recycler never traded.
+- **Sinking fund:** 5–21 unlocks per run, 11–94 USDT paid from the reserve, no deficit left uncovered; the wallet was never touched.
+
+### 12.4 What it did not fix: capital-density dilution
+- **Yield fell by about 2 pp** in every coin (BTC 5.1–5.9% → 3.0–3.2%, ETH 4.2–4.7% → 3.3–3.5%, BNB 4.7–5.1% → 2.9–3.1%), so v2.1 misses the lowered 5% gate by 1.5–2.1 pp and the 4% stress gate on every run.
+- **Mechanism (interpretation, consistent with the data):** income per swing scales with the size of the rung that trades. Spreading the main grid over −60% / −70% cut each rung to 100 USDT, a third (BTC) or 40% (ETH, BNB) of the v2.0 size. Most swings happen near the anchor, where only a few small rungs are live, and the 55–60% buffer earns nothing. The recycler adds 6–9% of inflow and the extra cycles do not make up the difference. On total capital, a pure spot swing harvester with this partition produced 2.9–3.5%/yr on this data.
+- **Cost of the deeper grid:** 23–30 lots are still held at the end (main grid filled in the 2022 bear market), and integrity is slightly lower than v2.0 for ETH and BNB (1.06–1.09 vs 1.10–1.17).
+- **Trade-off:** v2.0 and v2.1 sit on the two sides of the gates. Denser capital near the anchor (v2.0) earned more but drew down 33–35% on BTC; spreading it out (v2.1) bounded the drawdown and lost the yield. No tested point met both.
+
+### 12.5 Selection and what stays clean
+- v2.1 was designed and its yield gates lowered after the v2.0 result was seen on the same data; its calibration was biased toward passing and still failed.
+- 36 harvester candidate-coin configurations (18 per version) were evaluated on 2021–2026 BTC/ETH/BNB. The hold-out sets were never loaded and stay clean for any future design, together with data after 2026-12.
+- Not done (closed with the line): hold-out runs (no tier was GO), harvester charts in `results_charts`, a `grid-reviewer` review of the v2.1 code and results.
+
+## 13. Barbell portfolio: continuous verification (closed, NO-GO)
+
+One post-hoc run on the seen span 2021-11-22 → 2025-12-15 (end exclusive), plan committed before the run (`reports/barbell-portfolio-v1/PLAN.md`, 704d95a). No parameter was searched and no hold-out file was opened. Numbers: `reports/barbell-portfolio-v1/SUMMARY.md`. Spec: `.kiro/specs/barbell-portfolio/`.
+
+### 13.1 Setup
+- 100,000 USDT in two sub-accounts, continuous, no capital resets. **Sleeve A (40,000, BTCUSDT):** Pyramid v1, X 0.30, 15% idle USDT, `hedge_enabled=False`, W168 k2.0 K0.2 c0.65, ADX 25/22, 80% of sale profit swept to the wallet (`profit_to_wallet` 0.80). **Sleeve B (3 × 20,000):** Harvester v2.1, K 0.5, `step_pct` 0.025 (BTC, Tier A), 0.040 (ETH, BNB, Tier B), 80% sweep.
+- Earn overlay (`earn_apr` 0.00 / 0.035): hourly accrual on the Sleeve B safety buffer (35,000 USDT), swept monthly. Costs 1.0× and 1.5×. Indicators warmed up for 100 days before the scored start.
+
+### 13.2 Gates and result
+| gate | threshold | 1.0×, earn 0.00 | 1.0×, earn 0.035 | 1.5×, earn 0.00 | 1.5×, earn 0.035 | verdict |
+|---|---|---|---|---|---|---|
+| combined equity MDD | ≤ 25% | 31.5% | 30.9% | 31.6% | 31.0% | FAIL |
+| min operating ratio / final integrity | ≥ 0.75 / ≥ 1.00 | 0.674 / 1.219 | 0.674 / 1.269 | 0.674 / 1.214 | 0.674 / 1.264 | FAIL (ratio) |
+| wallet yield | ≥ 6.0% (1.5×: ≥ 4.5%) | 2.12% | 3.35% | 2.06% | 3.28% | FAIL |
+| active months with inflow | ≥ 80% | 100% (50 of 50) | 100% | 100% | 100% | PASS |
+| 1.5× yield and MDD | ≥ 4.5%, ≤ 25% | | | | | FAIL |
+
+Minimum operating ratio and the MDD trough both fall on 2022-06-18. Earn interest on the buffer adds about 5,000 USDT over the run (+1.2 pp of portfolio yield); also earning on Sleeve A's 6,000 USDT idle reserve adds about 0.2 pp more (information only). Max |cashflow_gap| 1.4e-10 USDT.
+
+### 13.3 Sleeve A: continuous Pyramid failed
+- Wallet yield 0.18%/yr, own combined MDD 60.5%, minimum operating ratio 0.398, 71 sales in four years, 3 upper and 10 lower resets, no hedge opened, 98% of hours in the grid state.
+- Study 3 and the no-hedge ablation used 2-month windows with fresh capital and a non-positive-train rule that paused windows in USDT. The continuous run has neither. The divergence is large, but this run did not isolate the cause: window resets, USDT pauses and the 40,000 USDT order size changed together, so none of them is proven to be the driver.
+- Result: an unhedged 30% coin share held through the 2022 BTC fall dominated the portfolio drawdown.
+
+### 13.4 Sleeve B: Harvester v2.1 scaled cleanly
+| coin | wallet yield | own MDD | min operating ratio | integrity | yield with 3.5% Earn on its buffer |
+|---|---|---|---|---|---|
+| BTCUSDT (Tier A) | 3.20% | 17.6% | 0.792 | 1.134 | ≈ 5.1% |
+| ETHUSDT (Tier B) | 3.70% | 16.4% | 0.812 | 1.149 | ≈ 5.8% |
+| BNBUSDT (Tier B) | 3.36% | 9.0% | 0.889 | 1.133 | ≈ 5.5% |
+
+All three had positive inflow in every active month. The Earn column adds buffer × 3.5% / 20,000 (BTC 11,000, ETH and BNB 12,000 USDT buffers). At 20,000 USDT per coin the results match the 10,000 USDT calibration (yield 2.9–3.5%, MDD 9–18%).
+
+### 13.5 Conclusion and what stays clean
+- Closed as NO-GO. B3 (sub-account configs, runbook, adapter spec) is skipped. No rescue variant, no re-tuning on this span.
+- Sleeve B alone passes the MDD, operating ratio, integrity and consistency gates but not the 6% yield gate without Earn. A Harvester-only portfolio was not tested and would be a new post-hoc design on seen data.
+- Hold-outs (2017–2021, the 8 unseen Tier B altcoins, 2025-12-22 → 2026-12-22) were never loaded.
+
+## 14. Regime-Adaptive Concentrated LIFO v3.0: one-shot hold-outs (closed, NO-GO)
+Plan and results: `reports/regime-v3-holdouts/` (`PLAN.md`, `runs.json`, `results.json`, `SUMMARY.md`), run-set hash `0430f3f0327d918e2ae0be05849a9cdd260c74626d297fcccb71b6105c3f0c8d`. 68 runs, 0 errors, zero parameter sweeps. Gates (all at `r_earn` 0.035, 1.0x and 1.5x costs): core MDD ≤ 25%, I_op ≥ 0.80 at every bar and ≥ 1.00 at the end, wallet yield ≥ 6.5%/yr, ≥ 90% positive months, 1.5x yield ≥ 5.0% and MDD ≤ 25%.
+
+### 14.1 Verdict
+| Cohort | Span | Coins GO | Verdict |
+|---|---|---|---|
+| 1 | 2017-12 → 2021-11-22, spot only | 1/3 (ETH) | NO-GO |
+| 2 | 2025-12-22 → 2026-12-22, perp + funding, alpha on | 0/3 | NO-GO |
+| 3 | 8 unseen Tier B coins | 0/8 | NO-GO |
+| Line | cohorts 1, 2, 3 all GO | 0/3 cohorts | **NO-GO** |
+
+### 14.2 What failed
+- Gate G2 (integrity) failed in 13 of 14 decisive coin rows. ETH in cohort 1 is the only coin that passes all five gates.
+- Cohort 1 yields at 3.5% Earn: BTC 4.87%, ETH 7.16%, BNB 11.94%. Rollup yield 7.42%, rollup I_op min 0.850 (G2 fail).
+- Cohort 2 yields 3.36–4.80% at 3.5% Earn, below the 6.5% gate; the alpha pod made 0 trades in every run.
+- Cohort 3: MDD above 25% for SOL, LINK, UNI, AVAX, NEAR, AAVE, SUI (28.0–49.2%); XRP fails only G2 (I_op min 0.799).
+- Seen D5 row (information only): 3.89–6.34% yield, ETH MDD 28.6%.
+- Audit: max book gap 2.2e-11, max coin gap 1.2e-10 (per bar, limit 1e-9), end-to-end reconciliation gap ≤ 1.5e-11 (limit 1e-6). Every run passed.
+
+### 14.3 Run disclosure
+The first foreground run was killed after 32 of 68 runs, before `results.json` was written; no result was read. The set was rerun once with `--force --reason "process killed after 32/68 runs; no results.json written, no result read"`, same run-set hash and code. The pass counts in SUMMARY.md count cohorts 1–3 only (D5 excluded).
+
+### 14.4 Conclusion
+Closed as NO-GO. No rescue variant, no re-tuning on these spans. The hold-out data is now spent for this strategy.

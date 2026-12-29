@@ -1,0 +1,2 @@
+RAN 2026-12-29T12:53:05+00:00 commit=a2f7df35ee5bc7fc6254506c5d826dcf52d4fa91 config_hash=0430f3f0327d918e2ae0be05849a9cdd260c74626d297fcccb71b6105c3f0c8d
+FORCED RERUN 2026-12-29T13:52:30+00:00 commit=a2f7df35ee5bc7fc6254506c5d826dcf52d4fa91 config_hash=0430f3f0327d918e2ae0be05849a9cdd260c74626d297fcccb71b6105c3f0c8d reason=process killed after 32/68 runs; no results.json written, no result read

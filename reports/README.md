@@ -7,6 +7,8 @@ Tool: `python -m grid_bot.tools.backtest_report` (see its docstring). Raw number
 
 **Pyramid VWAP-ATR-ADX grid (closed, NO-GO):** `pyramid-calibration/` (study 1), `pyramid-calibration-2/` (study 2, superseded, outputs unread), `pyramid-calibration-3/` (study 3, manual-aligned, with `diagnostics.md`), demos `pyr_demo/`, `pyr_wf_demo/`, `pyr_stress_demo/`. Summary: [docs/BACKTEST_RESULTS.md §11](../docs/BACKTEST_RESULTS.md#11-pyramid-vwap-atr-adx-grid-research-closed-no-go).
 
+**Pure cash-flow harvester (closed, NO-GO):** v2.0 `harvester-calibration/` (PLAN), `harvester-calibration-A/`, `harvester-calibration-B/`; v2.1 `harvester-v2-1-calibration/` (PLAN), `harvester-v2-1-calibration-A/`, `harvester-v2-1-calibration-B/`, indicator check `harvester-v2-1/`. Summary: [docs/BACKTEST_RESULTS.md §12](../docs/BACKTEST_RESULTS.md#12-pure-cash-flow-harvester-v20-and-v21-research-closed-no-go).
+
 **Overview with charts of all results:** [docs/BACKTEST_RESULTS.md](../docs/BACKTEST_RESULTS.md) (figures in `overview/`).
 ## Datasets
 `data/windows/` (gitignored): for BNB, BTC and ETH, the strongest **up**, strongest **down** and flattest **sideways** 1,500-bar window (+100 warm-up bars) in 2024-12 → 2026-12:
@@ -275,3 +277,5 @@ Every earlier study used the same two years (2024-12 → 2026-12). This test ran
 
 ### Limits
 Fills at candle close, no slippage, no liquidation model for the short (margin use stayed far below the futures wallet). 62-day study: one window per regime and symbol. 30-day blocks: each block starts flat (no carried positions from the previous block). Order-flow gate: candle approximation (volume spread evenly over each candle's range; aggressor split per candle, not per price level); heatmap / order-book signals are not testable with public history. Footprint gate: one symbol (BNB), 23 blocks (only 4 down, 1 sideways), 1h candles (footprint signals are usually read on shorter bars).
+
+- `barbell-portfolio-v1/`: continuous Sleeve A (Pyramid BTC, 40,000) + Sleeve B (Harvester v2.1 BTC/ETH/BNB, 3 x 20,000) portfolio, 2021-11-22 -> 2025-12-15, post-hoc. NO-GO: yield 2.1-3.4% (gate 6%), MDD 31% (gate 25%), min operating ratio 0.67.
