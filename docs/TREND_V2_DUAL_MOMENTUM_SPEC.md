@@ -5,6 +5,7 @@ Locked math for `grid_bot/strategy/trend_v2/`. Sessions: M1 (config, indicators,
 ## 1. Friction and run settings
 - Venue: Binance TH spot, `Crypto/USDT` pairs, long-only, no Futures / Margin / Earn: `r_earn = 0.0`.
 - `f_taker = 0.0010 * cost_mult`, `slippage = 0.0002 * cost_mult` per side. `cost_mult` is 1.0 (base) or 1.5 (stress).
+- `C_0 = CAPITAL = 10,000` USDT is the total shared starting capital across the universe (confirmed).
 - Universe, in tie-break order: BTC, ETH, BNB, SOL, XRP, LINK, UNI, AVAX, NEAR, AAVE, SUI (all `...USDT`). Spot `stepSize`, `minQty`, `minNotional` from `grid_bot/core/spot_filters.json` (`temporal` period applies the BNB tick override).
 - Decisions use data known at a bar close and execute at the next open. No look-ahead.
 
@@ -22,7 +23,7 @@ Evaluated on complete UTC Sundays (`weekday == 6`) at the 23:00 UTC close. Order
 2. Cross-sectional selection: rank passing coins by `M_{i,d}` descending (tie: config symbol order), keep up to `K_max = 2`.
 3. Sizing: `sigma_target = 0.30`, vol budget per slot `0.15`, `w_slot_max = 0.48`. `w_target_i = min(0.48, 0.15 / sigma_ann_{i,d})` for selected coins, 0 otherwise. Total at most 0.96; 4% is the fee and slippage cushion.
 4. Churn band `rebal_band = 0.10`: a held coin that stays selected is resized (`TOP_UP` / `TRIM`) only if `|w_target - w_current| > 0.10`, else `HOLD`. A held coin that is no longer selected gets `FULL_EXIT`. A selected flat coin gets `ENTER`.
-5. Quantities are floored to `stepSize` and must satisfy `minQty` and `minNotional`; otherwise the action is flagged not executable (reason `below_min_qty` / `below_min_notional`). Reference price in M1 is the Sunday close; M2 re-sizes at the Monday open fill.
+5. Quantities are floored to `stepSize` and must satisfy `minQty` and `minNotional`; otherwise the action is flagged not executable (reason `below_min_qty` / `below_min_notional`). Reference price in M1 is the Sunday close; M2 re-sizes at the Monday open fill. Values are rounded to 12 decimals before `stepSize` flooring and the band test; a gap of exactly 0.10 is `HOLD` (confirmed). A selected coin with non-positive or non-finite `sigma_ann` gets weight 0 and is dropped (confirmed).
 6. Action order: sells (`FULL_EXIT`, `TRIM`) before buys (`ENTER`, `TOP_UP`).
 
 ## 4. Intra-week stop (M2, locked now)
