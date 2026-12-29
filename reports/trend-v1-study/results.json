@@ -1,0 +1,1984 @@
+{
+ "guard": {
+  "commit": "bae42f0c75e6adb323551efb9e795f1704f2a244",
+  "forced": true,
+  "reason": "attempt 1: score_from rule bug (calendar days instead of complete days); 18/20 runs refused before any metric; attempt-1 results unread",
+  "time": "2026-12-29T21:52:48+00:00"
+ },
+ "results": {
+  "P1:e0.000:x1.0": {
+   "dup_rows": 0,
+   "first_bar": "2018-03-09 00:00:00",
+   "first_scored_bar": "2018-03-10 00:00:00",
+   "id": "P1:e0.000:x1.0",
+   "last_bar": "2021-11-21 23:00:00",
+   "metrics": {
+    "annualized_wallet_yield": 0.049268423366211046,
+    "avg_loss_r": -0.4988743277279895,
+    "avg_win_r": 2.056345255140394,
+    "bonus_3r_swept": 5478.918642286319,
+    "buy_and_hold_cagr": 1.4461715826588009,
+    "buy_and_hold_mdd": 0.7648093450109709,
+    "calmar_ratio": 2.011455525999452,
+    "config_hash": "9487875a77d6404f81dd691ae39330ac1fcfc62cde757c434bf4b67bd6c29ad1",
+    "core_mdd": 0.06589565851957475,
+    "cost_mult": 1.0,
+    "earn_swept": 0.0,
+    "errors": 0,
+    "i_op_end": 1.4036395495828042,
+    "i_op_min": 0.9551825713529585,
+    "max_book_gap": 1.4551915228366852e-11,
+    "max_coin_gap": 9.947598300641403e-14,
+    "payoff_ratio": 4.121970486045162,
+    "profit_factor": 4.554137473094905,
+    "r_earn": 0.0,
+    "time_in_market_pct": 39.31758530183727,
+    "total_net_cagr": 0.13254618646857153,
+    "trade_count": 62,
+    "wallet_end": 5478.918642286319,
+    "win_rate": 0.5161290322580645,
+    "years": 3.706849315068493
+   },
+   "n_bars": 32409,
+   "open_at_end": 0,
+   "per_symbol": {
+    "BNBUSDT": {
+     "pi_net": 7957.378502037136,
+     "trades": 24,
+     "wins": 9
+    },
+    "BTCUSDT": {
+     "pi_net": 5155.966636405135,
+     "trades": 19,
+     "wins": 10
+    },
+    "ETHUSDT": {
+     "pi_net": 4474.75999132817,
+     "trades": 19,
+     "wins": 13
+    }
+   },
+   "pre_score_trades": 0,
+   "score_from": "2018-03-10 00:00:00",
+   "session_errors": [],
+   "skips": {}
+  },
+  "P1:e0.000:x1.5": {
+   "dup_rows": 0,
+   "first_bar": "2018-03-09 00:00:00",
+   "first_scored_bar": "2018-03-10 00:00:00",
+   "id": "P1:e0.000:x1.5",
+   "last_bar": "2021-11-21 23:00:00",
+   "metrics": {
+    "annualized_wallet_yield": 0.04902723896934734,
+    "avg_loss_r": -0.5058664219977109,
+    "avg_win_r": 2.0469945360596205,
+    "bonus_3r_swept": 5452.097615796736,
+    "buy_and_hold_cagr": 1.4461715826588009,
+    "buy_and_hold_mdd": 0.7648093450109709,
+    "calmar_ratio": 1.9735470879854438,
+    "config_hash": "09f36a23cf516b3bf6b4bd9864a0fab20f065947084b643847dd4bed5fe21f12",
+    "core_mdd": 0.06642407414793158,
+    "cost_mult": 1.5,
+    "earn_swept": 0.0,
+    "errors": 0,
+    "i_op_end": 1.3969917297361765,
+    "i_op_min": 0.9547281198539072,
+    "max_book_gap": 7.275957614183426e-12,
+    "max_coin_gap": 1.1368683772161603e-13,
+    "payoff_ratio": 4.046511978351635,
+    "profit_factor": 4.46653916766034,
+    "r_earn": 0.0,
+    "time_in_market_pct": 39.31758530183727,
+    "total_net_cagr": 0.13109103810677958,
+    "trade_count": 62,
+    "wallet_end": 5452.097615796736,
+    "win_rate": 0.5161290322580645,
+    "years": 3.706849315068493
+   },
+   "n_bars": 32409,
+   "open_at_end": 0,
+   "per_symbol": {
+    "BNBUSDT": {
+     "pi_net": 7871.48949041698,
+     "trades": 24,
+     "wins": 9
+    },
+    "BTCUSDT": {
+     "pi_net": 5079.295841889985,
+     "trades": 19,
+     "wins": 10
+    },
+    "ETHUSDT": {
+     "pi_net": 4411.0641755750685,
+     "trades": 19,
+     "wins": 13
+    }
+   },
+   "pre_score_trades": 0,
+   "score_from": "2018-03-10 00:00:00",
+   "session_errors": [],
+   "skips": {}
+  },
+  "P2:e0.000:x1.0": {
+   "dup_rows": 0,
+   "first_bar": "2021-12-12 00:00:00",
+   "first_scored_bar": "2021-12-13 00:00:00",
+   "id": "P2:e0.000:x1.0",
+   "last_bar": "2026-12-21 23:00:00",
+   "metrics": {
+    "annualized_wallet_yield": 0.009785448914167477,
+    "avg_loss_r": -0.4887643556425846,
+    "avg_win_r": 1.358592608061685,
+    "bonus_3r_swept": 1967.8135624654597,
+    "buy_and_hold_cagr": -0.09888312100563379,
+    "buy_and_hold_mdd": 0.7465299699086275,
+    "calmar_ratio": 0.5575452567829378,
+    "config_hash": "baf0cf8810c15e1233073ef5544f434b8c160ff773de9e35ac48adb85529a352",
+    "core_mdd": 0.07475573921067624,
+    "cost_mult": 1.0,
+    "earn_swept": 0.0,
+    "errors": 0,
+    "i_op_end": 1.178687384924393,
+    "i_op_min": 0.9562023297653354,
+    "max_book_gap": 5.093170329928398e-11,
+    "max_coin_gap": 5.684341886080802e-14,
+    "payoff_ratio": 2.77964747710689,
+    "profit_factor": 1.827767734565905,
+    "r_earn": 0.0,
+    "time_in_market_pct": 32.54842298871455,
+    "total_net_cagr": 0.04167970781421482,
+    "trade_count": 87,
+    "wallet_end": 1967.8135624654597,
+    "win_rate": 0.40229885057471265,
+    "years": 5.027397260273973
+   },
+   "n_bars": 44063,
+   "open_at_end": 0,
+   "per_symbol": {
+    "BNBUSDT": {
+     "pi_net": 2097.554520673893,
+     "trades": 23,
+     "wins": 9
+    },
+    "BTCUSDT": {
+     "pi_net": 4161.753639218062,
+     "trades": 20,
+     "wins": 10
+    },
+    "ETHUSDT": {
+     "pi_net": 1355.8049719550759,
+     "trades": 21,
+     "wins": 9
+    },
+    "SOLUSDT": {
+     "pi_net": 1500.1958275941852,
+     "trades": 23,
+     "wins": 7
+    }
+   },
+   "pre_score_trades": 0,
+   "score_from": "2021-12-13 00:00:00",
+   "session_errors": [],
+   "skips": {}
+  },
+  "P2:e0.000:x1.5": {
+   "dup_rows": 0,
+   "first_bar": "2021-12-12 00:00:00",
+   "first_scored_bar": "2021-12-13 00:00:00",
+   "id": "P2:e0.000:x1.5",
+   "last_bar": "2026-12-21 23:00:00",
+   "metrics": {
+    "annualized_wallet_yield": 0.009468680007876519,
+    "avg_loss_r": -0.4982786276581492,
+    "avg_win_r": 1.3462517885512502,
+    "bonus_3r_swept": 1904.1126372003741,
+    "buy_and_hold_cagr": -0.09888312100563379,
+    "buy_and_hold_mdd": 0.7465299699086275,
+    "calmar_ratio": 0.5216969346173472,
+    "config_hash": "596d744e3a79668c82942e3854bd9fe933eef5ce33508fa57b2fea47abb1c354",
+    "core_mdd": 0.07645184665963867,
+    "cost_mult": 1.5,
+    "earn_swept": 0.0,
+    "errors": 0,
+    "i_op_end": 1.1696793999526471,
+    "i_op_min": 0.9552277141055229,
+    "max_book_gap": 1.4551915228366852e-11,
+    "max_coin_gap": 5.3290705182007514e-14,
+    "payoff_ratio": 2.7018052026001493,
+    "profit_factor": 1.7766159233159662,
+    "r_earn": 0.0,
+    "time_in_market_pct": 32.54842298871455,
+    "total_net_cagr": 0.03988469404816897,
+    "trade_count": 87,
+    "wallet_end": 1904.1126372003741,
+    "win_rate": 0.40229885057471265,
+    "years": 5.027397260273973
+   },
+   "n_bars": 44063,
+   "open_at_end": 0,
+   "per_symbol": {
+    "BNBUSDT": {
+     "pi_net": 1967.5817391713304,
+     "trades": 23,
+     "wins": 9
+    },
+    "BTCUSDT": {
+     "pi_net": 4041.5445857516324,
+     "trades": 20,
+     "wins": 10
+    },
+    "ETHUSDT": {
+     "pi_net": 1261.9219001442398,
+     "trades": 21,
+     "wins": 9
+    },
+    "SOLUSDT": {
+     "pi_net": 1420.240410239047,
+     "trades": 23,
+     "wins": 7
+    }
+   },
+   "pre_score_trades": 0,
+   "score_from": "2021-12-13 00:00:00",
+   "session_errors": [],
+   "skips": {}
+  },
+  "P3:e0.000:x1.0": {
+   "dup_rows": 0,
+   "first_bar": "2025-12-21 00:00:00",
+   "first_scored_bar": "2025-12-22 00:00:00",
+   "id": "P3:e0.000:x1.0",
+   "last_bar": "2026-12-21 23:00:00",
+   "metrics": {
+    "annualized_wallet_yield": 0.0,
+    "avg_loss_r": -0.5674509828611537,
+    "avg_win_r": 1.2162269699434698,
+    "bonus_3r_swept": 0.0,
+    "buy_and_hold_cagr": -0.5054737975583288,
+    "buy_and_hold_mdd": 0.5994252438190117,
+    "calmar_ratio": 0.4875251814125654,
+    "config_hash": "baf0cf8810c15e1233073ef5544f434b8c160ff773de9e35ac48adb85529a352",
+    "core_mdd": 0.051714708132595814,
+    "cost_mult": 1.0,
+    "earn_swept": 0.0,
+    "errors": 0,
+    "i_op_end": 1.0252122224640416,
+    "i_op_min": 0.9825036870919679,
+    "max_book_gap": 1.4551915228366852e-11,
+    "max_coin_gap": 3.552713678800501e-15,
+    "payoff_ratio": 2.143316350975572,
+    "profit_factor": 1.7224801636561209,
+    "r_earn": 0.0,
+    "time_in_market_pct": 22.248858447488583,
+    "total_net_cagr": 0.025212222464041645,
+    "trade_count": 11,
+    "wallet_end": 0.0,
+    "win_rate": 0.45454545454545453,
+    "years": 1.0
+   },
+   "n_bars": 8784,
+   "open_at_end": 0,
+   "per_symbol": {
+    "BNBUSDT": {
+     "pi_net": 338.17342809027014,
+     "trades": 3,
+     "wins": 1
+    },
+    "BTCUSDT": {
+     "pi_net": 403.7379919739269,
+     "trades": 3,
+     "wins": 2
+    },
+    "ETHUSDT": {
+     "pi_net": 70.30275378979195,
+     "trades": 2,
+     "wins": 1
+    },
+    "SOLUSDT": {
+     "pi_net": 196.27472470766907,
+     "trades": 3,
+     "wins": 1
+    }
+   },
+   "pre_score_trades": 0,
+   "score_from": "2025-12-22 00:00:00",
+   "session_errors": [],
+   "skips": {}
+  },
+  "P3:e0.000:x1.5": {
+   "dup_rows": 0,
+   "first_bar": "2025-12-21 00:00:00",
+   "first_scored_bar": "2025-12-22 00:00:00",
+   "id": "P3:e0.000:x1.5",
+   "last_bar": "2026-12-21 23:00:00",
+   "metrics": {
+    "annualized_wallet_yield": 0.0,
+    "avg_loss_r": -0.5789601704469604,
+    "avg_win_r": 1.2009238590085975,
+    "bonus_3r_swept": 0.0,
+    "buy_and_hold_cagr": -0.5054737975583288,
+    "buy_and_hold_mdd": 0.5994252438190117,
+    "calmar_ratio": 0.4525768086246341,
+    "config_hash": "596d744e3a79668c82942e3854bd9fe933eef5ce33508fa57b2fea47abb1c354",
+    "core_mdd": 0.052456360299412245,
+    "cost_mult": 1.5,
+    "earn_swept": 0.0,
+    "errors": 0,
+    "i_op_end": 1.023740532136372,
+    "i_op_min": 0.9820558361877749,
+    "max_book_gap": 1.4551915228366852e-11,
+    "max_coin_gap": 7.105427357601002e-15,
+    "payoff_ratio": 2.074277161555825,
+    "profit_factor": 1.667171662010189,
+    "r_earn": 0.0,
+    "time_in_market_pct": 22.248858447488583,
+    "total_net_cagr": 0.02374053213637195,
+    "trade_count": 11,
+    "wallet_end": 0.0,
+    "win_rate": 0.45454545454545453,
+    "years": 1.0
+   },
+   "n_bars": 8784,
+   "open_at_end": 0,
+   "per_symbol": {
+    "BNBUSDT": {
+     "pi_net": 320.29332297540213,
+     "trades": 3,
+     "wins": 1
+    },
+    "BTCUSDT": {
+     "pi_net": 385.96993153706035,
+     "trades": 3,
+     "wins": 2
+    },
+    "ETHUSDT": {
+     "pi_net": 61.061361592685444,
+     "trades": 2,
+     "wins": 1
+    },
+    "SOLUSDT": {
+     "pi_net": 182.29666934972647,
+     "trades": 3,
+     "wins": 1
+    }
+   },
+   "pre_score_trades": 0,
+   "score_from": "2025-12-22 00:00:00",
+   "session_errors": [],
+   "skips": {}
+  },
+  "S1:BNBUSDT:e0.000:x1.0": {
+   "dup_rows": 0,
+   "first_bar": "2018-03-09 00:00:00",
+   "first_scored_bar": "2018-03-10 00:00:00",
+   "id": "S1:BNBUSDT:e0.000:x1.0",
+   "last_bar": "2021-11-21 23:00:00",
+   "metrics": {
+    "annualized_wallet_yield": 0.026816676495884515,
+    "avg_loss_r": -0.4411318420862631,
+    "avg_win_r": 3.2255440105882993,
+    "bonus_3r_swept": 994.0537890118287,
+    "buy_and_hold_cagr": 2.1508396991149623,
+    "buy_and_hold_mdd": 0.8052252971055553,
+    "calmar_ratio": 1.2101334317318688,
+    "config_hash": "e2cc03a56c0e2a35b027e26a4e10c85e83cdaa269cb08c7c58527e0077e33092",
+    "core_mdd": 0.04703336451750715,
+    "cost_mult": 1.0,
+    "earn_swept": 0.0,
+    "errors": 0,
+    "i_op_end": 1.1283600320049634,
+    "i_op_min": 0.9728225637429713,
+    "max_book_gap": 3.637978807091713e-12,
+    "max_coin_gap": 5.3290705182007514e-14,
+    "payoff_ratio": 7.311972754751959,
+    "profit_factor": 4.3433096834468135,
+    "r_earn": 0.0,
+    "time_in_market_pct": 25.703257681025164,
+    "total_net_cagr": 0.05691664680946684,
+    "trade_count": 24,
+    "wallet_end": 994.0537890118287,
+    "win_rate": 0.375,
+    "years": 3.706849315068493
+   },
+   "n_bars": 32409,
+   "open_at_end": 0,
+   "per_symbol": {
+    "BNBUSDT": {
+     "pi_net": 2277.654109061462,
+     "trades": 24,
+     "wins": 9
+    }
+   },
+   "pre_score_trades": 0,
+   "score_from": "2018-03-10 00:00:00",
+   "session_errors": [],
+   "skips": {}
+  },
+  "S1:BNBUSDT:e0.000:x1.5": {
+   "dup_rows": 0,
+   "first_bar": "2018-03-09 00:00:00",
+   "first_scored_bar": "2018-03-10 00:00:00",
+   "id": "S1:BNBUSDT:e0.000:x1.5",
+   "last_bar": "2021-11-21 23:00:00",
+   "metrics": {
+    "annualized_wallet_yield": 0.02676034726750553,
+    "avg_loss_r": -0.44745202435545667,
+    "avg_win_r": 3.2171872343876524,
+    "bonus_3r_swept": 991.965749395479,
+    "buy_and_hold_cagr": 2.1508396991149623,
+    "buy_and_hold_mdd": 0.8052252971055553,
+    "calmar_ratio": 1.1965188624540652,
+    "config_hash": "0d2a87881bb4f8e2e44b1841be5d89e88d878fea31286ac93140218233d22f97",
+    "core_mdd": 0.04717674945422772,
+    "cost_mult": 1.5,
+    "earn_swept": 0.0,
+    "errors": 0,
+    "i_op_end": 1.1265514711361824,
+    "i_op_min": 0.972594755639289,
+    "max_book_gap": 7.275957614183426e-12,
+    "max_coin_gap": 5.551115123125783e-14,
+    "payoff_ratio": 7.190016044785873,
+    "profit_factor": 4.268601408386289,
+    "r_earn": 0.0,
+    "time_in_market_pct": 25.703257681025164,
+    "total_net_cagr": 0.056447870591253,
+    "trade_count": 24,
+    "wallet_end": 991.965749395479,
+    "win_rate": 0.375,
+    "years": 3.706849315068493
+   },
+   "n_bars": 32409,
+   "open_at_end": 0,
+   "per_symbol": {
+    "BNBUSDT": {
+     "pi_net": 2257.480460757296,
+     "trades": 24,
+     "wins": 9
+    }
+   },
+   "pre_score_trades": 0,
+   "score_from": "2018-03-10 00:00:00",
+   "session_errors": [],
+   "skips": {}
+  },
+  "S1:BTCUSDT:e0.000:x1.0": {
+   "dup_rows": 0,
+   "first_bar": "2017-12-16 00:00:00",
+   "first_scored_bar": "2017-12-17 00:00:00",
+   "id": "S1:BTCUSDT:e0.000:x1.0",
+   "last_bar": "2021-11-21 23:00:00",
+   "metrics": {
+    "annualized_wallet_yield": 0.011852609304714858,
+    "avg_loss_r": -0.5984844138290569,
+    "avg_win_r": 2.104974511644241,
+    "bonus_3r_swept": 466.3108756594667,
+    "buy_and_hold_cagr": 0.32945964852919873,
+    "buy_and_hold_mdd": 0.8390598442375503,
+    "calmar_ratio": 1.3995175311547638,
+    "config_hash": "4bf74fd0f56a440c720d43579d49f9b9f427be6ed4261468392ffdf5bcdc67b6",
+    "core_mdd": 0.02674744197446083,
+    "cost_mult": 1.0,
+    "earn_swept": 0.0,
+    "errors": 0,
+    "i_op_end": 1.1089266551493755,
+    "i_op_min": 0.9789604326740798,
+    "max_book_gap": 1.2732925824820995e-11,
+    "max_coin_gap": 8.500145032286355e-17,
+    "payoff_ratio": 3.5171751561194005,
+    "profit_factor": 3.4899798006139173,
+    "r_earn": 0.0,
+    "time_in_market_pct": 20.373875316658417,
+    "total_net_cagr": 0.03743351395680272,
+    "trade_count": 20,
+    "wallet_end": 466.3108756594667,
+    "win_rate": 0.5,
+    "years": 3.9342465753424656
+   },
+   "n_bars": 34367,
+   "open_at_end": 0,
+   "per_symbol": {
+    "BTCUSDT": {
+     "pi_net": 1555.577427153209,
+     "trades": 20,
+     "wins": 10
+    }
+   },
+   "pre_score_trades": 0,
+   "score_from": "2017-12-17 00:00:00",
+   "session_errors": [],
+   "skips": {}
+  },
+  "S1:BTCUSDT:e0.000:x1.5": {
+   "dup_rows": 0,
+   "first_bar": "2017-12-16 00:00:00",
+   "first_scored_bar": "2017-12-17 00:00:00",
+   "id": "S1:BTCUSDT:e0.000:x1.5",
+   "last_bar": "2021-11-21 23:00:00",
+   "metrics": {
+    "annualized_wallet_yield": 0.011801357519945063,
+    "avg_loss_r": -0.6058890383867492,
+    "avg_win_r": 2.092712892896185,
+    "bonus_3r_swept": 464.2945040723592,
+    "buy_and_hold_cagr": 0.32945964852919873,
+    "buy_and_hold_mdd": 0.8390598442375503,
+    "calmar_ratio": 1.3703440773390336,
+    "config_hash": "4008fbf28c07750a0ba7463ec9b97422495e6927e700c99a72cf324700195664",
+    "core_mdd": 0.026951389709742788,
+    "cost_mult": 1.5,
+    "earn_swept": 0.0,
+    "errors": 0,
+    "i_op_end": 1.1069350759390622,
+    "i_op_min": 0.9786512474218291,
+    "max_book_gap": 3.637978807091713e-12,
+    "max_coin_gap": 1.0755285551056204e-16,
+    "payoff_ratio": 3.4539540415985726,
+    "profit_factor": 3.426872214717132,
+    "r_earn": 0.0,
+    "time_in_market_pct": 20.373875316658417,
+    "total_net_cagr": 0.036932677264802205,
+    "trade_count": 20,
+    "wallet_end": 464.2945040723592,
+    "win_rate": 0.5,
+    "years": 3.9342465753424656
+   },
+   "n_bars": 34367,
+   "open_at_end": 0,
+   "per_symbol": {
+    "BTCUSDT": {
+     "pi_net": 1533.6452634629811,
+     "trades": 20,
+     "wins": 10
+    }
+   },
+   "pre_score_trades": 0,
+   "score_from": "2017-12-17 00:00:00",
+   "session_errors": [],
+   "skips": {}
+  },
+  "S1:ETHUSDT:e0.000:x1.0": {
+   "dup_rows": 0,
+   "first_bar": "2017-12-16 00:00:00",
+   "first_scored_bar": "2017-12-17 00:00:00",
+   "id": "S1:ETHUSDT:e0.000:x1.0",
+   "last_bar": "2021-11-21 23:00:00",
+   "metrics": {
+    "annualized_wallet_yield": 0.0032670037756810278,
+    "avg_loss_r": -0.5220381074248865,
+    "avg_win_r": 1.2092128573327963,
+    "bonus_3r_swept": 128.53198416103987,
+    "buy_and_hold_cagr": 0.5930126369192499,
+    "buy_and_hold_mdd": 0.9425790176169279,
+    "calmar_ratio": 0.762203255801547,
+    "config_hash": "31d608d2d1d385fef09a08635d43f4425d656ebfbf88586c0e394b5afde756a1",
+    "core_mdd": 0.038101159377950715,
+    "cost_mult": 1.0,
+    "earn_swept": 0.0,
+    "errors": 0,
+    "i_op_end": 1.1063602949810014,
+    "i_op_min": 0.965157905516746,
+    "max_book_gap": 5.4569682106375694e-12,
+    "max_coin_gap": 3.3306690738754696e-15,
+    "payoff_ratio": 2.3163306282325067,
+    "profit_factor": 3.8704397949286964,
+    "r_earn": 0.0,
+    "time_in_market_pct": 23.929184986751302,
+    "total_net_cagr": 0.02904082772768768,
+    "trade_count": 21,
+    "wallet_end": 128.53198416103987,
+    "win_rate": 0.6190476190476191,
+    "years": 3.9342465753424656
+   },
+   "n_bars": 34367,
+   "open_at_end": 0,
+   "per_symbol": {
+    "ETHUSDT": {
+     "pi_net": 1192.1349339710505,
+     "trades": 21,
+     "wins": 13
+    }
+   },
+   "pre_score_trades": 0,
+   "score_from": "2017-12-17 00:00:00",
+   "session_errors": [],
+   "skips": {}
+  },
+  "S1:ETHUSDT:e0.000:x1.5": {
+   "dup_rows": 0,
+   "first_bar": "2017-12-16 00:00:00",
+   "first_scored_bar": "2017-12-17 00:00:00",
+   "id": "S1:ETHUSDT:e0.000:x1.5",
+   "last_bar": "2021-11-21 23:00:00",
+   "metrics": {
+    "annualized_wallet_yield": 0.003102162387856111,
+    "avg_loss_r": -0.5286203143691792,
+    "avg_win_r": 1.2015280763308736,
+    "bonus_3r_swept": 122.0467175057911,
+    "buy_and_hold_cagr": 0.5930126369192499,
+    "buy_and_hold_mdd": 0.9425790176169279,
+    "calmar_ratio": 0.7455292962400211,
+    "config_hash": "981bb3ed802c8a3b613743d9527e000ccdf976ab41299882918248f9b2f25631",
+    "core_mdd": 0.038446485098483606,
+    "cost_mult": 1.5,
+    "earn_swept": 0.0,
+    "errors": 0,
+    "i_op_end": 1.105392887591311,
+    "i_op_min": 0.964751330883469,
+    "max_book_gap": 3.637978807091713e-12,
+    "max_coin_gap": 3.552713678800501e-15,
+    "payoff_ratio": 2.272951007879253,
+    "profit_factor": 3.7967114526008334,
+    "r_earn": 0.0,
+    "time_in_market_pct": 23.929184986751302,
+    "total_net_cagr": 0.02866298097837494,
+    "trade_count": 21,
+    "wallet_end": 122.0467175057911,
+    "win_rate": 0.6190476190476191,
+    "years": 3.9342465753424656
+   },
+   "n_bars": 34367,
+   "open_at_end": 0,
+   "per_symbol": {
+    "ETHUSDT": {
+     "pi_net": 1175.9755934189043,
+     "trades": 21,
+     "wins": 13
+    }
+   },
+   "pre_score_trades": 0,
+   "score_from": "2017-12-17 00:00:00",
+   "session_errors": [],
+   "skips": {}
+  },
+  "S2:BNBUSDT:e0.000:x1.0": {
+   "dup_rows": 0,
+   "first_bar": "2021-12-12 00:00:00",
+   "first_scored_bar": "2021-12-13 00:00:00",
+   "id": "S2:BNBUSDT:e0.000:x1.0",
+   "last_bar": "2026-12-21 23:00:00",
+   "metrics": {
+    "annualized_wallet_yield": 0.0,
+    "avg_loss_r": -0.5055440675969097,
+    "avg_win_r": 1.3152423666897943,
+    "bonus_3r_swept": 0.0,
+    "buy_and_hold_cagr": -0.04968613027832136,
+    "buy_and_hold_mdd": 0.6981063152050031,
+    "calmar_ratio": 0.1914762157294865,
+    "config_hash": "ccc723825105bb9311f3a1d0ecd748ccb088ed05b2b2299d52a262baac3b2db5",
+    "core_mdd": 0.04837943839818454,
+    "cost_mult": 1.0,
+    "earn_swept": 0.0,
+    "errors": 0,
+    "i_op_end": 1.0474482513791816,
+    "i_op_min": 0.9801763795060797,
+    "max_book_gap": 3.637978807091713e-12,
+    "max_coin_gap": 3.3306690738754696e-15,
+    "payoff_ratio": 2.601637425876173,
+    "profit_factor": 1.6567885064467092,
+    "r_earn": 0.0,
+    "time_in_market_pct": 17.125729467063287,
+    "total_net_cagr": 0.009263511783602185,
+    "trade_count": 23,
+    "wallet_end": 0.0,
+    "win_rate": 0.391304347826087,
+    "years": 5.027397260273973
+   },
+   "n_bars": 44063,
+   "open_at_end": 0,
+   "per_symbol": {
+    "BNBUSDT": {
+     "pi_net": 474.48251379181386,
+     "trades": 23,
+     "wins": 9
+    }
+   },
+   "pre_score_trades": 0,
+   "score_from": "2021-12-13 00:00:00",
+   "session_errors": [],
+   "skips": {}
+  },
+  "S2:BNBUSDT:e0.000:x1.5": {
+   "dup_rows": 0,
+   "first_bar": "2021-12-12 00:00:00",
+   "first_scored_bar": "2021-12-13 00:00:00",
+   "id": "S2:BNBUSDT:e0.000:x1.5",
+   "last_bar": "2026-12-21 23:00:00",
+   "metrics": {
+    "annualized_wallet_yield": 0.0,
+    "avg_loss_r": -0.5159441912675857,
+    "avg_win_r": 1.3002659168788628,
+    "bonus_3r_swept": 0.0,
+    "buy_and_hold_cagr": -0.04968613027832136,
+    "buy_and_hold_mdd": 0.6981063152050031,
+    "calmar_ratio": 0.177408424843114,
+    "config_hash": "3c60e0897560a2e16b9f31a78d71509fa32cf9fc15a32403e965f2e4166f0af0",
+    "core_mdd": 0.04905542350218365,
+    "cost_mult": 1.5,
+    "earn_swept": 0.0,
+    "errors": 0,
+    "i_op_end": 1.0445261862487725,
+    "i_op_min": 0.9794480843488618,
+    "max_book_gap": 3.637978807091713e-12,
+    "max_coin_gap": 3.3306690738754696e-15,
+    "payoff_ratio": 2.520167760168661,
+    "profit_factor": 1.6047121047935802,
+    "r_earn": 0.0,
+    "time_in_market_pct": 17.125729467063287,
+    "total_net_cagr": 0.008702845413534277,
+    "trade_count": 23,
+    "wallet_end": 0.0,
+    "win_rate": 0.391304347826087,
+    "years": 5.027397260273973
+   },
+   "n_bars": 44063,
+   "open_at_end": 0,
+   "per_symbol": {
+    "BNBUSDT": {
+     "pi_net": 445.26186248772524,
+     "trades": 23,
+     "wins": 9
+    }
+   },
+   "pre_score_trades": 0,
+   "score_from": "2021-12-13 00:00:00",
+   "session_errors": [],
+   "skips": {}
+  },
+  "S2:BTCUSDT:e0.000:x1.0": {
+   "dup_rows": 0,
+   "first_bar": "2021-12-12 00:00:00",
+   "first_scored_bar": "2021-12-13 00:00:00",
+   "id": "S2:BTCUSDT:e0.000:x1.0",
+   "last_bar": "2026-12-21 23:00:00",
+   "metrics": {
+    "annualized_wallet_yield": 0.00718974821440104,
+    "avg_loss_r": -0.4039410805710074,
+    "avg_win_r": 1.432548797265001,
+    "bonus_3r_swept": 361.4572047513948,
+    "buy_and_hold_cagr": -0.020743472007333064,
+    "buy_and_hold_mdd": 0.6981950934466792,
+    "calmar_ratio": 0.6386374005980445,
+    "config_hash": "1f9749840a52fb1300ba8c2632e7d29a2a19ea36cd1e3fa85ba02a36a1d989c4",
+    "core_mdd": 0.03130178961918959,
+    "cost_mult": 1.0,
+    "earn_swept": 0.0,
+    "errors": 0,
+    "i_op_end": 1.0684824913190902,
+    "i_op_min": 0.992939757434839,
+    "max_book_gap": 7.275957614183426e-12,
+    "max_coin_gap": 2.6020852139652106e-17,
+    "payoff_ratio": 3.546430076485321,
+    "profit_factor": 3.468980579822259,
+    "r_earn": 0.0,
+    "time_in_market_pct": 22.396058039465018,
+    "total_net_cagr": 0.019990493556466093,
+    "trade_count": 20,
+    "wallet_end": 361.4572047513948,
+    "win_rate": 0.5,
+    "years": 5.027397260273973
+   },
+   "n_bars": 44063,
+   "open_at_end": 0,
+   "per_symbol": {
+    "BTCUSDT": {
+     "pi_net": 1046.2821179422904,
+     "trades": 20,
+     "wins": 10
+    }
+   },
+   "pre_score_trades": 0,
+   "score_from": "2021-12-13 00:00:00",
+   "session_errors": [],
+   "skips": {}
+  },
+  "S2:BTCUSDT:e0.000:x1.5": {
+   "dup_rows": 0,
+   "first_bar": "2021-12-12 00:00:00",
+   "first_scored_bar": "2021-12-13 00:00:00",
+   "id": "S2:BTCUSDT:e0.000:x1.5",
+   "last_bar": "2026-12-21 23:00:00",
+   "metrics": {
+    "annualized_wallet_yield": 0.00715086478244521,
+    "avg_loss_r": -0.41605478041466526,
+    "avg_win_r": 1.4189801644465565,
+    "bonus_3r_swept": 359.5023801585469,
+    "buy_and_hold_cagr": -0.020743472007333064,
+    "buy_and_hold_mdd": 0.6981950934466792,
+    "calmar_ratio": 0.6125034390101544,
+    "config_hash": "9fcdd6b037e1b3f29b60180b8838355c4ecfbe0d9fef71ccee12e6f691fe16b5",
+    "core_mdd": 0.03181518579191159,
+    "cost_mult": 1.5,
+    "earn_swept": 0.0,
+    "errors": 0,
+    "i_op_end": 1.0659389085908337,
+    "i_op_min": 0.9926278478517885,
+    "max_book_gap": 5.4569682106375694e-12,
+    "max_coin_gap": 2.6020852139652106e-17,
+    "payoff_ratio": 3.410560895448228,
+    "profit_factor": 3.337328898134284,
+    "r_earn": 0.0,
+    "time_in_market_pct": 22.396058039465018,
+    "total_net_cagr": 0.01948691071029285,
+    "trade_count": 20,
+    "wallet_end": 359.5023801585469,
+    "win_rate": 0.5,
+    "years": 5.027397260273973
+   },
+   "n_bars": 44063,
+   "open_at_end": 0,
+   "per_symbol": {
+    "BTCUSDT": {
+     "pi_net": 1018.891466066887,
+     "trades": 20,
+     "wins": 10
+    }
+   },
+   "pre_score_trades": 0,
+   "score_from": "2021-12-13 00:00:00",
+   "session_errors": [],
+   "skips": {}
+  },
+  "S2:ETHUSDT:e0.000:x1.0": {
+   "dup_rows": 0,
+   "first_bar": "2021-12-12 00:00:00",
+   "first_scored_bar": "2021-12-13 00:00:00",
+   "id": "S2:ETHUSDT:e0.000:x1.0",
+   "last_bar": "2026-12-21 23:00:00",
+   "metrics": {
+    "annualized_wallet_yield": 0.0,
+    "avg_loss_r": -0.5799270518349949,
+    "avg_win_r": 1.1398438665928898,
+    "bonus_3r_swept": 0.0,
+    "buy_and_hold_cagr": -0.18382660710552412,
+    "buy_and_hold_mdd": 0.7812460688400538,
+    "calmar_ratio": 0.20628179021163642,
+    "config_hash": "2b947b7ba3e7401400b2f051fc905c26f7c86abdd06361750c14781c34b49d5a",
+    "core_mdd": 0.030869188334080283,
+    "cost_mult": 1.0,
+    "earn_swept": 0.0,
+    "errors": 0,
+    "i_op_end": 1.0324263593428087,
+    "i_op_min": 0.9790674938818791,
+    "max_book_gap": 3.637978807091713e-12,
+    "max_coin_gap": 3.3306690738754696e-16,
+    "payoff_ratio": 1.9654952514910558,
+    "profit_factor": 1.458923363518821,
+    "r_earn": 0.0,
+    "time_in_market_pct": 19.0263175821431,
+    "total_net_cagr": 0.006367751431934243,
+    "trade_count": 21,
+    "wallet_end": 0.0,
+    "win_rate": 0.42857142857142855,
+    "years": 5.027397260273973
+   },
+   "n_bars": 44063,
+   "open_at_end": 0,
+   "per_symbol": {
+    "ETHUSDT": {
+     "pi_net": 324.2635934280902,
+     "trades": 21,
+     "wins": 9
+    }
+   },
+   "pre_score_trades": 0,
+   "score_from": "2021-12-13 00:00:00",
+   "session_errors": [],
+   "skips": {}
+  },
+  "S2:ETHUSDT:e0.000:x1.5": {
+   "dup_rows": 0,
+   "first_bar": "2021-12-12 00:00:00",
+   "first_scored_bar": "2021-12-13 00:00:00",
+   "id": "S2:ETHUSDT:e0.000:x1.5",
+   "last_bar": "2026-12-21 23:00:00",
+   "metrics": {
+    "annualized_wallet_yield": 0.0,
+    "avg_loss_r": -0.5891074622611415,
+    "avg_win_r": 1.1285733879253093,
+    "bonus_3r_swept": 0.0,
+    "buy_and_hold_cagr": -0.18382660710552412,
+    "buy_and_hold_mdd": 0.7812460688400538,
+    "calmar_ratio": 0.19141979917162183,
+    "config_hash": "bbda6011aaaed76cd45b7077442d8e7653c4375fc67c8eb8bf6f8020e3731e3a",
+    "core_mdd": 0.031059807526872037,
+    "cost_mult": 1.5,
+    "earn_swept": 0.0,
+    "errors": 0,
+    "i_op_end": 1.0302502100004614,
+    "i_op_min": 0.9787071831113824,
+    "max_book_gap": 3.637978807091713e-12,
+    "max_coin_gap": 4.163336342344337e-16,
+    "payoff_ratio": 1.9157343273051792,
+    "profit_factor": 1.4218707621501665,
+    "r_earn": 0.0,
+    "time_in_market_pct": 19.0263175821431,
+    "total_net_cagr": 0.005945462119103073,
+    "trade_count": 21,
+    "wallet_end": 0.0,
+    "win_rate": 0.42857142857142855,
+    "years": 5.027397260273973
+   },
+   "n_bars": 44063,
+   "open_at_end": 0,
+   "per_symbol": {
+    "ETHUSDT": {
+     "pi_net": 302.5021000046149,
+     "trades": 21,
+     "wins": 9
+    }
+   },
+   "pre_score_trades": 0,
+   "score_from": "2021-12-13 00:00:00",
+   "session_errors": [],
+   "skips": {}
+  },
+  "S2:SOLUSDT:e0.000:x1.0": {
+   "dup_rows": 0,
+   "first_bar": "2021-12-12 00:00:00",
+   "first_scored_bar": "2021-12-13 00:00:00",
+   "id": "S2:SOLUSDT:e0.000:x1.0",
+   "last_bar": "2026-12-21 23:00:00",
+   "metrics": {
+    "annualized_wallet_yield": 0.0036654914801756834,
+    "avg_loss_r": -0.45844109369909314,
+    "avg_win_r": 1.5891688126770984,
+    "bonus_3r_swept": 184.2788182499282,
+    "buy_and_hold_cagr": -0.19513457251859212,
+    "buy_and_hold_mdd": 0.959316037735849,
+    "calmar_ratio": 0.18157548971466586,
+    "config_hash": "d0cb8986ed21beb1eed76fba654653ddbfd53afd8435c3f9f4320dc101f0fc9e",
+    "core_mdd": 0.040006492969837666,
+    "cost_mult": 1.0,
+    "earn_swept": 0.0,
+    "errors": 0,
+    "i_op_end": 1.0186302718995655,
+    "i_op_min": 0.9624086124415399,
+    "max_book_gap": 1.8189894035458565e-12,
+    "max_coin_gap": 2.7533531010703882e-14,
+    "payoff_ratio": 3.466462397282781,
+    "profit_factor": 1.5037336717040268,
+    "r_earn": 0.0,
+    "time_in_market_pct": 17.046254456277392,
+    "total_net_cagr": 0.007264198552764611,
+    "trade_count": 23,
+    "wallet_end": 184.2788182499282,
+    "win_rate": 0.30434782608695654,
+    "years": 5.027397260273973
+   },
+   "n_bars": 44063,
+   "open_at_end": 0,
+   "per_symbol": {
+    "SOLUSDT": {
+     "pi_net": 370.5815372455849,
+     "trades": 23,
+     "wins": 7
+    }
+   },
+   "pre_score_trades": 0,
+   "score_from": "2021-12-13 00:00:00",
+   "session_errors": [],
+   "skips": {}
+  },
+  "S2:SOLUSDT:e0.000:x1.5": {
+   "dup_rows": 0,
+   "first_bar": "2021-12-12 00:00:00",
+   "first_scored_bar": "2021-12-13 00:00:00",
+   "id": "S2:SOLUSDT:e0.000:x1.5",
+   "last_bar": "2026-12-21 23:00:00",
+   "metrics": {
+    "annualized_wallet_yield": 0.0036553547101998165,
+    "avg_loss_r": -0.46581286611452494,
+    "avg_win_r": 1.580513593581821,
+    "bonus_3r_swept": 183.76920255388117,
+    "buy_and_hold_cagr": -0.19513457251859212,
+    "buy_and_hold_mdd": 0.959316037735849,
+    "calmar_ratio": 0.17147703515860416,
+    "config_hash": "92a1f254e91a2bcefe5bd3a2a23b28e56c754b3c8391189d01da817f7a602b78",
+    "core_mdd": 0.04030536712359099,
+    "cost_mult": 1.5,
+    "earn_swept": 0.0,
+    "errors": 0,
+    "i_op_end": 1.0168566311622846,
+    "i_op_min": 0.9620808472671846,
+    "max_book_gap": 3.637978807091713e-12,
+    "max_coin_gap": 1.4210854715202004e-14,
+    "payoff_ratio": 3.3930226246546726,
+    "profit_factor": 1.47162386236875,
+    "r_earn": 0.0,
+    "time_in_market_pct": 17.046254456277392,
+    "total_net_cagr": 0.00691144485533246,
+    "trade_count": 23,
+    "wallet_end": 183.76920255388117,
+    "win_rate": 0.30434782608695654,
+    "years": 5.027397260273973
+   },
+   "n_bars": 44063,
+   "open_at_end": 0,
+   "per_symbol": {
+    "SOLUSDT": {
+     "pi_net": 352.33551417673067,
+     "trades": 23,
+     "wins": 7
+    }
+   },
+   "pre_score_trades": 0,
+   "score_from": "2021-12-13 00:00:00",
+   "session_errors": [],
+   "skips": {}
+  }
+ },
+ "run_set_hash": "34686a63a890c4ab2966b7c585955ace616b124b279d25c0057de503d995489f",
+ "runset": {
+  "code": {
+   "grid_bot/strategy/harvester": "e664bb7f47d10f6724d3119bf39840d065c5e4af",
+   "grid_bot/strategy/pyramid": "512ed8ef5224a2f87f3318b3b9107eedfda8cb8d",
+   "grid_bot/strategy/trend_v1": "fc885164df31e31514e7cca56e0ad1c101e6886d",
+   "grid_bot/tools/trend_v1_report.py": "23633225ebd5a61d1924f529ff32b3b212ed8759"
+  },
+  "gates": {
+   "GATE_CAGR": 0.15,
+   "GATE_CAGR_STRESS": 0.12,
+   "GATE_CALMAR": 1.0,
+   "GATE_CONSERVATION": 1e-09,
+   "GATE_IOP_END": 1.0,
+   "GATE_IOP_MIN": 0.85,
+   "GATE_MDD": 0.2,
+   "GATE_MDD_STRESS": 0.22,
+   "GATE_PF": 1.6,
+   "GATE_PF_STRESS": 1.4
+  },
+  "runs": [
+   {
+    "capital": 30000.0,
+    "cohort": "P1",
+    "config_hash": "9487875a77d6404f81dd691ae39330ac1fcfc62cde757c434bf4b67bd6c29ad1",
+    "cost_mult": 1.0,
+    "decisive": true,
+    "end_exclusive": null,
+    "files": {
+     "BNBUSDT": {
+      "file": "BNBUSDT_1h_pyr_holdout.csv",
+      "sha256": "539becade87674b104696e6e947a7b4e8687402e92e47b731a878581a62df046"
+     },
+     "BTCUSDT": {
+      "file": "BTCUSDT_1h_pyr_holdout.csv",
+      "sha256": "3e32304e9117a78e77e073f9616db415d0fb5705768d3710b7b787467b05e9bf"
+     },
+     "ETHUSDT": {
+      "file": "ETHUSDT_1h_pyr_holdout.csv",
+      "sha256": "f0e53f59b9fbc1fe07c9bdee4cbdf6922345adb9358ba39eb2a7b19ce4ec9705"
+     }
+    },
+    "filters": {
+     "BNBUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.001,
+      "step": 0.001,
+      "tick": 0.0001
+     },
+     "BTCUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 1e-05,
+      "step": 1e-05,
+      "tick": 0.01
+     },
+     "ETHUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.0001,
+      "step": 0.0001,
+      "tick": 0.01
+     }
+    },
+    "id": "P1:e0.000:x1.0",
+    "item": "P1",
+    "mode": "portfolio",
+    "period": "temporal",
+    "r_earn": 0.0,
+    "score": "first_ready",
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT"
+    ],
+    "w_max": 0.25,
+    "warmup_days": 120
+   },
+   {
+    "capital": 30000.0,
+    "cohort": "P1",
+    "config_hash": "09f36a23cf516b3bf6b4bd9864a0fab20f065947084b643847dd4bed5fe21f12",
+    "cost_mult": 1.5,
+    "decisive": true,
+    "end_exclusive": null,
+    "files": {
+     "BNBUSDT": {
+      "file": "BNBUSDT_1h_pyr_holdout.csv",
+      "sha256": "539becade87674b104696e6e947a7b4e8687402e92e47b731a878581a62df046"
+     },
+     "BTCUSDT": {
+      "file": "BTCUSDT_1h_pyr_holdout.csv",
+      "sha256": "3e32304e9117a78e77e073f9616db415d0fb5705768d3710b7b787467b05e9bf"
+     },
+     "ETHUSDT": {
+      "file": "ETHUSDT_1h_pyr_holdout.csv",
+      "sha256": "f0e53f59b9fbc1fe07c9bdee4cbdf6922345adb9358ba39eb2a7b19ce4ec9705"
+     }
+    },
+    "filters": {
+     "BNBUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.001,
+      "step": 0.001,
+      "tick": 0.0001
+     },
+     "BTCUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 1e-05,
+      "step": 1e-05,
+      "tick": 0.01
+     },
+     "ETHUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.0001,
+      "step": 0.0001,
+      "tick": 0.01
+     }
+    },
+    "id": "P1:e0.000:x1.5",
+    "item": "P1",
+    "mode": "portfolio",
+    "period": "temporal",
+    "r_earn": 0.0,
+    "score": "first_ready",
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT"
+    ],
+    "w_max": 0.25,
+    "warmup_days": 120
+   },
+   {
+    "capital": 40000.0,
+    "cohort": "P2",
+    "config_hash": "baf0cf8810c15e1233073ef5544f434b8c160ff773de9e35ac48adb85529a352",
+    "cost_mult": 1.0,
+    "decisive": true,
+    "end_exclusive": "2026-12-22",
+    "files": {
+     "BNBUSDT": {
+      "file": "BNBUSDT_1h_pyr_calib.csv",
+      "sha256": "6edbea9db7336653035794c63517238fd3cc2ef6582c271680ed3ebf408a6925"
+     },
+     "BTCUSDT": {
+      "file": "BTCUSDT_1h_pyr_calib.csv",
+      "sha256": "a31afd52e927b8d595b1c2b8e442e5bb53c87ff5a8e9ba07d133bfa56595f6c9"
+     },
+     "ETHUSDT": {
+      "file": "ETHUSDT_1h_pyr_calib.csv",
+      "sha256": "3751a64d8bb67fe088482c6da4638be3b6f543f7b85c84325f112131d77ade1d"
+     },
+     "SOLUSDT": {
+      "file": "SOLUSDT_1h_harv_xs.csv",
+      "sha256": "cb9d8808c493c2250576ce98b128e09383abf94fdd9457de3605ce09357b613c"
+     }
+    },
+    "filters": {
+     "BNBUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.001,
+      "step": 0.001,
+      "tick": 0.1
+     },
+     "BTCUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 1e-05,
+      "step": 1e-05,
+      "tick": 0.01
+     },
+     "ETHUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.0001,
+      "step": 0.0001,
+      "tick": 0.01
+     },
+     "SOLUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.001,
+      "step": 0.001,
+      "tick": 0.01
+     }
+    },
+    "id": "P2:e0.000:x1.0",
+    "item": "P2",
+    "mode": "portfolio",
+    "period": "standard",
+    "r_earn": 0.0,
+    "score": "first_ready",
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT"
+    ],
+    "w_max": 0.25,
+    "warmup_days": 120
+   },
+   {
+    "capital": 40000.0,
+    "cohort": "P2",
+    "config_hash": "596d744e3a79668c82942e3854bd9fe933eef5ce33508fa57b2fea47abb1c354",
+    "cost_mult": 1.5,
+    "decisive": true,
+    "end_exclusive": "2026-12-22",
+    "files": {
+     "BNBUSDT": {
+      "file": "BNBUSDT_1h_pyr_calib.csv",
+      "sha256": "6edbea9db7336653035794c63517238fd3cc2ef6582c271680ed3ebf408a6925"
+     },
+     "BTCUSDT": {
+      "file": "BTCUSDT_1h_pyr_calib.csv",
+      "sha256": "a31afd52e927b8d595b1c2b8e442e5bb53c87ff5a8e9ba07d133bfa56595f6c9"
+     },
+     "ETHUSDT": {
+      "file": "ETHUSDT_1h_pyr_calib.csv",
+      "sha256": "3751a64d8bb67fe088482c6da4638be3b6f543f7b85c84325f112131d77ade1d"
+     },
+     "SOLUSDT": {
+      "file": "SOLUSDT_1h_harv_xs.csv",
+      "sha256": "cb9d8808c493c2250576ce98b128e09383abf94fdd9457de3605ce09357b613c"
+     }
+    },
+    "filters": {
+     "BNBUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.001,
+      "step": 0.001,
+      "tick": 0.1
+     },
+     "BTCUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 1e-05,
+      "step": 1e-05,
+      "tick": 0.01
+     },
+     "ETHUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.0001,
+      "step": 0.0001,
+      "tick": 0.01
+     },
+     "SOLUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.001,
+      "step": 0.001,
+      "tick": 0.01
+     }
+    },
+    "id": "P2:e0.000:x1.5",
+    "item": "P2",
+    "mode": "portfolio",
+    "period": "standard",
+    "r_earn": 0.0,
+    "score": "first_ready",
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT"
+    ],
+    "w_max": 0.25,
+    "warmup_days": 120
+   },
+   {
+    "capital": 40000.0,
+    "cohort": "P3",
+    "config_hash": "baf0cf8810c15e1233073ef5544f434b8c160ff773de9e35ac48adb85529a352",
+    "cost_mult": 1.0,
+    "decisive": false,
+    "end_exclusive": "2026-12-22",
+    "files": {
+     "BNBUSDT": {
+      "file": "BNBUSDT_1h_pyr_calib.csv",
+      "sha256": "6edbea9db7336653035794c63517238fd3cc2ef6582c271680ed3ebf408a6925"
+     },
+     "BTCUSDT": {
+      "file": "BTCUSDT_1h_pyr_calib.csv",
+      "sha256": "a31afd52e927b8d595b1c2b8e442e5bb53c87ff5a8e9ba07d133bfa56595f6c9"
+     },
+     "ETHUSDT": {
+      "file": "ETHUSDT_1h_pyr_calib.csv",
+      "sha256": "3751a64d8bb67fe088482c6da4638be3b6f543f7b85c84325f112131d77ade1d"
+     },
+     "SOLUSDT": {
+      "file": "SOLUSDT_1h_harv_xs.csv",
+      "sha256": "cb9d8808c493c2250576ce98b128e09383abf94fdd9457de3605ce09357b613c"
+     }
+    },
+    "filters": {
+     "BNBUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.001,
+      "step": 0.001,
+      "tick": 0.1
+     },
+     "BTCUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 1e-05,
+      "step": 1e-05,
+      "tick": 0.01
+     },
+     "ETHUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.0001,
+      "step": 0.0001,
+      "tick": 0.01
+     },
+     "SOLUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.001,
+      "step": 0.001,
+      "tick": 0.01
+     }
+    },
+    "id": "P3:e0.000:x1.0",
+    "item": "P3",
+    "mode": "portfolio",
+    "period": "standard",
+    "r_earn": 0.0,
+    "score": "2025-12-22",
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT"
+    ],
+    "w_max": 0.25,
+    "warmup_days": 120
+   },
+   {
+    "capital": 40000.0,
+    "cohort": "P3",
+    "config_hash": "596d744e3a79668c82942e3854bd9fe933eef5ce33508fa57b2fea47abb1c354",
+    "cost_mult": 1.5,
+    "decisive": false,
+    "end_exclusive": "2026-12-22",
+    "files": {
+     "BNBUSDT": {
+      "file": "BNBUSDT_1h_pyr_calib.csv",
+      "sha256": "6edbea9db7336653035794c63517238fd3cc2ef6582c271680ed3ebf408a6925"
+     },
+     "BTCUSDT": {
+      "file": "BTCUSDT_1h_pyr_calib.csv",
+      "sha256": "a31afd52e927b8d595b1c2b8e442e5bb53c87ff5a8e9ba07d133bfa56595f6c9"
+     },
+     "ETHUSDT": {
+      "file": "ETHUSDT_1h_pyr_calib.csv",
+      "sha256": "3751a64d8bb67fe088482c6da4638be3b6f543f7b85c84325f112131d77ade1d"
+     },
+     "SOLUSDT": {
+      "file": "SOLUSDT_1h_harv_xs.csv",
+      "sha256": "cb9d8808c493c2250576ce98b128e09383abf94fdd9457de3605ce09357b613c"
+     }
+    },
+    "filters": {
+     "BNBUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.001,
+      "step": 0.001,
+      "tick": 0.1
+     },
+     "BTCUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 1e-05,
+      "step": 1e-05,
+      "tick": 0.01
+     },
+     "ETHUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.0001,
+      "step": 0.0001,
+      "tick": 0.01
+     },
+     "SOLUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.001,
+      "step": 0.001,
+      "tick": 0.01
+     }
+    },
+    "id": "P3:e0.000:x1.5",
+    "item": "P3",
+    "mode": "portfolio",
+    "period": "standard",
+    "r_earn": 0.0,
+    "score": "2025-12-22",
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT"
+    ],
+    "w_max": 0.25,
+    "warmup_days": 120
+   },
+   {
+    "capital": 10000.0,
+    "cohort": "S1",
+    "config_hash": "4bf74fd0f56a440c720d43579d49f9b9f427be6ed4261468392ffdf5bcdc67b6",
+    "cost_mult": 1.0,
+    "decisive": false,
+    "end_exclusive": null,
+    "files": {
+     "BTCUSDT": {
+      "file": "BTCUSDT_1h_pyr_holdout.csv",
+      "sha256": "3e32304e9117a78e77e073f9616db415d0fb5705768d3710b7b787467b05e9bf"
+     }
+    },
+    "filters": {
+     "BTCUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 1e-05,
+      "step": 1e-05,
+      "tick": 0.01
+     }
+    },
+    "id": "S1:BTCUSDT:e0.000:x1.0",
+    "item": "S1:BTCUSDT",
+    "mode": "single",
+    "period": "temporal",
+    "r_earn": 0.0,
+    "score": "first_ready",
+    "symbols": [
+     "BTCUSDT"
+    ],
+    "w_max": 0.95,
+    "warmup_days": 120
+   },
+   {
+    "capital": 10000.0,
+    "cohort": "S1",
+    "config_hash": "4008fbf28c07750a0ba7463ec9b97422495e6927e700c99a72cf324700195664",
+    "cost_mult": 1.5,
+    "decisive": false,
+    "end_exclusive": null,
+    "files": {
+     "BTCUSDT": {
+      "file": "BTCUSDT_1h_pyr_holdout.csv",
+      "sha256": "3e32304e9117a78e77e073f9616db415d0fb5705768d3710b7b787467b05e9bf"
+     }
+    },
+    "filters": {
+     "BTCUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 1e-05,
+      "step": 1e-05,
+      "tick": 0.01
+     }
+    },
+    "id": "S1:BTCUSDT:e0.000:x1.5",
+    "item": "S1:BTCUSDT",
+    "mode": "single",
+    "period": "temporal",
+    "r_earn": 0.0,
+    "score": "first_ready",
+    "symbols": [
+     "BTCUSDT"
+    ],
+    "w_max": 0.95,
+    "warmup_days": 120
+   },
+   {
+    "capital": 10000.0,
+    "cohort": "S1",
+    "config_hash": "31d608d2d1d385fef09a08635d43f4425d656ebfbf88586c0e394b5afde756a1",
+    "cost_mult": 1.0,
+    "decisive": false,
+    "end_exclusive": null,
+    "files": {
+     "ETHUSDT": {
+      "file": "ETHUSDT_1h_pyr_holdout.csv",
+      "sha256": "f0e53f59b9fbc1fe07c9bdee4cbdf6922345adb9358ba39eb2a7b19ce4ec9705"
+     }
+    },
+    "filters": {
+     "ETHUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.0001,
+      "step": 0.0001,
+      "tick": 0.01
+     }
+    },
+    "id": "S1:ETHUSDT:e0.000:x1.0",
+    "item": "S1:ETHUSDT",
+    "mode": "single",
+    "period": "temporal",
+    "r_earn": 0.0,
+    "score": "first_ready",
+    "symbols": [
+     "ETHUSDT"
+    ],
+    "w_max": 0.95,
+    "warmup_days": 120
+   },
+   {
+    "capital": 10000.0,
+    "cohort": "S1",
+    "config_hash": "981bb3ed802c8a3b613743d9527e000ccdf976ab41299882918248f9b2f25631",
+    "cost_mult": 1.5,
+    "decisive": false,
+    "end_exclusive": null,
+    "files": {
+     "ETHUSDT": {
+      "file": "ETHUSDT_1h_pyr_holdout.csv",
+      "sha256": "f0e53f59b9fbc1fe07c9bdee4cbdf6922345adb9358ba39eb2a7b19ce4ec9705"
+     }
+    },
+    "filters": {
+     "ETHUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.0001,
+      "step": 0.0001,
+      "tick": 0.01
+     }
+    },
+    "id": "S1:ETHUSDT:e0.000:x1.5",
+    "item": "S1:ETHUSDT",
+    "mode": "single",
+    "period": "temporal",
+    "r_earn": 0.0,
+    "score": "first_ready",
+    "symbols": [
+     "ETHUSDT"
+    ],
+    "w_max": 0.95,
+    "warmup_days": 120
+   },
+   {
+    "capital": 10000.0,
+    "cohort": "S1",
+    "config_hash": "e2cc03a56c0e2a35b027e26a4e10c85e83cdaa269cb08c7c58527e0077e33092",
+    "cost_mult": 1.0,
+    "decisive": false,
+    "end_exclusive": null,
+    "files": {
+     "BNBUSDT": {
+      "file": "BNBUSDT_1h_pyr_holdout.csv",
+      "sha256": "539becade87674b104696e6e947a7b4e8687402e92e47b731a878581a62df046"
+     }
+    },
+    "filters": {
+     "BNBUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.001,
+      "step": 0.001,
+      "tick": 0.0001
+     }
+    },
+    "id": "S1:BNBUSDT:e0.000:x1.0",
+    "item": "S1:BNBUSDT",
+    "mode": "single",
+    "period": "temporal",
+    "r_earn": 0.0,
+    "score": "first_ready",
+    "symbols": [
+     "BNBUSDT"
+    ],
+    "w_max": 0.95,
+    "warmup_days": 120
+   },
+   {
+    "capital": 10000.0,
+    "cohort": "S1",
+    "config_hash": "0d2a87881bb4f8e2e44b1841be5d89e88d878fea31286ac93140218233d22f97",
+    "cost_mult": 1.5,
+    "decisive": false,
+    "end_exclusive": null,
+    "files": {
+     "BNBUSDT": {
+      "file": "BNBUSDT_1h_pyr_holdout.csv",
+      "sha256": "539becade87674b104696e6e947a7b4e8687402e92e47b731a878581a62df046"
+     }
+    },
+    "filters": {
+     "BNBUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.001,
+      "step": 0.001,
+      "tick": 0.0001
+     }
+    },
+    "id": "S1:BNBUSDT:e0.000:x1.5",
+    "item": "S1:BNBUSDT",
+    "mode": "single",
+    "period": "temporal",
+    "r_earn": 0.0,
+    "score": "first_ready",
+    "symbols": [
+     "BNBUSDT"
+    ],
+    "w_max": 0.95,
+    "warmup_days": 120
+   },
+   {
+    "capital": 10000.0,
+    "cohort": "S2",
+    "config_hash": "1f9749840a52fb1300ba8c2632e7d29a2a19ea36cd1e3fa85ba02a36a1d989c4",
+    "cost_mult": 1.0,
+    "decisive": false,
+    "end_exclusive": "2026-12-22",
+    "files": {
+     "BTCUSDT": {
+      "file": "BTCUSDT_1h_pyr_calib.csv",
+      "sha256": "a31afd52e927b8d595b1c2b8e442e5bb53c87ff5a8e9ba07d133bfa56595f6c9"
+     }
+    },
+    "filters": {
+     "BTCUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 1e-05,
+      "step": 1e-05,
+      "tick": 0.01
+     }
+    },
+    "id": "S2:BTCUSDT:e0.000:x1.0",
+    "item": "S2:BTCUSDT",
+    "mode": "single",
+    "period": "standard",
+    "r_earn": 0.0,
+    "score": "first_ready",
+    "symbols": [
+     "BTCUSDT"
+    ],
+    "w_max": 0.95,
+    "warmup_days": 120
+   },
+   {
+    "capital": 10000.0,
+    "cohort": "S2",
+    "config_hash": "9fcdd6b037e1b3f29b60180b8838355c4ecfbe0d9fef71ccee12e6f691fe16b5",
+    "cost_mult": 1.5,
+    "decisive": false,
+    "end_exclusive": "2026-12-22",
+    "files": {
+     "BTCUSDT": {
+      "file": "BTCUSDT_1h_pyr_calib.csv",
+      "sha256": "a31afd52e927b8d595b1c2b8e442e5bb53c87ff5a8e9ba07d133bfa56595f6c9"
+     }
+    },
+    "filters": {
+     "BTCUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 1e-05,
+      "step": 1e-05,
+      "tick": 0.01
+     }
+    },
+    "id": "S2:BTCUSDT:e0.000:x1.5",
+    "item": "S2:BTCUSDT",
+    "mode": "single",
+    "period": "standard",
+    "r_earn": 0.0,
+    "score": "first_ready",
+    "symbols": [
+     "BTCUSDT"
+    ],
+    "w_max": 0.95,
+    "warmup_days": 120
+   },
+   {
+    "capital": 10000.0,
+    "cohort": "S2",
+    "config_hash": "2b947b7ba3e7401400b2f051fc905c26f7c86abdd06361750c14781c34b49d5a",
+    "cost_mult": 1.0,
+    "decisive": false,
+    "end_exclusive": "2026-12-22",
+    "files": {
+     "ETHUSDT": {
+      "file": "ETHUSDT_1h_pyr_calib.csv",
+      "sha256": "3751a64d8bb67fe088482c6da4638be3b6f543f7b85c84325f112131d77ade1d"
+     }
+    },
+    "filters": {
+     "ETHUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.0001,
+      "step": 0.0001,
+      "tick": 0.01
+     }
+    },
+    "id": "S2:ETHUSDT:e0.000:x1.0",
+    "item": "S2:ETHUSDT",
+    "mode": "single",
+    "period": "standard",
+    "r_earn": 0.0,
+    "score": "first_ready",
+    "symbols": [
+     "ETHUSDT"
+    ],
+    "w_max": 0.95,
+    "warmup_days": 120
+   },
+   {
+    "capital": 10000.0,
+    "cohort": "S2",
+    "config_hash": "bbda6011aaaed76cd45b7077442d8e7653c4375fc67c8eb8bf6f8020e3731e3a",
+    "cost_mult": 1.5,
+    "decisive": false,
+    "end_exclusive": "2026-12-22",
+    "files": {
+     "ETHUSDT": {
+      "file": "ETHUSDT_1h_pyr_calib.csv",
+      "sha256": "3751a64d8bb67fe088482c6da4638be3b6f543f7b85c84325f112131d77ade1d"
+     }
+    },
+    "filters": {
+     "ETHUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.0001,
+      "step": 0.0001,
+      "tick": 0.01
+     }
+    },
+    "id": "S2:ETHUSDT:e0.000:x1.5",
+    "item": "S2:ETHUSDT",
+    "mode": "single",
+    "period": "standard",
+    "r_earn": 0.0,
+    "score": "first_ready",
+    "symbols": [
+     "ETHUSDT"
+    ],
+    "w_max": 0.95,
+    "warmup_days": 120
+   },
+   {
+    "capital": 10000.0,
+    "cohort": "S2",
+    "config_hash": "ccc723825105bb9311f3a1d0ecd748ccb088ed05b2b2299d52a262baac3b2db5",
+    "cost_mult": 1.0,
+    "decisive": false,
+    "end_exclusive": "2026-12-22",
+    "files": {
+     "BNBUSDT": {
+      "file": "BNBUSDT_1h_pyr_calib.csv",
+      "sha256": "6edbea9db7336653035794c63517238fd3cc2ef6582c271680ed3ebf408a6925"
+     }
+    },
+    "filters": {
+     "BNBUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.001,
+      "step": 0.001,
+      "tick": 0.1
+     }
+    },
+    "id": "S2:BNBUSDT:e0.000:x1.0",
+    "item": "S2:BNBUSDT",
+    "mode": "single",
+    "period": "standard",
+    "r_earn": 0.0,
+    "score": "first_ready",
+    "symbols": [
+     "BNBUSDT"
+    ],
+    "w_max": 0.95,
+    "warmup_days": 120
+   },
+   {
+    "capital": 10000.0,
+    "cohort": "S2",
+    "config_hash": "3c60e0897560a2e16b9f31a78d71509fa32cf9fc15a32403e965f2e4166f0af0",
+    "cost_mult": 1.5,
+    "decisive": false,
+    "end_exclusive": "2026-12-22",
+    "files": {
+     "BNBUSDT": {
+      "file": "BNBUSDT_1h_pyr_calib.csv",
+      "sha256": "6edbea9db7336653035794c63517238fd3cc2ef6582c271680ed3ebf408a6925"
+     }
+    },
+    "filters": {
+     "BNBUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.001,
+      "step": 0.001,
+      "tick": 0.1
+     }
+    },
+    "id": "S2:BNBUSDT:e0.000:x1.5",
+    "item": "S2:BNBUSDT",
+    "mode": "single",
+    "period": "standard",
+    "r_earn": 0.0,
+    "score": "first_ready",
+    "symbols": [
+     "BNBUSDT"
+    ],
+    "w_max": 0.95,
+    "warmup_days": 120
+   },
+   {
+    "capital": 10000.0,
+    "cohort": "S2",
+    "config_hash": "d0cb8986ed21beb1eed76fba654653ddbfd53afd8435c3f9f4320dc101f0fc9e",
+    "cost_mult": 1.0,
+    "decisive": false,
+    "end_exclusive": "2026-12-22",
+    "files": {
+     "SOLUSDT": {
+      "file": "SOLUSDT_1h_harv_xs.csv",
+      "sha256": "cb9d8808c493c2250576ce98b128e09383abf94fdd9457de3605ce09357b613c"
+     }
+    },
+    "filters": {
+     "SOLUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.001,
+      "step": 0.001,
+      "tick": 0.01
+     }
+    },
+    "id": "S2:SOLUSDT:e0.000:x1.0",
+    "item": "S2:SOLUSDT",
+    "mode": "single",
+    "period": "standard",
+    "r_earn": 0.0,
+    "score": "first_ready",
+    "symbols": [
+     "SOLUSDT"
+    ],
+    "w_max": 0.95,
+    "warmup_days": 120
+   },
+   {
+    "capital": 10000.0,
+    "cohort": "S2",
+    "config_hash": "92a1f254e91a2bcefe5bd3a2a23b28e56c754b3c8391189d01da817f7a602b78",
+    "cost_mult": 1.5,
+    "decisive": false,
+    "end_exclusive": "2026-12-22",
+    "files": {
+     "SOLUSDT": {
+      "file": "SOLUSDT_1h_harv_xs.csv",
+      "sha256": "cb9d8808c493c2250576ce98b128e09383abf94fdd9457de3605ce09357b613c"
+     }
+    },
+    "filters": {
+     "SOLUSDT": {
+      "min_notional": 5.0,
+      "min_qty": 0.001,
+      "step": 0.001,
+      "tick": 0.01
+     }
+    },
+    "id": "S2:SOLUSDT:e0.000:x1.5",
+    "item": "S2:SOLUSDT",
+    "mode": "single",
+    "period": "standard",
+    "r_earn": 0.0,
+    "score": "first_ready",
+    "symbols": [
+     "SOLUSDT"
+    ],
+    "w_max": 0.95,
+    "warmup_days": 120
+   }
+  ],
+  "verdict_rule": "GO iff the decisive cohorts P1 and P2 each pass all 5 hard gates (r_earn 0.0, base cost 1.0x and stress cost 1.5x) and every run of the whole run set finished with 0 errors, 0 conservation gaps above 1e-9 and 0 trades before its score_from. P3, S1 and S2 are reported with the same gate flags and do not decide.",
+  "version": 1
+ },
+ "verdicts": {
+  "decisive": {
+   "P1": false,
+   "P2": false
+  },
+  "items": {
+   "P1": {
+    "g1_mdd": true,
+    "g2_iop": true,
+    "g3_cagr": false,
+    "g4_calmar_pf": true,
+    "g5_conservation": true,
+    "go": false
+   },
+   "P2": {
+    "g1_mdd": true,
+    "g2_iop": true,
+    "g3_cagr": false,
+    "g4_calmar_pf": false,
+    "g5_conservation": true,
+    "go": false
+   },
+   "P3": {
+    "g1_mdd": true,
+    "g2_iop": true,
+    "g3_cagr": false,
+    "g4_calmar_pf": false,
+    "g5_conservation": true,
+    "go": false
+   },
+   "S1:BNBUSDT": {
+    "g1_mdd": true,
+    "g2_iop": true,
+    "g3_cagr": false,
+    "g4_calmar_pf": true,
+    "g5_conservation": true,
+    "go": false
+   },
+   "S1:BTCUSDT": {
+    "g1_mdd": true,
+    "g2_iop": true,
+    "g3_cagr": false,
+    "g4_calmar_pf": true,
+    "g5_conservation": true,
+    "go": false
+   },
+   "S1:ETHUSDT": {
+    "g1_mdd": true,
+    "g2_iop": true,
+    "g3_cagr": false,
+    "g4_calmar_pf": false,
+    "g5_conservation": true,
+    "go": false
+   },
+   "S2:BNBUSDT": {
+    "g1_mdd": true,
+    "g2_iop": true,
+    "g3_cagr": false,
+    "g4_calmar_pf": false,
+    "g5_conservation": true,
+    "go": false
+   },
+   "S2:BTCUSDT": {
+    "g1_mdd": true,
+    "g2_iop": true,
+    "g3_cagr": false,
+    "g4_calmar_pf": false,
+    "g5_conservation": true,
+    "go": false
+   },
+   "S2:ETHUSDT": {
+    "g1_mdd": true,
+    "g2_iop": true,
+    "g3_cagr": false,
+    "g4_calmar_pf": false,
+    "g5_conservation": true,
+    "go": false
+   },
+   "S2:SOLUSDT": {
+    "g1_mdd": true,
+    "g2_iop": true,
+    "g3_cagr": false,
+    "g4_calmar_pf": false,
+    "g5_conservation": true,
+    "go": false
+   }
+  },
+  "reasons": [
+   "P1: failed gates g3_cagr",
+   "P2: failed gates g3_cagr, g4_calmar_pf"
+  ],
+  "strategy": "NO-GO"
+ }
+}

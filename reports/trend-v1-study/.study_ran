@@ -1,1 +1,2 @@
 RAN 2026-12-29T21:40:43+00:00 commit=42c57c51dc551d0292756fe84e357928c00ddb69 run_set_hash=1a76afd7e327dedd9d07aab1150e24f9c1b019fc3622b02ea5be46ce550ceb47
+FORCED RERUN 2026-12-29T21:52:48+00:00 commit=bae42f0c75e6adb323551efb9e795f1704f2a244 run_set_hash=34686a63a890c4ab2966b7c585955ace616b124b279d25c0057de503d995489f reason=attempt 1: score_from rule bug (calendar days instead of complete days); 18/20 runs refused before any metric; attempt-1 results unread

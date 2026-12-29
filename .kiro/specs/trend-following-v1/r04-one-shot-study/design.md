@@ -1,6 +1,6 @@
 # T4 – One-shot study: design
 Section T4 of [trend-following-v1](../README.md) · [requirements](requirements.md) · [design](design.md) · [tasks](tasks.md)
-Status: step 1 in progress.
+Status: done (2026-12-30), NO-GO (`docs/BACKTEST_RESULTS.md` §15).
 
 ## Files
 - `grid_bot/tools/trend_v1_report.py`: `COHORTS` (the table of requirements 1 to 4), `build_runs` / `build_runset` (deterministic, canonical JSON, SHA-256 run-set hash), `render_plan`, `make_plan`, `guard` (`.study_ran`), `run_one` / `_run_one`, `item_gates` / `verdicts`, `execute_run`, `render_summary`, `main` (`plan` / `run` / `summarize`).

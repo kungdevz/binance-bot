@@ -1,6 +1,6 @@
 # T4 – One-shot study: requirements
 Section T4 of [trend-following-v1](../README.md) · [requirements](requirements.md) · [design](design.md) · [tasks](tasks.md)
-Status: step 1 (CLI and tests) in progress; step 2 (PLAN) and step 3 (run) TODO. Source: [docs/TREND_FOLLOWING_V1_SPEC.md](../../../../docs/TREND_FOLLOWING_V1_SPEC.md) section 7 and the user answers of 2026-12-30.
+Status: done (2026-12-30), NO-GO (`docs/BACKTEST_RESULTS.md` §15). Source: [docs/TREND_FOLLOWING_V1_SPEC.md](../../../../docs/TREND_FOLLOWING_V1_SPEC.md) section 7 and the user answers of 2026-12-30.
 
 ## Cohorts
 1. **P1** (decisive): 3-coin shared pool BTCUSDT, ETHUSDT, BNBUSDT from `data/{s}_1h_pyr_holdout.csv`, `C_0` 30,000, `w_max` 0.25, `period = temporal` (BNB tick 0.0001), whole file.

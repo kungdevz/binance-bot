@@ -6,6 +6,12 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] – 2026-12-30 – trend-following-v1 T4: one-shot study, NO-GO (line closed)
+- What: ran the approved PLAN (run-set hash `34686a63`, attempt 2, PLAN commit `bae42f0`) once in the foreground with `--force --reason` (attempt 1 tool bug): 20 runs, 0 errors, book gap ≤ 5.1e-11, coin gap ≤ 1.1e-13, 0 trades before `score_from`. Verdict NO-GO: P1 (2018–2021, 3 coins) CAGR 13.3% (1.0x) / 13.1% (1.5x), MDD 6.6%, Calmar 2.01, PF 4.55, fails G3; P2 (2021–2026, 4 coins) CAGR 4.2% / 4.0%, MDD 7.5%, Calmar 0.56, PF 1.83, fails G3 and G4. P3 and all single-coin items fail G3. New: `reports/trend-v1-study/results.json` and `SUMMARY.md`, `docs/BACKTEST_RESULTS.md` §15 (and summary bullet, contents entries for §14 and §15), spec r04 and README status, `product.md` status lines.
+- Why: Task T4 of the trend-following-v1 spec. No parameter changed after reading results.
+- Files: `reports/trend-v1-study/*`, `docs/BACKTEST_RESULTS.md`, `.kiro/specs/trend-following-v1/`, `.kiro/steering/product.md`, `CHANGELOG.md`.
+- Verification: `tests/test_trend_v1_r01.py` to `r04`: 124 passed after the run; no strategy code changed; `main` untouched.
+---
 ## [Unreleased] – 2026-12-30 – trend-following-v1 T4: fix score_from warm-up rule (attempt 1 tool bug)
 - What: `trend_v1_report.score_from_of` computed `score_from` as the first complete UTC day + 120 calendar days. The real files have incomplete UTC days, so fewer than 120 complete days preceded that date and the tool's own pre-run check refused 18 of 20 runs (attempt 1, run-set hash `1a76afd7`; only P3 ran). Now `score_from` = 00:00 UTC of the day after the 120th complete day, exactly the approved PLAN rule. Each run also records `first_scored_bar` (the first existing bar at or after `score_from`, so a missing 00:00 bar is handled).
 - Why: the code did not implement the approved rule. No strategy constant, cohort, fee, gate or verdict rule changed. The attempt-1 `results.json` was not read.
