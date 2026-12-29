@@ -17,6 +17,19 @@ This bot is designed as a **USDT-only spot grid trading system** enhanced with a
 
 **Next design (proposal only, not built or tested):** [docs/NEXT_GEN_CASHFLOW_GRID_V3_MANUAL.md](docs/NEXT_GEN_CASHFLOW_GRID_V3_MANUAL.md), the Regime-Adaptive Concentrated LIFO & House-Money Alpha System v3.0.
 
+## Project Archive Status (Closed — Research Complete v1.0 to v3.0)
+Research is closed (tag `v3.0-research-complete`). No strategy line passed its hard gates on clean data.
+
+| Line | Result | Where |
+|---|---|---|
+| Current engine v1 / v1 no-hedge | no variant profitable on average | [docs/BACKTEST_RESULTS.md](docs/BACKTEST_RESULTS.md) |
+| Pyramid VWAP-ATR-ADX grid | NO-GO (§11) | `reports/pyramid-*`, `.kiro/specs/pyramid-grid/` |
+| Cash-flow Harvester v2.0 / v2.1 | NO-GO (§12) | `reports/harvester-*`, `.kiro/specs/cashflow-harvester/` |
+| Barbell portfolio B1 / B2 | NO-GO (§13) | `reports/barbell-portfolio-v1`, `.kiro/specs/` |
+| Regime-Adaptive LIFO & House-Money Alpha v3.0 | NO-GO on one-shot hold-outs (§14) | [manual](docs/NEXT_GEN_CASHFLOW_GRID_V3_MANUAL.md), `reports/regime-v3-holdouts/`, `.kiro/specs/regime-cashflow-v3/` |
+
+Two old branches are kept as tags, not merged: `archive/cashflow-harvester` (one documentation commit) and `archive/refactor-base-strategy-modes` (an unmerged refactor of the current engine).
+
 ## 2. Architecture
 
 ### 2.1 Strategy Layer

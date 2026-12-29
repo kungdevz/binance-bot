@@ -6,6 +6,11 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] – 2026-12-30 – Research archive closed (v1.0 to v3.0)
+- What: root `README.md` gets a "Project Archive Status" index (results per line, links to `docs/BACKTEST_RESULTS.md`, the v3.0 manual, report and spec folders). Tags `archive/cashflow-harvester` (`44529bb`, 1 commit not in `main`) and `archive/refactor-base-strategy-modes` (`e3750e1`, 4 commits not in `main`) keep two unmerged branches reachable. Tag `v3.0-research-complete` (`4a09400`) is unchanged.
+- Why: close the research; lose no commit. The refactor branch changes the current engine, so it is not merged without a user decision.
+- Files: `README.md`, `CHANGELOG.md`.
+- Verification: 34 test files (`test_pyramid_r*`, `test_harvester*`, `test_barbell*`, `test_regime_v3*`) 640 passed, 1 skipped, run once on `main`.
 ## [Unreleased] – 2026-12-29 – regime-cashflow-v3 R5: one-shot hold-outs, NO-GO (line closed)
 - What: ran the frozen PLAN (run-set hash `0430f3f0`): 68 runs, 0 errors, audits passed. Cohort 1 1/3 coins GO (ETH), cohort 2 0/3, cohort 3 0/8; line NO-GO. Gate G2 (I_op >= 0.80) failed for 13 of 14 decisive coins; the alpha pod made 0 trades in cohort 2. The first run was killed after 32/68 runs before any result was written or read; rerun once with `--force --reason` (same hash, same code). `SUMMARY.md` cohort count now excludes D5 (0/3, not 0/4). New: `reports/regime-v3-holdouts/` (PLAN, runs, results, SUMMARY), `docs/BACKTEST_RESULTS.md` §14, spec R5 and README status, `product.md` status line, `tech.md` fire-and-forget rule for long jobs.
 - Why: Task R5 of the v3.0 spec.
