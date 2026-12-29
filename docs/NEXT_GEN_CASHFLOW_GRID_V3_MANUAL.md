@@ -2,7 +2,7 @@
 
 Mathematical and implementation specification (7 steps).
 
-> **Status (2026-12-28): specified, not built.** No code and no backtest. The spec is `.kiro/specs/regime-cashflow-v3/` (sections R1–R5), on branch `regime-cashflow-v3`. Open points 1–3 were resolved by the user on 2026-12-28 (regime timing, hysteresis and freeze exit, gates); the remaining ones are listed at the end and are tracked as decisions in the spec README. It follows the closed NO-GO lines in `docs/BACKTEST_RESULTS.md` §11 (Pyramid), §12 (Harvester v2.0 / v2.1) and §13 (Barbell). Bilingual source draft (English + Thai, user version): `docs/Next_Gen_Cashflow_Grid.md`. Backtest only; the dev Mac makes no Binance calls.
+> **Status (2026-12-28): R1 built (indicators and regime machine in `grid_bot/strategy/regime_v3/`, synthetic tests only); R2–R5 not built.** No backtest and no real-data run. The spec is `.kiro/specs/regime-cashflow-v3/` (sections R1–R5), on branch `regime-cashflow-v3`. Open points 1–3 were resolved by the user on 2026-12-28 (regime timing, hysteresis and freeze exit, gates); engineering decisions D1–D8 were resolved the same day (section "Engineering decisions D1–D8" at the end; also in the spec README). It follows the closed NO-GO lines in `docs/BACKTEST_RESULTS.md` §11 (Pyramid), §12 (Harvester v2.0 / v2.1) and §13 (Barbell). Bilingual source draft (English + Thai, user version): `docs/Next_Gen_Cashflow_Grid.md`. Backtest only; the dev Mac makes no Binance calls.
 
 ---
 
@@ -78,15 +78,15 @@ All signals are computed at bar close $t$ and executed at $\text{Open}_{t+1}$ (n
 
 ### 2.1 Indicators
 
-1. **Quote-weighted 7-day VWAP** (exists in Harvester v2.1), over $L = 168$ hourly bars:
+1. **Quote-turnover weighted typical-price VWAP** (Harvester v2.1 formula, decision D4), over $L = 168$ (7d) and $L = 672$ (28d) hourly bars, with $\text{TP}_i = (H_i + L_i + C_i)/3$:
    $$
-   \text{VWAP}_{7\text{d},t} = \frac{\sum_{i=0}^{167} V_{\text{quote},t-i}}{\sum_{i=0}^{167} V_{\text{base},t-i}}
+   \text{VWAP}_{L,t} = \frac{\sum_{i=0}^{L-1} \text{TP}_{t-i} \, V_{\text{quote},t-i}}{\sum_{i=0}^{L-1} V_{\text{quote},t-i}}
    $$
 2. **Volatility-normalized distance** (exists). Daily true range $\text{TR}_d = \max(H_d - L_d, |H_d - C_{d-1}|, |L_d - C_{d-1}|)$, 14-day Wilder smoothing:
    $$
    \text{ATR}_{1\text{d},d} = \frac{13 \cdot \text{ATR}_{1\text{d},d-1} + \text{TR}_d}{14}, \qquad D_{\text{ATR},1\text{d},t} = \frac{\text{Close}_t - \text{VWAP}_{7\text{d},t}}{\text{ATR}_{1\text{d},t}}
    $$
-   $D_{\text{ATR},1\text{w},t}$ uses $\text{VWAP}_{28\text{d},t}$ and $\text{ATR}_{1\text{w},t}$.
+   $D_{\text{ATR},1\text{w},t}$ uses $\text{VWAP}_{28\text{d},t}$ and $\text{ATR}_{1\text{w},t}$, the causal 14-period Wilder smoothing of the true range of completed 7-day bars (D4).
 3. **Macro baseline and Mayer scaling** (exists):
    $$
    \text{SMA}_{120\text{d},t} = \frac{1}{120}\sum_{d=0}^{119} C_{t-d}, \qquad \mu_t = \begin{cases} 0.50, & \text{Close}_t > 1.50 \cdot \text{SMA}_{120\text{d},t} \\ 1.00, & \text{otherwise} \end{cases}
@@ -125,7 +125,7 @@ With bear tail risk cut by `BEAR_CASH_OUT`, `ladder.py` and `engine.py` concentr
 
 Cycle allocation $C_{\text{alloc}} = \mu_t \cdot E_{\max} \cdot C_{\text{op,cycle}}$ (4,500 USDT per 10,000 USDT unit at $\mu_t = 1$).
 
-1. **Initial base position:** buy $x_{\text{init}} = 20\%$ of $C_{\text{alloc}}$ (900 USDT, 9% of capital) as a taker order at $\text{Open}_{t+1}$, split into 3 static sell lots above $P_0$.
+1. **Initial base position:** buy $x_{\text{init}} = 20\%$ of $C_{\text{alloc}}$ (900 USDT, 9% of capital) from $C_{\text{op}}$ as a taker order at $\text{Open}_{t+1}$, split into 3 equal-quantity static `LIMIT_SELL` lots at $\lceil P_{\text{entry},0}(1 + \delta_{\text{base},0})^k / \text{tickSize} \rceil \cdot \text{tickSize}$, $k \in \{1, 2, 3\}$, with $\delta_{\text{base},0}$ locked at entry (D2). They are never re-bought in the cycle and count toward $\text{Cost}_{\text{held}}$ in $q_t$. Here $C_{\text{alloc}} = \mu_d \cdot 0.45 \cdot C_{\text{op,start}}$.
 2. **Downside rungs:** the other 80% (3,600 USDT) over $M = 9$ geometric rungs to $d_{\max} = 0.18$:
    $$
    r = (1 - d_{\max})^{1/M} = 0.82^{1/9} \approx 0.9782 \;(\approx 2.18\%\text{ spacing}), \qquad P^{\text{raw}}_{\text{buy},m} = P_0 \cdot r^m
@@ -152,13 +152,13 @@ $$
 
 ### 3.3 Asymmetric inventory skew
 
-Inventory saturation at bar close: $q_t = \text{Cost}_{\text{held},t} / C_{\text{alloc}} \in [0, 1]$. When $q_t > 0.50$:
+Inventory saturation at bar close: $q_t = \text{Cost}_{\text{held},t} / C_{\text{alloc}} \in [0, 1]$ (the 3 upside base lots count, D2). When $q_t > 0.50$:
 
 1. **Widen unfilled buys** ($\gamma_{\text{buy}} = 0.25$):
    $$
    P^{\text{skewed}}_{\text{buy},m} = P_{\text{buy},m}\left(1 - \gamma_{\text{buy}} \max(0, q_t - 0.50) \frac{\text{ATR}_{1\text{d},t}}{P_0}\right)
    $$
-2. **Compress LIFO sell targets**, floored at $\delta_{\text{floor}} = 0.010$:
+2. **Compress LIFO sell targets** of downside rungs only (the 3 upside base lots are exempt, D2), floored at $\delta_{\text{floor}} = 0.010$:
    $$
    \delta_{\text{eff},t}(q_t) = \max\left(\delta_{\text{floor}},\; \delta_{\text{base},t}\left[1 - 0.80 \max(0, q_t - 0.50)\right]\right), \qquad P^{\text{skewed}}_{\text{sell},\ell} = \left\lceil \frac{P_{\text{fill},\ell}(1 + \delta_{\text{eff},t})}{\text{tickSize}} \right\rceil \text{tickSize}
    $$
@@ -181,7 +181,15 @@ $$
 D_{\text{ATR},1\text{d},t} > 0 \;\land\; 1 \le N_{\text{held},t} \le 3 \;\land\; L_{\text{rem},t} > 0 \;\land\; R_{\text{op},t} \ge 1.10 \cdot L_{\text{rem},t}
 $$
 
-On firing, all remaining lots close at $\text{Open}_{t+1}(1 - s)$. Next-cycle capital: $C_{\text{op,next}} = C_{\text{op,prev}} + R_{\text{op},t} - L_{\text{actual}}$. $W_{\text{cf}}$ is not touched.
+On firing, all remaining lots close at $\text{Open}_{t+1}(1 - s)$.
+
+**Settlement (D1, same for the sinking-fund unlock and `BEAR_CASH_OUT`).** Let $C_{\text{op,start}}$ be the operating cash entering the cycle. All held lots sell at $P_{\text{exit}} = \text{Open}_{t+1}(1 - s)$ for net proceeds $S_{\text{exit}} = Q_{\text{held}} P_{\text{exit}} (1 - f_t)$; realized loss $L_{\text{actual}} = \text{Cost}_{\text{held}} - S_{\text{exit}}$. Unfilled buys cancel, $S_{\text{exit}}$ credits $C_{\text{op}}$ and $R_{\text{op}}$ merges into $C_{\text{op}}$ ($R_{\text{op,next}} = 0$):
+
+$$
+C_{\text{op,next}} = C_{\text{op},t} + S_{\text{exit}} + R_{\text{op},t} = C_{\text{op,start}} + R_{\text{op,retained}} - L_{\text{actual}}
+$$
+
+$W_{\text{cf}}$ and $V_{\text{alpha}}$ are never touched. If $L_{\text{actual}} > R_{\text{op},t}$, the excess increments `unamortized_deficit` and $I_{\text{op}} < 1.00$ puts the split into recovery mode (40/60/0) until $C_0$ is restored.
 
 ### 4.2 Hourly Earn accrual
 
@@ -191,7 +199,7 @@ $$
 I_t = B_{\text{idle},t} \cdot \frac{r_{\text{earn}}}{8760}
 $$
 
-Monthly interest goes through the watermark split (Step 1.3). This gives positive monthly wallet inflow even when the grid is flat.
+Rate (D3): deterministic constant $r_{\text{earn}} = 0.035$ (3.5% APR) is the gate baseline. It accrues hourly on unencumbered $C_{\text{op}}$ cash (excluding notional locked in open `ARMED_BUY` orders) and settles through the watermark split (Step 1.3) on the final hour of each UTC calendar month. Every run is also reported with $r_{\text{earn}} = 0.00$ side by side as the pure-trading diagnostic. Earn gives positive monthly wallet inflow even when the grid is flat.
 
 ---
 
@@ -234,12 +242,14 @@ When a closed trade nets $\Pi \ge 3\, r_{\text{risk}} V_{\text{alpha,entry}}$ (�
 
 | existing module | reused as is | v3.0 change |
 |---|---|---|
-| Harvester R01 indicators, `cex_grid_math.py` | quote-weighted VWAP7d, ATR1d, ATR4h, D_ATR, SMA120d Mayer guard | new `regime.py`: `kaufman_er(close_1d, n=14)`, `MacroRegimeController` (3 states) |
+| Harvester v2.1 `indicators21.vwap_typ_quote`, Pyramid `indicators` (Wilder, resampling) | typical-price quote-weighted VWAP7d / VWAP28d, ATR1d, ATR4h, D_ATR | new `regime_v3/regime.py`: ATR1w, SMA120d Mayer guard, `kaufman_er(close_1d, n=14)`, `MacroRegimeController` (3 states + WAIT) |
 | `harvester/ladder.py` | geometric rungs, pyramid slope K, `exchangeInfo` rounding | M = 9, d_max = 0.18; dynamic δ_base from ATR1d |
 | `harvester/engine.py` | LIFO lot state machine, no same-bar round trip, `held_lots()`, `liquidate_all(fill)` | hook `skew.py` when q_t > 0.50 |
 | `harvester/sinkfund.py` | L_rem valuation, 1.10× reserve check | lot cap 4 → 3; connect the `BEAR_CASH_OUT` exit |
 | `harvester/session.py` | `WAIT` ↔ `ACTIVE` loop, inter-cycle compounding, segregated wallet | `alpha_vault` accounting, watermark split (70/15/15 ↔ 40/60/0), daily regime hook |
 | `tools/barbell_report.py`, `metrics.py` | hourly Earn accrual, synchronized equity aggregation, gate evaluator | `alpha_pod.py` Donchian simulator; +3R sweeps into W_cf |
+
+Code location (D8): all v3.0 code lives in `grid_bot/strategy/regime_v3/`. It imports the existing primitives; `harvester` and `pyramid` modules are not modified. The rows above name the primitive reused, not a file to edit.
 
 ### 6.2 Intra-bar order in `on_bar(bar_t)`
 
@@ -250,7 +260,7 @@ When a closed trade nets $\Pi \ge 3\, r_{\text{risk}} V_{\text{alpha,entry}}$ (�
 ### 6.3 Deployment tracks (both need user approval first)
 
 - **Track A, semi-manual live, no new code:** Binance main account (USDT Flexible Earn), sub-account 1 (spot grid only), sub-account 2 (isolated 2–3× perpetual futures, seeded only with 15% of realized profit). Check BTCUSDT daily SMA(120) and ER(14) twice a week to switch between concentrated grid and 100% Earn. This is real money: it falls under the safety rules in `.kiro/steering/product.md` (testnet first, explicit approval).
-- **Track B, automated hold-out check:** implement the fixed equations with zero parameter sweeps and run once on the untouched hold-outs: 2017-08 → 2021-10 (2018 crash, −84% / −94%), 2025-12-22 → 2026-12-22, and the 8 unseen Tier B coins (SOL, XRP, LINK, UNI, AVAX, NEAR, AAVE, SUI). Each hold-out is spent once it has been used.
+- **Track B, automated hold-out check:** implement the fixed equations with zero parameter sweeps and run once on the untouched hold-outs: 2017-08 → 2021-10 (2018 crash, −84% / −94%), 2025-12-22 → 2026-12-22, and the 8 unseen Tier B coins (SOL, XRP, LINK, UNI, AVAX, NEAR, AAVE, SUI). Each hold-out is spent once it has been used. Universe, scale and perp fallback: D6. The seen 2021-11-22 → 2025-12-15 span may be run once after `PLAN.md` as an informational reference row only (D5).
 
 ---
 
@@ -261,23 +271,28 @@ Hard gates (all must pass):
 1. Core total equity MDD ≤ 25.0% (matches the 24.75% flash-crash bound of Step 1.1).
 2. Operating principal integrity ≥ 0.80 at every hourly bar, and ≥ 1.00 at the end (net of all wallet withdrawals).
 3. Cash-flow wallet yield ≥ 6.5% per year on $C_0$ at 1.0× costs.
-4. ≥ 90% of calendar months with positive net wallet inflow.
+4. ≥ 90% of calendar months with positive net wallet inflow. Denominator (D7): all full scored UTC calendar months (≥ 672 scored hours), including `WAIT` and `BEAR_CASH_OUT` months; the active-month inflow share is reported alongside as information.
 5. At 1.5× fees and slippage: wallet yield ≥ 5.0% per year and MDD ≤ 25.0%.
 
 Informational targets (reported, not gates): core MDD ≤ 20.0%; wallet yield ≥ 8.0% per year.
 
 ---
 
-## Open points
+## Open points and engineering decisions D1–D8
 
 Resolved by the user on 2026-12-28: regime timing (Step 2.2), the neutral band and the exit from `DEFENSIVE_FREEZE` (Step 2.2), `BEAR_CASH_OUT` from any state (Step 2.2), and the MDD and yield gates (Step 7).
 
-Still open (tracked as decisions D1–D7 in `.kiro/specs/regime-cashflow-v3/README.md`):
+Engineering decisions D1–D8 resolved by the user on 2026-12-28 (exact wording, also in `.kiro/specs/regime-cashflow-v3/README.md`):
 
-- The meaning of $C_{\text{op,prev}}$ and the reserve accounting in the Step 4.1 next-cycle formula.
-- Which vault funds the 3 upside lots, and whether they count toward $q_t$.
-- Earn rate assumption and its source (the B2 study used 0.00 and 0.035).
-- VWAP7d formula: this manual uses $\sum V_{\text{quote}} / \sum V_{\text{base}}$; Harvester v2.1 code uses $\sum (P_{\text{typ}} V_{\text{quote}}) / \sum V_{\text{quote}}$ (user decision 2 of 2026-12-25).
-- Whether one fixed-parameter run on the seen span (2021-11-22 → 2025-12-15, already used by v1, v2.0, v2.1 and Barbell) is allowed before the R5 hold-outs, and what it may change.
-- Universe and capital for R5 (per-coin 10,000 USDT units or a 100,000 USDT portfolio; which coins).
+- **D1 (Sinking-Fund & Cash-Out Settlement — R3):** Let `C_op_start` be operating cash entering a cycle. At any Taker liquidation (`Sinking-Fund Unlock` or `BEAR_CASH_OUT`), all held lots sell at `Open_{t+1} * (1 - s)` for net proceeds `S_exit = Q_held * P_exit * (1 - f_t)` (realizing loss `L_actual = Cost_held - S_exit`). Unfilled buys cancel, `S_exit` credits `C_op`, and `R_op` merges into `C_op` (`R_op_next = 0`): `C_op_next = C_op_t + S_exit + R_op_t = C_op_start + R_op_retained - L_actual`. `W_cf` and `V_alpha` are never touched. Any excess loss where `L_actual > R_op_t` increments `unamortized_deficit` and naturally triggers Principal Recovery Mode (`I_op < 1.00` -> `40/60/0` split) until `C_0` is restored.
+- **D2 (3 Upside Base Lots — R2):** Funded from `C_op` within `C_alloc = mu_d * 0.45 * C_op_start` (`x_init = 0.20 * C_alloc`). Split into 3 equal-quantity static `LIMIT_SELL` lots at `ceil(P_entry_0 * (1 + delta_base_0)^k / tickSize) * tickSize` for `k in {1, 2, 3}`, using `delta_base_0` locked at entry. They are never re-bought in-cycle, DO count toward `Cost_held` in inventory ratio `q_t = Cost_held / C_alloc`, and are EXEMPT from `skew.py` sell-target compression (only downside LIFO rungs compress).
+- **D3 (Earn Rate & Settlement — R3):** Deterministic constant rate `r_earn = 0.035` (`3.5%` APR) is the primary gate baseline, accrued hourly on unencumbered `C_op` cash (excluding notional locked in open `ARMED_BUY` orders) and settled through the Watermark Split on the final hour of each UTC calendar month. Always run and report `r_earn = 0.00` (`0.0%` APR) side-by-side as the pure-trading diagnostic.
+- **D4 (`VWAP_7d` & `VWAP_28d` Formula — R1):** Use Harvester `v2.1`'s exact quote-turnover weighted typical-price formula `sum(TP_i * V_quote_i) / sum(V_quote_i)` (over `168` and `672` hourly bars) for 100% continuity with tested primitives; compute `ATR_1w` via causal 14-period Wilder smoothing on completed 7-day bars.
+- **D5 (Seen `2021–2025` Reference Run — R5):** Zero real-data runs during `R1–R4`. In `R5`, after `PLAN.md` is committed, the seen `2021-11-22` to `2025-12-15` span may be run once strictly as an informational reference row with zero parameter changes permitted; the `GO / NO-GO` verdict depends solely on the untouched hold-out cohorts.
+- **D6 (`R5` Universe, Scale & Perp Availability Fallback — R5):** Run per-coin at `C_0 = 10,000 USDT` across all 3 untouched hold-out cohorts (`2017-08` to `2021-10` on `BTC/ETH/BNB` with `BNB tickSize = 0.0001`; `2025-12-22` to `2026-12-22` on `BTC/ETH/BNB`; and the 8 unseen XS coins `SOL, XRP, LINK, UNI, AVAX, NEAR, AAVE, SUI`), plus an equal-weight `BTC+ETH+BNB` portfolio rollup on shared temporal spans. Where historical perpetual/funding CSVs exist (e.g., `2025–2026` hold-out), `alpha_enabled = True` (`70/15/15` split); on spans/files without perp data (`2017–2019` and spot-only `*_harv_xs.csv`), `alpha_enabled = False` cleanly (`70% W_cf / 30% R_op / 0% V_alpha`).
+- **D7 (`>= 90%` Positive-Months Gate Denominator — R3):** Denominator is **all full scored UTC calendar months** (`>= 672` scored hours in the month, including `WAIT` and `BEAR_CASH_OUT` months). Also report active-month inflow share alongside as informational.
+- **D8 (Code Location — R1):** Approved — place all new v3.0 code in `grid_bot/strategy/regime_v3/`, importing existing primitives without modifying `harvester` or `pyramid` modules.
+
+Still open (informational):
+
 - Yield baseline: the draft quotes v2.1 + Earn as 5.1–5.6%; §13.4 of `docs/BACKTEST_RESULTS.md` shows ≈ 5.1% (BTC), 5.8% (ETH), 5.5% (BNB). The 6.5% gate needs about +1 pp from concentration and the alpha pod.

@@ -3,16 +3,17 @@
 Source: `docs/NEXT_GEN_CASHFLOW_GRID_V3_MANUAL.md` (English spec) and `docs/Next_Gen_Cashflow_Grid.md` (user's bilingual draft, kept as is). Branch `regime-cashflow-v3`, worktree `.worktrees/regime-cashflow-v3`, from `5f7bbed`.
 
 ## Next session (handoff)
-**Status (2026-12-28): spec scaffold only, waiting for user review.** No code, no backtest, no hold-out file opened.
-- Next: user reviews R1–R5 and answers D1–D8; then R1 requirements → design → code.
-- Test (per section, when built): `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_regime3_r0N_*.py`.
+**Status (2026-12-28): R1 done** (`grid_bot/strategy/regime_v3/{__init__,config,regime}.py`, 69 synthetic tests green). D1–D8 resolved (below). No real-data run, no hold-out file opened.
+- Next: R2 (concentrated 9-rung ladder, D2 upside lots, skew): update `r02-concentrated-skew-grid/` requirements → design → code in `grid_bot/strategy/regime_v3/`.
+- Check with the user: R1 design choices (complete-day rule, Monday-aligned weekly bars, BEAR_CASH_OUT → WAIT when the bear rule turns false), see `r01-regime-er/design.md`.
+- Test (per section): `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_regime_v3_r0N.py`.
 
 ## Introduction
 Spot LIFO grid that runs only in sideways regimes (ER14d), concentrated in 9 rungs to −18%, with inventory skew; exits to USDT Earn in confirmed bear regimes; 4-vault ledger with a principal-protected profit split; an isolated futures pod funded only from realized profit. Follows the closed NO-GO lines in `docs/BACKTEST_RESULTS.md` §11–§13.
 
 | Section | Title | Folder | Status |
 |---|---|---|---|
-| R1 | [Daily indicators, Kaufman ER and 3-state regime machine](r01-regime-er/requirements.md) | `r01-regime-er/` | Not started |
+| R1 | [Daily indicators, Kaufman ER and 3-state regime machine](r01-regime-er/requirements.md) | `r01-regime-er/` | Done (2026-12-28) |
 | R2 | [Concentrated 9-rung ladder, ATR profit step, inventory skew](r02-concentrated-skew-grid/requirements.md) | `r02-concentrated-skew-grid/` | Not started |
 | R3 | [Capital partition, 4-vault ledger, watermark split, Earn](r03-four-vault-ledger/requirements.md) | `r03-four-vault-ledger/` | Not started |
 | R4 | [House-money alpha futures pod](r04-house-money-alpha/requirements.md) | `r04-house-money-alpha/` | Not started |
@@ -23,23 +24,22 @@ Spot LIFO grid that runs only in sideways regimes (ER14d), concentrated in 9 run
 - Hold-out CSVs (`*_holdout.csv`, `*_pyr_holdout.csv`, `*_harv_xs.csv`, rows ≥ 2025-12-15) stay unopened until R5 and its committed PLAN.
 - Existing engines (Harvester, Pyramid, current engine) and their results stay unchanged.
 - One test file per section; run only that file when the section is done.
+- Code location (D8): `grid_bot/strategy/regime_v3/`; Harvester and Pyramid modules are imported, never edited. Test file per section: `tests/test_regime_v3_r0N.py`.
 
 ## Resolved (user, 2026-12-28)
 1. Regime timing: daily indicators at the 23:00 UTC bar close; queued taker actions at the 00:00 UTC open.
 2. Priority BEAR_CASH_OUT > DEFENSIVE_FREEZE > SIDEWAYS_HARVEST; neutral band 0.30 < ER14d ≤ 0.45 holds the current state (WAIT stays WAIT, ACTIVE keeps quoting); freeze exit at ER14d ≤ 0.35 and D_ATR_1d ≥ −1.80 with bear false; sell-out while frozen → WAIT.
 3. Hard gates MDD ≤ 25.0%, yield ≥ 6.5%/yr (1.0×), 1.5× yield ≥ 5.0% and MDD ≤ 25.0%; informational MDD ≤ 20.0%, yield ≥ 8.0%.
 
-## Open decisions (needed before the section named)
-| ID | Question | Needed by |
-|---|---|---|
-| D1 | Meaning of C_op,prev and reserve accounting in the unlock / next-cycle formula (manual §4.1) | R3 |
-| D2 | Spacing of the 3 upside lots, which vault funds them, and whether they count toward q | R2 |
-| D3 | Earn rate r_earn and its source (B2 used 0.00 and 0.035) | R3 |
-| D4 | VWAP7d formula: Σ V_quote / Σ V_base (manual) or Σ(P_typ V_quote) / Σ V_quote (Harvester v2.1 decision 2) | R1 |
-| D5 | Is one fixed-parameter run on the seen span 2021-11-22 → 2025-12-15 allowed before R5, and what may it change | R5 |
-| D6 | R5 universe and capital: 10,000 USDT per coin or a 100,000 USDT portfolio; which coins | R5 |
-| D7 | Consistency gate over all calendar months or only active months | R3 |
-| D8 | Code location: new package `grid_bot/strategy/regime_v3/` that imports Harvester modules (proposed, keeps v2.1 hashes) or edits inside `grid_bot/strategy/harvester/` (manual §6.1) | R1 |
+## Engineering decisions D1–D8 (user, 2026-12-28, exact wording)
+- **D1 (Sinking-Fund & Cash-Out Settlement — R3):** Let `C_op_start` be operating cash entering a cycle. At any Taker liquidation (`Sinking-Fund Unlock` or `BEAR_CASH_OUT`), all held lots sell at `Open_{t+1} * (1 - s)` for net proceeds `S_exit = Q_held * P_exit * (1 - f_t)` (realizing loss `L_actual = Cost_held - S_exit`). Unfilled buys cancel, `S_exit` credits `C_op`, and `R_op` merges into `C_op` (`R_op_next = 0`): `C_op_next = C_op_t + S_exit + R_op_t = C_op_start + R_op_retained - L_actual`. `W_cf` and `V_alpha` are never touched. Any excess loss where `L_actual > R_op_t` increments `unamortized_deficit` and naturally triggers Principal Recovery Mode (`I_op < 1.00` -> `40/60/0` split) until `C_0` is restored.
+- **D2 (3 Upside Base Lots — R2):** Funded from `C_op` within `C_alloc = mu_d * 0.45 * C_op_start` (`x_init = 0.20 * C_alloc`). Split into 3 equal-quantity static `LIMIT_SELL` lots at `ceil(P_entry_0 * (1 + delta_base_0)^k / tickSize) * tickSize` for `k in {1, 2, 3}`, using `delta_base_0` locked at entry. They are never re-bought in-cycle, DO count toward `Cost_held` in inventory ratio `q_t = Cost_held / C_alloc`, and are EXEMPT from `skew.py` sell-target compression (only downside LIFO rungs compress).
+- **D3 (Earn Rate & Settlement — R3):** Deterministic constant rate `r_earn = 0.035` (`3.5%` APR) is the primary gate baseline, accrued hourly on unencumbered `C_op` cash (excluding notional locked in open `ARMED_BUY` orders) and settled through the Watermark Split on the final hour of each UTC calendar month. Always run and report `r_earn = 0.00` (`0.0%` APR) side-by-side as the pure-trading diagnostic.
+- **D4 (`VWAP_7d` & `VWAP_28d` Formula — R1):** Use Harvester `v2.1`'s exact quote-turnover weighted typical-price formula `sum(TP_i * V_quote_i) / sum(V_quote_i)` (over `168` and `672` hourly bars) for 100% continuity with tested primitives; compute `ATR_1w` via causal 14-period Wilder smoothing on completed 7-day bars.
+- **D5 (Seen `2021–2025` Reference Run — R5):** Zero real-data runs during `R1–R4`. In `R5`, after `PLAN.md` is committed, the seen `2021-11-22` to `2025-12-15` span may be run once strictly as an informational reference row with zero parameter changes permitted; the `GO / NO-GO` verdict depends solely on the untouched hold-out cohorts.
+- **D6 (`R5` Universe, Scale & Perp Availability Fallback — R5):** Run per-coin at `C_0 = 10,000 USDT` across all 3 untouched hold-out cohorts (`2017-08` to `2021-10` on `BTC/ETH/BNB` with `BNB tickSize = 0.0001`; `2025-12-22` to `2026-12-22` on `BTC/ETH/BNB`; and the 8 unseen XS coins `SOL, XRP, LINK, UNI, AVAX, NEAR, AAVE, SUI`), plus an equal-weight `BTC+ETH+BNB` portfolio rollup on shared temporal spans. Where historical perpetual/funding CSVs exist (e.g., `2025–2026` hold-out), `alpha_enabled = True` (`70/15/15` split); on spans/files without perp data (`2017–2019` and spot-only `*_harv_xs.csv`), `alpha_enabled = False` cleanly (`70% W_cf / 30% R_op / 0% V_alpha`).
+- **D7 (`>= 90%` Positive-Months Gate Denominator — R3):** Denominator is **all full scored UTC calendar months** (`>= 672` scored hours in the month, including `WAIT` and `BEAR_CASH_OUT` months). Also report active-month inflow share alongside as informational.
+- **D8 (Code Location — R1):** Approved — place all new v3.0 code in `grid_bot/strategy/regime_v3/`, importing existing primitives without modifying `harvester` or `pyramid` modules.
 
 ## Out of scope
 Live or testnet trading, sub-account configs, runbooks, any parameter search, the current engine.
