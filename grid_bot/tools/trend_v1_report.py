@@ -32,7 +32,7 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT_DIR = os.path.join(REPO, "reports", "trend-v1-study")
 DATA_DIR = os.path.join(REPO, "data")
 WARMUP_DAYS = 120
-EARN_RUNS = (C.R_EARN, C.R_EARN_DIAG)
+EARN_RUNS = (C.R_EARN,)               # Binance TH: r_earn 0.0 only (no Earn variants)
 CODE_PATHS = ("grid_bot/strategy/trend_v1", "grid_bot/strategy/harvester", "grid_bot/strategy/pyramid",
               "grid_bot/tools/trend_v1_report.py")
 END_2026 = "2026-12-22"
@@ -58,7 +58,7 @@ COHORTS: Dict[str, dict] = {
     "S2": dict(kind="single", symbols=QUAD, files=MODERN, period="standard", end=END_2026,
                score="first_ready", decisive=False, title="2021-2026 single-coin attribution"),
 }
-VERDICT_RULE = ("GO iff the decisive cohorts P1 and P2 each pass all 5 hard gates (r_earn 0.035, base cost 1.0x and stress cost 1.5x) "
+VERDICT_RULE = ("GO iff the decisive cohorts P1 and P2 each pass all 5 hard gates (r_earn 0.0, base cost 1.0x and stress cost 1.5x) "
                 "and every run of the whole run set finished with 0 errors, 0 conservation gaps above 1e-9 and 0 trades before "
                 "its score_from. P3, S1 and S2 are reported with the same gate flags and do not decide.")
 
@@ -190,16 +190,17 @@ def render_plan(rs: dict, h: str, cohorts: dict = COHORTS) -> str:
     a("")
     a("## Rules (no sweeps)")
     a("- Every strategy constant is locked in `grid_bot/strategy/trend_v1/config.py` and the spec; the CLI accepts none.")
-    a("- Four runs per item: `r_earn` 0.035 (gate baseline) and 0.00 (pure-trend diagnostic), each at cost 1.0x and 1.5x. Gates use `r_earn` 0.035.")
+    a("- Execution venue: Binance TH (`api.binance.th`) spot. Staking / Flexible Earn is not permitted under Thai SEC rules, so `r_earn` = 0.0 in every run; no Earn variant exists in this study.")
+    a("- Two runs per item: cost 1.0x (gate baseline) and 1.5x (stress), both at `r_earn` 0.0. Gates use these two runs.")
     a(f"- Warm-up: `score_from` = 00:00 UTC of the day after the first {WARMUP_DAYS} complete 24-bar UTC days of the common bars "
       "(cohorts P1, P2, S1, S2; no trade can happen earlier). P3: `score_from` = 2025-12-22 00:00 UTC with the daily indicators "
       "computed on all earlier bars; its session starts flat one day earlier (no trade in that unscored day), so the first possible "
       "entry is at 2025-12-22 00:00 UTC.")
     a("- Frames are cut at `end_exclusive` before anything is computed, aligned to the common hours (portfolio), duplicates by `Time` dropped (counted).")
     a("- Capital: 10,000 USDT per coin (single 10,000; 3 coins 30,000; 4 coins 40,000). `w_max` 0.95 single, 0.25 portfolio (3 and 4 coins).")
-    a("- Costs: taker fee 0.1% and slippage 2 bps per side, times 1.0 or 1.5.")
+    a("- Costs: Binance TH spot Crypto/USDT taker fee 0.10% VAT-inclusive (`f_taker` 0.0010 at 1.0x, 0.0015 at 1.5x) and slippage 2 bps per side (0.0002 at 1.0x, 0.0003 at 1.5x).")
     a("")
-    a("## Gates (`r_earn` 0.035)")
+    a("## Gates (`r_earn` 0.0, cost 1.0x base and 1.5x stress)")
     g = rs["gates"]
     a(f"1. Core MDD <= {g['GATE_MDD']:.2f} (1.0x), <= {g['GATE_MDD_STRESS']:.2f} (1.5x).")
     a(f"2. I_op min >= {g['GATE_IOP_MIN']:.2f} and I_op end >= {g['GATE_IOP_END']:.2f} (1.0x run).")
@@ -211,8 +212,10 @@ def render_plan(rs: dict, h: str, cohorts: dict = COHORTS) -> str:
     a(rs["verdict_rule"])
     a("")
     a("## Disclosure")
-    a("Data from 2021 to 2025 was seen in earlier grid studies (`docs/BACKTEST_RESULTS.md` sections 11 to 14). `trend_v1` uses zero parameter sweeps and "
-      "locked constants, but its windows are not unseen. P3 is a forward slice only in the sense of its dates. P1 uses files named `*_pyr_holdout.csv`.")
+    a("Data from 2021 to 2025 was seen in earlier grid studies (`docs/BACKTEST_RESULTS.md` sections 11 to 14). The 2017-2021 files `*_1h_pyr_holdout.csv` (P1, S1), "
+      "`SOLUSDT_1h_harv_xs.csv` (P2, P3, S2) and the 2021-2026 files `*_1h_pyr_calib.csv` (P2, P3, S2) were all loaded before in the archived `regime-v3` hold-out run "
+      "(`docs/BACKTEST_RESULTS.md` section 14). `trend_v1` is a different pure trend-following architecture (long-only spot, Donchian entry, Chandelier ATR exit) with zero parameter sweeps and "
+      "locked constants, but none of its windows is unseen data. P3 is a forward slice only in the sense of its dates.")
     a("")
     a("## Cohorts")
     a("| Cohort | Title | Decisive | Window end (exclusive) | score_from | Period |")
@@ -455,7 +458,7 @@ def render_summary(doc: dict) -> str:
     for r in vd["reasons"]:
         a(f"- {r}")
     a("")
-    a("## Gates (r_earn 0.035, 1.0x base and 1.5x stress)")
+    a("## Gates (r_earn 0.0, 1.0x base and 1.5x stress)")
     a("| Item | Decisive | MDD | I_op | CAGR | Calmar/PF | Conservation | GO |")
     a("|---|---|---|---|---|---|---|---|")
     dec = {r["item"]: r["decisive"] for r in rs["runs"]}
@@ -481,7 +484,7 @@ def render_summary(doc: dict) -> str:
           f"{pct(m['win_rate'], 0)} | {num(m['time_in_market_pct'], 0)}% | {num(m['wallet_end'], 0)} | "
           f"{pct(m['buy_and_hold_cagr'])} / {pct(m['buy_and_hold_mdd'])} | {sum(x['skips'].values())} |")
     a("")
-    a("## Trades per coin (r_earn 0.035, 1.0x)")
+    a("## Trades per coin (r_earn 0.0, 1.0x)")
     a("| Item | Coin | Trades | Wins | Net PnL (USDT) |")
     a("|---|---|---|---|---|")
     for r in rs["runs"]:
@@ -489,7 +492,7 @@ def render_summary(doc: dict) -> str:
             for s, d in sorted(res[r["id"]]["per_symbol"].items()):
                 a(f"| {r['item']} | {s} | {d['trades']} | {d['wins']} | {d['pi_net']:.0f} |")
     a("")
-    a("Disclosure: data from 2021 to 2025 was seen in earlier grid studies; `trend_v1` has zero parameter sweeps. P3 is a forward slice by date only.")
+    a("Disclosure: all files were loaded before in the archived `regime-v3` hold-out run and 2021-2025 data in earlier grid studies; `trend_v1` is a different architecture with zero parameter sweeps, but none of its windows is unseen. P3 is a forward slice by date only.")
     return "\n".join(L) + "\n"
 
 

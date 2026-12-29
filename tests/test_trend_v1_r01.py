@@ -184,6 +184,7 @@ def test_config_modes_and_derived_values():
     s = C.TrendV1Config()
     assert (s.mode, s.symbols, s.capital, s.w_max) == ("single", ("BTCUSDT",), 10_000.0, 0.95)
     assert s.f_taker == pytest.approx(0.001) and s.slippage == pytest.approx(0.0002)
+    assert s.r_earn == 0.0 and C.R_EARN == 0.0 and C.R_EARN_ALT == 0.035      # Binance TH: no Earn by default
     p = C.TrendV1Config(mode="portfolio", symbols=list(C.PORTFOLIO_SYMBOLS), cost_mult=1.5, r_earn=0.0)
     assert (p.capital, p.w_max, p.symbols) == (40_000.0, 0.25, C.PORTFOLIO_SYMBOLS)
     assert p.f_taker == pytest.approx(0.0015) and p.slippage == pytest.approx(0.0003)
@@ -206,7 +207,7 @@ def test_config_hash_deterministic_and_sensitive(monkeypatch):
     h0 = a.hash()
     assert a.hash() == b.hash() and len(a.hash()) == 64
     assert a.hash() == C.TrendV1Config(symbols=["BTCUSDT"]).hash()        # list -> tuple normalised
-    hashes = {a.hash(), C.TrendV1Config(cost_mult=1.5).hash(), C.TrendV1Config(r_earn=0.0).hash(),
+    hashes = {a.hash(), C.TrendV1Config(cost_mult=1.5).hash(), C.TrendV1Config(r_earn=0.035).hash(),
               C.TrendV1Config(symbols=("ETHUSDT",)).hash(), C.TrendV1Config(period="temporal").hash(),
               C.TrendV1Config(mode="portfolio", symbols=C.PORTFOLIO_SYMBOLS).hash()}
     assert len(hashes) == 6

@@ -78,10 +78,10 @@ def rebuild_args(data):
 def test_real_cohort_run_set_reads_no_csv():
     rs = T.build_runset("does/not/exist", CODE, sums=fake_sums())
     runs = rs["runs"]
-    assert len(runs) == 40 and len({r["id"] for r in runs}) == 40 and len({(r["cohort"], r["config_hash"]) for r in runs}) == 40
+    assert len(runs) == 20 and len({r["id"] for r in runs}) == 20 and len({(r["cohort"], r["config_hash"]) for r in runs}) == 20
     by = lambda cid: [r for r in runs if r["cohort"] == cid]
     assert {r["cohort"] for r in runs if r["decisive"]} == {"P1", "P2"}
-    assert len(by("P1")) == len(by("P2")) == len(by("P3")) == 4 and len(by("S1")) == 12 and len(by("S2")) == 16
+    assert len(by("P1")) == len(by("P2")) == len(by("P3")) == 2 and len(by("S1")) == 6 and len(by("S2")) == 8
     p1, p2, p3 = by("P1")[0], by("P2")[0], by("P3")[0]
     assert p1["symbols"] == list(TRI) and p1["capital"] == 30_000.0 and p1["w_max"] == 0.25 and p1["period"] == "temporal"
     assert {f["file"] for f in p1["files"].values()} == {f"{s}_1h_pyr_holdout.csv" for s in TRI}
@@ -94,11 +94,12 @@ def test_real_cohort_run_set_reads_no_csv():
         assert r["mode"] == "single" and r["capital"] == 10_000.0 and r["w_max"] == 0.95 and len(r["symbols"]) == 1
     assert {s for r in by("S2") for s in r["symbols"]} == set(C.PORTFOLIO_SYMBOLS)
     for r in runs:
-        assert {(r["r_earn"], r["cost_mult"])} <= {(e, x) for e in (0.035, 0.0) for x in (1.0, 1.5)}
+        assert {(r["r_earn"], r["cost_mult"])} <= {(0.0, 1.0), (0.0, 1.5)}
         cfg = C.TrendV1Config(mode=r["mode"], symbols=tuple(r["symbols"]), period=r["period"], r_earn=r["r_earn"],
                               cost_mult=r["cost_mult"])
         assert cfg.hash() == r["config_hash"] and r["warmup_days"] == 120
-    assert {(r["r_earn"], r["cost_mult"]) for r in by("P1")} == {(0.035, 1.0), (0.035, 1.5), (0.0, 1.0), (0.0, 1.5)}
+    assert {(r["r_earn"], r["cost_mult"]) for r in by("P1")} == {(0.0, 1.0), (0.0, 1.5)}                       # no r_earn 0.035 variant
+    assert all(r["r_earn"] == 0.0 and "e0.035" not in r["id"] for r in runs)
 
 
 def test_run_set_hash_is_deterministic_and_sensitive():
@@ -122,7 +123,7 @@ def test_plan_text_and_hash_line(tmp_path):
     p = tmp_path / "PLAN.md"
     p.write_text(txt, encoding="utf-8")
     assert T.plan_hash(str(p)) == h
-    for needle in ("Run-set hash", "Disclosure", "2021 to 2025", "first 120 complete", "2025-12-22", "w_max", "`.study_ran`",
+    for needle in ("Run-set hash", "Disclosure", "2021 to 2025", "first 120 complete", "2025-12-22", "w_max", "`.study_ran`", "regime-v3", "pyr_holdout", "Binance TH", "api.binance.th", "VAT-inclusive", "r_earn` = 0.0",
                    "P1", "P2", "P3", "S1", "S2", "SOLUSDT_1h_harv_xs.csv", "no sweeps", "GO iff"):
         assert needle in txt
     assert txt.count("`" + rs["runs"][0]["config_hash"][:16] + "`") == 1
@@ -207,7 +208,7 @@ def study(tmp_path_factory):
 
 def test_pipeline_runs_every_run_once(study):
     doc = study["doc"]
-    assert doc["run_set_hash"] == study["hash"] and len(doc["results"]) == 12      # (4 + 4 + 4) runs
+    assert doc["run_set_hash"] == study["hash"] and len(doc["results"]) == 6      # (2 + 2 + 2) runs
     assert all("error" not in r for r in doc["results"].values()), {k: v for k, v in doc["results"].items() if "error" in v}
     assert os.path.exists(os.path.join(study["out"], T.MARKER))
     on_disk = json.load(open(os.path.join(study["out"], "results.json")))
@@ -217,12 +218,12 @@ def test_pipeline_runs_every_run_once(study):
 
 def test_pipeline_windows_and_no_early_trades(study):
     res = study["doc"]["results"]
-    a = res["PA:e0.035:x1.0"]
+    a = res["PA:e0.000:x1.0"]
     assert a["score_from"].startswith("2024-04-30")                        # 2024-01-01 + 120 days
     assert a["first_bar"] == "2024-04-29 00:00:00"                         # one flat unscored pre-roll day
     n_days = 240
     assert a["last_bar"] == str(pd.Timestamp("2024-01-01") + pd.Timedelta(days=n_days) - pd.Timedelta(hours=1))
-    b = res["PB:e0.035:x1.0"]
+    b = res["PB:e0.000:x1.0"]
     assert b["score_from"].startswith("2024-06-01") and b["first_bar"] == "2024-05-31 00:00:00"
     assert b["last_bar"] == "2024-08-14 23:00:00"                          # end_exclusive 2024-08-15 respected
     assert b["n_bars"] == 24 * ((pd.Timestamp("2024-08-15") - pd.Timestamp("2024-05-31")).days)
@@ -233,16 +234,16 @@ def test_pipeline_windows_and_no_early_trades(study):
         assert m["years"] == pytest.approx((r["n_bars"] - 24) / 8760)
         assert sum(d["trades"] for d in r["per_symbol"].values()) == m["trade_count"]
         assert m["buy_and_hold_cagr"] is not None
-    assert {k for k in res if k.startswith("SA:")} == {f"SA:BTCUSDT:e{e:.3f}:x{x:.1f}" for e in (0.035, 0.0) for x in (1.0, 1.5)}
+    assert {k for k in res if k.startswith("SA:")} == {f"SA:BTCUSDT:e{e:.3f}:x{x:.1f}" for e in (0.0,) for x in (1.0, 1.5)}
 
 
-def test_pipeline_cost_and_earn_variants_differ(study):
+def test_pipeline_cost_variants_differ_and_no_earn(study):
     r = study["doc"]["results"]
     m = {k: v["metrics"] for k, v in r.items()}
-    assert m["PA:e0.035:x1.0"]["config_hash"] != m["PA:e0.035:x1.5"]["config_hash"]
-    assert m["PA:e0.035:x1.0"]["total_net_cagr"] > m["PA:e0.000:x1.0"]["total_net_cagr"] - 1e-12   # Earn adds return
-    assert m["PA:e0.035:x1.5"]["total_net_cagr"] <= m["PA:e0.035:x1.0"]["total_net_cagr"]
-    assert m["PA:e0.000:x1.0"]["earn_swept"] == 0.0
+    assert m["PA:e0.000:x1.0"]["config_hash"] != m["PA:e0.000:x1.5"]["config_hash"]
+    assert m["PA:e0.000:x1.5"]["total_net_cagr"] <= m["PA:e0.000:x1.0"]["total_net_cagr"]    # higher costs never help
+    assert all(v["r_earn"] == 0.0 and v["earn_swept"] == 0.0 for v in m.values())             # Binance TH: no Earn anywhere
+    assert all(v["cost_mult"] in (1.0, 1.5) for v in m.values())
 
 
 def test_pipeline_verdict_is_consistent(study):
@@ -292,7 +293,7 @@ def test_summary_files(study, tmp_path):
 
 # ---- verdict logic on crafted results ---------------------------------------------------------------------------
 def good(cost):
-    return dict(cost_mult=cost, r_earn=0.035, config_hash="h", total_net_cagr=0.30, core_mdd=0.10, i_op_min=0.95, i_op_end=1.2,
+    return dict(cost_mult=cost, r_earn=0.0, config_hash="h", total_net_cagr=0.30, core_mdd=0.10, i_op_min=0.95, i_op_end=1.2,
                 calmar_ratio=3.0, profit_factor=2.5, max_book_gap=1e-12, max_coin_gap=0.0, errors=0, trade_count=10)
 
 
@@ -311,17 +312,17 @@ def test_verdict_go_and_each_no_go_path():
     rs, res = crafted()
     assert T.verdicts(rs, res)["strategy"] == "GO"
     r2 = copy.deepcopy(res)
-    r2["P2:e0.035:x1.0"]["metrics"]["core_mdd"] = 0.21
+    r2["P2:e0.000:x1.0"]["metrics"]["core_mdd"] = 0.21
     v = T.verdicts(rs, r2)
     assert v["strategy"] == "NO-GO" and v["decisive"] == {"P1": True, "P2": False} and any("g1_mdd" in x for x in v["reasons"])
     r3 = copy.deepcopy(res)
-    r3["S1:BTCUSDT:e0.035:x1.0"]["metrics"]["core_mdd"] = 0.9                  # informational cohort failing does not decide
+    r3["S1:BTCUSDT:e0.000:x1.0"]["metrics"]["core_mdd"] = 0.9                  # informational cohort failing does not decide
     assert T.verdicts(rs, r3)["strategy"] == "GO" and not T.verdicts(rs, r3)["items"]["S1:BTCUSDT"]["go"]
     r4 = copy.deepcopy(res)
     r4["S1:BTCUSDT:e0.000:x1.5"] = {"id": "S1:BTCUSDT:e0.000:x1.5", "error": "ValueError: boom"}
     assert T.verdicts(rs, r4)["strategy"] == "NO-GO"
     r5 = copy.deepcopy(res)
-    del r5["P1:e0.035:x1.5"]
+    del r5["P1:e0.000:x1.5"]
     v5 = T.verdicts(rs, r5)
     assert v5["strategy"] == "NO-GO" and v5["decisive"]["P1"] is False
     r6 = copy.deepcopy(res)
@@ -331,7 +332,7 @@ def test_verdict_go_and_each_no_go_path():
     r7["P2:e0.000:x1.5"]["metrics"]["max_book_gap"] = 2e-9                    # a diagnostic run still has to conserve
     assert T.verdicts(rs, r7)["strategy"] == "NO-GO"
     r8 = copy.deepcopy(res)
-    r8["P1:e0.035:x1.0"]["metrics"]["errors"] = 1
+    r8["P1:e0.000:x1.0"]["metrics"]["errors"] = 1
     assert T.verdicts(rs, r8)["strategy"] == "NO-GO"
 
 

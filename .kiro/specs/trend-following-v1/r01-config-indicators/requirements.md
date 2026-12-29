@@ -2,7 +2,7 @@
 Section T1 of [trend-following-v1](../README.md) · [requirements](requirements.md) · [design](design.md) · [tasks](tasks.md)
 Status: done (2026-12-30). Source: [docs/TREND_FOLLOWING_V1_SPEC.md](../../../../docs/TREND_FOLLOWING_V1_SPEC.md) sections 1, 2, 7.
 
-1. `TrendV1Config` SHALL be a frozen dataclass: `mode` (`single` / `portfolio`), `symbols`, `period` (`standard` / `temporal`), `r_earn` in {0.035, 0.0}, `cost_mult` in {1.0, 1.5}. `capital` and `w_max` follow the mode (10,000 / 0.95 and 40,000 / 0.25) and cannot be overridden.
+1. `TrendV1Config` SHALL be a frozen dataclass: `mode` (`single` / `portfolio`), `symbols`, `period` (`standard` / `temporal`), `r_earn` in {0.0, 0.035} (default 0.0 since T4: Binance TH has no Earn), `cost_mult` in {1.0, 1.5}. `capital` and `w_max` follow the mode (10,000 / 0.95 and 40,000 / 0.25) and cannot be overridden.
 2. `portfolio` mode SHALL require exactly `BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT`; `single` mode exactly one USDT symbol.
 3. `f_taker = 0.001 * cost_mult` and `slippage = 0.0002 * cost_mult`.
 4. The config hash SHALL be the SHA-256 of the sorted JSON of the config fields and all locked strategy constants. Equal configs give equal hashes; any field or constant change changes it.

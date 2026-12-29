@@ -46,9 +46,9 @@ GATE_CONSERVATION = 1e-9
 # ---- run settings (spec section 1) ----------------------------------------------------------------------------
 TAKER_FEE = 0.001               # x cost_mult
 SLIPPAGE = 0.0002               # per side, fixed 2 bps, x cost_mult (not the Harvester 3-term model)
-R_EARN = 0.035
-R_EARN_DIAG = 0.0
-EARN_RATES = (R_EARN, R_EARN_DIAG)
+R_EARN = 0.0                     # Binance TH (api.binance.th): no staking / Flexible Earn under Thai SEC rules; deployment and gate baseline
+R_EARN_ALT = 0.035              # Earn engine option, tested in T3, NOT used by the study or the gates
+EARN_RATES = (R_EARN, R_EARN_ALT)
 COST_MULTS = (1.0, 1.5)
 MODES = ("single", "portfolio")
 PERIODS = ("standard", "temporal")

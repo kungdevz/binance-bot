@@ -8,7 +8,7 @@ Status: step 1 in progress.
 - `tests/test_trend_v1_r04.py`: synthetic CSVs in a temporary git repo; no real data.
 
 ## Decisions
-- One run = one session per `(item, r_earn, cost)`. The run reads its CSVs (guarded), cuts at `end_exclusive`, drops duplicate `Time` rows (counted), aligns portfolio frames to common bars, computes `daily_table` per coin on the full aligned frames, then runs the session on the bars from `score_from - 1 day`. The extra day has no queued entry, so no trade can open before `score_from`; it is excluded from the metrics.
+- One run = one session per `(item, cost)` at `r_earn` 0.0. The run reads its CSVs (guarded), cuts at `end_exclusive`, drops duplicate `Time` rows (counted), aligns portfolio frames to common bars, computes `daily_table` per coin on the full aligned frames, then runs the session on the bars from `score_from - 1 day`. The extra day has no queued entry, so no trade can open before `score_from`; it is excluded from the metrics.
 - Hashes in the plan come from `data/SHA256SUMS.txt`; the run hashes the file bytes again and refuses a mismatch.
 - The run-set hash covers: code fingerprint (git ids of `trend_v1`, `harvester`, `pyramid` and the tool), gate constants, verdict rule, every run (files and hashes, config hash, filters, window rules).
 - `results.json` keeps metrics, per-coin trade counts and PnL, skip counts, the first session errors, the number of bars and the last bar; no telemetry series.

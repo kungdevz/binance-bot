@@ -91,9 +91,9 @@ def run_metrics(res, frames: Optional[Dict[str, pd.DataFrame]] = None, score_fro
 
 
 def gates(base: dict, stress: dict) -> dict:
-    """The 5 hard gates. `base`: cost_mult 1.0 and r_earn 0.035; `stress`: cost_mult 1.5 (same r_earn). GO needs all five."""
+    """The 5 hard gates. `base`: cost_mult 1.0 and r_earn 0.0 (Binance TH, no Earn); `stress`: cost_mult 1.5 (same r_earn). GO needs all five."""
     if base["cost_mult"] != 1.0 or base["r_earn"] != C.R_EARN:
-        raise ValueError("base run must be cost_mult 1.0 and r_earn 0.035")
+        raise ValueError("base run must be cost_mult 1.0 and r_earn 0.0")
     if stress["cost_mult"] != 1.5:
         raise ValueError("stress run must be cost_mult 1.5")
     g1 = base["core_mdd"] <= C.GATE_MDD and stress["core_mdd"] <= C.GATE_MDD_STRESS

@@ -6,6 +6,12 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] – 2026-12-30 – trend-following-v1 T4: Binance TH rule (r_earn 0.0 only, 20 runs) and wider disclosure
+- What: the live venue is Binance TH (`api.binance.th`), where staking / Flexible Earn is not permitted (Thai SEC). `config.R_EARN` is now 0.0 (config default and gate baseline); `R_EARN_ALT` 0.035 stays as an engine option used only by T3 tests. `metrics.gates` needs a base run with `r_earn` 0.0. `trend_v1_report.py` plans and runs only `r_earn` 0.0 at 1.0x (base) and 1.5x (stress): 20 runs instead of 40. PLAN and summary disclose that the P1 files (`*_pyr_holdout.csv`), `SOLUSDT_1h_harv_xs.csv` and the `*_pyr_calib.csv` files were loaded in the archived `regime-v3` hold-out run. Spec doc, spec README (decision T4-A2, foreground-run rule) and tests updated.
+- Why: the study must match the deployment rules before PLAN.md is committed. Behavior change: default `TrendV1Config().r_earn` 0.035 to 0.0 (no results existed yet; no real data had been read).
+- Files: `grid_bot/strategy/trend_v1/{config,metrics}.py`, `grid_bot/tools/trend_v1_report.py`, `docs/TREND_FOLLOWING_V1_SPEC.md`, `.kiro/specs/trend-following-v1/`, `tests/test_trend_v1_r01.py`, `r03`, `r04`, `CHANGELOG.md`.
+- Verification: `tests/test_trend_v1_r01.py` to `r04`: 123 passed, synthetic data only.
+---
 ## [Unreleased] – 2026-12-30 – trend-following-v1 T4 step 1: one-shot study CLI
 - What: `grid_bot/tools/trend_v1_report.py` with `plan` (`runs.json` + `PLAN.md` from file names, `SHA256SUMS.txt` and git; no CSV opened), `run` (needs tracked clean `PLAN.md` and `runs.json`, a matching run-set hash, a run set rebuilt equal from current code and data, no `.study_ran`; each CSV re-hashed and read through `load_hourly(path, plan_path)`) and `summarize`. Cohorts P1 / P2 (decisive), P3, S1, S2 (informational), 40 runs, verdict rule GO iff P1 and P2 pass all 5 gates with 0 errors in the whole run set. T3 decisions and `w_max` 0.25 marked confirmed; spec folder renamed to `r04-one-shot-study`.
 - Why: Task T4 of the trend-following-v1 spec, step 1 (tooling before any real data).

@@ -50,14 +50,17 @@ def dtab(rows):
 
 
 def single(**kw):
+    kw.setdefault("r_earn", 0.035)                                        # the Earn engine tests need a non-zero rate
     return C.TrendV1Config(symbols=("BTCUSDT",), **kw)
 
 
 def tri(**kw):
+    kw.setdefault("r_earn", 0.035)
     return C.TrendV1Config(mode="portfolio", symbols=TRI, **kw)
 
 
 def quad(**kw):
+    kw.setdefault("r_earn", 0.035)
     return C.TrendV1Config(mode="portfolio", symbols=C.PORTFOLIO_SYMBOLS, **kw)
 
 
@@ -306,7 +309,7 @@ def fake_result(e_total, n_long=None, trades=(), w_cf=None, cap=10_000.0, errors
                         "book_gap": 1e-12, "coin_gap": 0.0, "earn_swept_cum": np.arange(n) * 0.01,
                         "bonus_swept_cum": np.arange(n) * 0.5})
     tr = [("BTCUSDT", NS(pi_net=p, r_multiple=r, exit_time=t[i])) for i, (p, r) in enumerate(trades)]
-    return NS(tel=tel, trades=tr, capital=cap, cost_mult=1.0, r_earn=0.035, config_hash="h", errors=list(errors))
+    return NS(tel=tel, trades=tr, capital=cap, cost_mult=1.0, r_earn=0.0, config_hash="h", errors=list(errors))
 
 
 def year_path():
@@ -382,7 +385,7 @@ def test_buy_and_hold():
 
 # ---- gates -----------------------------------------------------------------------------------------------------
 def gm(cost=1.0, **kw):
-    d = dict(cost_mult=cost, r_earn=0.035, core_mdd=0.10, i_op_min=0.95, i_op_end=1.10, total_net_cagr=0.20,
+    d = dict(cost_mult=cost, r_earn=0.0, core_mdd=0.10, i_op_min=0.95, i_op_end=1.10, total_net_cagr=0.20,
              calmar_ratio=2.0, profit_factor=2.0, max_book_gap=1e-12, max_coin_gap=0.0, errors=0)
     d.update(kw)
     return d
@@ -434,13 +437,13 @@ def test_gates_reject_wrong_runs():
     with pytest.raises(ValueError):
         M.gates(gm(1.0), gm(1.0))
     with pytest.raises(ValueError):
-        M.gates(gm(1.0, r_earn=0.0), gm(1.5))
+        M.gates(gm(1.0, r_earn=0.035), gm(1.5))
 
 
 def test_end_to_end_gates_on_synthetic_runs():
     frames = {"BTCUSDT": walk(3)}
-    base = M.run_metrics(TrendV1Session(single()).run(frames), frames)
-    stress = M.run_metrics(TrendV1Session(single(cost_mult=1.5)).run(frames), frames)
+    base = M.run_metrics(TrendV1Session(single(r_earn=0.0)).run(frames), frames)
+    stress = M.run_metrics(TrendV1Session(single(cost_mult=1.5, r_earn=0.0)).run(frames), frames)
     assert base["max_book_gap"] <= 1e-9 and stress["errors"] == 0
     assert stress["total_net_cagr"] < base["total_net_cagr"]              # higher costs reduce the return
     g = M.gates(base, stress)
