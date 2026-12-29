@@ -6,6 +6,10 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] – 2026-12-30 – Grid research line marked closed (README), tag v3.0-grid-research-closed
+- What: root README states the line is closed, NO-GO, archived for reference; new tag `v3.0-grid-research-closed` on `main`. Branches `regime-cashflow-v3`, `cashflow-harvester`, `feature/refactor-base-strategy-modes` and `regime-v3-data-transfer` were already removed (history in `main` and the `archive/*` tags).
+- Files: `README.md`, `CHANGELOG.md`.
+- Verification: documentation only; last full run 640 passed, 1 skipped (previous entry).
 ## [Unreleased] – 2026-12-30 – Research archive closed (v1.0 to v3.0)
 - What: root `README.md` gets a "Project Archive Status" index (results per line, links to `docs/BACKTEST_RESULTS.md`, the v3.0 manual, report and spec folders). Tags `archive/cashflow-harvester` (`44529bb`, 1 commit not in `main`) and `archive/refactor-base-strategy-modes` (`e3750e1`, 4 commits not in `main`) keep two unmerged branches reachable. Tag `v3.0-research-complete` (`4a09400`) is unchanged.
 - Why: close the research; lose no commit. The refactor branch changes the current engine, so it is not merged without a user decision.

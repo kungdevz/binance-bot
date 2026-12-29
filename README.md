@@ -18,7 +18,7 @@ This bot is designed as a **USDT-only spot grid trading system** enhanced with a
 **Next design (proposal only, not built or tested):** [docs/NEXT_GEN_CASHFLOW_GRID_V3_MANUAL.md](docs/NEXT_GEN_CASHFLOW_GRID_V3_MANUAL.md), the Regime-Adaptive Concentrated LIFO & House-Money Alpha System v3.0.
 
 ## Project Archive Status (Closed — Research Complete v1.0 to v3.0)
-Research is closed (tag `v3.0-research-complete`). No strategy line passed its hard gates on clean data.
+Grid Trading research line: **closed, NO-GO, archived for reference** (tags `v3.0-research-complete`, `v3.0-grid-research-closed`). No strategy line passed its hard gates on clean data.
 
 | Line | Result | Where |
 |---|---|---|
