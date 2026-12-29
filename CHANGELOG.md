@@ -7,6 +7,12 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-28 – regime-cashflow-v3 spec scaffold (documentation only)
+- What: new spec `.kiro/specs/regime-cashflow-v3/` (README, R1 regime / ER, R2 concentrated skew grid, R3 four-vault ledger, R4 house-money alpha, R5 one-shot hold-outs; each requirements, design, tasks). Manual `docs/NEXT_GEN_CASHFLOW_GRID_V3_MANUAL.md` updated with the user's resolutions: 23:00 UTC evaluation / 00:00 UTC execution, priority BEAR > FREEZE > HARVEST, neutral-band hold, freeze exit ER14d <= 0.35 and D_ATR_1d >= -1.80, hard gates MDD <= 25% and yield >= 6.5% (1.5x: >= 5.0%, MDD <= 25%), informational 20% / 8%. `docs/Next_Gen_Cashflow_Grid.md` replaced with the user's updated draft (kept as is). Open decisions D1-D8 listed in the spec README.
+- Why: start the v3.0 line with requirements before code; zero sweeps; hold-outs closed until R5.
+- Files: `.kiro/specs/regime-cashflow-v3/`, `docs/NEXT_GEN_CASHFLOW_GRID_V3_MANUAL.md`, `docs/Next_Gen_Cashflow_Grid.md`, `CHANGELOG.md`.
+- Verification: documents only; no code, test, backtest or hold-out file touched.
+
 ## [Unreleased] – 2026-12-28 – Next-gen cash-flow grid v3.0 manual (documentation only)
 - What: new `docs/NEXT_GEN_CASHFLOW_GRID_V3_MANUAL.md`, the 7-step specification of the Regime-Adaptive Concentrated LIFO & House-Money Alpha System v3.0 (capital partition 55/45 and 4-vault ledger with 70/15/15 / 40/60/0 watermark split; 3-state regime machine with Kaufman ER14; 9-rung concentrated ladder to -18% with inventory skew; sinking-fund unlock and hourly Earn; house-money Donchian futures pod; module reuse map and bar pipeline; gates MDD <= 20%, integrity >= 0.80 / 1.00, yield >= 8%, >= 90% positive months, 1.5x stress >= 6.5% / MDD <= 22%). Status: proposal only, with a list of open points for the future spec. Bilingual source draft `docs/Next_Gen_Cashflow_Grid.md` committed alongside. Linked from `README.md`.
 - Why: record the next design after the Pyramid, Harvester and Barbell lines closed NO-GO.

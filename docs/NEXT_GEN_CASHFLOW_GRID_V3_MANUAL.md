@@ -2,7 +2,7 @@
 
 Mathematical and implementation specification (7 steps).
 
-> **Status (2026-12-28): proposal only.** No code, no spec folder, no backtest. Nothing here is validated. It follows the closed NO-GO lines in `docs/BACKTEST_RESULTS.md` §11 (Pyramid), §12 (Harvester v2.0 / v2.1) and §13 (Barbell). Before any code is written, it needs a spec under `.kiro/specs/` (one folder per section, requirements → design → code) and user approval. The bilingual source draft (English + Thai) is `docs/Next_Gen_Cashflow_Grid.md`. Backtest only; the dev Mac makes no Binance calls.
+> **Status (2026-12-28): specified, not built.** No code and no backtest. The spec is `.kiro/specs/regime-cashflow-v3/` (sections R1–R5), on branch `regime-cashflow-v3`. Open points 1–3 were resolved by the user on 2026-12-28 (regime timing, hysteresis and freeze exit, gates); the remaining ones are listed at the end and are tracked as decisions in the spec README. It follows the closed NO-GO lines in `docs/BACKTEST_RESULTS.md` §11 (Pyramid), §12 (Harvester v2.0 / v2.1) and §13 (Barbell). Bilingual source draft (English + Thai, user version): `docs/Next_Gen_Cashflow_Grid.md`. Backtest only; the dev Mac makes no Binance calls.
 
 ---
 
@@ -38,7 +38,7 @@ $$
 \text{MDD}_{\text{portfolio}} \le E_{\max} \cdot \ell_{\text{exit}} = 0.45 \times 0.25 = 11.25\%
 $$
 
-For an instantaneous −55% crash before liquidation, the mark-to-market loss is at most $0.45 \times 0.55 = 24.75\%$, with no futures hedge.
+For an instantaneous −55% crash before liquidation, the mark-to-market loss is at most $0.45 \times 0.55 = 24.75\%$, with no futures hedge. The hard core-MDD gate is therefore $\le 25.0\%$; $\le 20.0\%$ is an informational operating target (Step 7).
 
 ### 1.2 Four-vault conservation ledger
 
@@ -98,15 +98,22 @@ All signals are computed at bar close $t$ and executed at $\text{Open}_{t+1}$ (n
    $$
    ER near 0 means two-way noise (good for a grid). ER near 1 means a one-way move (bad for a passive grid, good for breakout trading).
 
-### 2.2 Regime rules
+### 2.2 Regime rules (resolved 2026-12-28)
 
-Evaluated once per day on the daily close (the close of the 23:00 UTC hourly bar, acted on at the 00:00 UTC open). Hysteresis: enter at ER ≤ 0.30, freeze at ER > 0.45.
+**Timing.** All daily indicators (SMA120d, ER14d, D_ATR 1d / 1w, Donchian 20d) are evaluated at the close of the 23:00 UTC hourly bar, which completes UTC day $d$. Taker actions queued then execute at the 00:00 UTC open of day $d+1$.
 
-| state | entry condition | action |
-|---|---|---|
-| `SIDEWAYS_HARVEST` | $(C_d \ge \text{SMA}_{120\text{d},d} \lor D_{\text{ATR},1\text{w},d} \ge -0.8) \land \text{ER}_{14\text{d},d} \le 0.30 \land -2.0 \le D_{\text{ATR},1\text{d},d} \le 0$ | New `ACTIVE` cycle allowed; full concentrated buy/sell ladder quoted. |
-| `DEFENSIVE_FREEZE` | while `ACTIVE`: $\text{ER}_{14\text{d},d} > 0.45 \lor D_{\text{ATR},1\text{d},d} < -2.2$, bear rule not met | Cancel all `ARMED_BUY` orders. Keep LIFO `LIMIT_SELL` orders only. Alpha pod armed for breakouts. |
-| `BEAR_CASH_OUT` | $C_d < 0.92 \cdot \text{SMA}_{120\text{d},d} \land D_{\text{ATR},1\text{w},d} < -1.20$ on 2 consecutive daily closes | Liquidate remaining lots at $\text{Open}_{t+1}$, cover the deficit from $R_{\text{op}}$, park 100% of cash in USDT Earn until `SIDEWAYS_HARVEST` recurs. |
+**Priority** at the 23:00 UTC close: `BEAR_CASH_OUT` > `DEFENSIVE_FREEZE` > `SIDEWAYS_HARVEST`.
+
+| current state | target | trigger at the 23:00 UTC close | action at the 00:00 UTC open |
+|---|---|---|---|
+| any | `BEAR_CASH_OUT` | $C_d < 0.92 \cdot \text{SMA}_{120\text{d},d} \land D_{\text{ATR},1\text{w},d} < -1.20$ on 2 consecutive daily closes | Liquidate all held lots, cover the deficit from $R_{\text{op}}$, return the cycle to `WAIT`, park 100% of cash in USDT Earn. |
+| `WAIT` (including after `BEAR_CASH_OUT`) | `SIDEWAYS_HARVEST` | $(C_d \ge \text{SMA}_{120\text{d},d} \lor D_{\text{ATR},1\text{w},d} \ge -0.80) \land \text{ER}_{14\text{d},d} \le 0.30 \land -2.0 \le D_{\text{ATR},1\text{d},d} \le 0$ | Start a new `ACTIVE` cycle and quote the full 9-rung ladder. |
+| `SIDEWAYS_HARVEST` (`ACTIVE`) | `DEFENSIVE_FREEZE` | $(\text{ER}_{14\text{d},d} > 0.45 \lor D_{\text{ATR},1\text{d},d} < -2.20)$ and the bear rule is false | Cancel all `ARMED_BUY` orders. Keep LIFO `LIMIT_SELL` orders. |
+| `DEFENSIVE_FREEZE` (`ACTIVE`) | `SIDEWAYS_HARVEST` | $\text{ER}_{14\text{d},d} \le 0.35 \land D_{\text{ATR},1\text{d},d} \ge -1.80$ and the bear rule is false | Unfreeze and re-arm the unfilled downside `LIMIT_BUY` rungs. |
+
+**Neutral band** $0.30 < \text{ER}_{14\text{d},d} \le 0.45$ (hysteresis hold): in `WAIT`, stay in `WAIT`; already `ACTIVE` in `SIDEWAYS_HARVEST`, stay there and keep quoting normally.
+
+**Sell-out while frozen.** If every held lot sells organically during `DEFENSIVE_FREEZE`, the cycle closes to `WAIT` as usual.
 
 ---
 
@@ -247,23 +254,30 @@ When a closed trade nets $\Pi \ge 3\, r_{\text{risk}} V_{\text{alpha,entry}}$ (�
 
 ---
 
-## Step 7: Acceptance gates
+## Step 7: Acceptance gates (resolved 2026-12-28)
 
-1. Core total equity MDD ≤ 20.0%.
+Hard gates (all must pass):
+
+1. Core total equity MDD ≤ 25.0% (matches the 24.75% flash-crash bound of Step 1.1).
 2. Operating principal integrity ≥ 0.80 at every hourly bar, and ≥ 1.00 at the end (net of all wallet withdrawals).
-3. Cash-flow wallet yield ≥ 8.0% per year on $C_0$.
+3. Cash-flow wallet yield ≥ 6.5% per year on $C_0$ at 1.0× costs.
 4. ≥ 90% of calendar months with positive net wallet inflow.
-5. At 1.5× fees and slippage: wallet yield ≥ 6.5% per year and MDD ≤ 22.0%.
+5. At 1.5× fees and slippage: wallet yield ≥ 5.0% per year and MDD ≤ 25.0%.
+
+Informational targets (reported, not gates): core MDD ≤ 20.0%; wallet yield ≥ 8.0% per year.
 
 ---
 
-## Open points to settle in the spec (not decided)
+## Open points
 
-- The exit rule from `DEFENSIVE_FREEZE` back to `SIDEWAYS_HARVEST`, and the behavior while ER is between 0.30 and 0.45, are not defined.
-- Whether `BEAR_CASH_OUT` can also start from `WAIT` or `DEFENSIVE_FREEZE`, not only from `ACTIVE`.
-- Gate 1 (MDD ≤ 20%) is below the Step 1.1 flash-crash bound (24.75%). The bound alone does not prove the gate.
+Resolved by the user on 2026-12-28: regime timing (Step 2.2), the neutral band and the exit from `DEFENSIVE_FREEZE` (Step 2.2), `BEAR_CASH_OUT` from any state (Step 2.2), and the MDD and yield gates (Step 7).
+
+Still open (tracked as decisions D1–D7 in `.kiro/specs/regime-cashflow-v3/README.md`):
+
 - The meaning of $C_{\text{op,prev}}$ and the reserve accounting in the Step 4.1 next-cycle formula.
 - Which vault funds the 3 upside lots, and whether they count toward $q_t$.
 - Earn rate assumption and its source (the B2 study used 0.00 and 0.035).
-- Whether any calibration on seen data (2021-11-22 → 2025-12-15) is allowed before Track B, and how it is limited.
-- Expected yield: on seen data, Harvester v2.1 reached 3.2–3.7% plus ≈ 2% from Earn on its buffer (§13.4). The 8% gate needs the concentration and the alpha pod to add about 2–3 pp.
+- VWAP7d formula: this manual uses $\sum V_{\text{quote}} / \sum V_{\text{base}}$; Harvester v2.1 code uses $\sum (P_{\text{typ}} V_{\text{quote}}) / \sum V_{\text{quote}}$ (user decision 2 of 2026-12-25).
+- Whether one fixed-parameter run on the seen span (2021-11-22 → 2025-12-15, already used by v1, v2.0, v2.1 and Barbell) is allowed before the R5 hold-outs, and what it may change.
+- Universe and capital for R5 (per-coin 10,000 USDT units or a 100,000 USDT portfolio; which coins).
+- Yield baseline: the draft quotes v2.1 + Earn as 5.1–5.6%; §13.4 of `docs/BACKTEST_RESULTS.md` shows ≈ 5.1% (BTC), 5.8% (ETH), 5.5% (BNB). The 6.5% gate needs about +1 pp from concentration and the alpha pod.
