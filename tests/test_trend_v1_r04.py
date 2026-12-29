@@ -183,9 +183,13 @@ def test_complete_days_and_score_from_rule():
     days = T.complete_days(df)
     assert days[0] == pd.Timestamp("2024-01-02")
     spec = {"score": "first_ready", "warmup_days": 120}
-    assert T.score_from_of(spec, {"A": df}) == pd.Timestamp("2024-05-01")  # 2024-01-02 + 120 days
+    assert T.score_from_of(spec, {"A": df}) == pd.Timestamp("2024-05-01")  # the day after the 120th complete day (2024-04-30)
     holes = df[df["Time"] != pd.Timestamp("2024-01-10 07:00")]             # an incomplete day does not count
     assert T.complete_days(holes).shape[0] == days.shape[0] - 1
+    assert T.score_from_of(spec, {"A": holes}) == pd.Timestamp("2024-05-02")   # one incomplete day pushes the 120th complete day one day later
+    assert T.score_from_of(spec, {"A": holes}) > T.score_from_of(spec, {"A": df})
+    with pytest.raises(ValueError, match="fewer than 120"):
+        T.score_from_of(spec, {"A": df.iloc[:24 * 100]})
     spec2 = {"score": "2024-05-03", "warmup_days": 120}
     assert T.score_from_of(spec2, {"A": df}) == pd.Timestamp("2024-05-03")
     with pytest.raises(ValueError, match="fewer than 120"):
@@ -225,6 +229,7 @@ def test_pipeline_windows_and_no_early_trades(study):
     assert a["last_bar"] == str(pd.Timestamp("2024-01-01") + pd.Timedelta(days=n_days) - pd.Timedelta(hours=1))
     b = res["PB:e0.000:x1.0"]
     assert b["score_from"].startswith("2024-06-01") and b["first_bar"] == "2024-05-31 00:00:00"
+    assert a["first_scored_bar"] == a["score_from"] and b["first_scored_bar"] == b["score_from"]
     assert b["last_bar"] == "2024-08-14 23:00:00"                          # end_exclusive 2024-08-15 respected
     assert b["n_bars"] == 24 * ((pd.Timestamp("2024-08-15") - pd.Timestamp("2024-05-31")).days)
     for r in res.values():
@@ -348,3 +353,32 @@ def test_cli_accepts_no_strategy_parameters(tmp_path):
 def test_cli_run_refused_exit_code(tmp_path, capsys):
     assert T.main(["run", "--plan", str(tmp_path / "reports" / "trend-v1-study" / "PLAN.md"), "--data-dir", str(tmp_path)]) == 2
     assert "REFUSED" in capsys.readouterr().err
+
+
+def test_score_from_resolves_when_its_midnight_bar_is_missing(tmp_path):
+    """The 00:00 UTC bar of score_from is absent: scoring starts at the next existing bar, all 120 complete days precede it."""
+    data = tmp_path / "data"
+    data.mkdir()
+    df = walk(11)
+    sf = pd.Timestamp("2024-04-30")                                        # day after the 120th complete day (2024-04-29)
+    df = df[df["Time"] != sf].reset_index(drop=True)
+    p = data / "BTCUSDT_syn.csv"
+    df.to_csv(p, index=False)
+    (data / "SHA256SUMS.txt").write_text(f"{T.sha256_file(str(p))}  {p.name}\n")
+    git(tmp_path, "init", "-q")
+    out = tmp_path / "reports" / "trend-v1-study"
+    out.mkdir(parents=True)
+    cohorts = {"SA": SYN_COHORTS["SA"]}
+    T.make_plan(str(data), str(out), CODE, cohorts)
+    commit_plan(tmp_path)
+    days = T.complete_days(df)
+    assert T.score_from_of({"score": "first_ready", "warmup_days": 120}, {"BTCUSDT": df}) == sf
+    assert int((days < sf).sum()) == 120 and days[119] == pd.Timestamp("2024-04-29")
+    spec = T.build_runs(str(data), cohorts)[0]
+    r = T.run_one(spec, str(data), str(out / "PLAN.md"))
+    assert "error" not in r, r.get("error")
+    assert r["score_from"] == "2024-04-30 00:00:00" and r["first_scored_bar"] == "2024-04-30 01:00:00"
+    assert r["first_bar"] == "2024-04-29 00:00:00" and r["pre_score_trades"] == 0
+    m = r["metrics"]
+    assert m["years"] == pytest.approx((r["n_bars"] - 24) / 8760)          # scored span starts at the 01:00 bar
+    assert m["max_book_gap"] <= 1e-9 and m["errors"] == 0

@@ -304,8 +304,10 @@ def score_from_of(spec: dict, frames: Dict[str, pd.DataFrame]) -> pd.Timestamp:
     days = complete_days(first)
     if len(days) == 0:
         raise ValueError("no complete UTC day")
-    if spec["score"] == "first_ready":
-        sf = days[0] + pd.Timedelta(days=spec["warmup_days"])
+    if spec["score"] == "first_ready":                   # 00:00 UTC after the 120th complete day (gaps do not count as days)
+        if len(days) < spec["warmup_days"]:
+            raise ValueError(f"fewer than {spec['warmup_days']} complete days in the data")
+        sf = days[spec["warmup_days"] - 1] + pd.Timedelta(days=1)
     else:
         sf = pd.Timestamp(spec["score"])
     if int((days < sf).sum()) < spec["warmup_days"]:
@@ -348,6 +350,11 @@ def _run_one(spec: dict, data_dir: str, plan_path: str) -> dict:
     start = sf - pd.Timedelta(days=1)                                    # unscored flat pre-roll day (no queue, no trade)
     cut = {s: f[f["Time"] >= start].reset_index(drop=True) for s, f in frames.items()}
     res = TrendV1Session(cfg).run(cut, daily=daily)
+    t_cut = pd.DatetimeIndex(cut[spec["symbols"][0]]["Time"])
+    after = t_cut[t_cut >= sf]
+    if len(after) == 0:
+        raise ValueError(f"no bar at or after score_from {sf}")
+    first_scored = after[0]                              # first existing bar >= score_from (the 00:00 bar may be missing)
     m = M.run_metrics(res, cut, sf)
     per = {}
     for s, t in res.trades:
@@ -358,7 +365,7 @@ def _run_one(spec: dict, data_dir: str, plan_path: str) -> dict:
     early = sum(1 for _, t in res.trades if t.entry_time < sf)
     return {"id": spec["id"], "metrics": m, "per_symbol": per, "skips": res.skips, "session_errors": res.errors[:3],
             "pre_score_trades": early, "dup_rows": dups, "n_bars": len(res.tel), "first_bar": str(cut[spec["symbols"][0]]["Time"].iloc[0]),
-            "last_bar": str(res.tel["time"].iloc[-1]), "score_from": str(sf), "open_at_end": int(res.tel["n_long"].iloc[-1])}
+            "last_bar": str(res.tel["time"].iloc[-1]), "score_from": str(sf), "first_scored_bar": str(first_scored), "open_at_end": int(res.tel["n_long"].iloc[-1])}
 
 
 def _run_job(args):

@@ -6,6 +6,12 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] – 2026-12-30 – trend-following-v1 T4: fix score_from warm-up rule (attempt 1 tool bug)
+- What: `trend_v1_report.score_from_of` computed `score_from` as the first complete UTC day + 120 calendar days. The real files have incomplete UTC days, so fewer than 120 complete days preceded that date and the tool's own pre-run check refused 18 of 20 runs (attempt 1, run-set hash `1a76afd7`; only P3 ran). Now `score_from` = 00:00 UTC of the day after the 120th complete day, exactly the approved PLAN rule. Each run also records `first_scored_bar` (the first existing bar at or after `score_from`, so a missing 00:00 bar is handled).
+- Why: the code did not implement the approved rule. No strategy constant, cohort, fee, gate or verdict rule changed. The attempt-1 `results.json` was not read.
+- Files: `grid_bot/tools/trend_v1_report.py`, `tests/test_trend_v1_r04.py` (incomplete-day and missing-midnight-bar cases), `CHANGELOG.md`.
+- Verification: `tests/test_trend_v1_r01.py` to `r04`: 124 passed, synthetic data only.
+---
 ## [Unreleased] – 2026-12-30 – trend-following-v1 T4: Binance TH rule (r_earn 0.0 only, 20 runs) and wider disclosure
 - What: the live venue is Binance TH (`api.binance.th`), where staking / Flexible Earn is not permitted (Thai SEC). `config.R_EARN` is now 0.0 (config default and gate baseline); `R_EARN_ALT` 0.035 stays as an engine option used only by T3 tests. `metrics.gates` needs a base run with `r_earn` 0.0. `trend_v1_report.py` plans and runs only `r_earn` 0.0 at 1.0x (base) and 1.5x (stress): 20 runs instead of 40. PLAN and summary disclose that the P1 files (`*_pyr_holdout.csv`), `SOLUSDT_1h_harv_xs.csv` and the `*_pyr_calib.csv` files were loaded in the archived `regime-v3` hold-out run. Spec doc, spec README (decision T4-A2, foreground-run rule) and tests updated.
 - Why: the study must match the deployment rules before PLAN.md is committed. Behavior change: default `TrendV1Config().r_earn` 0.035 to 0.0 (no results existed yet; no real data had been read).
