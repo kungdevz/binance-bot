@@ -46,3 +46,7 @@ Dynamic union of timestamps. A later-listed coin (for example SUI) joins the rot
 | Conservation gap | <= 1e-9 | <= 1e-9 |
 
 Tested in M3 (section 2 of `docs/BACKTEST_RESULTS.md`) on the unseen cohort U1 (XRP, LINK, UNI, AVAX, NEAR, AAVE, SUI) alongside core and combined cohorts. No `.csv` price file is opened before M3's `reports/trend-v2-study/PLAN.md` is committed and clean (`config.guard_path`).
+
+## 8. M2 as built (bar order and metrics)
+Per hourly bar of the union index: (1) gap stops `Open <= P_stop` sell at `Open (1 - s)` and cancel that coin's pending order; (2) queued FULL_EXIT then TRIM at the open, before any buy; (3) queued TOP_UP then ENTER at the open, outlay `min(add (1 + f), C_op)`, floored to `stepSize`, `minQty` and `minNotional` checked; (4) `Low <= P_stop` sells at `P_stop (1 - s)` (cancels pending), survivors update the peak with `High`; (5) Close marks, 23:00 UTC ratchet (effective next bar), Sunday 23:00 evaluation replaces all pending orders. Missing bar: last Close carried for marks, no stop check, pending order waits. Sweep on every full close: `min(0.20 pi_cycle, E_op - C_0)`.
+Metrics: `years = (last - first + 1h) / (365 x 86400)`; `E_start` = `E_total` before `score_from` (`C_0` if none); CAGR on `E_total`; core MDD on `E_total`; `I_op = E_op / C_0`; profit factor over cycles closed in the scored span; gaps `<= 1e-9`. Gates: G1 MDD, G2 `I_op` (base), G3 CAGR, G4 Calmar and PF, G5 conservation and 0 errors (both runs). Implemented in `grid_bot/strategy/trend_v2/{position,ledger,session,metrics}.py`.

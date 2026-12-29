@@ -1,3 +1,8 @@
-# M2 – Session, stops, ledger, metrics: design (stub)
-Section of [trend-v2-dual-momentum](../README.md) · [requirements](requirements.md) · [design](design.md) · [tasks](tasks.md)
-Stub. To be written in its own session from the spec (spec sections 4 to 6).
+# M2 – Session, stops, ledger, metrics: design
+Section M2 of [trend-v2-dual-momentum](../README.md) · [requirements](requirements.md) · [design](design.md) · [tasks](tasks.md)
+- `position.py`: `Position` (qty, cycle cost and proceeds, remaining basis, `p_peak`, `p_stop`, `bars_held`) and frozen `ClosedCycle`. `bars_held` counts the entry bar and every later bar with data, including the exit bar.
+- `ledger.py`: `Ledger.buy / sell / sweep / book_gap`; cumulative buy cost and sell proceeds drive the book check `C_op + W_cf = C_0 + sells - buys`.
+- `session.py`: arrays reindexed on the union index; `pending` maps symbol to `{kind, w_target, atr}`. A queued order is attempted once on its coin's next present bar and then dropped (filters or cash can skip it). ENTER while holding and TOP_UP / TRIM / FULL_EXIT while flat are dropped as stale. Daily tables come from `daily_momentum_table` (or an injected table in tests); the 23:00 ratchet and the Sunday signals read the row of that UTC day, which exists only for complete days. A held coin without a row on Sunday gets `warm_ready = False` and is sold. Actions the allocator marks not executable are never queued.
+- Sizing at the fill (M1 handoff): ENTER / TOP_UP use `V_tgt = w_target x E_op_open`, `add = max(0, V_tgt - Q x Open)`, outlay `min(add (1 + f), C_op)`, `qty = floor_step(outlay / (P_fill (1 + f)))`. TRIM sells `floor_step(Q - w_target E_op_open / Open)` and needs `0 < qty < Q`.
+- Marks in phases 1 to 4 use `Open_t` (last Close for a missing bar); sweeps in phases 1, 2 and 4 use that `E_op`.
+- `metrics.py`: formulas as in the requirements; `years = (last - first + 1h) / (365 x 86400)`; `E_start` = `E_total` at the bar before `score_from` (`C_0` if none); cycles count when `exit_ts >= score_from`.
