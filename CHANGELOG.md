@@ -7,6 +7,12 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-28 – regime-cashflow-v3 handoff to a new computer (documentation only)
+- What: `docs/HANDOFF_REGIME_V3_R5.md`: repo state (branch `regime-cashflow-v3`, tip `fd13822`, not yet pushed), Windows / PowerShell setup, data files to copy, the full R5 instruction as ordered steps (perp filter snapshot, `regime_v3_report.py`, PLAN.md, single foreground run, SUMMARY and §14), open decisions (cohort pass criteria, MARKET_LOT_SIZE vs LOT_SIZE), disclosures, and the memories to recreate with their content. Spec README points to it.
+- Why: the work moves from the corporate Mac to a personal Windows computer; `fapi.binance.com` was blocked by the corporate web filter (HTTP 403), so the R5 snapshot step could not run here.
+- Files: `docs/HANDOFF_REGIME_V3_R5.md`, `.kiro/specs/regime-cashflow-v3/README.md`, `CHANGELOG.md`.
+- Verification: documents only; no code, test, backtest or market CSV touched.
+
 ## [Unreleased] – 2026-12-28 – regime-cashflow-v3 R4: house-money alpha pod; O1 unlock gate fix
 - What: O1 (user decision): the sinking-fund unlock gate counts held downside rungs only (1 ≤ N_downside ≤ 3); L_rem and the exit still cover all held lots (`sinkfund.py`, `session.py`). New `grid_bot/strategy/regime_v3/alpha_pod.py`: isolated USD-M breakout pod funded only by V_alpha (signals at the 23:00 close: long ER > 0.45, Close > H20, Close > SMA120; short ER > 0.45, Close < L20, BEAR_CASH_OUT), V_alpha ≥ 100, R = 0.08 V, Q = min(R / 2 ATR4h, 3 V / (P (1 + 3 f))) floored to perp step with minQty / minNotional skip, initial stop 2 ATR4h, 4h Chandelier 3 ATR4h, funding, gap and intra-bar stops, isolated liquidation, V_alpha floor 0, +3R → 50% sweep to W_cf. `RegimeV3Session` wires the pod when alpha_enabled (perp klines + `PerpFilters` required), adds `on_intra` hooks and telemetry `alpha_equity` / `combined_equity` / `alpha_open`; session price arrays are now writable copies. `metrics.run_metrics(tel, c0, pod)` adds combined MDD / equity, v_alpha_end and the pod stats. `config.py`: `ALPHA_*`, `PERP_TAKER_FEE` 0.0005, `PERP_MAINT_MARGIN` 0.004.
 - Why: Task R4 of the v3.0 spec; O1 raised after R3.
