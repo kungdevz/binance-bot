@@ -35,6 +35,19 @@ FREEZE_D_ATR_1D = -2.20
 UNFREEZE_ER = 0.35              # FREEZE -> HARVEST: ER <= 0.35 and D_ATR_1d >= -1.80
 UNFREEZE_D_ATR_1D = -1.80
 
+# ---- ladder and skew (manual §3, D2) ---------------------------------------------------------------------------
+M_RUNGS = 9                     # downside geometric rungs
+D_MAX = 0.18                    # deepest rung at P_0 x (1 - 0.18)
+K_SLOPE = 0.5                   # linear pyramid slope of the rung weights
+X_INIT_SHARE = 0.20             # initial taker base position, share of C_alloc (D2)
+N_UPSIDE_LOTS = 3               # static upside LIMIT_SELL lots (D2)
+DELTA_BASE_MIN = 0.022          # delta_base = max(0.022, 0.60 x ATR_1d / Close)
+DELTA_ATR_MULT = 0.60
+Q_SKEW = 0.50                   # skew applies when q_t > 0.50
+GAMMA_BUY = 0.25                # unfilled-buy widening
+SELL_COMPRESS = 0.80            # LIFO sell compression slope
+DELTA_FLOOR = 0.010             # compressed sell target floor
+
 # ---- capital and run settings (manual §1, D3, D6) --------------------------------------------------------------
 CAPITAL = 10_000.0              # C_0 per coin (D6)
 SAFE_SHARE = 0.55               # B_safe, always in USDT Earn

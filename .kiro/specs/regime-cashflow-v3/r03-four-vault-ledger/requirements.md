@@ -10,6 +10,7 @@ Status: not started (spec only). Source: `docs/NEXT_GEN_CASHFLOW_GRID_V3_MANUAL.
 4. Watermark split on each net realized profit and Earn payout: I_op = (C_op + R_op + Q_held × Close) / C_0; I_op ≥ 1.00 → 70 / 15 / 15 (W_cf / R_op / V_alpha); I_op < 1.00 → 40 / 60 / 0.
 5. Earn: idle cash accrues B_idle × r_earn / 8760 per hour in every state; paid monthly through the split (rate: D3).
 6. BEAR_CASH_OUT deficit is covered from R_op first, then C_op; the next cycle's C_op,cycle follows D1.
+6b. (moved from R2) Sinking-fund unlock trigger at a closed bar: D_ATR_1d > 0, 1 ≤ lots held ≤ 3, L_rem > 0, R_op ≥ 1.10 × L_rem (reuse `harvester.sinkfund.l_rem`); execution via `GridCycle.exit_all` at the next open, settlement per D1.
 7. Session loop: WAIT ↔ ACTIVE with the R1 controller and the R2 cycle, continuous, no capital resets.
 8. Metrics and gates (manual §7): hard gates MDD ≤ 25.0%, integrity ≥ 0.80 every bar and ≥ 1.00 at end, wallet yield ≥ 6.5%/yr (1.0×), ≥ 90% positive months, 1.5× yield ≥ 5.0% and MDD ≤ 25.0%; informational MDD ≤ 20.0%, yield ≥ 8.0%.
 

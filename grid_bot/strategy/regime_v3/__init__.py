@@ -5,4 +5,5 @@ Backtest only. All v3.0 code lives in this package (decision D8). It imports exi
 (`grid_bot.base_strategy` & co.) or the DynamoDB layer.
 
 R1: `config` (constants, run config, hold-out path guard) and `regime` (daily indicators, Kaufman ER, MacroRegimeController).
+R2: `ladder` (9-rung ladder, D2 upside targets), `skew` (inventory skew), `cycle` (GridCycle lot state, freeze / re-arm, taker exit).
 """

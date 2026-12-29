@@ -2,7 +2,7 @@
 
 Mathematical and implementation specification (7 steps).
 
-> **Status (2026-12-28): R1 built (indicators and regime machine in `grid_bot/strategy/regime_v3/`, synthetic tests only); R2–R5 not built.** No backtest and no real-data run. The spec is `.kiro/specs/regime-cashflow-v3/` (sections R1–R5), on branch `regime-cashflow-v3`. Open points 1–3 were resolved by the user on 2026-12-28 (regime timing, hysteresis and freeze exit, gates); engineering decisions D1–D8 were resolved the same day (section "Engineering decisions D1–D8" at the end; also in the spec README). It follows the closed NO-GO lines in `docs/BACKTEST_RESULTS.md` §11 (Pyramid), §12 (Harvester v2.0 / v2.1) and §13 (Barbell). Bilingual source draft (English + Thai, user version): `docs/Next_Gen_Cashflow_Grid.md`. Backtest only; the dev Mac makes no Binance calls.
+> **Status (2026-12-28): R1–R2 built (regime machine, concentrated ladder, skew and cycle state in `grid_bot/strategy/regime_v3/`, synthetic tests only); R3–R5 not built.** No backtest and no real-data run. The spec is `.kiro/specs/regime-cashflow-v3/` (sections R1–R5), on branch `regime-cashflow-v3`. Open points 1–3 were resolved by the user on 2026-12-28 (regime timing, hysteresis and freeze exit, gates); engineering decisions D1–D8 were resolved the same day (section "Engineering decisions D1–D8" at the end; also in the spec README). It follows the closed NO-GO lines in `docs/BACKTEST_RESULTS.md` §11 (Pyramid), §12 (Harvester v2.0 / v2.1) and §13 (Barbell). Bilingual source draft (English + Thai, user version): `docs/Next_Gen_Cashflow_Grid.md`. Backtest only; the dev Mac makes no Binance calls.
 
 ---
 
@@ -162,6 +162,8 @@ Inventory saturation at bar close: $q_t = \text{Cost}_{\text{held},t} / C_{\text
    $$
    \delta_{\text{eff},t}(q_t) = \max\left(\delta_{\text{floor}},\; \delta_{\text{base},t}\left[1 - 0.80 \max(0, q_t - 0.50)\right]\right), \qquad P^{\text{skewed}}_{\text{sell},\ell} = \left\lceil \frac{P_{\text{fill},\ell}(1 + \delta_{\text{eff},t})}{\text{tickSize}} \right\rceil \text{tickSize}
    $$
+
+Implementation notes (R2): $q_t$ includes every held coin's cost (upside lots, downside lots, dust), clamped to $[0, 1]$; at $q_t = 0.50$ exactly nothing is skewed. The skew is recomputed from the unskewed prices at each close (not cumulative); skewed buys keep their USDT budget $u_m$ and stay strictly decreasing. $\delta_{\text{base}}$ in the compression is each lot's own fill-time value; with $\delta_{\text{base}} \ge 0.022$ and $q_t \le 1$ the compressed step is at least 1.32%, so the 1.0% floor does not bind with these constants. Orders created in bar $t$ fill from bar $t+1$.
 
 ---
 

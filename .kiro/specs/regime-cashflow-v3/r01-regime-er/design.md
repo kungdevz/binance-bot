@@ -32,7 +32,5 @@ A UTC day counts only if all 24 hourly bars exist. An incomplete day has no dail
 - `cycle_closed()`: organic sell-out of every held lot (HARVEST or FREEZE) → WAIT. The session (R2 / R3) calls it before the 23:00 evaluation (manual §6.2 priority: sell-out first).
 - `run_regime(daily)` is a regime-only pass (no session, so no sell-outs); `hourly_state` maps decisions to hourly bars (state changes at the next 00:00 open).
 
-## Open for user review
-- Complete-day gap rule (instead of the earlier proposal "the 23:00 bar exists").
-- Monday-aligned weekly bars for ATR1w (instead of rolling 7-day windows).
-- BEAR_CASH_OUT relabels to WAIT on the first ready day whose bear condition is false.
+## User review (2026-12-28)
+Confirmed as built: complete-24h-day gap rule; Monday 00:00 → Sunday 23:00 UTC weekly bars for ATR1w; BEAR_CASH_OUT → WAIT on the first complete day with the bear condition false (same-close entry allowed); "bear rule false" = 2-day signal not yet fired, so day 1 of a crash can freeze.
