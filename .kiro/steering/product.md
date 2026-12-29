@@ -13,7 +13,7 @@ Research results: `docs/BACKTEST_RESULTS.md` (summary: no current-engine variant
 - Order of rollout: unit tests green → backtest validated → Binance testnet/demo → mainnet (user approval).
 - Exactly one live bot instance per symbol at any time.
 - API keys come from env / secret store only. Never log, print, or commit them.
-- This development Mac must not connect to the Binance testnet/mainnet. Do not run `bot-live`, `preflight` or other exchange calls from here. Public market data only.
+- This development computer may fetch public market data (fapi/api exchangeInfo, data.binance.vision). Anything authenticated, testnet or live (bot-live, preflight, order or account endpoints) needs explicit user approval in the conversation.
 
 ## Status (next steps: `.kiro/specs/pyramid-grid/README.md`, section "Next session")
 - Specs: `.kiro/specs/stabilize-and-deploy/` (phases 0–3, fixes F1–F25), `.kiro/specs/strategy-research/` (current-engine studies), `.kiro/specs/pyramid-grid/` (Pyramid grid R1–R12), `.kiro/specs/barbell-portfolio/` (closed NO-GO).

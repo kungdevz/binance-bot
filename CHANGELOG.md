@@ -6,7 +6,18 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] – 2026-12-29 – steering: network rule for public market data; SUMMARY.md pass counts
+- What: `.kiro/steering/product.md` safety line now reads: this development computer may fetch public market data (fapi/api exchangeInfo, data.binance.vision); anything authenticated, testnet or live (bot-live, preflight, order or account endpoints) needs explicit user approval in the conversation. `regime_v3_report.py` `SUMMARY.md` now shows cohorts GO as X/3 and coins GO per cohort as X/3 and X/8 next to the strict GO / NO-GO verdicts (verdict rules unchanged).
+- Why: the old rule described the previous corporate Mac; user confirmed the wording and the count display on 2026-12-29.
+- Files: `.kiro/steering/product.md`, `grid_bot/tools/regime_v3_report.py`, `CHANGELOG.md`.
+- Verification: `tests/test_regime_v3_r05.py` (see run in the R5 step 1 entry).
+---
 
+## [Unreleased] – 2026-12-29 – regime-cashflow-v3 R5 step 1: USD-M perp filter snapshot, `regime_v3_report.py`, R5 tests (no hold-out run yet)
+- What: new Windows computer set up (clone, worktree `.worktrees/regime-cashflow-v3` from `origin/regime-cashflow-v3` `b23b93a`, `core.autocrlf input`, 20 CSVs copied from the temporary data branch and checked against `data/SHA256SUMS.txt`, 0 mismatches; R1–R4 159 passed on Windows with no code change). `grid_bot/strategy/regime_v3/perp_filters.json`: public USD-M `exchangeInfo` snapshot (BTCUSDT, ETHUSDT, BNBUSDT PERPETUAL: tickSize, LOT_SIZE, MARKET_LOT_SIZE, MIN_NOTIONAL; source URL and fetch time). `grid_bot/tools/regime_v3_report.py` with `filters`, `plan`, `run`, `summarize`: 4 runs per coin (r_earn 0.035 / 0.00 x 1.0x / 1.5x), run-set hash over every config hash, CSV SHA-256, span, warm-up rule, alpha / period flag, filters and git ids of the code; `run` refuses unless PLAN.md and runs.json are tracked and clean, the rebuilt run set equals the committed one, and no `.holdout_ran` marker exists; warm-up of up to 120 days; frames cut at the run's end; equal-weight rollup on shared hours; cash-flow audit (book / coin gap ≤ 1e-9 per bar, end-to-end reconciliation ≤ 1e-6 USDT); cohort verdicts and `SUMMARY.md`.
+- Why: Task R5 of the v3.0 spec (handoff `docs/HANDOFF_REGIME_V3_R5.md`, step 1). The corporate web filter that blocked `fapi.binance.com` does not exist on this computer. MARKET_LOT_SIZE and LOT_SIZE are identical for the three perps in the snapshot, so decision (b) does not change a number.
+- Files: `grid_bot/strategy/regime_v3/perp_filters.json`, `grid_bot/tools/regime_v3_report.py`, `tests/test_regime_v3_r05.py`, `CHANGELOG.md`.
+- Verification: `tests/test_regime_v3_r05.py` 28 passed (synthetic data only, tiny cohort set, real git repo for the guard); no hold-out CSV row was read; `harvester/` and `pyramid/` unchanged.
 ## [Unreleased] – 2026-12-28 – regime-cashflow-v3 handoff to a new computer (documentation only)
 - What: `docs/HANDOFF_REGIME_V3_R5.md`: repo state (branch `regime-cashflow-v3`, tip `fd13822`, not yet pushed), Windows / PowerShell setup, data files to copy, the full R5 instruction as ordered steps (perp filter snapshot, `regime_v3_report.py`, PLAN.md, single foreground run, SUMMARY and §14), open decisions (cohort pass criteria, MARKET_LOT_SIZE vs LOT_SIZE), disclosures, and the memories to recreate with their content. Spec README points to it.
 - Why: the work moves from the corporate Mac to a personal Windows computer; `fapi.binance.com` was blocked by the corporate web filter (HTTP 403), so the R5 snapshot step could not run here.
