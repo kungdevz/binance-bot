@@ -6,6 +6,12 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] – 2026-12-30 – trend-following-v1 T2: volatility sizing and asymmetric trailing exit
+- What: `grid_bot/strategy/trend_v1/sizing.py` (`floor_step`, `size_entry`: 1% risk, `w_max` and free-cash caps, step floor, clean skips) and `position.py` (`Position` FLAT_EARN / LONG_TREND, entry-bar intra-bar stop, gap and intra-bar stop fills, 23:00 ratchet `max(stop, peak - 3 ATR, L10d)`, `ClosedTrade` with exact PnL and R). T1 decisions A1 to A4 marked confirmed in the spec README.
+- Why: Task T2 of the trend-following-v1 spec.
+- Files: `grid_bot/strategy/trend_v1/sizing.py`, `position.py`, `tests/test_trend_v1_r02.py`, `.kiro/specs/trend-following-v1/`, `CHANGELOG.md`.
+- Verification: `tests/test_trend_v1_r01.py` and `tests/test_trend_v1_r02.py`: 63 passed (28 + 35), synthetic data only; no archived package edited; no CSV opened.
+---
 ## [Unreleased] – 2026-12-30 – trend-following-v1 T1: config, daily indicators, CSV guard
 - What: new isolated package `grid_bot/strategy/trend_v1/` (`config.py`: frozen `TrendV1Config` with SHA-256 hash over config and locked constants, spot filters from the Harvester snapshot, real-CSV guard that needs a tracked clean `reports/trend-v1-study/PLAN.md`; `indicators.py`: `kaufman_er` and causal `daily_table` with H20 / L10 (day d excluded), SMA120, ER14, Wilder ATR14, `entry_signal`). New spec `docs/TREND_FOLLOWING_V1_SPEC.md` and `.kiro/specs/trend-following-v1/` (T1 to T4).
 - Why: start of the trend-following research line after the grid lines closed NO-GO. Constants locked up front, no sweeps.
