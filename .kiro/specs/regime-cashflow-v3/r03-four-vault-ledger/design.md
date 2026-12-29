@@ -6,7 +6,7 @@ Status: done (2026-12-28). Code in `grid_bot/strategy/regime_v3/` (D8).
 
 ## Files
 - `ledger.py`: `Ledger` (vault balances, split, Earn accrual / settlement, D1 exit settlement, reserve roll, alpha hooks, counters). Pure bookkeeping; C_op = `c_free` + the cycle cash passed in by the session.
-- `sinkfund.py`: `unlock_fires(d_atr_1d, n_lots, l_rem, r_op)` with max 3 lots and margin 1.10; L_rem from `harvester.sinkfund.l_rem`.
+- `sinkfund.py`: `unlock_fires(d_atr_1d, n_downside, l_rem, r_op)` with 1–3 held downside rungs (O1, user 2026-12-28) and margin 1.10; L_rem from `harvester.sinkfund.l_rem` over all held lots (upside + downside, dust excluded).
 - `session.py`: `hourly_frame(df_1h, daily)` (hourly VWAP7d, visible ATR_1d, hourly D_ATR_1d, ATR_1h) and `RegimeV3Session.run(df_1h, score_from=None) -> DataFrame` telemetry.
 - `metrics.py`: `run_metrics(tel, c0)` and `gates(base, stress)`.
 - `config.py`: unlock and gate constants; `RegimeV3Config.period` ("current" / "temporal") selects the filter snapshot (D6: BNB tick 0.0001 for 2017–2021).
@@ -27,3 +27,6 @@ Status: done (2026-12-28). Code in `grid_bot/strategy/regime_v3/` (D8).
 
 ## Metrics
 - MDD on equity_core over scored bars. Wallet yield = W_cf,end / C_0 × 8760 / scored hours (simple annual rate). Months: UTC calendar months; full if ≥ 672 scored hours; positive if Σ inflow > 0. Active-month share: full months with at least one ACTIVE hour.
+
+## O1 resolution (user, 2026-12-28)
+Counting the 3 upside lots in the lot gate caused premature unlocks on fresh cycles (0 downside lots; 7 of 9 synthetic cycles) and blocked real unlocks when 1–3 downside rungs were stranded next to the 3 unsold upside lots (4–6 lots). Now: the gate counts held downside rungs only (1–3); L_rem and the exit still cover every held lot, so R_op must cover 110% of the combined deficit. After the fix the synthetic R3 scenario has 0 unlocks; regression tests cover 0 / 1 / 2 / 3 / 4 downside lots with the 3 upside lots and an insufficient reserve.

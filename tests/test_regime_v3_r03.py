@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 from grid_bot.strategy.harvester import filters as F
+from grid_bot.strategy.regime_v3.alpha_pod import PerpFilters
 from grid_bot.strategy.regime_v3 import config as C
 from grid_bot.strategy.regime_v3.config import RegimeV3Config
 from grid_bot.strategy.regime_v3.ledger import Ledger
@@ -17,6 +18,7 @@ from grid_bot.strategy.regime_v3.sinkfund import l_rem, unlock_fires
 from tests.test_regime_v3_r01 import hourly_from_daily, noise_closes
 
 FLT = F.Filters(step=0.001, min_qty=0.001, tick=0.01, min_notional=5.0)
+PFLT = PerpFilters(step=0.001, min_qty=0.001, min_notional=5.0)
 HOURLY = 0.035 / 8760
 
 
@@ -32,8 +34,9 @@ def uptrend_df(days=150):
 
 
 def run(df, **kw):
-    s = RegimeV3Session(RegimeV3Config("BTCUSDT", **kw), flt=FLT)
-    return s, s.run(df)
+    cfg = RegimeV3Config("BTCUSDT", **kw)
+    s = RegimeV3Session(cfg, flt=FLT, perp_flt=PFLT)
+    return s, s.run(df, perp=df if cfg.alpha_enabled else None)     # synthetic perp = spot path (R4 pod wired, V_alpha < 100)
 
 
 @pytest.fixture(scope="module")
@@ -180,7 +183,8 @@ def test_conservation_and_one_way_wallet(fx, request):
 
 def test_scenario_has_all_paths(base):
     s, tel = base
-    assert len(ev(s, "start")) >= 2 and len(ev(s, "bear")) == 1 and len(ev(s, "unlock")) >= 1
+    assert len(ev(s, "start")) >= 2 and len(ev(s, "bear")) == 1
+    assert ev(s, "unlock") == []        # O1: fresh cycles holding only the 3 upside lots no longer unlock (7 did before O1)
     assert set(tel["state"]) >= {WAIT, BEAR, "SIDEWAYS_HARVEST"} and tel["frozen"].any()
     assert s.ledger.bear_cashouts == 1 and s.ledger.sinking_unlocks == len(ev(s, "unlock"))
 
@@ -237,7 +241,7 @@ def test_unlock_queued_at_close_executes_next_open(base):
         prev = [y for y in q if y.i == x.i - 1]
         assert prev, "every unlock was queued at the previous close"
         p = prev[0]
-        assert 1 <= p.data["n_lots"] <= 3 and p.data["l_rem"] > 0 and p.data["r_op"] >= 1.10 * p.data["l_rem"]
+        assert 1 <= p.data["n_downside"] <= 3 and p.data["l_rem"] > 0 and p.data["r_op"] >= 1.10 * p.data["l_rem"]
         assert s.dah[p.i] > 0
         assert tel["state"].iloc[x.i - s.i0] == WAIT
 
@@ -318,8 +322,8 @@ def test_hooks_order_and_alpha_bookkeeping():
                 sess.ledger.sweep_alpha(0.5)
 
     df = scenario_df().iloc[: 24 * 160]
-    s = RegimeV3Session(RegimeV3Config("BTCUSDT"), flt=FLT, hooks=[Hook()])
-    tel = s.run(df)
+    s = RegimeV3Session(RegimeV3Config("BTCUSDT"), flt=FLT, hooks=[Hook()], perp_flt=PFLT)
+    tel = s.run(df, perp=df)
     assert calls[:4] == [("open", 0), ("close", 0), ("open", 1), ("close", 1)] and len(calls) == 2 * len(df)
     assert s.ledger.alpha_swept > 0 and s.ledger.alpha_pnl_total > 0
     assert tel["book_gap"].abs().max() < 1e-9 and (tel["inflow"] >= 0).all()
@@ -328,7 +332,7 @@ def test_hooks_order_and_alpha_bookkeeping():
 def test_score_from_skips_bars():
     df = uptrend_df(60)
     start = df["Time"].iloc[24 * 40]
-    s, tel = RegimeV3Session(RegimeV3Config("BTCUSDT"), flt=FLT), None
+    s = RegimeV3Session(RegimeV3Config("BTCUSDT", alpha_enabled=False), flt=FLT)
     tel = s.run(df, score_from=start)
     assert tel["time"].iloc[0] == start and len(tel) == len(df) - 24 * 40
 
@@ -416,3 +420,70 @@ def test_session_metrics_end_to_end(base, stress):
     g = gates(mb, ms)
     assert set(g) == {"G1_mdd", "G2_integrity", "G3_yield", "G4_positive_months", "G5_stress", "all_hard", "info_mdd", "info_yield"}
     assert ms["wallet_end"] <= mb["wallet_end"] + 1e-9
+
+
+# ---- O1 (user 2026-12-28): only downside rungs gate the unlock; L_rem and the exit cover all held lots ------------------
+def _fresh_cycle(r_op=2_000.0):
+    """Session stepped to the bar after the first START, R_op set to r_op from C_op (book kept), alpha off."""
+    s = RegimeV3Session(RegimeV3Config("BTCUSDT", alpha_enabled=False), flt=FLT)
+    rng = iter(s.prepare(scenario_df()))
+    for i in rng:
+        s.step(i)
+        if s.cycle.active:
+            break
+    s.ledger.c_free -= r_op - s.ledger.r_op                    # set R_op to r_op, moving the difference from C_op
+    s.ledger.r_op = r_op
+    return s, next(rng)
+
+
+def _bar(s, i, low, close):
+    p0 = s.cycle.p0
+    s.o[i], s.h[i], s.l[i], s.c[i] = p0 * 0.995, p0 * 0.995, low, close
+    s.dah[i] = 0.5                                             # D_ATR_1d > 0 at this close
+
+
+def test_o1_no_downside_lot_never_unlocks():
+    s, i = _fresh_cycle()
+    assert s.time[i].hour != 23 and len(s.cycle.held_rungs()) == 0 and len(s.cycle.held_upside()) == 3
+    _bar(s, i, s.cycle.p0 * 0.99, s.cycle.p0 * 0.99)           # all 3 upside lots under water, L_rem > 0
+    s.step(i)
+    assert not s.pending_unlock and ev(s, "unlock_queued") == []
+
+
+@pytest.mark.parametrize("n_down", [1, 2, 3])
+def test_o1_one_to_three_downside_lots_with_upside_lots_unlock(n_down):
+    s, i = _fresh_cycle()
+    cy = s.cycle
+    deepest = cy.rungs[n_down - 1].price
+    nxt = cy.rungs[n_down].price
+    _bar(s, i, (deepest + nxt) / 2, deepest * 1.001)           # fills rungs 1..n_down only
+    s.step(i)
+    assert len(cy.held_rungs()) == n_down and len(cy.held_upside()) == 3
+    q = ev(s, "unlock_queued")
+    assert q and q[-1].data["n_downside"] == n_down and q[-1].data["n_lots"] == n_down + 3
+    q_all = sum(r.lot_coin for r in cy.held_rungs()) + sum(u.coin for u in cy.held_upside())
+    assert q[-1].data["q_lots"] == pytest.approx(q_all) and s.ledger.r_op >= 1.10 * q[-1].data["l_rem"]
+    r_before, w_before = s.ledger.r_op, s.ledger.w_cf
+    s.step(i + 1)                                              # executes at the next open
+    e = ev(s, "unlock")[-1]
+    assert e.i == i + 1 and s.ledger.sinking_unlocks == 1 and not cy.active
+    assert e.data["r_op_before"] == r_before and e.data["c_op_after"] == pytest.approx(e.data["c_op_before"] + e.data["s_exit"] + r_before)
+    assert s.ledger.r_op == 0.0 and s.ledger.w_cf == w_before and s.ctl.state == WAIT
+    assert all(u.state == "SOLD" for u in cy.upside)           # the upside lots are sold with the downside lots
+    assert max(abs(r["book_gap"]) for r in s.rows) < 1e-9 and max(abs(r["coin_gap"]) for r in s.rows) < 1e-9
+
+
+def test_o1_four_downside_lots_do_not_unlock():
+    s, i = _fresh_cycle()
+    cy = s.cycle
+    _bar(s, i, (cy.rungs[3].price + cy.rungs[4].price) / 2, cy.rungs[3].price * 1.001)
+    s.step(i)
+    assert len(cy.held_rungs()) == 4 and not s.pending_unlock
+
+
+def test_o1_reserve_must_cover_all_lots():
+    s, i = _fresh_cycle(r_op=1.0)                              # too small for 110% of the combined L_rem
+    cy = s.cycle
+    _bar(s, i, (cy.rungs[0].price + cy.rungs[1].price) / 2, cy.rungs[0].price * 1.001)
+    s.step(i)
+    assert len(cy.held_rungs()) == 1 and not s.pending_unlock

@@ -2,7 +2,7 @@
 
 Mathematical and implementation specification (7 steps).
 
-> **Status (2026-12-28): R1–R3 built (regime machine, concentrated ladder, skew, cycle, 4-vault ledger, Earn, session, gates in `grid_bot/strategy/regime_v3/`, synthetic tests only); R4–R5 not built.** No backtest and no real-data run. The spec is `.kiro/specs/regime-cashflow-v3/` (sections R1–R5), on branch `regime-cashflow-v3`. Open points 1–3 were resolved by the user on 2026-12-28 (regime timing, hysteresis and freeze exit, gates); engineering decisions D1–D8 were resolved the same day (section "Engineering decisions D1–D8" at the end; also in the spec README). It follows the closed NO-GO lines in `docs/BACKTEST_RESULTS.md` §11 (Pyramid), §12 (Harvester v2.0 / v2.1) and §13 (Barbell). Bilingual source draft (English + Thai, user version): `docs/Next_Gen_Cashflow_Grid.md`. Backtest only; the dev Mac makes no Binance calls.
+> **Status (2026-12-28): R1–R4 built (regime machine, concentrated ladder, skew, cycle, 4-vault ledger, Earn, session, gates, house-money alpha pod in `grid_bot/strategy/regime_v3/`, synthetic tests only); R5 (hold-outs) not run.** No backtest and no real-data run. The spec is `.kiro/specs/regime-cashflow-v3/` (sections R1–R5), on branch `regime-cashflow-v3`. Open points 1–3 were resolved by the user on 2026-12-28 (regime timing, hysteresis and freeze exit, gates); engineering decisions D1–D8 were resolved the same day (section "Engineering decisions D1–D8" at the end; also in the spec README). It follows the closed NO-GO lines in `docs/BACKTEST_RESULTS.md` §11 (Pyramid), §12 (Harvester v2.0 / v2.1) and §13 (Barbell). Bilingual source draft (English + Thai, user version): `docs/Next_Gen_Cashflow_Grid.md`. Backtest only; the dev Mac makes no Binance calls.
 
 ---
 
@@ -180,8 +180,10 @@ $$
 Trigger:
 
 $$
-D_{\text{ATR},1\text{d},t} > 0 \;\land\; 1 \le N_{\text{held},t} \le 3 \;\land\; L_{\text{rem},t} > 0 \;\land\; R_{\text{op},t} \ge 1.10 \cdot L_{\text{rem},t}
+D_{\text{ATR},1\text{d},t} > 0 \;\land\; 1 \le N_{\text{down},t} \le 3 \;\land\; L_{\text{rem},t} > 0 \;\land\; R_{\text{op},t} \ge 1.10 \cdot L_{\text{rem},t}
 $$
+
+$N_{\text{down},t}$ counts held downside rungs only; the 3 upside base lots and dust are excluded, so a cycle with no downside lot never unlocks (O1, user 2026-12-28). $L_{\text{rem},t}$ and the liquidation cover all held lots (downside and upside, dust excluded), so $R_{\text{op}}$ must cover 110% of their combined deficit.
 
 On firing, all remaining lots close at $\text{Open}_{t+1}(1 - s)$.
 
@@ -193,7 +195,7 @@ $$
 
 $W_{\text{cf}}$ and $V_{\text{alpha}}$ are never touched. If $L_{\text{actual}} > R_{\text{op},t}$, the excess increments `unamortized_deficit` and $I_{\text{op}} < 1.00$ puts the split into recovery mode (40/60/0) until $C_0$ is restored.
 
-Implementation notes (R3): the trigger is checked at every hourly close of an `ACTIVE` cycle with the hourly $D_{\text{ATR},1\text{d},t}$ (Close and VWAP7d of bar $t$, ATR1d of the latest complete day); $N_{\text{held}}$ counts upside and downside lots (dust excluded); $L_{\text{rem}}$ uses the lots' cost and coin; no check while a `BEAR_CASH_OUT` liquidation is queued. Organic sell-out also rolls $R_{\text{op}}$ into $C_{\text{op}}$. Open question O1 (spec README): counting the 3 upside lots lets a fresh cycle unlock at a small loss.
+Implementation notes (R3): the trigger is checked at every hourly close of an `ACTIVE` cycle with the hourly $D_{\text{ATR},1\text{d},t}$ (Close and VWAP7d of bar $t$, ATR1d of the latest complete day); $N_{\text{down}}$ counts downside rungs only (O1); $L_{\text{rem}}$ uses the cost and coin of all held lots; no check while a `BEAR_CASH_OUT` liquidation is queued. Organic sell-out also rolls $R_{\text{op}}$ into $C_{\text{op}}$. O1 (resolved 2026-12-28): counting the upside lots had let fresh cycles unlock at small losses (7 of 9 synthetic cycles) and blocked unlocks with 1–3 stranded rungs next to the 3 upside lots.
 
 ### 4.2 Hourly Earn accrual
 
@@ -237,6 +239,8 @@ P_{\text{trail,long},t} = \max\left(P_{\text{trail,long},t-1},\; P_{\text{peak},
 $$
 
 When a closed trade nets $\Pi \ge 3\, r_{\text{risk}} V_{\text{alpha,entry}}$ (≥ +3R), 50% of the profit goes to $W_{\text{cf}}$ at once and 50% stays in $V_{\text{alpha}}$.
+
+Implementation notes (R4, `alpha_pod.py`): signals use the spot daily frame at the 23:00 UTC close (regime after that close's evaluation) and enter at the next perp open; prices, stops and valuation use perp klines. $Q_{\text{max\_lev}} = 3 V / (P (1 + 3 f))$ so isolated margin $M = Q P / 3$ plus the entry fee never exceeds $V_{\text{alpha,entry}}$; $f$ = 0.05% taker × cost multiplier; $s$ = Harvester 3-term slippage on perp data. ATR4h is Wilder 14 on completed 4h perp bars; the initial stop is active from the entry bar; the Chandelier ratchets only at completed 4h closes. Funding settles at its timestamps on positions held through them (rate > 0: longs pay). Gaps through the stop fill at the open, gaps through the liquidation price lose $M$. Every fee, funding payment and PnL moves $V_{\text{alpha}}$ only, floored at 0; $\Pi = $ gross − fees + funding; $\Pi \ge 3 R$ sweeps $0.5\,\Pi$ to $W_{\text{cf}}$. Core MDD excludes $V_{\text{alpha}}$; combined equity is reported separately.
 
 ---
 

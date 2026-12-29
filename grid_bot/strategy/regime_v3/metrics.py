@@ -30,13 +30,14 @@ def monthly(tel: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def run_metrics(tel: pd.DataFrame, c0: float) -> Dict[str, float]:
+def run_metrics(tel: pd.DataFrame, c0: float, pod=None) -> Dict[str, float]:
+    """Core metrics; with `pod` (AlphaPod) also its trade statistics. Core MDD excludes V_alpha (swept cash in W_cf counts)."""
     hours = len(tel)
     mo = monthly(tel)
     full = mo[mo["full"]]
     act = full[full["active"]]
     w_end = float(tel["w_cf"].iloc[-1]) if hours else 0.0
-    return {
+    out = {
         "hours": hours,
         "mdd": max_drawdown(tel["equity_core"]),
         "i_op_min": float(tel["i_op"].min()),
@@ -52,6 +53,15 @@ def run_metrics(tel: pd.DataFrame, c0: float) -> Dict[str, float]:
         "max_book_gap": float(tel["book_gap"].abs().max()),
         "max_coin_gap": float(tel["coin_gap"].abs().max()),
     }
+    if "combined_equity" in tel:
+        out["combined_mdd"] = max_drawdown(tel["combined_equity"])
+        out["combined_equity_end"] = float(tel["combined_equity"].iloc[-1])
+    if "v_alpha" in tel:
+        out["v_alpha_end"] = float(tel["v_alpha"].iloc[-1])
+    st = pod.stats() if pod is not None else {"alpha_trades": 0, "alpha_win_rate": float("nan"), "alpha_net_pnl": 0.0,
+                                               "alpha_swept_to_wallet": 0.0}
+    out.update(st)
+    return out
 
 
 def gates(base: Dict[str, float], stress: Dict[str, float]) -> Dict[str, bool]:

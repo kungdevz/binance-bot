@@ -74,6 +74,17 @@ GATE_STRESS_MDD = 0.25
 GATE_POSITIVE_MONTHS = 0.90
 INFO_MDD = 0.20
 INFO_YIELD = 0.08
+# ---- house-money alpha pod (manual §5, R4) ---------------------------------------------------------------------
+ALPHA_MIN_V = 100.0             # entry needs V_alpha >= 100 USDT and no open position
+ALPHA_ER = 0.45                 # breakout needs ER14d > 0.45
+ALPHA_RISK = 0.08               # R_unit = 0.08 x V_alpha_entry
+ALPHA_STOP_ATR = 2.0            # initial stop 2.0 x ATR_4h
+ALPHA_TRAIL_ATR = 3.0           # Chandelier 3.0 x ATR_4h on completed 4h bars
+ALPHA_LEV_MAX = 3.0             # isolated leverage cap
+ALPHA_SWEEP_R = 3.0             # net trade profit >= 3R ...
+ALPHA_SWEEP_SHARE = 0.50        # ... sweeps 50% of it to W_cf
+PERP_TAKER_FEE = 0.0005         # USD-M taker fee (same value as the Pyramid hedge), x cost_mult
+PERP_MAINT_MARGIN = 0.004       # maintenance margin rate (Pyramid hedge, tier 1)
 PERIODS = ("current", "temporal")   # filter snapshot; "temporal" = 2017-2021 history overrides (BNB tick 0.0001, D6)
 
 # ---- hold-out discipline (spec README, D5) ---------------------------------------------------------------------

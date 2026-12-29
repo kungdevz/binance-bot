@@ -2,10 +2,13 @@
 
 Order inside bar t (manual §6.2):
 1. Open_t: queued taker actions (exit: LIQUIDATE or sinking-fund unlock; then CANCEL_BUYS / REARM_BUYS; then START_CYCLE),
-   then the R4 `on_open` hooks.
-2. Intra-bar: LIFO fills (each profitable close is split at once), hourly Earn accrual on idle C_op.
+   then the alpha pod (R4: funding, gap stop, queued entry) and other `on_open` hooks.
+2. Intra-bar: LIFO fills (each profitable close is split at once), hourly Earn accrual on idle C_op, then the pod's intra-bar
+   stop / liquidation check and other `on_intra` hooks.
 3. Close_t: organic sell-out -> month-end Earn settlement -> 23:00 UTC regime evaluation -> sinking-fund check (queues an
-   unlock for Open_{t+1}) -> skew re-quote -> R4 `on_close` hooks -> telemetry.
+   unlock for Open_{t+1}) -> skew re-quote -> pod (4h Chandelier ratchet, 23:00 breakout signal) and other `on_close` hooks
+   -> telemetry.
+The pod is wired when `cfg.alpha_enabled` (it then needs perp klines and perp filters, D6 / user rule); otherwise it is absent.
 Taker slippage: `harvester.session.taker_slippage` on the queuing bar's ATR_1h, Close, Volume (x cost_mult).
 """
 from dataclasses import dataclass
@@ -21,6 +24,7 @@ from grid_bot.strategy.harvester.session import taker_slippage
 from grid_bot.strategy.pyramid.indicators import atr_series
 
 from . import config as C
+from .alpha_pod import AlphaPod, PerpFilters
 from .config import RegimeV3Config
 from .cycle import CloseRec, GridCycle
 from .ledger import Ledger
@@ -49,8 +53,10 @@ class Event:
 
 
 class RegimeV3Session:
-    def __init__(self, cfg: RegimeV3Config, flt: Optional[F.Filters] = None, hooks=()):
+    def __init__(self, cfg: RegimeV3Config, flt: Optional[F.Filters] = None, hooks=(), perp_flt: Optional[PerpFilters] = None):
         self.cfg = cfg
+        self.perp_flt = perp_flt
+        self.pod: Optional[AlphaPod] = None
         self.flt = flt or F.get(cfg.symbol, cfg.period)
         self.ledger = Ledger(cfg.capital, cfg.alpha_enabled)
         self.ctl = MacroRegimeController()
@@ -65,22 +71,29 @@ class RegimeV3Session:
         self.i = -1
 
     # ---- data ---------------------------------------------------------------------------------------------------------
-    def prepare(self, df_1h: pd.DataFrame, score_from: Optional[pd.Timestamp] = None) -> range:
+    def prepare(self, df_1h: pd.DataFrame, score_from: Optional[pd.Timestamp] = None, perp: Optional[pd.DataFrame] = None,
+                funding: Optional[pd.DataFrame] = None) -> range:
+        if self.cfg.alpha_enabled and (perp is None or self.perp_flt is None):
+            raise ValueError("alpha_enabled=True needs perp klines and perp filters (D6); use alpha_enabled=False for spot-only data")
         h = df_1h.sort_values("Time").reset_index(drop=True)
         self.daily = daily_frame(h)
         self.daily_rows = self.daily.to_dict("index")
         hf = hourly_frame(h, self.daily)
         self.time = pd.DatetimeIndex(h["Time"])
-        self.o, self.h, self.l, self.c = (h[k].to_numpy(float) for k in ("Open", "High", "Low", "Close"))
-        self.vol = h["Volume"].to_numpy(float)
-        self.atr_1h, self.atr_1d, self.dah = hf["atr_1h"].to_numpy(), hf["atr_1d"].to_numpy(), hf["d_atr_1d"].to_numpy()
+        self.o, self.h, self.l, self.c = (np.array(h[k], dtype=float) for k in ("Open", "High", "Low", "Close"))   # own copies
+        self.vol = np.array(h["Volume"], dtype=float)
+        self.atr_1h, self.atr_1d, self.dah = (np.array(hf[k], dtype=float) for k in ("atr_1h", "atr_1d", "d_atr_1d"))
         self.n = len(h)
         i0 = 0 if score_from is None else int(np.searchsorted(self.time.values, np.datetime64(score_from)))
         self.i0 = i0
+        if self.cfg.alpha_enabled:
+            self.pod = AlphaPod(self.perp_flt, self.cfg.symbol, self.cfg.cost_mult)
+            self.pod.prepare(self.time, perp, funding)
         return range(i0, self.n)
 
-    def run(self, df_1h: pd.DataFrame, score_from: Optional[pd.Timestamp] = None) -> pd.DataFrame:
-        for i in self.prepare(df_1h, score_from):
+    def run(self, df_1h: pd.DataFrame, score_from: Optional[pd.Timestamp] = None, perp: Optional[pd.DataFrame] = None,
+            funding: Optional[pd.DataFrame] = None) -> pd.DataFrame:
+        for i in self.prepare(df_1h, score_from, perp, funding):
             self.step(i)
         return self.telemetry()
 
@@ -90,13 +103,17 @@ class RegimeV3Session:
     # ---- one bar ------------------------------------------------------------------------------------------------------
     def step(self, i: int) -> dict:
         self.i = i
+        hooks = ([self.pod] if self.pod is not None else []) + self.hooks
         self._open(i)
-        for hk in self.hooks:
+        for hk in hooks:
             if hasattr(hk, "on_open"):
                 hk.on_open(self, i)
         idle = self._intra(i)
+        for hk in hooks:
+            if hasattr(hk, "on_intra"):
+                hk.on_intra(self, i)
         self._close(i)
-        for hk in self.hooks:
+        for hk in hooks:
             if hasattr(hk, "on_close"):
                 hk.on_close(self, i)
         row = self._row(i, idle)
@@ -196,9 +213,11 @@ class RegimeV3Session:
             lots_q = sum(r.lot_coin for r in cy.held_rungs()) + sum(u.coin for u in cy.held_upside())
             lots_c = sum(r.lot_cost for r in cy.held_rungs()) + sum(u.cost for u in cy.held_upside())
             loss = l_rem(lots_c, lots_q, c, FL.TAKER_FEE * self.cfg.cost_mult, self._slip(lots_q, i))
-            if unlock_fires(self.dah[i], cy.n_lots_held(), loss, lg.r_op):
+            n_down = len(cy.held_rungs())                          # O1: only downside rungs gate the unlock
+            if unlock_fires(self.dah[i], n_down, loss, lg.r_op):
                 self.pending_unlock = True
-                self.events.append(Event(i, t, "unlock_queued", {"l_rem": loss, "r_op": lg.r_op, "n_lots": cy.n_lots_held()}))
+                self.events.append(Event(i, t, "unlock_queued", {"l_rem": loss, "r_op": lg.r_op, "n_downside": n_down,
+                                                                 "n_lots": cy.n_lots_held(), "q_lots": lots_q}))
         if cy.active and self.atr_1d[i] == self.atr_1d[i]:
             cy.on_close(i, self.atr_1d[i], c)
 
@@ -208,10 +227,13 @@ class RegimeV3Session:
         c_op = lg.c_op(cash)
         prev_w = self.rows[-1]["w_cf"] if self.rows else 0.0
         prev_v = self.rows[-1]["v_alpha"] if self.rows else 0.0
+        a_eq = self.pod.equity(lg, i) if self.pod is not None else lg.v_alpha
+        core = c_op + lg.r_op + lg.w_cf + coin * c
         return {"time": self.time[i], "state": self.ctl.state, "active": cy.active, "frozen": cy.active and cy.frozen,
                 "c_op": c_op, "r_op": lg.r_op, "w_cf": lg.w_cf, "v_alpha": lg.v_alpha, "coin": coin, "close": c,
                 "cost_held": cost, "armed": cy.armed_notional() if cy.active else 0.0, "idle": idle,
-                "equity_core": c_op + lg.r_op + lg.w_cf + coin * c, "i_op": (c_op + lg.r_op + coin * c) / lg.c0,
+                "equity_core": core, "alpha_equity": a_eq, "combined_equity": core + a_eq,
+                "alpha_open": self.pod is not None and self.pod.pos is not None, "i_op": (c_op + lg.r_op + coin * c) / lg.c0,
                 "inflow": lg.w_cf - prev_w, "v_change": lg.v_alpha - prev_v, "earn_accrued": lg.earn_accrued,
                 "book_gap": lg.book_gap(cash, cost),
                 "coin_gap": self.coin_in_done + cy.coin_in - self.coin_out_done - cy.coin_out - coin}

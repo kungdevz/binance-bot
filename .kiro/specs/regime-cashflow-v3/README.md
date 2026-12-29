@@ -3,9 +3,9 @@
 Source: `docs/NEXT_GEN_CASHFLOW_GRID_V3_MANUAL.md` (English spec) and `docs/Next_Gen_Cashflow_Grid.md` (user's bilingual draft, kept as is). Branch `regime-cashflow-v3`, worktree `.worktrees/regime-cashflow-v3`, from `5f7bbed`.
 
 ## Next session (handoff)
-**Status (2026-12-28): R1–R3 done.** R3 = `grid_bot/strategy/regime_v3/{ledger,sinkfund,session,metrics}.py` (4-vault ledger, watermark split, Earn, unlock 6b, D1 exits, hourly session pipeline, Step 7 gates); 136 synthetic tests green (R1 69, R2 32, R3 35). No real-data run, no hold-out file opened.
-- Next: R4 (house-money alpha pod): update `r04-house-money-alpha/` requirements → design → code. Hooks ready: session `hooks=[obj]` with `on_open(session, i)` / `on_close(session, i)`; `session.ledger.v_alpha`, `ledger.alpha_pnl(x)` (V_alpha only, never < 0), `ledger.sweep_alpha(amount)` (V_alpha → W_cf); daily Donchian / ER / SMA in `session.daily_rows`, hourly arrays `session.o/h/l/c/time`, regime `session.ctl.state`.
-- Open question O1 for the user (no code change made): requirement 6b counts the 3 D2 upside lots as lots, so a fresh cycle (only the upside lots held, price a little below entry + taker costs, D_ATR_1d > 0) unlocks as soon as R_op ≥ 1.10 × L_rem. In the synthetic R3 scenario 7 of 9 cycles ended this way, each at a small loss (0.1–10.5 USDT on 10,000). Keep as specified, or exclude upside lots / require at least one downside lot?
+**Status (2026-12-28): R1–R4 done.** R4 = `grid_bot/strategy/regime_v3/alpha_pod.py` (isolated house-money perp breakout pod, wired into `RegimeV3Session`); O1 resolved (unlock gate counts downside rungs only). 159 synthetic tests green (R1 69, R2 32, R3 41, R4 17). No real-data run, no hold-out file opened.
+- Next: R5 (one-shot hold-outs): update `r05-one-shot-holdouts/` requirements → design → PLAN.md (committed before any run) → runner. Needs: the data list per D6 cohort (spot `QuoteVolume` CSVs, perp klines + funding where they exist), a committed public snapshot of USD-M perp filters (`PerpFilters`; no exchange call from the dev Mac), config hashes for 1.0× / 1.5× and r_earn 0.035 / 0.00, warm-up rule (`score_from`), and the hold-out guard (`load_hourly(path, plan_path)`). D5: the seen 2021-11-22 → 2025-12-15 span runs once after PLAN.md as an information row only.
+- Runner API: `RegimeV3Session(RegimeV3Config(symbol, r_earn, cost_mult, alpha_enabled, period), flt, perp_flt=...)`, `.run(df_1h, score_from, perp, funding)`; `metrics.run_metrics(tel, c0, session.pod)`, `metrics.gates(base, stress)`.
 - Test (per section): `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_regime_v3_r0N.py`.
 
 ## Introduction
@@ -16,7 +16,7 @@ Spot LIFO grid that runs only in sideways regimes (ER14d), concentrated in 9 run
 | R1 | [Daily indicators, Kaufman ER and 3-state regime machine](r01-regime-er/requirements.md) | `r01-regime-er/` | Done (2026-12-28) |
 | R2 | [Concentrated 9-rung ladder, ATR profit step, inventory skew](r02-concentrated-skew-grid/requirements.md) | `r02-concentrated-skew-grid/` | Done (2026-12-28) |
 | R3 | [Capital partition, 4-vault ledger, watermark split, Earn](r03-four-vault-ledger/requirements.md) | `r03-four-vault-ledger/` | Done (2026-12-28) |
-| R4 | [House-money alpha futures pod](r04-house-money-alpha/requirements.md) | `r04-house-money-alpha/` | Not started |
+| R4 | [House-money alpha futures pod](r04-house-money-alpha/requirements.md) | `r04-house-money-alpha/` | Done (2026-12-28) |
 | R5 | [One-shot hold-out evaluation and documentation](r05-one-shot-holdouts/requirements.md) | `r05-one-shot-holdouts/` | Not started |
 
 ## Rules for all sections
@@ -46,6 +46,9 @@ Complete-24h-day gap rule; Monday 00:00 → Sunday 23:00 UTC weekly bars for ATR
 
 ## R2 design choices (user-confirmed 2026-12-28)
 Skew compression uses each lot's entry-locked δ_base (continuous at q = 0.50; practical minimum 1.32% clears 1.5× stress fees; 1.0% floor kept as a guard); widened buys keep the USDT budget u_m (C_alloc ceiling); sell targets use the actual fill price (gap-down opens included). Unlock check moved to R3 requirement 6b.
+
+## O1 resolution (user, 2026-12-28)
+Sinking-fund unlock lot gate: 1 ≤ N_downside_held ≤ 3 (held downside rungs only; the 3 D2 upside lots and dust excluded, so a cycle with no downside lot never unlocks). L_rem and `exit_all` stay over all held lots (downside + upside, dust excluded): L_rem = Cost_held_all − Q_held_all × Close × (1 − f_taker − s) > 0 and R_op ≥ 1.10 × L_rem.
 
 ## Out of scope
 Live or testnet trading, sub-account configs, runbooks, any parameter search, the current engine.
