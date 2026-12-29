@@ -7,6 +7,13 @@ Format per entry: what changed, why, files, verification.
 
 ---
 
+## [Unreleased] – 2026-12-28 – Next-gen cash-flow grid v3.0 manual (documentation only)
+- What: new `docs/NEXT_GEN_CASHFLOW_GRID_V3_MANUAL.md`, the 7-step specification of the Regime-Adaptive Concentrated LIFO & House-Money Alpha System v3.0 (capital partition 55/45 and 4-vault ledger with 70/15/15 / 40/60/0 watermark split; 3-state regime machine with Kaufman ER14; 9-rung concentrated ladder to -18% with inventory skew; sinking-fund unlock and hourly Earn; house-money Donchian futures pod; module reuse map and bar pipeline; gates MDD <= 20%, integrity >= 0.80 / 1.00, yield >= 8%, >= 90% positive months, 1.5x stress >= 6.5% / MDD <= 22%). Status: proposal only, with a list of open points for the future spec. Bilingual source draft `docs/Next_Gen_Cashflow_Grid.md` committed alongside. Linked from `README.md`.
+- Why: record the next design after the Pyramid, Harvester and Barbell lines closed NO-GO.
+- Audit (read-only, `grid_bot/tools/barbell_report.py`): Sleeve A loads data from 2021-08-14 and scores from the first bar >= 2021-11-22 with complete indicators (100-day warm-up, not cold); operating equity = Pyramid `equity` (cash + wallet + coin) minus wallet, so the wallet is subtracted once, and combined = operating + wallet + Earn accrued. No bug; no code change.
+- Files: `docs/NEXT_GEN_CASHFLOW_GRID_V3_MANUAL.md`, `docs/Next_Gen_Cashflow_Grid.md`, `README.md`, `CHANGELOG.md`, `.kiro/specs/barbell-portfolio/README.md`.
+- Verification: no backtest run, no hold-out file opened; 454 tests passed (`tests/test_pyramid_r*.py tests/test_harvester*.py tests/test_barbell_r02.py`).
+
 ## [Unreleased] – 2026-12-28 – Barbell portfolio closed as NO-GO (documentation only)
 - What: user closed the line after B2. B3 (sub-account configs, runbook, adapter spec) marked skipped in its three spec files; spec README status "closed (NO-GO)"; new `docs/BACKTEST_RESULTS.md` §13 (setup, gate table, Sleeve A continuous failure, Sleeve B scaling) with contents and summary bullet; `.kiro/steering/product.md` status. No code or config change, no parameter tuned, no rerun.
 - Sanity checks before writing: Sleeve A had a 100-day indicator warm-up (data from 2021-08-14, scored from 2021-11-22; indicators complete from 2021-08-28); operating equity subtracts the wallet once (`equity - wallet`, equity = cash + wallet + coin); combined = operating + wallet.

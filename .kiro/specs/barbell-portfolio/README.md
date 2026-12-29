@@ -5,6 +5,7 @@ Branch `barbell-portfolio`, worktree `.worktrees/barbell-portfolio` (from `main`
 ## Next session (handoff)
 **Status: closed (NO-GO), 2026-12-28.** B1 and B2 done; B3 not applicable (skipped).
 - B2 verdict NO-GO (`reports/barbell-portfolio-v1/SUMMARY.md`, `docs/BACKTEST_RESULTS.md` §13): yield 2.12% / 3.35% (earn 0 / 0.035) vs 6.0%, MDD 31.5% vs 25%, min operating ratio 0.674 vs 0.75; only months-with-inflow passes. Sleeve A (continuous Pyramid) failed; Sleeve B coins ran 3.2-3.7% yield with MDD 9-18%.
+- Next design (proposal only, needs its own spec and user approval): `docs/NEXT_GEN_CASHFLOW_GRID_V3_MANUAL.md` (v3.0).
 - No rescue variant and no re-tuning on this span. Any new portfolio design (for example Harvester-only) is a new post-hoc spec on seen data; hold-outs stay unloaded.
 - Test: `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest --with requests python -m pytest -q -p no:cacheprovider tests/test_pyramid_r*.py tests/test_harvester*.py tests/test_barbell_r02.py` -> 454 passed.
 
