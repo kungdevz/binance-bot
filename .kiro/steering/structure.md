@@ -24,6 +24,9 @@ archive/grid_era/             closed Grid Trading era (code/, tests/, specs/, do
 data/                         downloaded CSVs and the SQLite file (gitignored)
 .kiro/specs/trend-following-v1/   spec README + r01..r04 folders
 .kiro/steering/               product.md, structure.md, tech.md
+.kiro/agents/                 trend-engineer, trend-researcher, trend-reviewer
+.kiro/skills/                 trend-engine, trend-study, trading-research-principles (+ .agents/skills: python-testing-patterns, backtesting-frameworks)
+requirements*.txt            numpy, pandas, requests (+ pinned deps), pytest
 CHANGELOG.md                  change log (what, why, files, verification)
 ```
 

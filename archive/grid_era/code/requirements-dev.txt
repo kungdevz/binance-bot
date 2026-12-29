@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest==8.4.1
+matplotlib==3.11.2  # grid_bot/tools/results_charts.py (charts only)
+# notebook: tests/load_data_backtests/fetch_data.ipynb
+ipykernel==6.29.5
+python-binance==1.0.29

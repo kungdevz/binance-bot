@@ -4,10 +4,11 @@ Everything built for Grid Trading on Binance: the current engine (ATR lower-only
 
 | Folder | Content |
 |---|---|
-| `code/` | Source at its old relative paths: `grid_bot/{base,backtest,live}_strategy.py`, `exchange.py`, `live_runner.py`, `database/` (DynamoDB), `datas/`, `interface/`, `utils/`, `strategy/{pyramid,harvester,regime_v3}/` and the grid tools; also `app_runner.py`, `Containerfile`, `compose.yaml`, `.containerignore`, `.env.example`. |
+| `code/` | Source at its old relative paths: `grid_bot/{base,backtest,live}_strategy.py`, `exchange.py`, `live_runner.py`, `database/` (DynamoDB), `datas/`, `interface/`, `utils/`, `strategy/{pyramid,harvester,regime_v3}/` and the grid tools; also `app_runner.py`, `Containerfile`, `compose.yaml`, `.containerignore`, `.env.example`, the old `requirements.txt` / `requirements-dev.txt` (ccxt, boto3, websockets, matplotlib, python-binance). |
 | `tests/` | The grid tests and `fakes.py`. |
 | `specs/` | `.kiro/specs/` of every grid line. |
 | `docs/` | Manuals, runbooks, `GRID_BACKTEST_RESULTS.md` (sections 1-14) and the old README (`README_GRID_BOT.md`). |
+| `kiro/` | The grid agents (`grid-engineer`, `grid-researcher`, `grid-reviewer`) and skills (`pyramid-grid`, `grid-engine-fix`, `grid-backtest-study`, `cashflow-audit`, `trading-research-principles`). |
 | `reports/` | All grid report folders and their index (`README.md`). |
 
 Moved with `git mv`, so `git log --follow <file>` still shows the history. The code inside refers to its old import paths (`grid_bot.strategy.pyramid...`) and root-relative report paths. To run or reproduce anything, check out the tag `archive/grid-era-final` (the whole repository before the move) in a separate worktree:

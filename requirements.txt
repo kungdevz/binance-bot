@@ -1,11 +1,8 @@
-boto3==1.45.6
-ccxt==4.4.90
 numpy==2.3.1
 pandas==2.3.0
-python-dotenv==1.1.0
-websockets==15.0.1
+# HTTP client of grid_bot/tools/fetch_ohlcv.py (public data) and its pinned dependencies
+requests==2.34.2
 certifi==2026.11.20
 charset-normalizer==3.5.3
 idna==3.22
-requests==2.34.2
 urllib3==2.8.1
