@@ -6,6 +6,12 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] – 2026-12-30 – trend-following-v1 T3: two-vault ledger, session runner, metrics and gates
+- What: `ledger.py` (`C_op` / monotonic `W_cf`, hourly Earn into a pending bucket, month-end `min(0.70 I, E_pre - C_0)` split, +3R sweep `min(0.50 Pi, E_op - C_0)`, book and coin gaps), `session.py` (causal hourly runner for one coin or a shared-cash 3 or 4 coin portfolio: gap exits, entries in config order, intra-bar stops, Earn, month-end, 23:00 ratchet and queued signals), `metrics.py` (CAGR, MDD, I_op, Calmar, PF, win/payoff, time in market, wallet, buy-and-hold, 5 hard gates). `Position` split into `fill` / `gap_check` / `intrabar_check` (`enter` and `on_bar` unchanged). `config.py`: portfolio accepts 3 or 4 coins, `C_0` = 10,000 per coin (hash inputs changed; no stored hash existed), `GATE_CAGR_STRESS` 0.12. Spec doc updated (Earn split, sweep, gates). T2-A5 marked confirmed.
+- Why: Task T3 of the trend-following-v1 spec.
+- Files: `grid_bot/strategy/trend_v1/{ledger,session,metrics,position,config}.py`, `tests/test_trend_v1_r03.py`, `docs/TREND_FOLLOWING_V1_SPEC.md`, `.kiro/specs/trend-following-v1/`, `CHANGELOG.md`.
+- Verification: `tests/test_trend_v1_r01.py`, `r02` and `r03` together: 106 passed (28 + 35 + 43), synthetic data only; conservation gap about 1e-11 on single and 4-coin runs; no archived package edited; no CSV opened.
+---
 ## [Unreleased] – 2026-12-30 – trend-following-v1 T2: volatility sizing and asymmetric trailing exit
 - What: `grid_bot/strategy/trend_v1/sizing.py` (`floor_step`, `size_entry`: 1% risk, `w_max` and free-cash caps, step floor, clean skips) and `position.py` (`Position` FLAT_EARN / LONG_TREND, entry-bar intra-bar stop, gap and intra-bar stop fills, 23:00 ratchet `max(stop, peak - 3 ATR, L10d)`, `ClosedTrade` with exact PnL and R). T1 decisions A1 to A4 marked confirmed in the spec README.
 - Why: Task T2 of the trend-following-v1 spec.

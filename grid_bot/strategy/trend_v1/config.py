@@ -37,6 +37,7 @@ GATE_MDD_STRESS = 0.22
 GATE_IOP_MIN = 0.85
 GATE_IOP_END = 1.00
 GATE_CAGR = 0.15
+GATE_CAGR_STRESS = 0.12
 GATE_CALMAR = 1.00
 GATE_PF = 1.60
 GATE_PF_STRESS = 1.40
@@ -52,7 +53,7 @@ COST_MULTS = (1.0, 1.5)
 MODES = ("single", "portfolio")
 PERIODS = ("standard", "temporal")
 PORTFOLIO_SYMBOLS = ("BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT")
-CAPITAL = {"single": 10_000.0, "portfolio": 40_000.0}
+CAPITAL_PER_COIN = 10_000.0     # C_0 = 10,000 x number of coins (single 10,000; 3 coins 30,000; 4 coins 40,000)
 W_MAX = {"single": 0.95, "portfolio": 0.25}
 PLAN_SUFFIX = ("reports", "trend-v1-study", "PLAN.md")
 
@@ -62,7 +63,7 @@ LOCKED = {
     "er_days": ER_DAYS, "er_min": ER_MIN, "atr_days": ATR_DAYS, "eval_hour_utc": EVAL_HOUR_UTC,
     "atr_stop_mult": ATR_STOP_MULT, "risk_per_trade": RISK_PER_TRADE, "taker_fee": TAKER_FEE, "slippage": SLIPPAGE,
     "split_earn_healthy": list(SPLIT_EARN_HEALTHY), "sweep_r": SWEEP_R, "sweep_share": SWEEP_SHARE,
-    "capital": CAPITAL, "w_max": W_MAX,
+    "capital_per_coin": CAPITAL_PER_COIN, "w_max": W_MAX,
 }
 
 
@@ -82,8 +83,10 @@ class TrendV1Config:
         if self.mode == "single":
             if len(self.symbols) != 1 or not self.symbols[0].endswith("USDT"):
                 raise ValueError(f"single mode needs exactly one USDT symbol, got {self.symbols}")
-        elif self.symbols != PORTFOLIO_SYMBOLS:
-            raise ValueError(f"portfolio mode needs exactly {PORTFOLIO_SYMBOLS}, got {self.symbols}")
+        else:
+            it = iter(PORTFOLIO_SYMBOLS)           # an ordered subset of the 4 coins, 3 or 4 of them (order = entry order)
+            if len(self.symbols) not in (3, 4) or not all(s in it for s in self.symbols):
+                raise ValueError(f"portfolio mode needs 3 or 4 of {PORTFOLIO_SYMBOLS} in that order, got {self.symbols}")
         if self.period not in PERIODS:
             raise ValueError(f"period must be one of {PERIODS}, got {self.period!r}")
         if self.r_earn not in EARN_RATES:
@@ -93,7 +96,7 @@ class TrendV1Config:
 
     @property
     def capital(self) -> float:
-        return CAPITAL[self.mode]
+        return CAPITAL_PER_COIN * len(self.symbols)
 
     @property
     def w_max(self) -> float:

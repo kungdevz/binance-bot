@@ -16,7 +16,7 @@ Changing any constant below needs a user decision recorded first in the spec REA
 | Mode | Symbols | `C_0` | `w_max` per coin |
 |---|---|---|---|
 | `single` | one USDT pair | 10,000 USDT | 0.95 |
-| `portfolio` | `BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT`, one shared cash pool | 40,000 USDT | 0.25 |
+| `portfolio` | `BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT` (4 coins) or a 3-coin ordered subset, one shared cash pool; entry order = this order | 10,000 USDT per coin (40,000 / 30,000) | 0.25 |
 
 Time base: hourly bars (`Time` = bar open, naive UTC). A UTC day counts only if all 24 hourly bars exist. Days with fewer bars are absent from the daily table: no indicator row, no signal, no stop ratchet. Daily windows run over the complete days that exist (gaps are bridged, the same convention as `regime_v3`).
 
@@ -65,15 +65,15 @@ Skip (no raise) if `Q_qty < minQty` or `Q_qty * P_entry < minNotional`. `C_free_
 Vaults: operating cash `C_op` and the cash-flow wallet `W_cf` (monotonic non-decreasing, never re-invested, never debited). `E_op = C_op + mark-to-market of open positions at Close` (excludes `W_cf`). `I_op = E_op / C_0`.
 
 - `USDT Earn`: hourly accrual `C_free * r_earn / 8760` on uninvested `C_op` cash. `r_earn = 0.035` primary, `0.0` diagnostic.
-- Month-end settlement at the `23:00 UTC` bar of the last day of each UTC month: accrued interest is split `70% W_cf / 30% C_op` if `E_op >= C_0`, else `100% C_op`.
+- Interest accrues into a pending bucket (outside `E_op`). Month-end settlement at the `23:00 UTC` close of the last day of each UTC month: with `E_pre = E_op + pending`, if `E_pre > C_0` then `W_cf += min(0.70 * pending, E_pre - C_0)` and the rest goes to `C_op` (exact `70/30` when `E_op >= C_0`); else all of it goes to `C_op`.
 - Profit sweep on trade close: if `Pi_net >= 3.0 * R_unit` and post-close `E_op > C_0`, move `min(0.50 * Pi_net, E_op - C_0)` from `C_op` to `W_cf`.
 - Conservation: `C_0 + sum(Pi_net) + sum(earn) = C_op + W_cf + open cost basis` within `1e-9`.
 
 ## 6. Hard acceptance gates (T3 metrics, T4 verdict)
 
 1. Core MDD (on `E_op + W_cf`) `<= 20.0%` at `cost_mult = 1.0`, `<= 22.0%` at `1.5`.
-2. `I_op >= 0.85` on every bar and `>= 1.00` at the end.
-3. Total net CAGR `>= 15.0%/yr` at `cost_mult = 1.0`, `r_earn = 0.035`.
+2. `I_op >= 0.85` on every bar and `>= 1.00` at the end (base run).
+3. Total net CAGR `>= 15.0%/yr` at `cost_mult = 1.0`, `r_earn = 0.035`; `>= 12.0%/yr` at `1.5`.
 4. Calmar `>= 1.00` and Profit Factor `>= 1.60` at `1.0x`; `PF >= 1.40` at `1.5x`.
 5. Conservation gap `<= 1e-9` and 0 errors.
 

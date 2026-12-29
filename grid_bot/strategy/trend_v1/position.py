@@ -50,8 +50,8 @@ class Position:
         self.bars_held = 0
 
     # ---- entry at the 00:00 UTC open ---------------------------------------------------------------------------
-    def enter(self, time, open_: float, high: float, low: float, sizing: SizingResult) -> Optional[ClosedTrade]:
-        """Fill at sizing.p_entry (Open_t * (1 + s)), then test the entry bar. Returns a trade if the bar stops it out."""
+    def fill(self, time, sizing: SizingResult) -> None:
+        """Open the position at sizing.p_entry (Open_t * (1 + s)). No stop test here (see intrabar_check)."""
         if self.state == LONG_TREND:
             raise ValueError("already LONG_TREND")
         if sizing.skipped or sizing.qty <= 0:
@@ -65,23 +65,29 @@ class Position:
         self.stop_0 = self.p_stop = sizing.stop_0
         self.p_peak = self.p_entry
         self.bars_held = 1
-        if low <= self.p_stop:                                   # no gap test: the fill is the open itself
-            return self._close(time, self.p_stop * (1 - self.slippage), INTRABAR_STOP)
-        self.p_peak = max(self.p_entry, high)
-        return None
+
+    def enter(self, time, open_: float, high: float, low: float, sizing: SizingResult) -> Optional[ClosedTrade]:
+        """fill, then the entry-bar test (no gap test: the fill is the open). Returns a trade if the bar stops it out."""
+        self.fill(time, sizing)
+        return self.intrabar_check(time, high, low)
 
     # ---- hourly bars while long --------------------------------------------------------------------------------
-    def on_bar(self, time, open_: float, high: float, low: float, close: float,
-               daily: Optional[Mapping] = None) -> Optional[ClosedTrade]:
-        """Stop test, then peak update, then (if `daily` is given and the position survived) the 23:00 ratchet.
-
-        `daily` carries atr_14d and l_10d_prev of the complete UTC day that closes with this 23:00 bar.
-        """
+    def gap_check(self, time, open_: float) -> Optional[ClosedTrade]:
+        """Start of a bar for a position held from an earlier bar: count the bar, exit at Open_t * (1 - s) if Open_t <= P_stop."""
         if self.state != LONG_TREND:
             return None
         self.bars_held += 1
         if open_ <= self.p_stop:
             return self._close(time, open_ * (1 - self.slippage), GAP_STOP)
+        return None
+
+    def intrabar_check(self, time, high: float, low: float, daily: Optional[Mapping] = None) -> Optional[ClosedTrade]:
+        """Exit at P_stop * (1 - s) if Low_t <= P_stop; else peak update and, if `daily` is given, the 23:00 ratchet.
+
+        `daily` carries atr_14d and l_10d_prev of the complete UTC day that closes with this 23:00 bar.
+        """
+        if self.state != LONG_TREND:
+            return None
         if low <= self.p_stop:
             return self._close(time, self.p_stop * (1 - self.slippage), INTRABAR_STOP)
         self.p_peak = max(self.p_peak, high)
@@ -89,6 +95,11 @@ class Position:
             self.ratchet(daily["atr_14d"], daily["l_10d_prev"])
         return None
 
+    def on_bar(self, time, open_: float, high: float, low: float, close: float,
+               daily: Optional[Mapping] = None) -> Optional[ClosedTrade]:
+        """gap_check, then intrabar_check (T2 behaviour; the T3 session calls the two halves separately)."""
+        tr = self.gap_check(time, open_)
+        return tr if tr is not None else self.intrabar_check(time, high, low, daily)
     def ratchet(self, atr_14d: float, l_10d_prev: float) -> float:
         """P_stop = max(P_stop, P_peak - 3 ATR, L_10d_prev). NaN candidates are ignored; the stop never decreases."""
         cands = [self.p_stop]
