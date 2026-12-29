@@ -6,6 +6,11 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] – 2026-12-30 – trend-following-v1 merged into main, tag v1.0-trend-study-complete
+- What: fast-forwarded `main` to `trend-following-v1` (`8c69fb4`); root `README.md` archive table lists `trend_v1` (§15: PF 1.83–4.55, MDD 6.6–7.5% on P1 / P2, NO-GO on the 15% CAGR gate because 1% risk at a 3-ATR stop under-allocates capital); worktree `.worktrees/trend-following-v1` removed from git; tag `v1.0-trend-study-complete`.
+- Files: `README.md`, `CHANGELOG.md`.
+- Verification: `tests/test_trend_v1_r01.py` to `r04` on `main`: 124 passed; documentation only.
+---
 ## [Unreleased] – 2026-12-30 – trend-following-v1 T4: one-shot study, NO-GO (line closed)
 - What: ran the approved PLAN (run-set hash `34686a63`, attempt 2, PLAN commit `bae42f0`) once in the foreground with `--force --reason` (attempt 1 tool bug): 20 runs, 0 errors, book gap ≤ 5.1e-11, coin gap ≤ 1.1e-13, 0 trades before `score_from`. Verdict NO-GO: P1 (2018–2021, 3 coins) CAGR 13.3% (1.0x) / 13.1% (1.5x), MDD 6.6%, Calmar 2.01, PF 4.55, fails G3; P2 (2021–2026, 4 coins) CAGR 4.2% / 4.0%, MDD 7.5%, Calmar 0.56, PF 1.83, fails G3 and G4. P3 and all single-coin items fail G3. New: `reports/trend-v1-study/results.json` and `SUMMARY.md`, `docs/BACKTEST_RESULTS.md` §15 (and summary bullet, contents entries for §14 and §15), spec r04 and README status, `product.md` status lines.
 - Why: Task T4 of the trend-following-v1 spec. No parameter changed after reading results.

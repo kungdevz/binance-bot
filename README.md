@@ -18,7 +18,7 @@ This bot is designed as a **USDT-only spot grid trading system** enhanced with a
 **Next design (proposal only, not built or tested):** [docs/NEXT_GEN_CASHFLOW_GRID_V3_MANUAL.md](docs/NEXT_GEN_CASHFLOW_GRID_V3_MANUAL.md), the Regime-Adaptive Concentrated LIFO & House-Money Alpha System v3.0.
 
 ## Project Archive Status (Closed — Research Complete v1.0 to v3.0)
-Grid Trading research line: **closed, NO-GO, archived for reference** (tags `v3.0-research-complete`, `v3.0-grid-research-closed`). No strategy line passed its hard gates on clean data.
+Grid Trading research line: **closed, NO-GO, archived for reference** (tags `v3.0-research-complete`, `v3.0-grid-research-closed`). No strategy line passed its hard gates on clean data. The trend-following line (`trend_v1`, tag `v1.0-trend-study-complete`) is also closed as NO-GO.
 
 | Line | Result | Where |
 |---|---|---|
@@ -27,6 +27,7 @@ Grid Trading research line: **closed, NO-GO, archived for reference** (tags `v3.
 | Cash-flow Harvester v2.0 / v2.1 | NO-GO (§12) | `reports/harvester-*`, `.kiro/specs/cashflow-harvester/` |
 | Barbell portfolio B1 / B2 | NO-GO (§13) | `reports/barbell-portfolio-v1`, `.kiro/specs/` |
 | Regime-Adaptive LIFO & House-Money Alpha v3.0 | NO-GO on one-shot hold-outs (§14) | [manual](docs/NEXT_GEN_CASHFLOW_GRID_V3_MANUAL.md), `reports/regime-v3-holdouts/`, `.kiro/specs/regime-cashflow-v3/` |
+| Pure Trend-Following `trend_v1` (long-only spot, Donchian 20d / 10d + Chandelier 3 ATR, Binance TH, `r_earn` 0.0) | NO-GO on one-shot study (§15): positive expectancy (PF 1.83–4.55, MDD 6.6–7.5% on the decisive portfolios) but CAGR 13.3% / 4.2% vs the 15% gate, because 1% risk at a 3-ATR stop under-allocates capital | `grid_bot/strategy/trend_v1/`, `reports/trend-v1-study/`, `.kiro/specs/trend-following-v1/`, [spec](docs/TREND_FOLLOWING_V1_SPEC.md) |
 
 Two old branches are kept as tags, not merged: `archive/cashflow-harvester` (one documentation commit) and `archive/refactor-base-strategy-modes` (an unmerged refactor of the current engine).
 
