@@ -1,0 +1,860 @@
+{
+ "code": {
+  "grid_bot/strategy/harvester": "e664bb7f47d10f6724d3119bf39840d065c5e4af",
+  "grid_bot/strategy/pyramid": "512ed8ef5224a2f87f3318b3b9107eedfda8cb8d",
+  "grid_bot/strategy/trend_v1": "fc885164df31e31514e7cca56e0ad1c101e6886d",
+  "grid_bot/tools/trend_v1_report.py": "0c991400ca37590cd7fdab91b2db22f31b6ae0cb"
+ },
+ "gates": {
+  "GATE_CAGR": 0.15,
+  "GATE_CAGR_STRESS": 0.12,
+  "GATE_CALMAR": 1.0,
+  "GATE_CONSERVATION": 1e-09,
+  "GATE_IOP_END": 1.0,
+  "GATE_IOP_MIN": 0.85,
+  "GATE_MDD": 0.2,
+  "GATE_MDD_STRESS": 0.22,
+  "GATE_PF": 1.6,
+  "GATE_PF_STRESS": 1.4
+ },
+ "runs": [
+  {
+   "capital": 30000.0,
+   "cohort": "P1",
+   "config_hash": "9487875a77d6404f81dd691ae39330ac1fcfc62cde757c434bf4b67bd6c29ad1",
+   "cost_mult": 1.0,
+   "decisive": true,
+   "end_exclusive": null,
+   "files": {
+    "BNBUSDT": {
+     "file": "BNBUSDT_1h_pyr_holdout.csv",
+     "sha256": "539becade87674b104696e6e947a7b4e8687402e92e47b731a878581a62df046"
+    },
+    "BTCUSDT": {
+     "file": "BTCUSDT_1h_pyr_holdout.csv",
+     "sha256": "3e32304e9117a78e77e073f9616db415d0fb5705768d3710b7b787467b05e9bf"
+    },
+    "ETHUSDT": {
+     "file": "ETHUSDT_1h_pyr_holdout.csv",
+     "sha256": "f0e53f59b9fbc1fe07c9bdee4cbdf6922345adb9358ba39eb2a7b19ce4ec9705"
+    }
+   },
+   "filters": {
+    "BNBUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.0001
+    },
+    "BTCUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 1e-05,
+     "step": 1e-05,
+     "tick": 0.01
+    },
+    "ETHUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.0001,
+     "step": 0.0001,
+     "tick": 0.01
+    }
+   },
+   "id": "P1:e0.000:x1.0",
+   "item": "P1",
+   "mode": "portfolio",
+   "period": "temporal",
+   "r_earn": 0.0,
+   "score": "first_ready",
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT"
+   ],
+   "w_max": 0.25,
+   "warmup_days": 120
+  },
+  {
+   "capital": 30000.0,
+   "cohort": "P1",
+   "config_hash": "09f36a23cf516b3bf6b4bd9864a0fab20f065947084b643847dd4bed5fe21f12",
+   "cost_mult": 1.5,
+   "decisive": true,
+   "end_exclusive": null,
+   "files": {
+    "BNBUSDT": {
+     "file": "BNBUSDT_1h_pyr_holdout.csv",
+     "sha256": "539becade87674b104696e6e947a7b4e8687402e92e47b731a878581a62df046"
+    },
+    "BTCUSDT": {
+     "file": "BTCUSDT_1h_pyr_holdout.csv",
+     "sha256": "3e32304e9117a78e77e073f9616db415d0fb5705768d3710b7b787467b05e9bf"
+    },
+    "ETHUSDT": {
+     "file": "ETHUSDT_1h_pyr_holdout.csv",
+     "sha256": "f0e53f59b9fbc1fe07c9bdee4cbdf6922345adb9358ba39eb2a7b19ce4ec9705"
+    }
+   },
+   "filters": {
+    "BNBUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.0001
+    },
+    "BTCUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 1e-05,
+     "step": 1e-05,
+     "tick": 0.01
+    },
+    "ETHUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.0001,
+     "step": 0.0001,
+     "tick": 0.01
+    }
+   },
+   "id": "P1:e0.000:x1.5",
+   "item": "P1",
+   "mode": "portfolio",
+   "period": "temporal",
+   "r_earn": 0.0,
+   "score": "first_ready",
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT"
+   ],
+   "w_max": 0.25,
+   "warmup_days": 120
+  },
+  {
+   "capital": 40000.0,
+   "cohort": "P2",
+   "config_hash": "baf0cf8810c15e1233073ef5544f434b8c160ff773de9e35ac48adb85529a352",
+   "cost_mult": 1.0,
+   "decisive": true,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "BNBUSDT": {
+     "file": "BNBUSDT_1h_pyr_calib.csv",
+     "sha256": "6edbea9db7336653035794c63517238fd3cc2ef6582c271680ed3ebf408a6925"
+    },
+    "BTCUSDT": {
+     "file": "BTCUSDT_1h_pyr_calib.csv",
+     "sha256": "a31afd52e927b8d595b1c2b8e442e5bb53c87ff5a8e9ba07d133bfa56595f6c9"
+    },
+    "ETHUSDT": {
+     "file": "ETHUSDT_1h_pyr_calib.csv",
+     "sha256": "3751a64d8bb67fe088482c6da4638be3b6f543f7b85c84325f112131d77ade1d"
+    },
+    "SOLUSDT": {
+     "file": "SOLUSDT_1h_harv_xs.csv",
+     "sha256": "cb9d8808c493c2250576ce98b128e09383abf94fdd9457de3605ce09357b613c"
+    }
+   },
+   "filters": {
+    "BNBUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.1
+    },
+    "BTCUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 1e-05,
+     "step": 1e-05,
+     "tick": 0.01
+    },
+    "ETHUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.0001,
+     "step": 0.0001,
+     "tick": 0.01
+    },
+    "SOLUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    }
+   },
+   "id": "P2:e0.000:x1.0",
+   "item": "P2",
+   "mode": "portfolio",
+   "period": "standard",
+   "r_earn": 0.0,
+   "score": "first_ready",
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+   ],
+   "w_max": 0.25,
+   "warmup_days": 120
+  },
+  {
+   "capital": 40000.0,
+   "cohort": "P2",
+   "config_hash": "596d744e3a79668c82942e3854bd9fe933eef5ce33508fa57b2fea47abb1c354",
+   "cost_mult": 1.5,
+   "decisive": true,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "BNBUSDT": {
+     "file": "BNBUSDT_1h_pyr_calib.csv",
+     "sha256": "6edbea9db7336653035794c63517238fd3cc2ef6582c271680ed3ebf408a6925"
+    },
+    "BTCUSDT": {
+     "file": "BTCUSDT_1h_pyr_calib.csv",
+     "sha256": "a31afd52e927b8d595b1c2b8e442e5bb53c87ff5a8e9ba07d133bfa56595f6c9"
+    },
+    "ETHUSDT": {
+     "file": "ETHUSDT_1h_pyr_calib.csv",
+     "sha256": "3751a64d8bb67fe088482c6da4638be3b6f543f7b85c84325f112131d77ade1d"
+    },
+    "SOLUSDT": {
+     "file": "SOLUSDT_1h_harv_xs.csv",
+     "sha256": "cb9d8808c493c2250576ce98b128e09383abf94fdd9457de3605ce09357b613c"
+    }
+   },
+   "filters": {
+    "BNBUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.1
+    },
+    "BTCUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 1e-05,
+     "step": 1e-05,
+     "tick": 0.01
+    },
+    "ETHUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.0001,
+     "step": 0.0001,
+     "tick": 0.01
+    },
+    "SOLUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    }
+   },
+   "id": "P2:e0.000:x1.5",
+   "item": "P2",
+   "mode": "portfolio",
+   "period": "standard",
+   "r_earn": 0.0,
+   "score": "first_ready",
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+   ],
+   "w_max": 0.25,
+   "warmup_days": 120
+  },
+  {
+   "capital": 40000.0,
+   "cohort": "P3",
+   "config_hash": "baf0cf8810c15e1233073ef5544f434b8c160ff773de9e35ac48adb85529a352",
+   "cost_mult": 1.0,
+   "decisive": false,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "BNBUSDT": {
+     "file": "BNBUSDT_1h_pyr_calib.csv",
+     "sha256": "6edbea9db7336653035794c63517238fd3cc2ef6582c271680ed3ebf408a6925"
+    },
+    "BTCUSDT": {
+     "file": "BTCUSDT_1h_pyr_calib.csv",
+     "sha256": "a31afd52e927b8d595b1c2b8e442e5bb53c87ff5a8e9ba07d133bfa56595f6c9"
+    },
+    "ETHUSDT": {
+     "file": "ETHUSDT_1h_pyr_calib.csv",
+     "sha256": "3751a64d8bb67fe088482c6da4638be3b6f543f7b85c84325f112131d77ade1d"
+    },
+    "SOLUSDT": {
+     "file": "SOLUSDT_1h_harv_xs.csv",
+     "sha256": "cb9d8808c493c2250576ce98b128e09383abf94fdd9457de3605ce09357b613c"
+    }
+   },
+   "filters": {
+    "BNBUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.1
+    },
+    "BTCUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 1e-05,
+     "step": 1e-05,
+     "tick": 0.01
+    },
+    "ETHUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.0001,
+     "step": 0.0001,
+     "tick": 0.01
+    },
+    "SOLUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    }
+   },
+   "id": "P3:e0.000:x1.0",
+   "item": "P3",
+   "mode": "portfolio",
+   "period": "standard",
+   "r_earn": 0.0,
+   "score": "2025-12-22",
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+   ],
+   "w_max": 0.25,
+   "warmup_days": 120
+  },
+  {
+   "capital": 40000.0,
+   "cohort": "P3",
+   "config_hash": "596d744e3a79668c82942e3854bd9fe933eef5ce33508fa57b2fea47abb1c354",
+   "cost_mult": 1.5,
+   "decisive": false,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "BNBUSDT": {
+     "file": "BNBUSDT_1h_pyr_calib.csv",
+     "sha256": "6edbea9db7336653035794c63517238fd3cc2ef6582c271680ed3ebf408a6925"
+    },
+    "BTCUSDT": {
+     "file": "BTCUSDT_1h_pyr_calib.csv",
+     "sha256": "a31afd52e927b8d595b1c2b8e442e5bb53c87ff5a8e9ba07d133bfa56595f6c9"
+    },
+    "ETHUSDT": {
+     "file": "ETHUSDT_1h_pyr_calib.csv",
+     "sha256": "3751a64d8bb67fe088482c6da4638be3b6f543f7b85c84325f112131d77ade1d"
+    },
+    "SOLUSDT": {
+     "file": "SOLUSDT_1h_harv_xs.csv",
+     "sha256": "cb9d8808c493c2250576ce98b128e09383abf94fdd9457de3605ce09357b613c"
+    }
+   },
+   "filters": {
+    "BNBUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.1
+    },
+    "BTCUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 1e-05,
+     "step": 1e-05,
+     "tick": 0.01
+    },
+    "ETHUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.0001,
+     "step": 0.0001,
+     "tick": 0.01
+    },
+    "SOLUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    }
+   },
+   "id": "P3:e0.000:x1.5",
+   "item": "P3",
+   "mode": "portfolio",
+   "period": "standard",
+   "r_earn": 0.0,
+   "score": "2025-12-22",
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+   ],
+   "w_max": 0.25,
+   "warmup_days": 120
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "S1",
+   "config_hash": "4bf74fd0f56a440c720d43579d49f9b9f427be6ed4261468392ffdf5bcdc67b6",
+   "cost_mult": 1.0,
+   "decisive": false,
+   "end_exclusive": null,
+   "files": {
+    "BTCUSDT": {
+     "file": "BTCUSDT_1h_pyr_holdout.csv",
+     "sha256": "3e32304e9117a78e77e073f9616db415d0fb5705768d3710b7b787467b05e9bf"
+    }
+   },
+   "filters": {
+    "BTCUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 1e-05,
+     "step": 1e-05,
+     "tick": 0.01
+    }
+   },
+   "id": "S1:BTCUSDT:e0.000:x1.0",
+   "item": "S1:BTCUSDT",
+   "mode": "single",
+   "period": "temporal",
+   "r_earn": 0.0,
+   "score": "first_ready",
+   "symbols": [
+    "BTCUSDT"
+   ],
+   "w_max": 0.95,
+   "warmup_days": 120
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "S1",
+   "config_hash": "4008fbf28c07750a0ba7463ec9b97422495e6927e700c99a72cf324700195664",
+   "cost_mult": 1.5,
+   "decisive": false,
+   "end_exclusive": null,
+   "files": {
+    "BTCUSDT": {
+     "file": "BTCUSDT_1h_pyr_holdout.csv",
+     "sha256": "3e32304e9117a78e77e073f9616db415d0fb5705768d3710b7b787467b05e9bf"
+    }
+   },
+   "filters": {
+    "BTCUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 1e-05,
+     "step": 1e-05,
+     "tick": 0.01
+    }
+   },
+   "id": "S1:BTCUSDT:e0.000:x1.5",
+   "item": "S1:BTCUSDT",
+   "mode": "single",
+   "period": "temporal",
+   "r_earn": 0.0,
+   "score": "first_ready",
+   "symbols": [
+    "BTCUSDT"
+   ],
+   "w_max": 0.95,
+   "warmup_days": 120
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "S1",
+   "config_hash": "31d608d2d1d385fef09a08635d43f4425d656ebfbf88586c0e394b5afde756a1",
+   "cost_mult": 1.0,
+   "decisive": false,
+   "end_exclusive": null,
+   "files": {
+    "ETHUSDT": {
+     "file": "ETHUSDT_1h_pyr_holdout.csv",
+     "sha256": "f0e53f59b9fbc1fe07c9bdee4cbdf6922345adb9358ba39eb2a7b19ce4ec9705"
+    }
+   },
+   "filters": {
+    "ETHUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.0001,
+     "step": 0.0001,
+     "tick": 0.01
+    }
+   },
+   "id": "S1:ETHUSDT:e0.000:x1.0",
+   "item": "S1:ETHUSDT",
+   "mode": "single",
+   "period": "temporal",
+   "r_earn": 0.0,
+   "score": "first_ready",
+   "symbols": [
+    "ETHUSDT"
+   ],
+   "w_max": 0.95,
+   "warmup_days": 120
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "S1",
+   "config_hash": "981bb3ed802c8a3b613743d9527e000ccdf976ab41299882918248f9b2f25631",
+   "cost_mult": 1.5,
+   "decisive": false,
+   "end_exclusive": null,
+   "files": {
+    "ETHUSDT": {
+     "file": "ETHUSDT_1h_pyr_holdout.csv",
+     "sha256": "f0e53f59b9fbc1fe07c9bdee4cbdf6922345adb9358ba39eb2a7b19ce4ec9705"
+    }
+   },
+   "filters": {
+    "ETHUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.0001,
+     "step": 0.0001,
+     "tick": 0.01
+    }
+   },
+   "id": "S1:ETHUSDT:e0.000:x1.5",
+   "item": "S1:ETHUSDT",
+   "mode": "single",
+   "period": "temporal",
+   "r_earn": 0.0,
+   "score": "first_ready",
+   "symbols": [
+    "ETHUSDT"
+   ],
+   "w_max": 0.95,
+   "warmup_days": 120
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "S1",
+   "config_hash": "e2cc03a56c0e2a35b027e26a4e10c85e83cdaa269cb08c7c58527e0077e33092",
+   "cost_mult": 1.0,
+   "decisive": false,
+   "end_exclusive": null,
+   "files": {
+    "BNBUSDT": {
+     "file": "BNBUSDT_1h_pyr_holdout.csv",
+     "sha256": "539becade87674b104696e6e947a7b4e8687402e92e47b731a878581a62df046"
+    }
+   },
+   "filters": {
+    "BNBUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.0001
+    }
+   },
+   "id": "S1:BNBUSDT:e0.000:x1.0",
+   "item": "S1:BNBUSDT",
+   "mode": "single",
+   "period": "temporal",
+   "r_earn": 0.0,
+   "score": "first_ready",
+   "symbols": [
+    "BNBUSDT"
+   ],
+   "w_max": 0.95,
+   "warmup_days": 120
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "S1",
+   "config_hash": "0d2a87881bb4f8e2e44b1841be5d89e88d878fea31286ac93140218233d22f97",
+   "cost_mult": 1.5,
+   "decisive": false,
+   "end_exclusive": null,
+   "files": {
+    "BNBUSDT": {
+     "file": "BNBUSDT_1h_pyr_holdout.csv",
+     "sha256": "539becade87674b104696e6e947a7b4e8687402e92e47b731a878581a62df046"
+    }
+   },
+   "filters": {
+    "BNBUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.0001
+    }
+   },
+   "id": "S1:BNBUSDT:e0.000:x1.5",
+   "item": "S1:BNBUSDT",
+   "mode": "single",
+   "period": "temporal",
+   "r_earn": 0.0,
+   "score": "first_ready",
+   "symbols": [
+    "BNBUSDT"
+   ],
+   "w_max": 0.95,
+   "warmup_days": 120
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "S2",
+   "config_hash": "1f9749840a52fb1300ba8c2632e7d29a2a19ea36cd1e3fa85ba02a36a1d989c4",
+   "cost_mult": 1.0,
+   "decisive": false,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "BTCUSDT": {
+     "file": "BTCUSDT_1h_pyr_calib.csv",
+     "sha256": "a31afd52e927b8d595b1c2b8e442e5bb53c87ff5a8e9ba07d133bfa56595f6c9"
+    }
+   },
+   "filters": {
+    "BTCUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 1e-05,
+     "step": 1e-05,
+     "tick": 0.01
+    }
+   },
+   "id": "S2:BTCUSDT:e0.000:x1.0",
+   "item": "S2:BTCUSDT",
+   "mode": "single",
+   "period": "standard",
+   "r_earn": 0.0,
+   "score": "first_ready",
+   "symbols": [
+    "BTCUSDT"
+   ],
+   "w_max": 0.95,
+   "warmup_days": 120
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "S2",
+   "config_hash": "9fcdd6b037e1b3f29b60180b8838355c4ecfbe0d9fef71ccee12e6f691fe16b5",
+   "cost_mult": 1.5,
+   "decisive": false,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "BTCUSDT": {
+     "file": "BTCUSDT_1h_pyr_calib.csv",
+     "sha256": "a31afd52e927b8d595b1c2b8e442e5bb53c87ff5a8e9ba07d133bfa56595f6c9"
+    }
+   },
+   "filters": {
+    "BTCUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 1e-05,
+     "step": 1e-05,
+     "tick": 0.01
+    }
+   },
+   "id": "S2:BTCUSDT:e0.000:x1.5",
+   "item": "S2:BTCUSDT",
+   "mode": "single",
+   "period": "standard",
+   "r_earn": 0.0,
+   "score": "first_ready",
+   "symbols": [
+    "BTCUSDT"
+   ],
+   "w_max": 0.95,
+   "warmup_days": 120
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "S2",
+   "config_hash": "2b947b7ba3e7401400b2f051fc905c26f7c86abdd06361750c14781c34b49d5a",
+   "cost_mult": 1.0,
+   "decisive": false,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "ETHUSDT": {
+     "file": "ETHUSDT_1h_pyr_calib.csv",
+     "sha256": "3751a64d8bb67fe088482c6da4638be3b6f543f7b85c84325f112131d77ade1d"
+    }
+   },
+   "filters": {
+    "ETHUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.0001,
+     "step": 0.0001,
+     "tick": 0.01
+    }
+   },
+   "id": "S2:ETHUSDT:e0.000:x1.0",
+   "item": "S2:ETHUSDT",
+   "mode": "single",
+   "period": "standard",
+   "r_earn": 0.0,
+   "score": "first_ready",
+   "symbols": [
+    "ETHUSDT"
+   ],
+   "w_max": 0.95,
+   "warmup_days": 120
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "S2",
+   "config_hash": "bbda6011aaaed76cd45b7077442d8e7653c4375fc67c8eb8bf6f8020e3731e3a",
+   "cost_mult": 1.5,
+   "decisive": false,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "ETHUSDT": {
+     "file": "ETHUSDT_1h_pyr_calib.csv",
+     "sha256": "3751a64d8bb67fe088482c6da4638be3b6f543f7b85c84325f112131d77ade1d"
+    }
+   },
+   "filters": {
+    "ETHUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.0001,
+     "step": 0.0001,
+     "tick": 0.01
+    }
+   },
+   "id": "S2:ETHUSDT:e0.000:x1.5",
+   "item": "S2:ETHUSDT",
+   "mode": "single",
+   "period": "standard",
+   "r_earn": 0.0,
+   "score": "first_ready",
+   "symbols": [
+    "ETHUSDT"
+   ],
+   "w_max": 0.95,
+   "warmup_days": 120
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "S2",
+   "config_hash": "ccc723825105bb9311f3a1d0ecd748ccb088ed05b2b2299d52a262baac3b2db5",
+   "cost_mult": 1.0,
+   "decisive": false,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "BNBUSDT": {
+     "file": "BNBUSDT_1h_pyr_calib.csv",
+     "sha256": "6edbea9db7336653035794c63517238fd3cc2ef6582c271680ed3ebf408a6925"
+    }
+   },
+   "filters": {
+    "BNBUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.1
+    }
+   },
+   "id": "S2:BNBUSDT:e0.000:x1.0",
+   "item": "S2:BNBUSDT",
+   "mode": "single",
+   "period": "standard",
+   "r_earn": 0.0,
+   "score": "first_ready",
+   "symbols": [
+    "BNBUSDT"
+   ],
+   "w_max": 0.95,
+   "warmup_days": 120
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "S2",
+   "config_hash": "3c60e0897560a2e16b9f31a78d71509fa32cf9fc15a32403e965f2e4166f0af0",
+   "cost_mult": 1.5,
+   "decisive": false,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "BNBUSDT": {
+     "file": "BNBUSDT_1h_pyr_calib.csv",
+     "sha256": "6edbea9db7336653035794c63517238fd3cc2ef6582c271680ed3ebf408a6925"
+    }
+   },
+   "filters": {
+    "BNBUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.1
+    }
+   },
+   "id": "S2:BNBUSDT:e0.000:x1.5",
+   "item": "S2:BNBUSDT",
+   "mode": "single",
+   "period": "standard",
+   "r_earn": 0.0,
+   "score": "first_ready",
+   "symbols": [
+    "BNBUSDT"
+   ],
+   "w_max": 0.95,
+   "warmup_days": 120
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "S2",
+   "config_hash": "d0cb8986ed21beb1eed76fba654653ddbfd53afd8435c3f9f4320dc101f0fc9e",
+   "cost_mult": 1.0,
+   "decisive": false,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "SOLUSDT": {
+     "file": "SOLUSDT_1h_harv_xs.csv",
+     "sha256": "cb9d8808c493c2250576ce98b128e09383abf94fdd9457de3605ce09357b613c"
+    }
+   },
+   "filters": {
+    "SOLUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    }
+   },
+   "id": "S2:SOLUSDT:e0.000:x1.0",
+   "item": "S2:SOLUSDT",
+   "mode": "single",
+   "period": "standard",
+   "r_earn": 0.0,
+   "score": "first_ready",
+   "symbols": [
+    "SOLUSDT"
+   ],
+   "w_max": 0.95,
+   "warmup_days": 120
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "S2",
+   "config_hash": "92a1f254e91a2bcefe5bd3a2a23b28e56c754b3c8391189d01da817f7a602b78",
+   "cost_mult": 1.5,
+   "decisive": false,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "SOLUSDT": {
+     "file": "SOLUSDT_1h_harv_xs.csv",
+     "sha256": "cb9d8808c493c2250576ce98b128e09383abf94fdd9457de3605ce09357b613c"
+    }
+   },
+   "filters": {
+    "SOLUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    }
+   },
+   "id": "S2:SOLUSDT:e0.000:x1.5",
+   "item": "S2:SOLUSDT",
+   "mode": "single",
+   "period": "standard",
+   "r_earn": 0.0,
+   "score": "first_ready",
+   "symbols": [
+    "SOLUSDT"
+   ],
+   "w_max": 0.95,
+   "warmup_days": 120
+  }
+ ],
+ "verdict_rule": "GO iff the decisive cohorts P1 and P2 each pass all 5 hard gates (r_earn 0.0, base cost 1.0x and stress cost 1.5x) and every run of the whole run set finished with 0 errors, 0 conservation gaps above 1e-9 and 0 trades before its score_from. P3, S1 and S2 are reported with the same gate flags and do not decide.",
+ "version": 1
+}
