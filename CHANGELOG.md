@@ -6,6 +6,12 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] – 2026-12-30 – trend-following-v1 T4 step 1: one-shot study CLI
+- What: `grid_bot/tools/trend_v1_report.py` with `plan` (`runs.json` + `PLAN.md` from file names, `SHA256SUMS.txt` and git; no CSV opened), `run` (needs tracked clean `PLAN.md` and `runs.json`, a matching run-set hash, a run set rebuilt equal from current code and data, no `.study_ran`; each CSV re-hashed and read through `load_hourly(path, plan_path)`) and `summarize`. Cohorts P1 / P2 (decisive), P3, S1, S2 (informational), 40 runs, verdict rule GO iff P1 and P2 pass all 5 gates with 0 errors in the whole run set. T3 decisions and `w_max` 0.25 marked confirmed; spec folder renamed to `r04-one-shot-study`.
+- Why: Task T4 of the trend-following-v1 spec, step 1 (tooling before any real data).
+- Files: `grid_bot/tools/trend_v1_report.py`, `tests/test_trend_v1_r04.py`, `.kiro/specs/trend-following-v1/`, `CHANGELOG.md`.
+- Verification: `tests/test_trend_v1_r01.py` to `r04`: 123 passed (28 + 35 + 43 + 17), synthetic CSVs in a temporary git repo; a JSON bug (numpy int in `results.json`) was found by these tests and fixed; no real CSV opened.
+---
 ## [Unreleased] – 2026-12-30 – trend-following-v1 T3: two-vault ledger, session runner, metrics and gates
 - What: `ledger.py` (`C_op` / monotonic `W_cf`, hourly Earn into a pending bucket, month-end `min(0.70 I, E_pre - C_0)` split, +3R sweep `min(0.50 Pi, E_op - C_0)`, book and coin gaps), `session.py` (causal hourly runner for one coin or a shared-cash 3 or 4 coin portfolio: gap exits, entries in config order, intra-bar stops, Earn, month-end, 23:00 ratchet and queued signals), `metrics.py` (CAGR, MDD, I_op, Calmar, PF, win/payoff, time in market, wallet, buy-and-hold, 5 hard gates). `Position` split into `fill` / `gap_check` / `intrabar_check` (`enter` and `on_bar` unchanged). `config.py`: portfolio accepts 3 or 4 coins, `C_0` = 10,000 per coin (hash inputs changed; no stored hash existed), `GATE_CAGR_STRESS` 0.12. Spec doc updated (Earn split, sweep, gates). T2-A5 marked confirmed.
 - Why: Task T3 of the trend-following-v1 spec.
