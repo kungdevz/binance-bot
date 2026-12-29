@@ -2,7 +2,7 @@
 
 Frozen before any price row was read. Spec: `docs/TREND_FOLLOWING_V1_SPEC.md`; section T4 in `.kiro/specs/trend-following-v1/r04-one-shot-study/`. Backtest only, public market data only.
 
-Run-set hash: `1a76afd7e327dedd9d07aab1150e24f9c1b019fc3622b02ea5be46ce550ceb47`
+Run-set hash: `34686a63a890c4ab2966b7c585955ace616b124b279d25c0057de503d995489f`
 
 Runs: 20. `run` refuses unless this file and `runs.json` are tracked and clean, this file holds the hash above, the run set rebuilt from the current code and data has the same hash, and no `.study_ran` marker exists. A rerun needs `--force --reason "..."` and is appended to the marker.
 
@@ -27,6 +27,9 @@ GO iff the decisive cohorts P1 and P2 each pass all 5 hard gates (r_earn 0.0, ba
 
 ## Disclosure
 Data from 2021 to 2025 was seen in earlier grid studies (`docs/BACKTEST_RESULTS.md` sections 11 to 14). The 2017-2021 files `*_1h_pyr_holdout.csv` (P1, S1), `SOLUSDT_1h_harv_xs.csv` (P2, P3, S2) and the 2021-2026 files `*_1h_pyr_calib.csv` (P2, P3, S2) were all loaded before in the archived `regime-v3` hold-out run (`docs/BACKTEST_RESULTS.md` section 14). `trend_v1` is a different pure trend-following architecture (long-only spot, Donchian entry, Chandelier ATR exit) with zero parameter sweeps and locked constants, but none of its windows is unseen data. P3 is a forward slice only in the sense of its dates.
+
+## Attempt history
+Attempt 1 (PLAN commit `42c57c5`, run-set hash `1a76afd7e327dedd9d07aab1150e24f9c1b019fc3622b02ea5be46ce550ceb47`) failed on a tool bug: `score_from_of` used the first complete UTC day + 120 calendar days instead of the approved rule, so fewer than 120 complete days preceded `score_from` and the pre-run check refused 18 of 20 runs (only P3 ran). The fix (commit `212952a`) implements the rule as written: 00:00 UTC of the day after the 120th complete day; scoring starts at the first existing bar at or after it. No strategy constant, cohort, fee, gate or verdict rule changed. Attempt 1 results (`results_attempt1.json`) were not read and are kept unread with the `.study_ran` marker. This plan (attempt 2) runs once with `--force --reason`.
 
 ## Cohorts
 | Cohort | Title | Decisive | Window end (exclusive) | score_from | Period |
@@ -87,5 +90,5 @@ Data from 2021 to 2025 was seen in earlier grid studies (`docs/BACKTEST_RESULTS.
 - `grid_bot/strategy/trend_v1`: `fc885164df31e31514e7cca56e0ad1c101e6886d`
 - `grid_bot/strategy/harvester`: `e664bb7f47d10f6724d3119bf39840d065c5e4af`
 - `grid_bot/strategy/pyramid`: `512ed8ef5224a2f87f3318b3b9107eedfda8cb8d`
-- `grid_bot/tools/trend_v1_report.py`: `0c991400ca37590cd7fdab91b2db22f31b6ae0cb`
+- `grid_bot/tools/trend_v1_report.py`: `23633225ebd5a61d1924f529ff32b3b212ed8759`
 

@@ -3,7 +3,7 @@
   "grid_bot/strategy/harvester": "e664bb7f47d10f6724d3119bf39840d065c5e4af",
   "grid_bot/strategy/pyramid": "512ed8ef5224a2f87f3318b3b9107eedfda8cb8d",
   "grid_bot/strategy/trend_v1": "fc885164df31e31514e7cca56e0ad1c101e6886d",
-  "grid_bot/tools/trend_v1_report.py": "0c991400ca37590cd7fdab91b2db22f31b6ae0cb"
+  "grid_bot/tools/trend_v1_report.py": "23633225ebd5a61d1924f529ff32b3b212ed8759"
  },
  "gates": {
   "GATE_CAGR": 0.15,
