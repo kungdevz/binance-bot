@@ -63,6 +63,14 @@ VERDICT_RULE = ("GO iff the decisive cohorts P1 and P2 each pass all 5 hard gate
                 "its score_from. P3, S1 and S2 are reported with the same gate flags and do not decide.")
 
 
+ATTEMPT_NOTE = ("Attempt 1 (PLAN commit `42c57c5`, run-set hash `1a76afd7e327dedd9d07aab1150e24f9c1b019fc3622b02ea5be46ce550ceb47`) failed on a tool bug: "
+                "`score_from_of` used the first complete UTC day + 120 calendar days instead of the approved rule, so fewer than 120 complete days "
+                "preceded `score_from` and the pre-run check refused 18 of 20 runs (only P3 ran). The fix (commit `212952a`) implements the rule "
+                "as written: 00:00 UTC of the day after the 120th complete day; scoring starts at the first existing bar at or after it. "
+                "No strategy constant, cohort, fee, gate or verdict rule changed. Attempt 1 results (`results_attempt1.json`) were not read and "
+                "are kept unread with the `.study_ran` marker. This plan (attempt 2) runs once with `--force --reason`.")
+
+
 class StudyRefused(Exception):
     pass
 
@@ -216,6 +224,9 @@ def render_plan(rs: dict, h: str, cohorts: dict = COHORTS) -> str:
       "`SOLUSDT_1h_harv_xs.csv` (P2, P3, S2) and the 2021-2026 files `*_1h_pyr_calib.csv` (P2, P3, S2) were all loaded before in the archived `regime-v3` hold-out run "
       "(`docs/BACKTEST_RESULTS.md` section 14). `trend_v1` is a different pure trend-following architecture (long-only spot, Donchian entry, Chandelier ATR exit) with zero parameter sweeps and "
       "locked constants, but none of its windows is unseen data. P3 is a forward slice only in the sense of its dates.")
+    a("")
+    a("## Attempt history")
+    a(ATTEMPT_NOTE)
     a("")
     a("## Cohorts")
     a("| Cohort | Title | Decisive | Window end (exclusive) | score_from | Period |")

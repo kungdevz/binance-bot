@@ -123,7 +123,7 @@ def test_plan_text_and_hash_line(tmp_path):
     p = tmp_path / "PLAN.md"
     p.write_text(txt, encoding="utf-8")
     assert T.plan_hash(str(p)) == h
-    for needle in ("Run-set hash", "Disclosure", "2021 to 2025", "first 120 complete", "2025-12-22", "w_max", "`.study_ran`", "regime-v3", "pyr_holdout", "Binance TH", "api.binance.th", "VAT-inclusive", "r_earn` = 0.0",
+    for needle in ("Run-set hash", "Disclosure", "2021 to 2025", "first 120 complete", "Attempt history", "212952a", "not read", "2025-12-22", "w_max", "`.study_ran`", "regime-v3", "pyr_holdout", "Binance TH", "api.binance.th", "VAT-inclusive", "r_earn` = 0.0",
                    "P1", "P2", "P3", "S1", "S2", "SOLUSDT_1h_harv_xs.csv", "no sweeps", "GO iff"):
         assert needle in txt
     assert txt.count("`" + rs["runs"][0]["config_hash"][:16] + "`") == 1
