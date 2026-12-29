@@ -1,0 +1,161 @@
+"""Trend v1 T1 – locked constants, run config (SHA-256 hash), spot exchange filters and the real-CSV guard.
+
+Every constant comes from docs/TREND_FOLLOWING_V1_SPEC.md. Changing one needs a user decision first. No sweeps.
+"""
+import hashlib
+import json
+import os
+import subprocess
+from dataclasses import asdict, dataclass
+from typing import Optional
+
+import pandas as pd
+
+from grid_bot.strategy.harvester import filters as _filters
+
+# ---- daily indicator windows (spec section 2) -----------------------------------------------------------------
+DONCHIAN_ENTRY_DAYS = 20        # H_20d over days d-20 .. d-1
+DONCHIAN_EXIT_DAYS = 10         # L_10d over days d-10 .. d-1
+SMA_DAYS = 120
+ER_DAYS = 14
+ER_MIN = 0.30                   # entry needs ER_14d > 0.30
+ATR_DAYS = 14                   # Wilder
+EVAL_HOUR_UTC = 23              # evaluate at the close of the 23:00 UTC bar, execute at the 00:00 UTC open
+HOURS_PER_DAY = 24
+
+# ---- entry, sizing, exit (spec sections 3-4; used from T2) -----------------------------------------------------
+ATR_STOP_MULT = 3.0             # initial stop and Chandelier distance
+RISK_PER_TRADE = 0.01           # R_unit = 0.01 * E_op_t
+
+# ---- ledger and gates (spec sections 5-6; used from T3) --------------------------------------------------------
+HOURS_PER_YEAR = 8760
+SPLIT_EARN_HEALTHY = (0.70, 0.30)   # (W_cf, C_op) of month-end Earn interest when E_op >= C_0
+SWEEP_R = 3.0                   # sweep when Pi_net >= 3 R_unit
+SWEEP_SHARE = 0.50
+GATE_MDD = 0.20
+GATE_MDD_STRESS = 0.22
+GATE_IOP_MIN = 0.85
+GATE_IOP_END = 1.00
+GATE_CAGR = 0.15
+GATE_CALMAR = 1.00
+GATE_PF = 1.60
+GATE_PF_STRESS = 1.40
+GATE_CONSERVATION = 1e-9
+
+# ---- run settings (spec section 1) ----------------------------------------------------------------------------
+TAKER_FEE = 0.001               # x cost_mult
+SLIPPAGE = 0.0002               # per side, fixed 2 bps, x cost_mult (not the Harvester 3-term model)
+R_EARN = 0.035
+R_EARN_DIAG = 0.0
+EARN_RATES = (R_EARN, R_EARN_DIAG)
+COST_MULTS = (1.0, 1.5)
+MODES = ("single", "portfolio")
+PERIODS = ("standard", "temporal")
+PORTFOLIO_SYMBOLS = ("BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT")
+CAPITAL = {"single": 10_000.0, "portfolio": 40_000.0}
+W_MAX = {"single": 0.95, "portfolio": 0.25}
+PLAN_SUFFIX = ("reports", "trend-v1-study", "PLAN.md")
+
+# Constants that enter the config hash (a change of any value changes every hash).
+LOCKED = {
+    "donchian_entry_days": DONCHIAN_ENTRY_DAYS, "donchian_exit_days": DONCHIAN_EXIT_DAYS, "sma_days": SMA_DAYS,
+    "er_days": ER_DAYS, "er_min": ER_MIN, "atr_days": ATR_DAYS, "eval_hour_utc": EVAL_HOUR_UTC,
+    "atr_stop_mult": ATR_STOP_MULT, "risk_per_trade": RISK_PER_TRADE, "taker_fee": TAKER_FEE, "slippage": SLIPPAGE,
+    "split_earn_healthy": list(SPLIT_EARN_HEALTHY), "sweep_r": SWEEP_R, "sweep_share": SWEEP_SHARE,
+    "capital": CAPITAL, "w_max": W_MAX,
+}
+
+
+@dataclass(frozen=True)
+class TrendV1Config:
+    """One frozen setting per run, hashed by content. Capital and w_max follow the mode and cannot be set."""
+    mode: str = "single"
+    symbols: tuple = ("BTCUSDT",)
+    period: str = "standard"        # "temporal": 2017-2021 filter history overrides (BNB tickSize 0.0001)
+    r_earn: float = R_EARN
+    cost_mult: float = 1.0
+
+    def __post_init__(self):
+        if self.mode not in MODES:
+            raise ValueError(f"mode must be one of {MODES}, got {self.mode!r}")
+        object.__setattr__(self, "symbols", tuple(self.symbols))
+        if self.mode == "single":
+            if len(self.symbols) != 1 or not self.symbols[0].endswith("USDT"):
+                raise ValueError(f"single mode needs exactly one USDT symbol, got {self.symbols}")
+        elif self.symbols != PORTFOLIO_SYMBOLS:
+            raise ValueError(f"portfolio mode needs exactly {PORTFOLIO_SYMBOLS}, got {self.symbols}")
+        if self.period not in PERIODS:
+            raise ValueError(f"period must be one of {PERIODS}, got {self.period!r}")
+        if self.r_earn not in EARN_RATES:
+            raise ValueError(f"r_earn must be one of {EARN_RATES}, got {self.r_earn}")
+        if self.cost_mult not in COST_MULTS:
+            raise ValueError(f"cost_mult must be one of {COST_MULTS}, got {self.cost_mult}")
+
+    @property
+    def capital(self) -> float:
+        return CAPITAL[self.mode]
+
+    @property
+    def w_max(self) -> float:
+        return W_MAX[self.mode]
+
+    @property
+    def f_taker(self) -> float:
+        return TAKER_FEE * self.cost_mult
+
+    @property
+    def slippage(self) -> float:
+        return SLIPPAGE * self.cost_mult
+
+    def to_json(self) -> str:
+        return json.dumps({"config": asdict(self), "locked": LOCKED}, sort_keys=True)
+
+    def hash(self) -> str:
+        return hashlib.sha256(self.to_json().encode()).hexdigest()
+
+
+def exchange_filters(symbol: str, period: str = "standard") -> _filters.Filters:
+    """Spot filters (step, min_qty, tick, min_notional) from the committed Harvester snapshot."""
+    if period not in PERIODS:
+        raise ValueError(f"period must be one of {PERIODS}, got {period!r}")
+    return _filters.get(symbol, "current" if period == "standard" else "temporal")
+
+
+# ---- real-CSV guard (spec section 0, rule 2) -------------------------------------------------------------------
+class CsvRefused(ValueError):
+    """Raised when a real market CSV is requested without an approved, tracked, clean PLAN.md."""
+
+
+def _git(args: list, cwd: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+
+
+def plan_is_approved(plan_path: Optional[str]) -> bool:
+    """True iff plan_path ends in reports/trend-v1-study/PLAN.md, exists, is tracked by git and has no local changes."""
+    if not plan_path or not os.path.isfile(plan_path):
+        return False
+    parts = os.path.normpath(os.path.abspath(plan_path)).split(os.sep)
+    if tuple(parts[-3:]) != PLAN_SUFFIX:
+        return False
+    cwd, name = os.path.dirname(os.path.abspath(plan_path)), os.path.basename(plan_path)
+    try:
+        if _git(["ls-files", "--error-unmatch", name], cwd).returncode != 0:
+            return False
+        st = _git(["status", "--porcelain", "--", name], cwd)
+    except OSError:
+        return False
+    return st.returncode == 0 and st.stdout.strip() == ""
+
+
+def guard_path(path: str, plan_path: Optional[str] = None) -> None:
+    """Refuse any CSV unless the PLAN is approved. Checked before the file is opened."""
+    if str(path).lower().endswith(".csv") and not plan_is_approved(plan_path):
+        raise CsvRefused(f"real market CSV refused (no approved tracked clean PLAN.md): {path}")
+
+
+def load_hourly(path: str, plan_path: Optional[str] = None) -> pd.DataFrame:
+    """Read an hourly OHLCV CSV (Time = bar open, UTC) after the guard passes."""
+    guard_path(path, plan_path)
+    df = pd.read_csv(path)
+    df["Time"] = pd.to_datetime(df["Time"], utc=True).dt.tz_localize(None)
+    return df.sort_values("Time").reset_index(drop=True)

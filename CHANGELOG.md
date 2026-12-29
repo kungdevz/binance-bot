@@ -6,6 +6,12 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] – 2026-12-30 – trend-following-v1 T1: config, daily indicators, CSV guard
+- What: new isolated package `grid_bot/strategy/trend_v1/` (`config.py`: frozen `TrendV1Config` with SHA-256 hash over config and locked constants, spot filters from the Harvester snapshot, real-CSV guard that needs a tracked clean `reports/trend-v1-study/PLAN.md`; `indicators.py`: `kaufman_er` and causal `daily_table` with H20 / L10 (day d excluded), SMA120, ER14, Wilder ATR14, `entry_signal`). New spec `docs/TREND_FOLLOWING_V1_SPEC.md` and `.kiro/specs/trend-following-v1/` (T1 to T4).
+- Why: start of the trend-following research line after the grid lines closed NO-GO. Constants locked up front, no sweeps.
+- Files: `grid_bot/strategy/trend_v1/*`, `tests/test_trend_v1_r01.py`, `docs/TREND_FOLLOWING_V1_SPEC.md`, `.kiro/specs/trend-following-v1/*`, `CHANGELOG.md`.
+- Verification: `tests/test_trend_v1_r01.py` 28 passed (synthetic data only); no archived package edited; no real CSV opened.
+---
 ## [Unreleased] – 2026-12-30 – Grid research line marked closed (README), tag v3.0-grid-research-closed
 - What: root README states the line is closed, NO-GO, archived for reference; new tag `v3.0-grid-research-closed` on `main`. Branches `regime-cashflow-v3`, `cashflow-harvester`, `feature/refactor-base-strategy-modes` and `regime-v3-data-transfer` were already removed (history in `main` and the `archive/*` tags).
 - Files: `README.md`, `CHANGELOG.md`.
