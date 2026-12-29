@@ -20,7 +20,9 @@ Status: done (2026-12-28). Code in `grid_bot/strategy/regime_v3/` (D8); Harveste
 - `sold_out`: no held lot (downside or upside). `exit_all(bar, open_price, slip)`: taker sell of all lot coin + whole-step dust at `open × (1 − slip)`, returns `ExitResult(qty, price, proceeds S_exit, cost Cost_held, loss L_actual)`; all orders cancelled; cycle inactive.
 - `armed_notional()`: Σ qty × price of armed buys (D3: excluded from Earn in R3). `cost_held()`, `coin_held()` (lots + dust), conservation counters `coin_in`, `coin_out`.
 
-## Choices to confirm
+## Choices (user-confirmed 2026-12-28, as built)
 - Compression base: δ_eff uses each lot's own fill-time δ_lot (so targets are continuous at q = 0.50 and equal the baseline target there). With δ_base ≥ 0.022 and q ≤ 1, δ_eff ≥ 0.022 × 0.60 = 0.0132, so the 1.0% floor cannot bind with the manual constants; the floor is tested on the pure function.
 - Skewed buys keep the USDT budget u_m (Q re-sized), not the coin quantity.
 - P_fill = the actual fill price (rung price for a maker fill, the open for a gap fill).
+
+Confirmation (user, 2026-12-28): (1) per-lot locked δ_base for compression keeps targets continuous at q = 0.50; the 1.32% practical minimum clears the 1.5× round-trip stress fees and the 1.0% floor stays as a formula guard; (2) the fixed USDT budget u_m on widened buys enforces the C_alloc ceiling; (3) the actual fill price (including gap-down opens) is the sell-target base. Moving the unlock check to R3 requirement 6b is also confirmed.

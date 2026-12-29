@@ -10,7 +10,7 @@ profit out as a `CloseRec` (R3 splits it); a loss and a taker exit return the pr
 Identity: cash + cost_held + handed_out = C_alloc + realized_total. Coin: coin_in + carried dust = coin_out + coin_held.
 """
 from dataclasses import dataclass, field
-from typing import List, Optional, Tuple
+from typing import Callable, List, Optional, Tuple
 
 import grid_bot.strategy.pyramid.fills as FL
 from grid_bot.strategy.harvester import filters as F
@@ -98,12 +98,14 @@ class GridCycle:
     coin_in: float = 0.0
     coin_out: float = 0.0
     coin_carried: float = 0.0
+    listener: Optional[Callable[[CloseRec], None]] = None   # R3 session: called after each lot close (not exits)
 
     # ---- start --------------------------------------------------------------------------------------------------
     def start(self, bar: int, open_price: float, slip: float, mu: float, c_op_start: float, atr_1d: float, close: float) -> FL.Fill:
         """START_CYCLE at the open of `bar` (decided at the previous close, whose ATR_1d / Close lock delta_base_0)."""
         if self.active:
             raise RuntimeError("cycle already active")
+        open_price, slip, mu, c_op_start, atr_1d, close = map(float, (open_price, slip, mu, c_op_start, atr_1d, close))   # numpy -> float (Decimal rounding)
         alloc = c_alloc(mu, c_op_start)
         d0 = delta_base(atr_1d, close)
         px = open_price * (1 + slip)
@@ -224,7 +226,10 @@ class GridCycle:
         else:
             self.cash += proceeds             # a loss, and every taker exit (D1: S_exit credits C_op)
         name = "exit" if exit_ else {"R": "rung", "U": "upside"}[kind]
-        self.closes.append(CloseRec(self.bar, name, ref, f.qty, f.price, proceeds, cost, realized, f.kind != "maker"))
+        rec = CloseRec(self.bar, name, ref, f.qty, f.price, proceeds, cost, realized, f.kind != "maker")
+        self.closes.append(rec)
+        if self.listener is not None and not exit_:
+            self.listener(rec)                # R3: split right after the close, before the next fill of the bar
 
     # ---- bar loop -------------------------------------------------------------------------------------------------
     def on_bar(self, bar: int, o: float, h: float, l: float, c: float) -> List[FL.Fill]:
@@ -232,6 +237,7 @@ class GridCycle:
         self.bar = bar
         if not self.active:
             return []
+        o, h, l, c = float(o), float(h), float(l), float(c)
         applied: List[FL.Fill] = []
 
         def triggers(fills):
@@ -249,6 +255,7 @@ class GridCycle:
         """Bar close: lock delta_base for later fills, compute q_t and re-quote (skew from unskewed values). Returns q_t."""
         if not self.active:
             return 0.0
+        atr_1d, close = float(atr_1d), float(close)
         self.delta_now = delta_base(atr_1d, close)
         q = SK.q_ratio(self.cost_held(), self.alloc)
         self.q_last = q
@@ -279,6 +286,7 @@ class GridCycle:
     def exit_all(self, bar: int, open_price: float, slip: float) -> ExitResult:
         """LIQUIDATE / unlock: one taker sell of all lot coin plus whole-step dust at Open x (1 - slip); all orders cancel."""
         self.bar = bar
+        open_price, slip = float(open_price), float(slip)
         qty_lots = sum(r.lot_coin for r in self.held_rungs()) + sum(u.coin for u in self.held_upside())
         cost_lots = sum(r.lot_cost for r in self.held_rungs()) + sum(u.cost for u in self.held_upside())
         dq, dcost = self.dust.take(self.flt.step)

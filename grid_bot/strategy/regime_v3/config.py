@@ -60,6 +60,22 @@ SPLIT_HEALTHY = (0.70, 0.15, 0.15)          # (W_cf, R_op, V_alpha) when I_op >=
 SPLIT_HEALTHY_NO_ALPHA = (0.70, 0.30, 0.0)  # D6: spans without perp / funding data
 SPLIT_RECOVERY = (0.40, 0.60, 0.0)          # I_op < 1.00
 
+# ---- sinking-fund unlock, Earn, gates (manual §4, §7, D3, D7) -------------------------------------------------
+UNLOCK_MAX_LOTS = 3
+UNLOCK_MARGIN = 1.10            # R_op >= 1.10 x L_rem
+HOURS_PER_YEAR = 8760
+FULL_MONTH_HOURS = 672          # D7: a month is scored when it has >= 672 scored hours
+GATE_MDD = 0.25
+GATE_IOP_MIN = 0.80
+GATE_IOP_END = 1.00
+GATE_YIELD = 0.065
+GATE_STRESS_YIELD = 0.05
+GATE_STRESS_MDD = 0.25
+GATE_POSITIVE_MONTHS = 0.90
+INFO_MDD = 0.20
+INFO_YIELD = 0.08
+PERIODS = ("current", "temporal")   # filter snapshot; "temporal" = 2017-2021 history overrides (BNB tick 0.0001, D6)
+
 # ---- hold-out discipline (spec README, D5) ---------------------------------------------------------------------
 SEEN_START = pd.Timestamp("2021-11-22")
 SEEN_END = pd.Timestamp("2025-12-15")       # rows at or after this time are hold-out, even inside calibration files
@@ -74,6 +90,7 @@ class RegimeV3Config:
     r_earn: float = R_EARN
     cost_mult: float = 1.0
     alpha_enabled: bool = True
+    period: str = "current"
 
     def __post_init__(self):
         if not self.symbol.endswith("USDT"):
@@ -84,6 +101,8 @@ class RegimeV3Config:
             raise ValueError(f"r_earn must be one of {EARN_RATES} (D3), got {self.r_earn}")
         if self.cost_mult not in COST_MULTS:
             raise ValueError(f"cost_mult must be one of {COST_MULTS}, got {self.cost_mult}")
+        if self.period not in PERIODS:
+            raise ValueError(f"period must be one of {PERIODS}, got {self.period!r}")
 
     @property
     def split_healthy(self) -> tuple:

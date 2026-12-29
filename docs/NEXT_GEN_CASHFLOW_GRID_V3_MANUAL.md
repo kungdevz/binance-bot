@@ -2,7 +2,7 @@
 
 Mathematical and implementation specification (7 steps).
 
-> **Status (2026-12-28): R1–R2 built (regime machine, concentrated ladder, skew and cycle state in `grid_bot/strategy/regime_v3/`, synthetic tests only); R3–R5 not built.** No backtest and no real-data run. The spec is `.kiro/specs/regime-cashflow-v3/` (sections R1–R5), on branch `regime-cashflow-v3`. Open points 1–3 were resolved by the user on 2026-12-28 (regime timing, hysteresis and freeze exit, gates); engineering decisions D1–D8 were resolved the same day (section "Engineering decisions D1–D8" at the end; also in the spec README). It follows the closed NO-GO lines in `docs/BACKTEST_RESULTS.md` §11 (Pyramid), §12 (Harvester v2.0 / v2.1) and §13 (Barbell). Bilingual source draft (English + Thai, user version): `docs/Next_Gen_Cashflow_Grid.md`. Backtest only; the dev Mac makes no Binance calls.
+> **Status (2026-12-28): R1–R3 built (regime machine, concentrated ladder, skew, cycle, 4-vault ledger, Earn, session, gates in `grid_bot/strategy/regime_v3/`, synthetic tests only); R4–R5 not built.** No backtest and no real-data run. The spec is `.kiro/specs/regime-cashflow-v3/` (sections R1–R5), on branch `regime-cashflow-v3`. Open points 1–3 were resolved by the user on 2026-12-28 (regime timing, hysteresis and freeze exit, gates); engineering decisions D1–D8 were resolved the same day (section "Engineering decisions D1–D8" at the end; also in the spec README). It follows the closed NO-GO lines in `docs/BACKTEST_RESULTS.md` §11 (Pyramid), §12 (Harvester v2.0 / v2.1) and §13 (Barbell). Bilingual source draft (English + Thai, user version): `docs/Next_Gen_Cashflow_Grid.md`. Backtest only; the dev Mac makes no Binance calls.
 
 ---
 
@@ -192,6 +192,8 @@ C_{\text{op,next}} = C_{\text{op},t} + S_{\text{exit}} + R_{\text{op},t} = C_{\t
 $$
 
 $W_{\text{cf}}$ and $V_{\text{alpha}}$ are never touched. If $L_{\text{actual}} > R_{\text{op},t}$, the excess increments `unamortized_deficit` and $I_{\text{op}} < 1.00$ puts the split into recovery mode (40/60/0) until $C_0$ is restored.
+
+Implementation notes (R3): the trigger is checked at every hourly close of an `ACTIVE` cycle with the hourly $D_{\text{ATR},1\text{d},t}$ (Close and VWAP7d of bar $t$, ATR1d of the latest complete day); $N_{\text{held}}$ counts upside and downside lots (dust excluded); $L_{\text{rem}}$ uses the lots' cost and coin; no check while a `BEAR_CASH_OUT` liquidation is queued. Organic sell-out also rolls $R_{\text{op}}$ into $C_{\text{op}}$. Open question O1 (spec README): counting the 3 upside lots lets a fresh cycle unlock at a small loss.
 
 ### 4.2 Hourly Earn accrual
 

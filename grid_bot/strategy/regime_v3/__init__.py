@@ -6,4 +6,5 @@ Backtest only. All v3.0 code lives in this package (decision D8). It imports exi
 
 R1: `config` (constants, run config, hold-out path guard) and `regime` (daily indicators, Kaufman ER, MacroRegimeController).
 R2: `ladder` (9-rung ladder, D2 upside targets), `skew` (inventory skew), `cycle` (GridCycle lot state, freeze / re-arm, taker exit).
+R3: `ledger` (4 vaults, split, Earn, D1 exits), `sinkfund` (unlock rule), `session` (hourly pipeline), `metrics` (Step 7 gates).
 """

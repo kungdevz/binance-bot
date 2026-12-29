@@ -3,9 +3,9 @@
 Source: `docs/NEXT_GEN_CASHFLOW_GRID_V3_MANUAL.md` (English spec) and `docs/Next_Gen_Cashflow_Grid.md` (user's bilingual draft, kept as is). Branch `regime-cashflow-v3`, worktree `.worktrees/regime-cashflow-v3`, from `5f7bbed`.
 
 ## Next session (handoff)
-**Status (2026-12-28): R1 and R2 done.** R2 = `grid_bot/strategy/regime_v3/{ladder,skew,cycle}.py` (9-rung ladder, D2 upside lots, skew, `GridCycle` with freeze / re-arm and taker `exit_all`); 101 synthetic tests green (R1 69 + R2 32). No real-data run, no hold-out file opened.
-- Next: R3 (four-vault ledger + session loop): update `r03-four-vault-ledger/` requirements → design → code. Inputs ready: `MacroRegimeController` (R1), `GridCycle.start / on_bar / on_close / cancel_buys / rearm_buys / exit_all / end / pop_closes / armed_notional` (R2); `GridCycle` takes the taker slippage `s` as an argument (R3 computes it, e.g. `harvester.session.taker_slippage`). Unlock trigger moved from R2 to R3 (requirement 6b); settlement per D1.
-- Check with the user: R2 choices in `r02-concentrated-skew-grid/design.md` ("Choices to confirm": compression uses each lot's fill-time δ, so the 1.0% floor cannot bind with the manual constants; skewed buys keep the USDT budget; P_fill = actual fill price).
+**Status (2026-12-28): R1–R3 done.** R3 = `grid_bot/strategy/regime_v3/{ledger,sinkfund,session,metrics}.py` (4-vault ledger, watermark split, Earn, unlock 6b, D1 exits, hourly session pipeline, Step 7 gates); 136 synthetic tests green (R1 69, R2 32, R3 35). No real-data run, no hold-out file opened.
+- Next: R4 (house-money alpha pod): update `r04-house-money-alpha/` requirements → design → code. Hooks ready: session `hooks=[obj]` with `on_open(session, i)` / `on_close(session, i)`; `session.ledger.v_alpha`, `ledger.alpha_pnl(x)` (V_alpha only, never < 0), `ledger.sweep_alpha(amount)` (V_alpha → W_cf); daily Donchian / ER / SMA in `session.daily_rows`, hourly arrays `session.o/h/l/c/time`, regime `session.ctl.state`.
+- Open question O1 for the user (no code change made): requirement 6b counts the 3 D2 upside lots as lots, so a fresh cycle (only the upside lots held, price a little below entry + taker costs, D_ATR_1d > 0) unlocks as soon as R_op ≥ 1.10 × L_rem. In the synthetic R3 scenario 7 of 9 cycles ended this way, each at a small loss (0.1–10.5 USDT on 10,000). Keep as specified, or exclude upside lots / require at least one downside lot?
 - Test (per section): `rtk test uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_regime_v3_r0N.py`.
 
 ## Introduction
@@ -15,7 +15,7 @@ Spot LIFO grid that runs only in sideways regimes (ER14d), concentrated in 9 run
 |---|---|---|---|
 | R1 | [Daily indicators, Kaufman ER and 3-state regime machine](r01-regime-er/requirements.md) | `r01-regime-er/` | Done (2026-12-28) |
 | R2 | [Concentrated 9-rung ladder, ATR profit step, inventory skew](r02-concentrated-skew-grid/requirements.md) | `r02-concentrated-skew-grid/` | Done (2026-12-28) |
-| R3 | [Capital partition, 4-vault ledger, watermark split, Earn](r03-four-vault-ledger/requirements.md) | `r03-four-vault-ledger/` | Not started |
+| R3 | [Capital partition, 4-vault ledger, watermark split, Earn](r03-four-vault-ledger/requirements.md) | `r03-four-vault-ledger/` | Done (2026-12-28) |
 | R4 | [House-money alpha futures pod](r04-house-money-alpha/requirements.md) | `r04-house-money-alpha/` | Not started |
 | R5 | [One-shot hold-out evaluation and documentation](r05-one-shot-holdouts/requirements.md) | `r05-one-shot-holdouts/` | Not started |
 
@@ -43,6 +43,9 @@ Spot LIFO grid that runs only in sideways regimes (ER14d), concentrated in 9 run
 
 ## R1 design choices (user-confirmed 2026-12-28)
 Complete-24h-day gap rule; Monday 00:00 → Sunday 23:00 UTC weekly bars for ATR1w; BEAR_CASH_OUT → WAIT on the first complete day with the bear condition false (same-close entry allowed); "bear rule false" = 2-day signal not yet fired, so day 1 of a crash (ER14d > 0.45 or D_ATR_1d < −2.20) freezes and cancels armed buys.
+
+## R2 design choices (user-confirmed 2026-12-28)
+Skew compression uses each lot's entry-locked δ_base (continuous at q = 0.50; practical minimum 1.32% clears 1.5× stress fees; 1.0% floor kept as a guard); widened buys keep the USDT budget u_m (C_alloc ceiling); sell targets use the actual fill price (gap-down opens included). Unlock check moved to R3 requirement 6b.
 
 ## Out of scope
 Live or testnet trading, sub-account configs, runbooks, any parameter search, the current engine.
