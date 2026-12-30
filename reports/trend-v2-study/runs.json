@@ -1,0 +1,1005 @@
+{
+ "code": {
+  "grid_bot/core": "950c7b843e0d1a79a75601aeb008286f4035b067",
+  "grid_bot/strategy/trend_v2": "653b33df024d6edd89c71c1cd63a9f550d9701ae",
+  "grid_bot/tools/trend_v2_report.py": "91d7e3a8cc9127a3479758eb3a500f714d371a68"
+ },
+ "gates": {
+  "cagr": 0.15,
+  "cagr_stress": 0.12,
+  "calmar": 1.0,
+  "conservation": 1e-09,
+  "iop_end": 1.0,
+  "iop_min": 0.8,
+  "mdd": 0.2,
+  "mdd_stress": 0.22,
+  "pf": 1.5,
+  "pf_stress": 1.35
+ },
+ "runs": [
+  {
+   "capital": 10000.0,
+   "cohort": "U1",
+   "config_hash": "32c1ef48d3b446400dfc05927cc2907635da986c2a61450e243b53b72f6283b6",
+   "cost_mult": 1.0,
+   "decisive": true,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "AAVEUSDT": {
+     "file": "AAVEUSDT_1h_harv_xs.csv",
+     "sha256": "8abee3645c09442948ec18d20858f885640069316099043144598e7786fe9ee6"
+    },
+    "AVAXUSDT": {
+     "file": "AVAXUSDT_1h_harv_xs.csv",
+     "sha256": "96e949777942143c2e051c4fe26ea1b673b26cfa91159e4865d49445c89c3d09"
+    },
+    "LINKUSDT": {
+     "file": "LINKUSDT_1h_harv_xs.csv",
+     "sha256": "24c0ee05bc81b1741d47636ae67950a54dcbdbf4bd1bb9b33005371d8de184a8"
+    },
+    "NEARUSDT": {
+     "file": "NEARUSDT_1h_harv_xs.csv",
+     "sha256": "cc2c989a70420406db52674c91c77dcb54cc28293766350dc3a9f5a901b5c0b7"
+    },
+    "SUIUSDT": {
+     "file": "SUIUSDT_1h_harv_xs.csv",
+     "sha256": "bc968c9f33ea05c4e27c50e5c4cbff47e188797ab1677f48a2bf3e5707a0ec92"
+    },
+    "UNIUSDT": {
+     "file": "UNIUSDT_1h_harv_xs.csv",
+     "sha256": "fec3a0803639a0e3322488f5e0b5a8baf2d50418e3f1402ec1170c924b274931"
+    },
+    "XRPUSDT": {
+     "file": "XRPUSDT_1h_harv_xs.csv",
+     "sha256": "96e6fc8455c5baf23a65573b3292ad98243c9deb0d139a7257d1800154b7e808"
+    }
+   },
+   "filters": {
+    "AAVEUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    },
+    "AVAXUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.01,
+     "step": 0.01,
+     "tick": 0.001
+    },
+    "LINKUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.01,
+     "step": 0.01,
+     "tick": 0.001
+    },
+    "NEARUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.001
+    },
+    "SUIUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.0001
+    },
+    "UNIUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.01,
+     "step": 0.01,
+     "tick": 0.001
+    },
+    "XRPUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.0001
+    }
+   },
+   "id": "U1:x1.0",
+   "period": "standard",
+   "r_earn": 0.0,
+   "score": "first_warm",
+   "symbols": [
+    "XRPUSDT",
+    "LINKUSDT",
+    "UNIUSDT",
+    "AVAXUSDT",
+    "NEARUSDT",
+    "AAVEUSDT",
+    "SUIUSDT"
+   ],
+   "warmup_days": 100
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "U1",
+   "config_hash": "43104e61651d6408e8be5ff0319d5e716e1b850a7a4357843be347c2d67f18b3",
+   "cost_mult": 1.5,
+   "decisive": true,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "AAVEUSDT": {
+     "file": "AAVEUSDT_1h_harv_xs.csv",
+     "sha256": "8abee3645c09442948ec18d20858f885640069316099043144598e7786fe9ee6"
+    },
+    "AVAXUSDT": {
+     "file": "AVAXUSDT_1h_harv_xs.csv",
+     "sha256": "96e949777942143c2e051c4fe26ea1b673b26cfa91159e4865d49445c89c3d09"
+    },
+    "LINKUSDT": {
+     "file": "LINKUSDT_1h_harv_xs.csv",
+     "sha256": "24c0ee05bc81b1741d47636ae67950a54dcbdbf4bd1bb9b33005371d8de184a8"
+    },
+    "NEARUSDT": {
+     "file": "NEARUSDT_1h_harv_xs.csv",
+     "sha256": "cc2c989a70420406db52674c91c77dcb54cc28293766350dc3a9f5a901b5c0b7"
+    },
+    "SUIUSDT": {
+     "file": "SUIUSDT_1h_harv_xs.csv",
+     "sha256": "bc968c9f33ea05c4e27c50e5c4cbff47e188797ab1677f48a2bf3e5707a0ec92"
+    },
+    "UNIUSDT": {
+     "file": "UNIUSDT_1h_harv_xs.csv",
+     "sha256": "fec3a0803639a0e3322488f5e0b5a8baf2d50418e3f1402ec1170c924b274931"
+    },
+    "XRPUSDT": {
+     "file": "XRPUSDT_1h_harv_xs.csv",
+     "sha256": "96e6fc8455c5baf23a65573b3292ad98243c9deb0d139a7257d1800154b7e808"
+    }
+   },
+   "filters": {
+    "AAVEUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    },
+    "AVAXUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.01,
+     "step": 0.01,
+     "tick": 0.001
+    },
+    "LINKUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.01,
+     "step": 0.01,
+     "tick": 0.001
+    },
+    "NEARUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.001
+    },
+    "SUIUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.0001
+    },
+    "UNIUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.01,
+     "step": 0.01,
+     "tick": 0.001
+    },
+    "XRPUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.0001
+    }
+   },
+   "id": "U1:x1.5",
+   "period": "standard",
+   "r_earn": 0.0,
+   "score": "first_warm",
+   "symbols": [
+    "XRPUSDT",
+    "LINKUSDT",
+    "UNIUSDT",
+    "AVAXUSDT",
+    "NEARUSDT",
+    "AAVEUSDT",
+    "SUIUSDT"
+   ],
+   "warmup_days": 100
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "C1",
+   "config_hash": "2346616af410936bff7e9df87d028821d1d489d3fb3fc074f4bf90925a7c5ea5",
+   "cost_mult": 1.0,
+   "decisive": true,
+   "end_exclusive": null,
+   "files": {
+    "BNBUSDT": {
+     "file": "BNBUSDT_1h_pyr_holdout.csv",
+     "sha256": "539becade87674b104696e6e947a7b4e8687402e92e47b731a878581a62df046"
+    },
+    "BTCUSDT": {
+     "file": "BTCUSDT_1h_pyr_holdout.csv",
+     "sha256": "3e32304e9117a78e77e073f9616db415d0fb5705768d3710b7b787467b05e9bf"
+    },
+    "ETHUSDT": {
+     "file": "ETHUSDT_1h_pyr_holdout.csv",
+     "sha256": "f0e53f59b9fbc1fe07c9bdee4cbdf6922345adb9358ba39eb2a7b19ce4ec9705"
+    }
+   },
+   "filters": {
+    "BNBUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.0001
+    },
+    "BTCUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 1e-05,
+     "step": 1e-05,
+     "tick": 0.01
+    },
+    "ETHUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.0001,
+     "step": 0.0001,
+     "tick": 0.01
+    }
+   },
+   "id": "C1:x1.0",
+   "period": "temporal",
+   "r_earn": 0.0,
+   "score": "first_warm",
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT"
+   ],
+   "warmup_days": 100
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "C1",
+   "config_hash": "6462776cbfa3424cbfcf801eb00af044ef9a131411f28d3b2d04587ec7ceeef3",
+   "cost_mult": 1.5,
+   "decisive": true,
+   "end_exclusive": null,
+   "files": {
+    "BNBUSDT": {
+     "file": "BNBUSDT_1h_pyr_holdout.csv",
+     "sha256": "539becade87674b104696e6e947a7b4e8687402e92e47b731a878581a62df046"
+    },
+    "BTCUSDT": {
+     "file": "BTCUSDT_1h_pyr_holdout.csv",
+     "sha256": "3e32304e9117a78e77e073f9616db415d0fb5705768d3710b7b787467b05e9bf"
+    },
+    "ETHUSDT": {
+     "file": "ETHUSDT_1h_pyr_holdout.csv",
+     "sha256": "f0e53f59b9fbc1fe07c9bdee4cbdf6922345adb9358ba39eb2a7b19ce4ec9705"
+    }
+   },
+   "filters": {
+    "BNBUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.0001
+    },
+    "BTCUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 1e-05,
+     "step": 1e-05,
+     "tick": 0.01
+    },
+    "ETHUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.0001,
+     "step": 0.0001,
+     "tick": 0.01
+    }
+   },
+   "id": "C1:x1.5",
+   "period": "temporal",
+   "r_earn": 0.0,
+   "score": "first_warm",
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT"
+   ],
+   "warmup_days": 100
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "C2",
+   "config_hash": "8281f4856cb98aaa0623e3e9d12bc1b17250b617bd417562fc2fe8c13e9fcc20",
+   "cost_mult": 1.0,
+   "decisive": true,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "BNBUSDT": {
+     "file": "BNBUSDT_1h_pyr_calib.csv",
+     "sha256": "6edbea9db7336653035794c63517238fd3cc2ef6582c271680ed3ebf408a6925"
+    },
+    "BTCUSDT": {
+     "file": "BTCUSDT_1h_pyr_calib.csv",
+     "sha256": "a31afd52e927b8d595b1c2b8e442e5bb53c87ff5a8e9ba07d133bfa56595f6c9"
+    },
+    "ETHUSDT": {
+     "file": "ETHUSDT_1h_pyr_calib.csv",
+     "sha256": "3751a64d8bb67fe088482c6da4638be3b6f543f7b85c84325f112131d77ade1d"
+    },
+    "SOLUSDT": {
+     "file": "SOLUSDT_1h_harv_xs.csv",
+     "sha256": "cb9d8808c493c2250576ce98b128e09383abf94fdd9457de3605ce09357b613c"
+    }
+   },
+   "filters": {
+    "BNBUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.1
+    },
+    "BTCUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 1e-05,
+     "step": 1e-05,
+     "tick": 0.01
+    },
+    "ETHUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.0001,
+     "step": 0.0001,
+     "tick": 0.01
+    },
+    "SOLUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    }
+   },
+   "id": "C2:x1.0",
+   "period": "standard",
+   "r_earn": 0.0,
+   "score": "first_warm",
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+   ],
+   "warmup_days": 100
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "C2",
+   "config_hash": "c9b29a88c4cfd8d37836f3ee10b347608e5e211fa821f64f4176eaa683e58df5",
+   "cost_mult": 1.5,
+   "decisive": true,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "BNBUSDT": {
+     "file": "BNBUSDT_1h_pyr_calib.csv",
+     "sha256": "6edbea9db7336653035794c63517238fd3cc2ef6582c271680ed3ebf408a6925"
+    },
+    "BTCUSDT": {
+     "file": "BTCUSDT_1h_pyr_calib.csv",
+     "sha256": "a31afd52e927b8d595b1c2b8e442e5bb53c87ff5a8e9ba07d133bfa56595f6c9"
+    },
+    "ETHUSDT": {
+     "file": "ETHUSDT_1h_pyr_calib.csv",
+     "sha256": "3751a64d8bb67fe088482c6da4638be3b6f543f7b85c84325f112131d77ade1d"
+    },
+    "SOLUSDT": {
+     "file": "SOLUSDT_1h_harv_xs.csv",
+     "sha256": "cb9d8808c493c2250576ce98b128e09383abf94fdd9457de3605ce09357b613c"
+    }
+   },
+   "filters": {
+    "BNBUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.1
+    },
+    "BTCUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 1e-05,
+     "step": 1e-05,
+     "tick": 0.01
+    },
+    "ETHUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.0001,
+     "step": 0.0001,
+     "tick": 0.01
+    },
+    "SOLUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    }
+   },
+   "id": "C2:x1.5",
+   "period": "standard",
+   "r_earn": 0.0,
+   "score": "first_warm",
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+   ],
+   "warmup_days": 100
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "A1",
+   "config_hash": "9453e29475f5056cbb2791e66ceb888ab60800ed237d8d7279a03f2b37baf440",
+   "cost_mult": 1.0,
+   "decisive": false,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "AAVEUSDT": {
+     "file": "AAVEUSDT_1h_harv_xs.csv",
+     "sha256": "8abee3645c09442948ec18d20858f885640069316099043144598e7786fe9ee6"
+    },
+    "AVAXUSDT": {
+     "file": "AVAXUSDT_1h_harv_xs.csv",
+     "sha256": "96e949777942143c2e051c4fe26ea1b673b26cfa91159e4865d49445c89c3d09"
+    },
+    "BNBUSDT": {
+     "file": "BNBUSDT_1h_pyr_calib.csv",
+     "sha256": "6edbea9db7336653035794c63517238fd3cc2ef6582c271680ed3ebf408a6925"
+    },
+    "BTCUSDT": {
+     "file": "BTCUSDT_1h_pyr_calib.csv",
+     "sha256": "a31afd52e927b8d595b1c2b8e442e5bb53c87ff5a8e9ba07d133bfa56595f6c9"
+    },
+    "ETHUSDT": {
+     "file": "ETHUSDT_1h_pyr_calib.csv",
+     "sha256": "3751a64d8bb67fe088482c6da4638be3b6f543f7b85c84325f112131d77ade1d"
+    },
+    "LINKUSDT": {
+     "file": "LINKUSDT_1h_harv_xs.csv",
+     "sha256": "24c0ee05bc81b1741d47636ae67950a54dcbdbf4bd1bb9b33005371d8de184a8"
+    },
+    "NEARUSDT": {
+     "file": "NEARUSDT_1h_harv_xs.csv",
+     "sha256": "cc2c989a70420406db52674c91c77dcb54cc28293766350dc3a9f5a901b5c0b7"
+    },
+    "SOLUSDT": {
+     "file": "SOLUSDT_1h_harv_xs.csv",
+     "sha256": "cb9d8808c493c2250576ce98b128e09383abf94fdd9457de3605ce09357b613c"
+    },
+    "SUIUSDT": {
+     "file": "SUIUSDT_1h_harv_xs.csv",
+     "sha256": "bc968c9f33ea05c4e27c50e5c4cbff47e188797ab1677f48a2bf3e5707a0ec92"
+    },
+    "UNIUSDT": {
+     "file": "UNIUSDT_1h_harv_xs.csv",
+     "sha256": "fec3a0803639a0e3322488f5e0b5a8baf2d50418e3f1402ec1170c924b274931"
+    },
+    "XRPUSDT": {
+     "file": "XRPUSDT_1h_harv_xs.csv",
+     "sha256": "96e6fc8455c5baf23a65573b3292ad98243c9deb0d139a7257d1800154b7e808"
+    }
+   },
+   "filters": {
+    "AAVEUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    },
+    "AVAXUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.01,
+     "step": 0.01,
+     "tick": 0.001
+    },
+    "BNBUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.1
+    },
+    "BTCUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 1e-05,
+     "step": 1e-05,
+     "tick": 0.01
+    },
+    "ETHUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.0001,
+     "step": 0.0001,
+     "tick": 0.01
+    },
+    "LINKUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.01,
+     "step": 0.01,
+     "tick": 0.001
+    },
+    "NEARUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.001
+    },
+    "SOLUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    },
+    "SUIUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.0001
+    },
+    "UNIUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.01,
+     "step": 0.01,
+     "tick": 0.001
+    },
+    "XRPUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.0001
+    }
+   },
+   "id": "A1:x1.0",
+   "period": "standard",
+   "r_earn": 0.0,
+   "score": "first_warm",
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "LINKUSDT",
+    "UNIUSDT",
+    "AVAXUSDT",
+    "NEARUSDT",
+    "AAVEUSDT",
+    "SUIUSDT"
+   ],
+   "warmup_days": 100
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "A1",
+   "config_hash": "453b2367065491f49e4cad359503f298725340bc118d91297d36a37da2208664",
+   "cost_mult": 1.5,
+   "decisive": false,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "AAVEUSDT": {
+     "file": "AAVEUSDT_1h_harv_xs.csv",
+     "sha256": "8abee3645c09442948ec18d20858f885640069316099043144598e7786fe9ee6"
+    },
+    "AVAXUSDT": {
+     "file": "AVAXUSDT_1h_harv_xs.csv",
+     "sha256": "96e949777942143c2e051c4fe26ea1b673b26cfa91159e4865d49445c89c3d09"
+    },
+    "BNBUSDT": {
+     "file": "BNBUSDT_1h_pyr_calib.csv",
+     "sha256": "6edbea9db7336653035794c63517238fd3cc2ef6582c271680ed3ebf408a6925"
+    },
+    "BTCUSDT": {
+     "file": "BTCUSDT_1h_pyr_calib.csv",
+     "sha256": "a31afd52e927b8d595b1c2b8e442e5bb53c87ff5a8e9ba07d133bfa56595f6c9"
+    },
+    "ETHUSDT": {
+     "file": "ETHUSDT_1h_pyr_calib.csv",
+     "sha256": "3751a64d8bb67fe088482c6da4638be3b6f543f7b85c84325f112131d77ade1d"
+    },
+    "LINKUSDT": {
+     "file": "LINKUSDT_1h_harv_xs.csv",
+     "sha256": "24c0ee05bc81b1741d47636ae67950a54dcbdbf4bd1bb9b33005371d8de184a8"
+    },
+    "NEARUSDT": {
+     "file": "NEARUSDT_1h_harv_xs.csv",
+     "sha256": "cc2c989a70420406db52674c91c77dcb54cc28293766350dc3a9f5a901b5c0b7"
+    },
+    "SOLUSDT": {
+     "file": "SOLUSDT_1h_harv_xs.csv",
+     "sha256": "cb9d8808c493c2250576ce98b128e09383abf94fdd9457de3605ce09357b613c"
+    },
+    "SUIUSDT": {
+     "file": "SUIUSDT_1h_harv_xs.csv",
+     "sha256": "bc968c9f33ea05c4e27c50e5c4cbff47e188797ab1677f48a2bf3e5707a0ec92"
+    },
+    "UNIUSDT": {
+     "file": "UNIUSDT_1h_harv_xs.csv",
+     "sha256": "fec3a0803639a0e3322488f5e0b5a8baf2d50418e3f1402ec1170c924b274931"
+    },
+    "XRPUSDT": {
+     "file": "XRPUSDT_1h_harv_xs.csv",
+     "sha256": "96e6fc8455c5baf23a65573b3292ad98243c9deb0d139a7257d1800154b7e808"
+    }
+   },
+   "filters": {
+    "AAVEUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    },
+    "AVAXUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.01,
+     "step": 0.01,
+     "tick": 0.001
+    },
+    "BNBUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.1
+    },
+    "BTCUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 1e-05,
+     "step": 1e-05,
+     "tick": 0.01
+    },
+    "ETHUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.0001,
+     "step": 0.0001,
+     "tick": 0.01
+    },
+    "LINKUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.01,
+     "step": 0.01,
+     "tick": 0.001
+    },
+    "NEARUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.001
+    },
+    "SOLUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    },
+    "SUIUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.0001
+    },
+    "UNIUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.01,
+     "step": 0.01,
+     "tick": 0.001
+    },
+    "XRPUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.0001
+    }
+   },
+   "id": "A1:x1.5",
+   "period": "standard",
+   "r_earn": 0.0,
+   "score": "first_warm",
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "LINKUSDT",
+    "UNIUSDT",
+    "AVAXUSDT",
+    "NEARUSDT",
+    "AAVEUSDT",
+    "SUIUSDT"
+   ],
+   "warmup_days": 100
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "F1",
+   "config_hash": "9453e29475f5056cbb2791e66ceb888ab60800ed237d8d7279a03f2b37baf440",
+   "cost_mult": 1.0,
+   "decisive": false,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "AAVEUSDT": {
+     "file": "AAVEUSDT_1h_harv_xs.csv",
+     "sha256": "8abee3645c09442948ec18d20858f885640069316099043144598e7786fe9ee6"
+    },
+    "AVAXUSDT": {
+     "file": "AVAXUSDT_1h_harv_xs.csv",
+     "sha256": "96e949777942143c2e051c4fe26ea1b673b26cfa91159e4865d49445c89c3d09"
+    },
+    "BNBUSDT": {
+     "file": "BNBUSDT_1h_pyr_calib.csv",
+     "sha256": "6edbea9db7336653035794c63517238fd3cc2ef6582c271680ed3ebf408a6925"
+    },
+    "BTCUSDT": {
+     "file": "BTCUSDT_1h_pyr_calib.csv",
+     "sha256": "a31afd52e927b8d595b1c2b8e442e5bb53c87ff5a8e9ba07d133bfa56595f6c9"
+    },
+    "ETHUSDT": {
+     "file": "ETHUSDT_1h_pyr_calib.csv",
+     "sha256": "3751a64d8bb67fe088482c6da4638be3b6f543f7b85c84325f112131d77ade1d"
+    },
+    "LINKUSDT": {
+     "file": "LINKUSDT_1h_harv_xs.csv",
+     "sha256": "24c0ee05bc81b1741d47636ae67950a54dcbdbf4bd1bb9b33005371d8de184a8"
+    },
+    "NEARUSDT": {
+     "file": "NEARUSDT_1h_harv_xs.csv",
+     "sha256": "cc2c989a70420406db52674c91c77dcb54cc28293766350dc3a9f5a901b5c0b7"
+    },
+    "SOLUSDT": {
+     "file": "SOLUSDT_1h_harv_xs.csv",
+     "sha256": "cb9d8808c493c2250576ce98b128e09383abf94fdd9457de3605ce09357b613c"
+    },
+    "SUIUSDT": {
+     "file": "SUIUSDT_1h_harv_xs.csv",
+     "sha256": "bc968c9f33ea05c4e27c50e5c4cbff47e188797ab1677f48a2bf3e5707a0ec92"
+    },
+    "UNIUSDT": {
+     "file": "UNIUSDT_1h_harv_xs.csv",
+     "sha256": "fec3a0803639a0e3322488f5e0b5a8baf2d50418e3f1402ec1170c924b274931"
+    },
+    "XRPUSDT": {
+     "file": "XRPUSDT_1h_harv_xs.csv",
+     "sha256": "96e6fc8455c5baf23a65573b3292ad98243c9deb0d139a7257d1800154b7e808"
+    }
+   },
+   "filters": {
+    "AAVEUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    },
+    "AVAXUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.01,
+     "step": 0.01,
+     "tick": 0.001
+    },
+    "BNBUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.1
+    },
+    "BTCUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 1e-05,
+     "step": 1e-05,
+     "tick": 0.01
+    },
+    "ETHUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.0001,
+     "step": 0.0001,
+     "tick": 0.01
+    },
+    "LINKUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.01,
+     "step": 0.01,
+     "tick": 0.001
+    },
+    "NEARUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.001
+    },
+    "SOLUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    },
+    "SUIUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.0001
+    },
+    "UNIUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.01,
+     "step": 0.01,
+     "tick": 0.001
+    },
+    "XRPUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.0001
+    }
+   },
+   "id": "F1:x1.0",
+   "period": "standard",
+   "r_earn": 0.0,
+   "score": "2025-12-22",
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "LINKUSDT",
+    "UNIUSDT",
+    "AVAXUSDT",
+    "NEARUSDT",
+    "AAVEUSDT",
+    "SUIUSDT"
+   ],
+   "warmup_days": 100
+  },
+  {
+   "capital": 10000.0,
+   "cohort": "F1",
+   "config_hash": "453b2367065491f49e4cad359503f298725340bc118d91297d36a37da2208664",
+   "cost_mult": 1.5,
+   "decisive": false,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "AAVEUSDT": {
+     "file": "AAVEUSDT_1h_harv_xs.csv",
+     "sha256": "8abee3645c09442948ec18d20858f885640069316099043144598e7786fe9ee6"
+    },
+    "AVAXUSDT": {
+     "file": "AVAXUSDT_1h_harv_xs.csv",
+     "sha256": "96e949777942143c2e051c4fe26ea1b673b26cfa91159e4865d49445c89c3d09"
+    },
+    "BNBUSDT": {
+     "file": "BNBUSDT_1h_pyr_calib.csv",
+     "sha256": "6edbea9db7336653035794c63517238fd3cc2ef6582c271680ed3ebf408a6925"
+    },
+    "BTCUSDT": {
+     "file": "BTCUSDT_1h_pyr_calib.csv",
+     "sha256": "a31afd52e927b8d595b1c2b8e442e5bb53c87ff5a8e9ba07d133bfa56595f6c9"
+    },
+    "ETHUSDT": {
+     "file": "ETHUSDT_1h_pyr_calib.csv",
+     "sha256": "3751a64d8bb67fe088482c6da4638be3b6f543f7b85c84325f112131d77ade1d"
+    },
+    "LINKUSDT": {
+     "file": "LINKUSDT_1h_harv_xs.csv",
+     "sha256": "24c0ee05bc81b1741d47636ae67950a54dcbdbf4bd1bb9b33005371d8de184a8"
+    },
+    "NEARUSDT": {
+     "file": "NEARUSDT_1h_harv_xs.csv",
+     "sha256": "cc2c989a70420406db52674c91c77dcb54cc28293766350dc3a9f5a901b5c0b7"
+    },
+    "SOLUSDT": {
+     "file": "SOLUSDT_1h_harv_xs.csv",
+     "sha256": "cb9d8808c493c2250576ce98b128e09383abf94fdd9457de3605ce09357b613c"
+    },
+    "SUIUSDT": {
+     "file": "SUIUSDT_1h_harv_xs.csv",
+     "sha256": "bc968c9f33ea05c4e27c50e5c4cbff47e188797ab1677f48a2bf3e5707a0ec92"
+    },
+    "UNIUSDT": {
+     "file": "UNIUSDT_1h_harv_xs.csv",
+     "sha256": "fec3a0803639a0e3322488f5e0b5a8baf2d50418e3f1402ec1170c924b274931"
+    },
+    "XRPUSDT": {
+     "file": "XRPUSDT_1h_harv_xs.csv",
+     "sha256": "96e6fc8455c5baf23a65573b3292ad98243c9deb0d139a7257d1800154b7e808"
+    }
+   },
+   "filters": {
+    "AAVEUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    },
+    "AVAXUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.01,
+     "step": 0.01,
+     "tick": 0.001
+    },
+    "BNBUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.1
+    },
+    "BTCUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 1e-05,
+     "step": 1e-05,
+     "tick": 0.01
+    },
+    "ETHUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.0001,
+     "step": 0.0001,
+     "tick": 0.01
+    },
+    "LINKUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.01,
+     "step": 0.01,
+     "tick": 0.001
+    },
+    "NEARUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.001
+    },
+    "SOLUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    },
+    "SUIUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.0001
+    },
+    "UNIUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.01,
+     "step": 0.01,
+     "tick": 0.001
+    },
+    "XRPUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.0001
+    }
+   },
+   "id": "F1:x1.5",
+   "period": "standard",
+   "r_earn": 0.0,
+   "score": "2025-12-22",
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "LINKUSDT",
+    "UNIUSDT",
+    "AVAXUSDT",
+    "NEARUSDT",
+    "AAVEUSDT",
+    "SUIUSDT"
+   ],
+   "warmup_days": 100
+  }
+ ],
+ "verdict_rule": "GO iff the decisive cohorts U1, C1 and C2 each pass all 5 hard gates (r_earn 0.0, base cost 1.0x and stress cost 1.5x) and every run of the whole run set finished with 0 errors, 0 conservation gaps above 1e-9 and 0 fills before its score_from. A1 and F1 are reported with the same gate flags and do not decide. The report shows X/3 decisive cohorts passed.",
+ "version": 1
+}
