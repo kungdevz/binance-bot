@@ -22,7 +22,7 @@ def cfg(**kw):
 
 
 def sig(**kw):
-    d = dict(day=T0, kc_mid=110.0, kc_lower=92.0, atr=4.0, tp2_d=116.0, h20=130.0, close=95.0, discount=3.75)
+    d = dict(day=T0, kc_mid=110.0, kc_lower=92.0, atr=4.0, tp2_d=116.0, h20=130.0, close=95.0, sweep_low=90.0, discount=3.75)
     d.update(kw)
     return d
 
@@ -139,7 +139,8 @@ def test_daily_shared_columns_equal_trend_v1():
     d, t = daily_table(df), trend_daily(df)
     for col in ("sma_120d", "er_14d", "atr_14d", "h_20d_prev"):
         pd.testing.assert_series_equal(d[col], t[col])
-    assert (d["kc_lower"] == d["ema_20d"] - 2.0 * d["atr_14d"]).where(d["ema_20d"].notna(), True).all()
+    ok0 = d["ema_20d"].notna() & d["atr_14d"].notna()
+    assert np.allclose((d["ema_20d"] - 1.75 * d["atr_14d"])[ok0], d["kc_lower"][ok0])
     ok = d["ema_20d"].notna() & d["atr_14d"].notna()
     assert ((d["tp2_d"] - d["kc_mid"])[ok] / d["atr_14d"][ok]).round(9).eq(1.5).all()
 
@@ -155,8 +156,9 @@ def test_regime_gate_boundaries():
     df = rand_hourly(200)
     d = daily_table(df)
     assert (d["regime_ok"] <= (d["close"] > d["sma_120d"])).all()
-    assert (d.loc[d["regime_ok"], "er_14d"] < 0.25).all() and (d.loc[d["regime_ok"], "adx_14d"] < 22.0).all()
-    assert d.loc[d["regime_ok"], "w_half"].between(0.045, 0.150).all()
+    assert (d.loc[d["regime_ok"], "er_14d"] <= 0.30).all() and (d.loc[d["regime_ok"], "adx_14d"] < 28.0).all()
+    assert (d["regime_ok"] <= (d["close"] <= d["h_20d_prev"])).all()
+    assert d.loc[d["regime_ok"], "w_half"].between(0.035, 0.180).all()
 
 
 def crafted_daily(**over):
@@ -177,7 +179,8 @@ def test_signal_1d_pure_all_four_conditions():
     assert s["discount"].iloc[0] == pytest.approx((110 - 95) / 4)
     assert len(signal_table(None, c, crafted_daily(regime_ok=False))) == 0
     assert len(signal_table(None, c, crafted_daily(h_20d_prev=94.0))) == 0          # breakout collision
-    assert len(signal_table(None, c, crafted_daily(rsi_14=[50.0, 50.0, 36.0]))) == 0
+    assert len(signal_table(None, c, crafted_daily(rsi_14=[50.0, 50.0, 43.0]))) == 0
+    assert len(signal_table(None, c, crafted_daily(rsi_14=[50.0, 50.0, 41.0]))) == 1       # Attempt 2: RSI < 42
     assert len(signal_table(None, c, crafted_daily(close=[100.0, 100.0, 89.0]))) == 0   # no reclaim
     assert len(signal_table(None, c, crafted_daily(close=[100.0, 100.0, 112.0]))) == 0
     assert len(signal_table(None, c, crafted_daily(low=[100.0, 100.0, 95.0]))) == 0     # no sweep
@@ -216,13 +219,32 @@ def test_sizing_hand_numbers():
     c = cfg()
     z = size_entry(10000.0, 10000.0, 95.0, sig(), c, FLT)
     p = 95.0 * 1.0002
-    delta = max(p - (92 - 4), 1.2 * 4)
-    assert not z.skipped and z.p_entry == pytest.approx(p) and z.delta_stop == pytest.approx(delta)
+    raw_stop = 90.0 - 0.5 * 4.0                                   # sweep low - 0.50 ATR
+    delta = min(max(p - raw_stop, 0.8 * 4.0), 1.5 * 4.0)         # clamped to 6.0 here
+    assert not z.skipped and z.p_entry == pytest.approx(p) and z.delta_stop == pytest.approx(delta) == pytest.approx(6.0)
     assert z.stop_0 == pytest.approx(p - delta)
     q = min(2500 / p, 100 / delta)
     assert z.q_gross == pytest.approx(np.floor(q / 0.001) * 0.001)
     assert z.q_net == pytest.approx(z.q_gross * 0.999)
     assert z.tp1 == 110.0 and z.tp2 == pytest.approx(min(116.0, 0.995 * 130.0))
+
+
+def test_stop_distance_anchored_to_sweep_low_and_clamped():
+    c = cfg()
+    tight = size_entry(1e4, 1e4, 95.0, sig(sweep_low=94.0), c, FLT)       # raw distance < 0.8 ATR -> floor 3.2
+    assert tight.delta_stop == pytest.approx(0.8 * 4.0)
+    cap = size_entry(1e4, 1e4, 95.0, sig(sweep_low=91.0), c, FLT)         # raw = 95.019 - 89 = 6.019 -> cap 6.0
+    assert cap.delta_stop == pytest.approx(6.0)
+    free = size_entry(1e4, 1e4, 95.0, sig(sweep_low=92.0), c, FLT)        # raw = 95.019 - 90 = 5.019 inside the band
+    assert free.delta_stop == pytest.approx(95.0 * 1.0002 - 90.0)
+
+
+def test_attempt1_deadlock_case_is_now_feasible():
+    """EMA 100, ATR 4, lower = 100 - 1.75 ATR = 93; a reclaim close at 94 with sweep low 92 must be tradable."""
+    s = sig(kc_mid=100.0, kc_lower=93.0, sweep_low=92.0, tp2_d=106.0, h20=120.0, close=94.0)
+    z = size_entry(1e4, 1e4, 94.0, s, cfg(), FLT)
+    assert not z.skipped
+    assert (0.5 * z.tp1 + 0.5 * z.tp2 - z.p_entry) / z.delta_stop >= 1.40
 
 
 def test_sizing_cash_cap_binds():
@@ -233,17 +255,23 @@ def test_sizing_cash_cap_binds():
 def test_sizing_skips():
     c = cfg()
     assert size_entry(1e4, 1e4, 109.0, sig(), c, FLT).reason in ("rr_below_min", "edge_below_min")
-    assert size_entry(1e4, 1e4, 99.0, sig(kc_mid=102.0), c, FLT).reason == "rr_below_min"
+    assert size_entry(1e4, 1e4, 100.0, sig(kc_mid=101.0, tp2_d=104.0), c, FLT).reason == "rr_below_min"
     assert size_entry(1e4, 1e4, 95.0, sig(h20=100.0), c, FLT).reason == "tp2_below_tp1"
     assert size_entry(1e4, 1e4, 95.0, sig(atr=0.0), c, FLT).reason == "bad_atr"
     assert size_entry(1e4, 1e4, 95.0, sig(), c, Filters(1.0, 1000.0, 0.01, 10.0)).reason == "below_min_qty"
     assert size_entry(1e4, 1e4, 95.0, sig(), c, Filters(0.001, 0.001, 0.01, 1e9)).reason == "below_min_notional"
 
 
-def test_edge_gate_four_percent():
-    # room/delta passes (>=1.8) but room/p < 4%: wide delta cannot do it; use tiny delta via small ATR
-    z = size_entry(1e4, 1e4, 106.0, sig(kc_lower=105.0, atr=0.5, kc_mid=110.0, tp2_d=111.0, h20=130.0), cfg(), FLT)
-    assert z.reason == "edge_below_min"
+def test_blended_rr_hurdle_1_40():
+    ok = size_entry(1e4, 1e4, 100.0, sig(kc_mid=106.0, sweep_low=90.0, tp2_d=116.0), cfg(), FLT)
+    assert not ok.skipped                                         # blend 111, rr 1.83
+    bad = size_entry(1e4, 1e4, 100.0, sig(kc_mid=106.0, sweep_low=90.0, tp2_d=107.0), cfg(), FLT)
+    assert bad.reason == "rr_below_min"                           # blend 106.5, rr 1.08
+
+
+def test_edge_gate_two_point_five_percent():
+    z = size_entry(1e4, 1e4, 106.0, sig(kc_mid=108.0, sweep_low=100.0, tp2_d=130.0, h20=140.0), cfg(), FLT)
+    assert z.reason == "edge_below_min"          # (108 - 106.02) / 106.02 = 1.9% < 2.5%, blended R:R passes
 
 
 # ---- R2 position ---------------------------------------------------------------------------------------------

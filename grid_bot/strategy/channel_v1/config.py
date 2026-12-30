@@ -24,9 +24,10 @@ TREND_SHARE = 0.70
 BREAKEVEN_MULT = 1.0030           # round-trip fee breakeven ratchet
 MACRO_EXIT_MULT = 0.97
 TP2_H20_MULT = 0.995
-MIN_EDGE_PCT = 0.040              # (KC_mid - P_entry) / P_entry floor
-STOP_ATR_ADD = 1.0                # P_stop0 = KC_lower - 1.0 ATR
-MIN_DELTA_ATR = 1.2
+ATTEMPT = 2                      # Attempt 1 (0 trades, algebraic deadlock) is archived in reports/channel-v1-study/*_attempt1_deadlock.*
+STOP_BUFFER_ATR = 0.50            # raw_stop = min(L_tau, L_tau-1) - 0.50 ATR
+DELTA_MIN_ATR = 0.80              # delta_stop_0 = min(max(P_entry - raw_stop, 0.80 ATR), 1.50 ATR)
+DELTA_MAX_ATR = 1.50
 SWEEP_R = 2.5
 SWEEP_SHARE = 0.50
 GATE_CONSERVATION = 1e-9
@@ -39,18 +40,19 @@ class ChannelV1Config:
     mode: str = "1D_PURE"
     sma_macro_days: int = 120
     er_period_days: int = 14
-    er_max_threshold: float = 0.25
+    er_max_threshold: float = 0.30
     adx_period_days: int = 14
-    adx_max_threshold: float = 22.0
+    adx_max_threshold: float = 28.0
     kc_ema_days: int = 20
     kc_atr_days: int = 14
-    kc_mult_lower: float = 2.0
+    kc_mult_lower: float = 1.75
     kc_mult_tp2: float = 1.5
     rsi_period: int = 14
-    rsi_oversold_max: float = 35.0
-    min_half_width_pct: float = 0.045
-    max_half_width_pct: float = 0.150
-    min_rr_ratio: float = 1.80
+    rsi_oversold_max: float = 42.0
+    min_half_width_pct: float = 0.035
+    max_half_width_pct: float = 0.180
+    min_rr_ratio: float = 1.40
+    min_mid_return_pct: float = 0.025
     risk_per_trade: float = 0.01
     w_max: float = 0.25
     max_open_positions: int = 2
@@ -92,8 +94,8 @@ class ChannelV1Config:
 
     def to_json(self) -> str:
         costs = {"taker_fee": TAKER_FEE, "slippage": SLIPPAGE, "r_earn": R_EARN, "breakeven_mult": BREAKEVEN_MULT,
-                 "macro_exit_mult": MACRO_EXIT_MULT, "tp2_h20_mult": TP2_H20_MULT, "min_edge_pct": MIN_EDGE_PCT,
-                 "stop_atr_add": STOP_ATR_ADD, "min_delta_atr": MIN_DELTA_ATR, "sweep_r": SWEEP_R, "sweep_share": SWEEP_SHARE}
+                 "macro_exit_mult": MACRO_EXIT_MULT, "tp2_h20_mult": TP2_H20_MULT, "attempt": ATTEMPT,
+                 "stop_buffer_atr": STOP_BUFFER_ATR, "delta_min_atr": DELTA_MIN_ATR, "delta_max_atr": DELTA_MAX_ATR, "sweep_r": SWEEP_R, "sweep_share": SWEEP_SHARE}
         return json.dumps({"config": asdict(self), "locked": costs}, sort_keys=True)
 
     def hash(self) -> str:

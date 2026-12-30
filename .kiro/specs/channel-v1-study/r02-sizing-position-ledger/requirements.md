@@ -2,7 +2,7 @@ Spec index: [README](../README.md). Source: `docs/TREND_CHANNEL_V1_SPEC.md` sect
 
 # R2 Requirements: sizing, position lifecycle, sleeve ledger
 
-1. Sizing (4.1): `P_entry = Open*(1+s)`, `Delta = max(P_entry - (KC_lower - ATR), 1.2 ATR)`, skip when `(KC_mid - P_entry)/Delta < 1.80` or `(KC_mid - P_entry)/P_entry < 0.040`; `Q_gross = floor_step(min(budget/P_entry, R_unit/Delta))`; reject below `minQty` / `minNotional`.
+1. Sizing (4.1, Attempt 2): `P_entry = Open*(1+s)`, `Delta = min(max(P_entry - (sweep_low - 0.50 ATR), 0.80 ATR), 1.50 ATR)`, skip when `(TP_blend - P_entry)/Delta < 1.40`, `(TP1 - P_entry)/P_entry < 0.025` or `TP2 <= TP1`; `Q_gross = floor_step(min(budget/P_entry, R_unit/Delta))`; reject below `minQty` / `minNotional`.
 2. Base-coin fee: buy cash cost = `Q_gross * P_entry`; coins received `Q_net = Q_gross (1 - f_taker)`; sells pay `f_taker` in USDT.
 3. Exits: TP1 half (or 100% when the remainder violates filters), TP2 for the rest, stop (gap and intrabar) evaluated before targets, monotonic breakeven ratchet, 240h time stop, macro breakdown exit, preempt exit.
 4. Dust: sell quantities are floored to `stepSize`; the remainder per symbol is carried and sold with the next final exit of that symbol. Coin conservation includes dust.

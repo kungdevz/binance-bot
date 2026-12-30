@@ -47,9 +47,14 @@ def test_gates_all_pass_and_each_gate_can_fail():
     assert not R.mode_gates(all_units(pf=1.0), "1D_PURE", C6_OK)["gates"]["C1"]
     assert not R.mode_gates(all_units(mdd=0.13), "1D_PURE", C6_OK)["gates"]["C2"]
     assert not R.mode_gates(all_units(iop=0.87), "1D_PURE", C6_OK)["gates"]["C2"]
-    assert not R.mode_gates(all_units(med=0.04), "1D_PURE", C6_OK)["gates"]["C3"]
+    assert not R.mode_gates(all_units(med=0.03), "1D_PURE", C6_OK)["gates"]["C3"]
     assert not R.mode_gates(all_units(overlap=1), "1D_PURE", C6_OK)["gates"]["C5"]
     assert not R.mode_gates(all_units(), "1D_PURE", {"pass": False})["go"]
+
+
+def test_c3_threshold_is_three_and_a_half_percent():
+    assert R.G["C3_MEDIAN_WIN"] == 0.035
+    assert R.mode_gates(all_units(med=0.036), "1D_PURE", C6_OK)["gates"]["C3"]
 
 
 def test_c4_needs_calmar_or_cagr_uplift_and_mdd_cap():

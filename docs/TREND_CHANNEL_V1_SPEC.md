@@ -11,6 +11,15 @@
 
 ---
 
+## 0. Attempt History / ประวัติความพยายามวิจัย
+
+* **Attempt 1** (PLAN commit `154169d`, run-set hash `9c77472a...8812`): spec constants of the first version of this document ($\text{KC}$ $2.0\,\text{ATR}$, $\text{RSI} < 35$, $\text{ER} < 0.25$, $\text{ADX} < 22$, $W_{\text{half}} \in [0.045, 0.150]$, R:R $\ge 1.80$ to the midline, stop $\text{KC}_{\text{lower}} - 1.0\,\text{ATR}$ with a $1.2\,\text{ATR}$ floor) opened **0 trades in all 12 runs** (verdict NO-GO). Files are archived as `reports/channel-v1-study/*_attempt1_deadlock.*`.
+  * Algebra: with $\text{KC}_{\text{mid}} - \text{KC}_{\text{lower}} = 2\,\text{ATR}$, $x = P_{\text{entry}} - \text{KC}_{\text{lower}} > 0$ and $\Delta \ge x + \text{ATR}$, midline R:R $= (2\,\text{ATR} - x)/(x + \text{ATR}) \le 2$ and reaches $1.80$ only for $x \le 0.07\,\text{ATR}$.
+  * Data (read after the run, daily table only, BTCUSDT and SOLUSDT 2021-2026): regime held on 193 of 1,835 days (BTC); the daily low reached $\text{KC}_{\text{lower}}$ on 2 of them; daily RSI(14) was below 35 on none.
+* **Attempt 2** (this version): the unlocks in Sections 2.3, 3.2, 3.3, 4.1 and Gate C3 were chosen after that read, so they are **not out-of-sample** for those two symbols. No trade return was observed in Attempt 1. Gates C1, C2, C4, C5, C6, the position-level controls, fee and dust rules, the 70/30 coordinator and the mutex are unchanged. `trend_v1` is untouched.
+
+---
+
 ## 1. Motivation & Quantitative Hypothesis / วัตถุประสงค์และสมมติฐานเชิงปริมาณ
 
 ### 1.1 Structural Opportunity: Idle Cash in `trend_v1` / ช่องว่างเชิงโครงสร้างของเงินสดว่างใน `trend_v1`
@@ -64,18 +73,19 @@
 | `mode` | `"1D_PURE"` or `"HYBRID_1D_4H"` | Signal evaluation cadence / โหมดเวลาประเมินสัญญาณเข้าซื้อ |
 | `sma_macro_days` | `120` | Macro bull/bear regime filter ($\approx 4$ months) / เส้นกรองแนวโน้มมหภาค 120 วันสมบูรณ์ |
 | `er_period_days` | `14` | Kaufman Efficiency Ratio lookback / หน้าต่างคำนวณ Kaufman ER |
-| `er_max_threshold` | `0.25` | Max $\text{ER}_{14\text{d}}$ ceiling (leaves $0.25$--$0.30$ deadband below `trend_v1`) / เพดานความเรียบเทรนด์สูงสุด |
+| `er_max_threshold` | `0.30` | Max $\text{ER}_{14\text{d}}$ ceiling, `ER <= 0.30` (Attempt 2; closes the deadband with `trend_v1`, which needs `ER > 0.30`) / เพดานความเรียบเทรนด์สูงสุด |
 | `adx_period_days` | `14` | Wilder ADX lookback / หน้าต่างคำนวณ Wilder ADX |
-| `adx_max_threshold` | `22.0` | Max $\text{ADX}_{14\text{d}}$ confirming non-trending regime / เพดานความแรงแนวโน้มช่วงไซด์เวย์ |
+| `adx_max_threshold` | `28.0` | Max $\text{ADX}_{14\text{d}}$, `ADX < 28.0` (Attempt 2; was 22.0) / เพดานความแรงแนวโน้ม |
 | `kc_ema_days` | `20` | Keltner midline EMA lookback / เส้นกลาง EMA 20 วันของกรอบ Keltner |
 | `kc_atr_days` | `14` | Wilder ATR lookback (shared with `trend_v1`) / หน้าต่างความผันผวน Wilder ATR |
-| `kc_mult_lower` | `2.0` | Lower band multiplier ($\text{EMA}_{20\text{d}} - 2.0 \times \text{ATR}_{14\text{d}}$) / ตัวคูณขอบล่าง Keltner |
+| `kc_mult_lower` | `1.75` | Lower band multiplier ($\text{EMA}_{20\text{d}} - 1.75 \times \text{ATR}_{14\text{d}}$; Attempt 2, was 2.0) / ตัวคูณขอบล่าง Keltner |
 | `kc_mult_tp2` | `1.5` | Upper swing target multiplier ($\text{EMA}_{20\text{d}} + 1.5 \times \text{ATR}_{14\text{d}}$) / ตัวคูณเป้าขายไม้สอง |
 | `rsi_period` | `14` | Wilder RSI lookback on trigger timeframe / หน้าต่างคำนวณ Wilder RSI บนแท่งจังหวะเข้า |
-| `rsi_oversold_max` | `35.0` | Oversold threshold prior to reclaim / เกณฑ์ขายมากเกินไปก่อนดึงกลับ |
-| `min_half_width_pct` | `0.045` | Min expected half-channel width ($4.5\%$) enforcing $5\%$--$15\%$ swings / ความกว้างครึ่งกรอบขั้นต่ำ |
-| `max_half_width_pct` | `0.150` | Max half-channel width ($15.0\%$) rejecting crash regimes / ความกว้างครึ่งกรอบสูงสุดป้องกันภาวะแครช |
-| `min_rr_ratio` | `1.80` | Minimum reward-to-risk ratio to midline at entry open / อัตราส่วนกำไรต่อความเสี่ยงขั้นต่ำ ณ จุดเข้า |
+| `rsi_oversold_max` | `42.0` | Oversold threshold prior to reclaim (Attempt 2, was 35.0; bull-regime RSI rarely falls below 35) / เกณฑ์ขายมากเกินไปก่อนดึงกลับ |
+| `min_half_width_pct` | `0.035` | Min expected half-channel width (Attempt 2, was 0.045) / ความกว้างครึ่งกรอบขั้นต่ำ |
+| `max_half_width_pct` | `0.180` | Max half-channel width (Attempt 2, was 0.150) / ความกว้างครึ่งกรอบสูงสุด |
+| `min_rr_ratio` | `1.40` | Minimum reward-to-risk to the 50/50 blended target $0.5\,\text{TP}_1 + 0.5\,\text{TP}_2$ at entry open (Attempt 2; was 1.80 to the midline) / อัตราส่วนกำไรต่อความเสี่ยงขั้นต่ำ |
+| `min_mid_return_pct` | `0.025` | Minimum $(\text{TP}_1 - P_{\text{entry}})/P_{\text{entry}}$ (Attempt 2; was 0.040) / ผลตอบแทนขั้นต่ำถึงเส้นกลาง |
 | `risk_per_trade` | `0.01` | Per-trade risk budget ($1.0\%$ of $E_{\text{op, ch}}$) / งบความเสี่ยงต่อไม้ ($1.0\%$) |
 | `w_max` | `0.25` | Max notional cap per coin ($25\%$ of $E_{\text{op, ch}}$) / เพดานเงินลงทุนสูงสุดต่อเหรียญ |
 | `max_open_positions` | `2` | Portfolio correlation cap (max 2 concurrent coins) / จำนวนเหรียญสูงสุดที่ถือพร้อมกันได้ |
@@ -104,11 +114,11 @@ Let $d$ denote the index of the latest completed UTC day (`23:00 UTC` close):
    $$
 
    $$
-   \text{KC}_{\text{lower}, d} = \text{EMA}_{20\text{d}, d} - 2.0 \times \text{ATR}_{14\text{d}, d}
+   \text{KC}_{\text{lower}, d} = \text{EMA}_{20\text{d}, d} - 1.75 \times \text{ATR}_{14\text{d}, d}
    $$
 
    $$
-   \text{KC}_{\text{upper}, d} = \text{EMA}_{20\text{d}, d} + 2.0 \times \text{ATR}_{14\text{d}, d}
+   \text{KC}_{\text{upper}, d} = \text{EMA}_{20\text{d}, d} + 1.75 \times \text{ATR}_{14\text{d}, d}
    $$
 
    $$
@@ -136,14 +146,14 @@ Let $d$ denote the index of the latest completed UTC day (`23:00 UTC` close):
 
 ### 3.2 Regime Gate ($\text{regime\_ok}_d$) / สวิตช์กรองสภาวะตลาดพักฐานปลอดภัย
 
-New entries are permitted ONLY when all four macro/volatility conditions hold simultaneously on completed day $d$:
+New entries are permitted ONLY when all five macro/volatility conditions hold simultaneously on completed day $d$:
 
 $$
-\text{regime\_ok}_d \iff (C_d > \text{SMA}_{120\text{d}, d}) \land (\text{ER}_{14\text{d}, d} < 0.25) \land (\text{ADX}_{14\text{d}, d} < 22.0) \land (0.045 \le W_{\text{half}, d} \le 0.150)
+\text{regime\_ok}_d \iff (C_d > \text{SMA}_{120\text{d}, d}) \land (C_d \le H_{20\text{d}, d-1}) \land (\text{ER}_{14\text{d}, d} \le 0.30) \land (\text{ADX}_{14\text{d}, d} < 28.0) \land (0.035 \le W_{\text{half}, d} \le 0.180)
 $$
 
 * **Squeeze Protection / ป้องกันช่วงบีบอัดก่อนระเบิดเทรนด์:** When $W_{\text{half}, d} < 0.045$, volatility is compressed into a tight squeeze; `channel_v1` stands aside so `trend_v1` can capture the subsequent breakout.
-* **Deadband Buffer / โซนกันชนไร้การทับซ้อน:** The $0.25 \le \text{ER}_{14\text{d}, d} \le 0.30$ gap acts as a clean regime buffer between `channel_v1` ($< 0.25$) and `trend_v1` ($> 0.30$).
+* **Deadband Buffer / โซนกันชนไร้การทับซ้อน:** Attempt 2: there is no ER deadband. `channel_v1` takes $\text{ER} \le 0.30$ and $C_d \le H_{20\text{d}, d-1}$; `trend_v1` needs $\text{ER} > 0.30$ and a close above $H_{20\text{d}, d-1}$, so the two never both want a new entry on the same day (the mutex still covers held positions).
 
 ### 3.3 Failure-Test Reclaim Entry ($\text{entry\_signal}_\tau$) / เงื่อนไขจุดยิงเข้าซื้อเมื่อดึงกลับเข้ากรอบ
 
@@ -151,7 +161,7 @@ To avoid catching falling knives during structural breakdowns, the bot NEVER pla
 
 1. **Band Sweep / ทดสอบหรือแฉลบหลุดขอบล่าง:** $\min(L_\tau, L_{\tau-1}) \le \text{KC}_{\text{lower}, d}$
 2. **Bullish Reclaim Close / ดึงราคาปิดกลับมายืนในโซนล่างของกรอบสำเร็จ:** $\text{KC}_{\text{lower}, d} < C_\tau < \text{KC}_{\text{mid}, d}$
-3. **Short-Term Oversold Exhaustion / เกิดภาวะขายมากเกินไประยะสั้น:** $\min(\text{RSI}_{14, \tau}, \text{RSI}_{14, \tau-1}) < 35.0$
+3. **Short-Term Oversold Exhaustion / เกิดภาวะขายมากเกินไประยะสั้น:** $\min(\text{RSI}_{14, \tau}, \text{RSI}_{14, \tau-1}) < 42.0$
 4. **No Breakout Collision / ไม่ชนจุดเบรกเอาต์ของ `trend_v1`:** $C_\tau \le H_{20\text{d}, d-1}$
 
 ---
@@ -167,18 +177,18 @@ P_{\text{entry}} = Open_{t+1} \times (1 + s)
 $$
 
 $$
-P_{\text{stop}, 0} = \text{KC}_{\text{lower}, d} - 1.0 \times \text{ATR}_{14\text{d}, d}
+\text{raw\_stop} = \min(L_\tau, L_{\tau-1}) - 0.50 \times \text{ATR}_{14\text{d}, d}
 $$
 
 $$
-\Delta_{\text{stop}, 0} = \max\left(P_{\text{entry}} - P_{\text{stop}, 0},\ 1.2 \times \text{ATR}_{14\text{d}, d}\right)
+\Delta_{\text{stop}, 0} = \min\left(\max\left(P_{\text{entry}} - \text{raw\_stop},\ 0.80 \times \text{ATR}_{14\text{d}, d}\right),\ 1.50 \times \text{ATR}_{14\text{d}, d}\right), \qquad P_{\text{stop}, 0} = P_{\text{entry}} - \Delta_{\text{stop}, 0}
 $$
 
 * **Minimum Reward-to-Risk & Net Edge Gate / เกณฑ์ความคุ้มค่าขั้นต่ำก่อนยิงคำสั่ง:**
   If an opening gap pushes $P_{\text{entry}}$ too close to the midline, skip the trade cleanly:
 
   $$
-  \frac{\text{KC}_{\text{mid}, d} - P_{\text{entry}}}{\Delta_{\text{stop}, 0}} < 1.80 \quad \lor \quad \frac{\text{KC}_{\text{mid}, d} - P_{\text{entry}}}{P_{\text{entry}}} < 0.040 \implies \text{Skip Entry}
+  \frac{\text{TP}_{\text{blend}} - P_{\text{entry}}}{\Delta_{\text{stop}, 0}} < 1.40 \quad \lor \quad \frac{\text{TP}_1 - P_{\text{entry}}}{P_{\text{entry}}} < 0.025 \quad \lor \quad \text{TP}_2 \le \text{TP}_1 \implies \text{Skip Entry}, \qquad \text{TP}_{\text{blend}} = 0.5\,\text{TP}_1 + 0.5\,\text{TP}_2
   $$
 
 * **Position Sizing & Binance TH Base-Coin Fee Deduction / สมการขนาดไม้และการหักค่าธรรมเนียมจากเหรียญขาซื้อ:**
@@ -291,7 +301,7 @@ Evaluate across historical periods P1 (2018--2021), P2 (2021--2026), and P3 (202
 
 1. **Gate C1 (Standalone Expectancy / กำไรคาดหวังเดี่ยวเป็นบวก):** Standalone 4-coin `channel_v1` achieves $\text{Profit Factor}_{1.0\times} \ge 1.35$ and $\text{Profit Factor}_{1.5\times} \ge 1.20$ in BOTH P1 and P2.
 2. **Gate C2 (Standalone Drawdown & Principal Integrity / คุมความเสี่ยงเดี่ยว):** Standalone $\text{Core MDD}_{1.0\times} \le 12.0\%$ and $I_{\text{op, min}} \ge 0.88$ across all windows including bear-market P3.
-3. **Gate C3 (Swing Magnitude Verification / ขนาดคำตรงเป้าหมาย):** Median gross winning trade return $\ge +4.5\%$, proving returns come from $5\%$--$15\%$ channel swings rather than fee-sensitive micro-scalping.
+3. **Gate C3 (Swing Magnitude Verification / ขนาดคำตรงเป้าหมาย):** Median gross winning trade return $\ge +3.5\%$ (Attempt 2; was $+4.5\%$), proving returns come from $5\%$--$15\%$ channel swings rather than fee-sensitive micro-scalping.
 4. **Gate C4 (Combined Portfolio Uplift / เพิ่มประสิทธิภาพพอร์ตรวม):** Combined `70% trend_v1 + 30% channel_v1` portfolio (with Symbol Mutex active) improves **Calmar Ratio** OR lifts annualized **CAGR by at least $+1.5\%$ to $+3.0\%$** vs standalone `trend_v1` at matched portfolio MDD ($\text{Core MDD} \le 20.0\%$).
 5. **Gate C5 (Zero Mutex Violation & Conservation / บัญชีแม่นยำและไม่ทับซ้อน):** Automated test verifies `concurrent_same_symbol_bars == 0` across the entire 2018--2026 timeline, with `max_book_gap` $\le 10^{-9}$ and `max_coin_gap` $\le 10^{-9}$ (`0 errors`).
 6. **Gate C6 (Zero Regression on `trend_v1` / ไม่กระทบระบบเดิม):** All 20 config hashes in `reports/trend-v1-study/runs.json` and all $275+$ existing `pytest` unit tests pass $100\%$ unchanged.

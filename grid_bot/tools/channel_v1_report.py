@@ -47,16 +47,28 @@ CODE_PATHS = ("grid_bot/strategy/channel_v1", "grid_bot/strategy/trend_v1", "gri
 WARMUP_DAYS = 120
 COHORT_IDS = ("P1", "P2", "P3")
 COHORTS = {k: TR.COHORTS[k] for k in COHORT_IDS}
-G = dict(C1_PF=1.35, C1_PF_STRESS=1.20, C2_MDD=0.12, C2_IOP=0.88, C3_MEDIAN_WIN=0.045, C4_MDD=0.20, C4_CAGR_UPLIFT=0.015,
+G = dict(C1_PF=1.35, C1_PF_STRESS=1.20, C2_MDD=0.12, C2_IOP=0.88, C3_MEDIAN_WIN=0.035, C4_MDD=0.20, C4_CAGR_UPLIFT=0.015,
          C5_GAP=1e-9, C6_MIN_TESTS=275)
 VERDICT_RULE = ("A mode is GO iff gates C1-C6 all pass (definitions D26-D31 in `.kiro/specs/channel-v1-study/r04-one-shot-study/design.md`). "
                 "The study is GO iff at least one mode is GO; if both are GO the chosen mode is `1D_PURE`. P1 and P2 decide C1, C3, C4; "
                 "C2 and C5 use P1, P2 and P3. A NO-GO is reported as NO-GO.")
+ATTEMPT_NOTE = (
+    "Attempt 1 (PLAN commit `154169d`, run-set hash `9c77472a8168418ddaf6af6249de3b844488c24fa93c76e621ebdd1eda308812`, spec constants KC 2.0 ATR, RSI < 35, ER < 0.25, ADX < 22, W_half 0.045-0.150, R:R >= 1.80 to the midline, stop = KC_lower - 1.0 ATR with a 1.2 ATR floor) "
+    "opened 0 trades in all 12 runs. Two causes. (a) Algebra: with `KC_mid - KC_lower = 2 ATR`, `P_entry > KC_lower` and `delta >= 1.2 ATR` (stop one ATR below the lower band), midline R:R = (2 ATR - x) / (x + ATR) for x = P_entry - KC_lower; "
+    "the 1.80 hurdle needs x <= 0.07 ATR, so almost no reclaim close qualified (HYBRID: all 10 and 26 signals died on `rr_below_min`). "
+    "(b) Empirics: on BTCUSDT 2021-2026 the regime gate held on 193 of 1,835 days, the daily low reached KC_lower on 2 of them and daily RSI(14) was below 35 on 0 (SOLUSDT: 70 regime days, 0 and 0); a 2-ATR drop usually breaks the SMA or lifts ER/ADX first. "
+    "Attempt 1 produced no trade return, but its diagnostic counts WERE read on 2021-2026 BTCUSDT and SOLUSDT data (daily table only) before Attempt 2 was written. "
+    "Attempt 2 changes, all decided by the user after that read and therefore not out-of-sample for those two symbols: regime `close <= H_20d_prev`, ER <= 0.30, ADX < 28, W_half 0.035-0.180; KC_lower = EMA20 - 1.75 ATR; RSI < 42; "
+    "stop anchored at the sweep low minus 0.50 ATR, clamped to 0.80-1.50 ATR; R:R 1.40 measured to the 50/50 blend of TP1 and TP2; midline return >= 2.5%; C3 median winner >= 3.5%. "
+    "Gates C1, C2, C4, C5, C6, the position-level controls, the fee and dust rules, the 70/30 coordinator and the mutex are unchanged; `trend_v1` is untouched. "
+    "Attempt 1 files are archived as `*_attempt1_deadlock.*` in this folder. The `.study_ran` marker exists, so this plan runs once with `--force --reason`."
+)
 DECISIONS = (
     "D1-D8 (R1): `H_20d,d-1` = `h_20d_prev` of row d; ADX/RSI Wilder with mean-seeded smoothing (RSI 100 when no losses, 50 when flat); "
     "`1D_PURE` triggers on complete days, `HYBRID_1D_4H` on complete 4h blocks with levels of the latest day closed at or before the block close; "
-    "symbols = ordered subset of 3 or 4 coins (P1 has no SOL data); sleeve capital = 10,000 x coins x 0.30.",
-    "D9-D19 (R2): initial stop = `P_entry - Delta`; extra skip `tp2_below_tp1`; TP/stop/forced fill prices at `max(Open, TP) x (1-s)`, `P_stop x (1-s)`, `Open x (1-s)`; "
+    "symbols = ordered subset of 3 or 4 coins (P1 has no SOL data); sleeve capital = 10,000 x coins x 0.30. "
+    "Attempt 2 regime gate: close > SMA120 and close <= H20_prev and ER <= 0.30 and ADX < 28 and 0.035 <= W_half <= 0.180; KC_lower = EMA20 - 1.75 ATR; RSI < 42.",
+    "D9-D19 (R2, Attempt 2): `delta_stop_0 = min(max(P_entry - (min(L_tau, L_tau-1) - 0.50 ATR), 0.80 ATR), 1.50 ATR)`, initial stop = `P_entry - delta`; skips `tp2_below_tp1`, blended R:R `(0.5 TP1 + 0.5 TP2 - P_entry) / delta < 1.40`, `(TP1 - P_entry)/P_entry < 0.025`; TP/stop/forced fill prices at `max(Open, TP) x (1-s)`, `P_stop x (1-s)`, `Open x (1-s)`; "
     "per-bar order gap stop > forced exit at open > entries > intrabar stop > TP1 > TP2 > ratchet (ratchet applies from the next bar); "
     "`bars_held` counts the entry bar as 1 and the time stop exits at the next open once it reaches 240; macro exit at the next 00:00 open; "
     "dust (step remainder) is carried per symbol, sold with the next final exit and valued 0 in equity; sweep evaluated when a trade closes completely.",
@@ -123,7 +135,7 @@ def build_runset(data_dir: str, code: dict, sums: Optional[Dict[str, str]] = Non
 def render_plan(rs: dict, h: str) -> str:
     L = []
     a = L.append
-    a("# channel_v1: one-shot study PLAN")
+    a("# channel_v1: one-shot study PLAN (Attempt 2)")
     a("")
     a("Frozen before any price row was read. Spec: `docs/TREND_CHANNEL_V1_SPEC.md`; pre-registration in `.kiro/specs/channel-v1-study/` "
       f"(committed before this plan). Base commit `{rs['base_commit']}`. Backtest only, public market data only.")
@@ -133,6 +145,9 @@ def render_plan(rs: dict, h: str) -> str:
     a(f"Run units: {len(rs['runs'])} (cohort x mode x cost); each unit runs a standalone channel sleeve, the combined 70/30 portfolio and the standalone trend baseline. "
       "`run` refuses unless this file and `runs.json` are tracked and clean, this file holds the hash above, the run set rebuilt from current code and data has the same hash, "
       "and no `.study_ran` marker exists. A rerun needs `--force --reason \"...\"` and is appended to the marker.")
+    a("")
+    a("## Attempt history")
+    a(ATTEMPT_NOTE)
     a("")
     a("## Rules (no sweeps)")
     a("- Every strategy constant is locked in `grid_bot/strategy/channel_v1/config.py` and the spec; the CLI accepts none.")

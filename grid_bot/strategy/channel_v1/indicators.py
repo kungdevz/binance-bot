@@ -69,7 +69,8 @@ def daily_table(df_1h: pd.DataFrame, cfg: ChannelV1Config = None) -> pd.DataFram
     out["w_half"] = (out["kc_mid"] - out["kc_lower"]) / out["kc_lower"]
     out["adx_14d"] = adx_series(out["high"], out["low"], out["close"], cfg.adx_period_days)
     out["rsi_14"] = rsi_series(c, cfg.rsi_period)
-    out["regime_ok"] = ((out["close"] > out["sma_120d"]) & (out["er_14d"] < cfg.er_max_threshold)
+    out["regime_ok"] = ((out["close"] > out["sma_120d"]) & (out["close"] <= out["h_20d_prev"])
+                        & (out["er_14d"] <= cfg.er_max_threshold)
                         & (out["adx_14d"] < cfg.adx_max_threshold)
                         & (out["w_half"] >= cfg.min_half_width_pct) & (out["w_half"] <= cfg.max_half_width_pct)).astype(bool)
     out["close_time"] = out.index + pd.Timedelta(hours=24)       # moment the day is known
@@ -90,7 +91,7 @@ def bars_4h(df_1h: pd.DataFrame, cfg: ChannelV1Config = None) -> pd.DataFrame:
 
 def signal_table(df_1h: pd.DataFrame, cfg: ChannelV1Config, daily: pd.DataFrame = None) -> pd.DataFrame:
     """Entry signals indexed by execution time (the 1h open that follows the trigger bar close).
-    Columns: day, kc_mid, kc_lower, atr, tp2_d, h20, close, discount. NaN comparisons never signal.
+    Columns: day, kc_mid, kc_lower, atr, tp2_d, h20, close, sweep_low (min(L_tau, L_tau-1)), discount. NaN comparisons never signal.
     """
     dly = daily if daily is not None else daily_table(df_1h, cfg)
     if cfg.mode == "1D_PURE":
@@ -114,14 +115,15 @@ def signal_table(df_1h: pd.DataFrame, cfg: ChannelV1Config, daily: pd.DataFrame 
     kl, km = lv["kc_lower"].to_numpy(float), lv["kc_mid"].to_numpy(float)
     atr, h20 = lv["atr_14d"].to_numpy(float), lv["h_20d_prev"].to_numpy(float)
     with np.errstate(invalid="ignore"):
-        sweep = np.minimum(lo, t["low_prev"].to_numpy(float)) <= kl
+        sweep_low = np.minimum(lo, t["low_prev"].to_numpy(float))
+        sweep = sweep_low <= kl
         reclaim = (cl > kl) & (cl < km)
         oversold = np.minimum(t["rsi"].to_numpy(float), t["rsi_prev"].to_numpy(float)) < cfg.rsi_oversold_max
         nocoll = cl <= h20
     sig = (sweep & reclaim & oversold & nocoll & lv["regime_ok"].to_numpy(bool)
            & ~np.isnan([kl, km, atr, h20]).any(axis=0))
     out = pd.DataFrame({"day": t["day"].to_numpy(), "kc_mid": km, "kc_lower": kl, "atr": atr,
-                        "tp2_d": lv["tp2_d"].to_numpy(float), "h20": h20, "close": cl,
+                        "tp2_d": lv["tp2_d"].to_numpy(float), "h20": h20, "close": cl, "sweep_low": sweep_low,
                         "discount": (km - cl) / atr}, index=pd.DatetimeIndex(t["close_time"].to_numpy()))
     out.index.name = "exec_time"
     return out[sig]
