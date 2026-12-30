@@ -1,0 +1,2208 @@
+{
+ "code": {
+  "grid_bot/core": "15900aa0fcf9ffcd3683dc08d39fbba239201670",
+  "grid_bot/strategy/trend_v1": "18c55e079b2fecb399ef43869d392dc1c051dc6d",
+  "grid_bot/tools/trend_v1_breadth.py": "72e49d38af4831f73ba3847a3554ec74f94d7a89",
+  "grid_bot/tools/trend_v1_report.py": "772896f2c54969c50bacb2331040f580c7f09ad6"
+ },
+ "cohorts": {
+  "B1": {
+   "decisive": true,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "AAVEUSDT": {
+     "file": "AAVEUSDT_1h_harv_xs.csv",
+     "sha256": "8abee3645c09442948ec18d20858f885640069316099043144598e7786fe9ee6"
+    },
+    "BNBUSDT": {
+     "file": "BNBUSDT_1h_pyr_calib.csv",
+     "sha256": "6edbea9db7336653035794c63517238fd3cc2ef6582c271680ed3ebf408a6925"
+    },
+    "BTCUSDT": {
+     "file": "BTCUSDT_1h_pyr_calib.csv",
+     "sha256": "a31afd52e927b8d595b1c2b8e442e5bb53c87ff5a8e9ba07d133bfa56595f6c9"
+    },
+    "ETHUSDT": {
+     "file": "ETHUSDT_1h_pyr_calib.csv",
+     "sha256": "3751a64d8bb67fe088482c6da4638be3b6f543f7b85c84325f112131d77ade1d"
+    },
+    "NEARUSDT": {
+     "file": "NEARUSDT_1h_harv_xs.csv",
+     "sha256": "cc2c989a70420406db52674c91c77dcb54cc28293766350dc3a9f5a901b5c0b7"
+    },
+    "SOLUSDT": {
+     "file": "SOLUSDT_1h_harv_xs.csv",
+     "sha256": "cb9d8808c493c2250576ce98b128e09383abf94fdd9457de3605ce09357b613c"
+    },
+    "UNIUSDT": {
+     "file": "UNIUSDT_1h_harv_xs.csv",
+     "sha256": "fec3a0803639a0e3322488f5e0b5a8baf2d50418e3f1402ec1170c924b274931"
+    },
+    "XRPUSDT": {
+     "file": "XRPUSDT_1h_harv_xs.csv",
+     "sha256": "96e6fc8455c5baf23a65573b3292ad98243c9deb0d139a7257d1800154b7e808"
+    }
+   },
+   "filters": {
+    "AAVEUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    },
+    "BNBUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.1
+    },
+    "BTCUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 1e-05,
+     "step": 1e-05,
+     "tick": 0.01
+    },
+    "ETHUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.0001,
+     "step": 0.0001,
+     "tick": 0.01
+    },
+    "NEARUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.001
+    },
+    "SOLUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    },
+    "UNIUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.01,
+     "step": 0.01,
+     "tick": 0.001
+    },
+    "XRPUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.0001
+    }
+   },
+   "score": "first_ready",
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT"
+   ],
+   "warmup_days": 120
+  },
+  "B2": {
+   "decisive": false,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "AAVEUSDT": {
+     "file": "AAVEUSDT_1h_harv_xs.csv",
+     "sha256": "8abee3645c09442948ec18d20858f885640069316099043144598e7786fe9ee6"
+    },
+    "BNBUSDT": {
+     "file": "BNBUSDT_1h_pyr_calib.csv",
+     "sha256": "6edbea9db7336653035794c63517238fd3cc2ef6582c271680ed3ebf408a6925"
+    },
+    "BTCUSDT": {
+     "file": "BTCUSDT_1h_pyr_calib.csv",
+     "sha256": "a31afd52e927b8d595b1c2b8e442e5bb53c87ff5a8e9ba07d133bfa56595f6c9"
+    },
+    "ETHUSDT": {
+     "file": "ETHUSDT_1h_pyr_calib.csv",
+     "sha256": "3751a64d8bb67fe088482c6da4638be3b6f543f7b85c84325f112131d77ade1d"
+    },
+    "NEARUSDT": {
+     "file": "NEARUSDT_1h_harv_xs.csv",
+     "sha256": "cc2c989a70420406db52674c91c77dcb54cc28293766350dc3a9f5a901b5c0b7"
+    },
+    "SOLUSDT": {
+     "file": "SOLUSDT_1h_harv_xs.csv",
+     "sha256": "cb9d8808c493c2250576ce98b128e09383abf94fdd9457de3605ce09357b613c"
+    },
+    "SUIUSDT": {
+     "file": "SUIUSDT_1h_harv_xs.csv",
+     "sha256": "bc968c9f33ea05c4e27c50e5c4cbff47e188797ab1677f48a2bf3e5707a0ec92"
+    },
+    "UNIUSDT": {
+     "file": "UNIUSDT_1h_harv_xs.csv",
+     "sha256": "fec3a0803639a0e3322488f5e0b5a8baf2d50418e3f1402ec1170c924b274931"
+    },
+    "XRPUSDT": {
+     "file": "XRPUSDT_1h_harv_xs.csv",
+     "sha256": "96e6fc8455c5baf23a65573b3292ad98243c9deb0d139a7257d1800154b7e808"
+    }
+   },
+   "filters": {
+    "AAVEUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    },
+    "BNBUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.1
+    },
+    "BTCUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 1e-05,
+     "step": 1e-05,
+     "tick": 0.01
+    },
+    "ETHUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.0001,
+     "step": 0.0001,
+     "tick": 0.01
+    },
+    "NEARUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.001
+    },
+    "SOLUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    },
+    "SUIUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.0001
+    },
+    "UNIUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.01,
+     "step": 0.01,
+     "tick": 0.001
+    },
+    "XRPUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.1,
+     "step": 0.1,
+     "tick": 0.0001
+    }
+   },
+   "score": "first_ready",
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT",
+    "SUIUSDT"
+   ],
+   "warmup_days": 120
+  },
+  "P2": {
+   "decisive": false,
+   "end_exclusive": "2026-12-22",
+   "files": {
+    "BNBUSDT": {
+     "file": "BNBUSDT_1h_pyr_calib.csv",
+     "sha256": "6edbea9db7336653035794c63517238fd3cc2ef6582c271680ed3ebf408a6925"
+    },
+    "BTCUSDT": {
+     "file": "BTCUSDT_1h_pyr_calib.csv",
+     "sha256": "a31afd52e927b8d595b1c2b8e442e5bb53c87ff5a8e9ba07d133bfa56595f6c9"
+    },
+    "ETHUSDT": {
+     "file": "ETHUSDT_1h_pyr_calib.csv",
+     "sha256": "3751a64d8bb67fe088482c6da4638be3b6f543f7b85c84325f112131d77ade1d"
+    },
+    "SOLUSDT": {
+     "file": "SOLUSDT_1h_harv_xs.csv",
+     "sha256": "cb9d8808c493c2250576ce98b128e09383abf94fdd9457de3605ce09357b613c"
+    }
+   },
+   "filters": {
+    "BNBUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.1
+    },
+    "BTCUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 1e-05,
+     "step": 1e-05,
+     "tick": 0.01
+    },
+    "ETHUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.0001,
+     "step": 0.0001,
+     "tick": 0.01
+    },
+    "SOLUSDT": {
+     "min_notional": 5.0,
+     "min_qty": 0.001,
+     "step": 0.001,
+     "tick": 0.01
+    }
+   },
+   "score": "first_ready",
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+   ],
+   "warmup_days": 120
+  }
+ },
+ "params": {
+  "block_days": 30,
+  "bootstrap_trials": 5000,
+  "capital": 40000.0,
+  "end_exclusive": "2026-12-22",
+  "heat_cap_r": 4.0,
+  "heat_ceiling_slots": 6,
+  "mc_coins": [
+   "XRPUSDT",
+   "UNIUSDT",
+   "NEARUSDT",
+   "AAVEUSDT"
+  ],
+  "mc_slippage_factor": [
+   2.0,
+   6.0
+  ],
+  "mc_trials": 1000,
+  "seed": 20261230,
+  "slots": 4,
+  "thin": [
+   "UNIUSDT",
+   "AAVEUSDT",
+   "SUIUSDT"
+  ],
+  "w_max": 0.25,
+  "w_max_thin": 0.08,
+  "warmup_days": 120
+ },
+ "runs": [
+  {
+   "arm": "A0",
+   "cohort": "B1",
+   "config": {
+    "cost_mult": 1.0,
+    "mode": "portfolio",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT"
+    ]
+   },
+   "config_hash": "baf0cf8810c15e1233073ef5544f434b8c160ff773de9e35ac48adb85529a352",
+   "cost": 1.0,
+   "decisive": true,
+   "drop": null,
+   "id": "B1:A0:r0.01:x1.0",
+   "kind": "core",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+   ]
+  },
+  {
+   "arm": "A0",
+   "cohort": "B1",
+   "config": {
+    "cost_mult": 1.5,
+    "mode": "portfolio",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT"
+    ]
+   },
+   "config_hash": "596d744e3a79668c82942e3854bd9fe933eef5ce33508fa57b2fea47abb1c354",
+   "cost": 1.5,
+   "decisive": true,
+   "drop": null,
+   "id": "B1:A0:r0.01:x1.5",
+   "kind": "core",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+   ]
+  },
+  {
+   "arm": "A0",
+   "cohort": "B1",
+   "config": {
+    "cost_mult": 1.0,
+    "mode": "portfolio",
+    "period": "standard",
+    "r_earn": 0.0,
+    "risk_per_trade": 0.02,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT"
+    ]
+   },
+   "config_hash": "b0ba6d6cd387e5d092542bcf9cf8c287048df1aabd524b2a916239f3abf0aeb2",
+   "cost": 1.0,
+   "decisive": true,
+   "drop": null,
+   "id": "B1:A0:r0.02:x1.0",
+   "kind": "core",
+   "risk": 0.02,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+   ]
+  },
+  {
+   "arm": "A0",
+   "cohort": "B1",
+   "config": {
+    "cost_mult": 1.5,
+    "mode": "portfolio",
+    "period": "standard",
+    "r_earn": 0.0,
+    "risk_per_trade": 0.02,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT"
+    ]
+   },
+   "config_hash": "b9257a0ae041e2ab534775ed74e9ca96af2921aaa04ec52acb29c72947b9e287",
+   "cost": 1.5,
+   "decisive": true,
+   "drop": null,
+   "id": "B1:A0:r0.02:x1.5",
+   "kind": "core",
+   "risk": 0.02,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+   ]
+  },
+  {
+   "arm": "A1",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.0,
+    "max_open_slots": 4,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "5eebbf91cf89075e64458f5bc77f491905188f291dde3590a104abdf17529753",
+   "cost": 1.0,
+   "decisive": true,
+   "drop": null,
+   "id": "B1:A1:r0.01:x1.0",
+   "kind": "core",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT"
+   ]
+  },
+  {
+   "arm": "A1",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.5,
+    "max_open_slots": 4,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "aad2e213e1b6d0cca80c30dc35edcb267a6c6fe878efa669fa21524b31573069",
+   "cost": 1.5,
+   "decisive": true,
+   "drop": null,
+   "id": "B1:A1:r0.01:x1.5",
+   "kind": "core",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT"
+   ]
+  },
+  {
+   "arm": "A1",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.0,
+    "max_open_slots": 4,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "risk_per_trade": 0.02,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "775d6d515b129f413a9a61f5da720ed819f1630e3c6acd545f7cf3ed8ce76ec5",
+   "cost": 1.0,
+   "decisive": true,
+   "drop": null,
+   "id": "B1:A1:r0.02:x1.0",
+   "kind": "core",
+   "risk": 0.02,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT"
+   ]
+  },
+  {
+   "arm": "A1",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.5,
+    "max_open_slots": 4,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "risk_per_trade": 0.02,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "193d86a3d5bd687533c93b7698b74b5ee797d871a5f2b70d4e618f1f9fab82e9",
+   "cost": 1.5,
+   "decisive": true,
+   "drop": null,
+   "id": "B1:A1:r0.02:x1.5",
+   "kind": "core",
+   "risk": 0.02,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT"
+   ]
+  },
+  {
+   "arm": "A2",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.0,
+    "heat_cap_r": 4.0,
+    "max_open_slots": 6,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "a044ec1ef7369b72638be2b037b71f7099c8c0e2a216325e45614cda3a6d1621",
+   "cost": 1.0,
+   "decisive": true,
+   "drop": null,
+   "id": "B1:A2:r0.01:x1.0",
+   "kind": "core",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT"
+   ]
+  },
+  {
+   "arm": "A2",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.5,
+    "heat_cap_r": 4.0,
+    "max_open_slots": 6,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "d8419b12440ef02db88f6cba48564b65795c7b6db372e9b86106e98394e876c6",
+   "cost": 1.5,
+   "decisive": true,
+   "drop": null,
+   "id": "B1:A2:r0.01:x1.5",
+   "kind": "core",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT"
+   ]
+  },
+  {
+   "arm": "A2",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.0,
+    "heat_cap_r": 4.0,
+    "max_open_slots": 6,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "risk_per_trade": 0.02,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "7d55e4546184ec5dd3e8d67a4a892381aace29a6bb95466285153fb297ce694d",
+   "cost": 1.0,
+   "decisive": true,
+   "drop": null,
+   "id": "B1:A2:r0.02:x1.0",
+   "kind": "core",
+   "risk": 0.02,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT"
+   ]
+  },
+  {
+   "arm": "A2",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.5,
+    "heat_cap_r": 4.0,
+    "max_open_slots": 6,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "risk_per_trade": 0.02,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "a284f46054fadbaf6610d9e1193682c1e92580a305ba616652f4fda0c746e84f",
+   "cost": 1.5,
+   "decisive": true,
+   "drop": null,
+   "id": "B1:A2:r0.02:x1.5",
+   "kind": "core",
+   "risk": 0.02,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT"
+   ]
+  },
+  {
+   "arm": "A0",
+   "cohort": "B2",
+   "config": {
+    "cost_mult": 1.0,
+    "mode": "portfolio",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT"
+    ]
+   },
+   "config_hash": "baf0cf8810c15e1233073ef5544f434b8c160ff773de9e35ac48adb85529a352",
+   "cost": 1.0,
+   "decisive": false,
+   "drop": null,
+   "id": "B2:A0:r0.01:x1.0",
+   "kind": "core",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+   ]
+  },
+  {
+   "arm": "A0",
+   "cohort": "B2",
+   "config": {
+    "cost_mult": 1.5,
+    "mode": "portfolio",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT"
+    ]
+   },
+   "config_hash": "596d744e3a79668c82942e3854bd9fe933eef5ce33508fa57b2fea47abb1c354",
+   "cost": 1.5,
+   "decisive": false,
+   "drop": null,
+   "id": "B2:A0:r0.01:x1.5",
+   "kind": "core",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+   ]
+  },
+  {
+   "arm": "A0",
+   "cohort": "B2",
+   "config": {
+    "cost_mult": 1.0,
+    "mode": "portfolio",
+    "period": "standard",
+    "r_earn": 0.0,
+    "risk_per_trade": 0.02,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT"
+    ]
+   },
+   "config_hash": "b0ba6d6cd387e5d092542bcf9cf8c287048df1aabd524b2a916239f3abf0aeb2",
+   "cost": 1.0,
+   "decisive": false,
+   "drop": null,
+   "id": "B2:A0:r0.02:x1.0",
+   "kind": "core",
+   "risk": 0.02,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+   ]
+  },
+  {
+   "arm": "A0",
+   "cohort": "B2",
+   "config": {
+    "cost_mult": 1.5,
+    "mode": "portfolio",
+    "period": "standard",
+    "r_earn": 0.0,
+    "risk_per_trade": 0.02,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT"
+    ]
+   },
+   "config_hash": "b9257a0ae041e2ab534775ed74e9ca96af2921aaa04ec52acb29c72947b9e287",
+   "cost": 1.5,
+   "decisive": false,
+   "drop": null,
+   "id": "B2:A0:r0.02:x1.5",
+   "kind": "core",
+   "risk": 0.02,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+   ]
+  },
+  {
+   "arm": "A1",
+   "cohort": "B2",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.0,
+    "max_open_slots": 4,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT",
+     "SUIUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT",
+     "SUIUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "92827efc75364b24b5e0ba205a5321811c1710a92a3e62df5221613a2ee0516f",
+   "cost": 1.0,
+   "decisive": false,
+   "drop": null,
+   "id": "B2:A1:r0.01:x1.0",
+   "kind": "core",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT",
+    "SUIUSDT"
+   ]
+  },
+  {
+   "arm": "A1",
+   "cohort": "B2",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.5,
+    "max_open_slots": 4,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT",
+     "SUIUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT",
+     "SUIUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "6f3e9cd4d583b69c1d661d6cd26ca44e47617aa2143f68c21ab45499fa02d8fe",
+   "cost": 1.5,
+   "decisive": false,
+   "drop": null,
+   "id": "B2:A1:r0.01:x1.5",
+   "kind": "core",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT",
+    "SUIUSDT"
+   ]
+  },
+  {
+   "arm": "A1",
+   "cohort": "B2",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.0,
+    "max_open_slots": 4,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "risk_per_trade": 0.02,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT",
+     "SUIUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT",
+     "SUIUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "04ae4f76349fd215f3bf31aa7d6f5506aca749985b61f8db1c984af4848fa3f1",
+   "cost": 1.0,
+   "decisive": false,
+   "drop": null,
+   "id": "B2:A1:r0.02:x1.0",
+   "kind": "core",
+   "risk": 0.02,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT",
+    "SUIUSDT"
+   ]
+  },
+  {
+   "arm": "A1",
+   "cohort": "B2",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.5,
+    "max_open_slots": 4,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "risk_per_trade": 0.02,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT",
+     "SUIUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT",
+     "SUIUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "50ed772f487edf18a296003bffaef6dee59e6f747edf43a4839af112f18946d8",
+   "cost": 1.5,
+   "decisive": false,
+   "drop": null,
+   "id": "B2:A1:r0.02:x1.5",
+   "kind": "core",
+   "risk": 0.02,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT",
+    "SUIUSDT"
+   ]
+  },
+  {
+   "arm": "A2",
+   "cohort": "B2",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.0,
+    "heat_cap_r": 4.0,
+    "max_open_slots": 6,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT",
+     "SUIUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT",
+     "SUIUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "c479e064f051c08c56d01c6e9cdd6a09e00b0f88e8f574106f9f0e6996ebca54",
+   "cost": 1.0,
+   "decisive": false,
+   "drop": null,
+   "id": "B2:A2:r0.01:x1.0",
+   "kind": "core",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT",
+    "SUIUSDT"
+   ]
+  },
+  {
+   "arm": "A2",
+   "cohort": "B2",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.5,
+    "heat_cap_r": 4.0,
+    "max_open_slots": 6,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT",
+     "SUIUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT",
+     "SUIUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "bc4780e6caa96b241a1f53a97503e1dc625f369d293da5a8d9646380b821a8bb",
+   "cost": 1.5,
+   "decisive": false,
+   "drop": null,
+   "id": "B2:A2:r0.01:x1.5",
+   "kind": "core",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT",
+    "SUIUSDT"
+   ]
+  },
+  {
+   "arm": "A2",
+   "cohort": "B2",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.0,
+    "heat_cap_r": 4.0,
+    "max_open_slots": 6,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "risk_per_trade": 0.02,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT",
+     "SUIUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT",
+     "SUIUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "2158c567fbdca7d582d389c2f7c26e61b812a1555b66253fe9b91d3322cc558a",
+   "cost": 1.0,
+   "decisive": false,
+   "drop": null,
+   "id": "B2:A2:r0.02:x1.0",
+   "kind": "core",
+   "risk": 0.02,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT",
+    "SUIUSDT"
+   ]
+  },
+  {
+   "arm": "A2",
+   "cohort": "B2",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.5,
+    "heat_cap_r": 4.0,
+    "max_open_slots": 6,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "risk_per_trade": 0.02,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT",
+     "SUIUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT",
+     "SUIUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "dfd9a889facbcab02a1af55a61b417f2fdc932c17ec0e231ab65bec11ccdf395",
+   "cost": 1.5,
+   "decisive": false,
+   "drop": null,
+   "id": "B2:A2:r0.02:x1.5",
+   "kind": "core",
+   "risk": 0.02,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT",
+    "SUIUSDT"
+   ]
+  },
+  {
+   "arm": "A0",
+   "cohort": "P2",
+   "compare_to": "P2:e0.000:x1.0",
+   "config": {
+    "cost_mult": 1.0,
+    "mode": "portfolio",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT"
+    ]
+   },
+   "config_hash": "baf0cf8810c15e1233073ef5544f434b8c160ff773de9e35ac48adb85529a352",
+   "cost": 1.0,
+   "decisive": false,
+   "drop": null,
+   "id": "P2:A0:r0.01:x1.0",
+   "kind": "repro",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+   ]
+  },
+  {
+   "arm": "A0",
+   "cohort": "P2",
+   "compare_to": "P2:e0.000:x1.5",
+   "config": {
+    "cost_mult": 1.5,
+    "mode": "portfolio",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT"
+    ]
+   },
+   "config_hash": "596d744e3a79668c82942e3854bd9fe933eef5ce33508fa57b2fea47abb1c354",
+   "cost": 1.5,
+   "decisive": false,
+   "drop": null,
+   "id": "P2:A0:r0.01:x1.5",
+   "kind": "repro",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+   ]
+  },
+  {
+   "arm": "A1",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.0,
+    "max_open_slots": 4,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "78ac6046cd452023fc6e59eae3ff43bac6c0ff1fd9eb21139573b913ea9718bc",
+   "cost": 1.0,
+   "decisive": true,
+   "drop": "XRPUSDT",
+   "id": "B1:A1:r0.01:x1.0:drop-XRPUSDT",
+   "kind": "jk",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT"
+   ]
+  },
+  {
+   "arm": "A1",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.0,
+    "max_open_slots": 4,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "NEARUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "a2b7d8c0f5edf87adf4e86eb317b9dc071604ae0093f260485c7d076b22466e6",
+   "cost": 1.0,
+   "decisive": true,
+   "drop": "UNIUSDT",
+   "id": "B1:A1:r0.01:x1.0:drop-UNIUSDT",
+   "kind": "jk",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "NEARUSDT",
+    "AAVEUSDT"
+   ]
+  },
+  {
+   "arm": "A1",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.0,
+    "max_open_slots": 4,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "1010fd0280915b70367a3d9421b6d86c7b888665f15bf9dd1e8902c251e58b79",
+   "cost": 1.0,
+   "decisive": true,
+   "drop": "NEARUSDT",
+   "id": "B1:A1:r0.01:x1.0:drop-NEARUSDT",
+   "kind": "jk",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "AAVEUSDT"
+   ]
+  },
+  {
+   "arm": "A1",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.0,
+    "max_open_slots": 4,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "0e0fc2754d2c9222b90864d0e4cca372059c939168452b5b2c91bdf729b16bfa",
+   "cost": 1.0,
+   "decisive": true,
+   "drop": "AAVEUSDT",
+   "id": "B1:A1:r0.01:x1.0:drop-AAVEUSDT",
+   "kind": "jk",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT"
+   ]
+  },
+  {
+   "arm": "A1",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.5,
+    "max_open_slots": 4,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "e5025cf1eec440309447150392e9b5d1b45a23bd518a3287df53ea5fde3999b3",
+   "cost": 1.5,
+   "decisive": true,
+   "drop": "XRPUSDT",
+   "id": "B1:A1:r0.01:x1.5:drop-XRPUSDT",
+   "kind": "jk",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT"
+   ]
+  },
+  {
+   "arm": "A1",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.5,
+    "max_open_slots": 4,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "NEARUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "9cdc098998ebaac602038afa42570a15d5fa926b2e49a6f27537b38629bf7d03",
+   "cost": 1.5,
+   "decisive": true,
+   "drop": "UNIUSDT",
+   "id": "B1:A1:r0.01:x1.5:drop-UNIUSDT",
+   "kind": "jk",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "NEARUSDT",
+    "AAVEUSDT"
+   ]
+  },
+  {
+   "arm": "A1",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.5,
+    "max_open_slots": 4,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "3dfb6299471b6c3e4df047e184e54faea0d1652afe78d32ce4d96b1ebd64fa70",
+   "cost": 1.5,
+   "decisive": true,
+   "drop": "NEARUSDT",
+   "id": "B1:A1:r0.01:x1.5:drop-NEARUSDT",
+   "kind": "jk",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "AAVEUSDT"
+   ]
+  },
+  {
+   "arm": "A1",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.5,
+    "max_open_slots": 4,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "804250c783aa89bac639cab71992006e08518700db02b8ab3d37ee9f02ee3ca2",
+   "cost": 1.5,
+   "decisive": true,
+   "drop": "AAVEUSDT",
+   "id": "B1:A1:r0.01:x1.5:drop-AAVEUSDT",
+   "kind": "jk",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT"
+   ]
+  },
+  {
+   "arm": "A2",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.0,
+    "heat_cap_r": 4.0,
+    "max_open_slots": 6,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "bf72f83bbf56b6fb36d33d240baee360e4d4827a80a353e168079ad8992cd9a9",
+   "cost": 1.0,
+   "decisive": true,
+   "drop": "XRPUSDT",
+   "id": "B1:A2:r0.01:x1.0:drop-XRPUSDT",
+   "kind": "jk",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT"
+   ]
+  },
+  {
+   "arm": "A2",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.0,
+    "heat_cap_r": 4.0,
+    "max_open_slots": 6,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "NEARUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "7dad5412eaf63846a77b6590f769b9f23f39dd7bc0ea801f7a85d0d4890f3b71",
+   "cost": 1.0,
+   "decisive": true,
+   "drop": "UNIUSDT",
+   "id": "B1:A2:r0.01:x1.0:drop-UNIUSDT",
+   "kind": "jk",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "NEARUSDT",
+    "AAVEUSDT"
+   ]
+  },
+  {
+   "arm": "A2",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.0,
+    "heat_cap_r": 4.0,
+    "max_open_slots": 6,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "c5f337a339b2d07d2f6837b82942bc2dd23d4c481b0337b039932d1c486cfbf7",
+   "cost": 1.0,
+   "decisive": true,
+   "drop": "NEARUSDT",
+   "id": "B1:A2:r0.01:x1.0:drop-NEARUSDT",
+   "kind": "jk",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "AAVEUSDT"
+   ]
+  },
+  {
+   "arm": "A2",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.0,
+    "heat_cap_r": 4.0,
+    "max_open_slots": 6,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "c4bdc0d14a9ed69e31143a6fe99b11814b429ca63cc5efd9dfdbea3b7720aedf",
+   "cost": 1.0,
+   "decisive": true,
+   "drop": "AAVEUSDT",
+   "id": "B1:A2:r0.01:x1.0:drop-AAVEUSDT",
+   "kind": "jk",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT"
+   ]
+  },
+  {
+   "arm": "A2",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.5,
+    "heat_cap_r": 4.0,
+    "max_open_slots": 6,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "ff859094b67e3c1f919138a2d698a2a609041e5cbc30a6aee76e807333f1247c",
+   "cost": 1.5,
+   "decisive": true,
+   "drop": "XRPUSDT",
+   "id": "B1:A2:r0.01:x1.5:drop-XRPUSDT",
+   "kind": "jk",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT"
+   ]
+  },
+  {
+   "arm": "A2",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.5,
+    "heat_cap_r": 4.0,
+    "max_open_slots": 6,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "NEARUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "5201f049d08cbe7b12e0d19fa87ccb4840054b02a4d13722a97d1d43796ad911",
+   "cost": 1.5,
+   "decisive": true,
+   "drop": "UNIUSDT",
+   "id": "B1:A2:r0.01:x1.5:drop-UNIUSDT",
+   "kind": "jk",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "NEARUSDT",
+    "AAVEUSDT"
+   ]
+  },
+  {
+   "arm": "A2",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.5,
+    "heat_cap_r": 4.0,
+    "max_open_slots": 6,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "9ef1708751093f3c28933809cb22783076345ddd4310129b1d4ea52bedb2e867",
+   "cost": 1.5,
+   "decisive": true,
+   "drop": "NEARUSDT",
+   "id": "B1:A2:r0.01:x1.5:drop-NEARUSDT",
+   "kind": "jk",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "AAVEUSDT"
+   ]
+  },
+  {
+   "arm": "A2",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.5,
+    "heat_cap_r": 4.0,
+    "max_open_slots": 6,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "d4e2a7017dc7fa48a86b77882f1d25460e36bf0e8a207cc598387f472f919bcc",
+   "cost": 1.5,
+   "decisive": true,
+   "drop": "AAVEUSDT",
+   "id": "B1:A2:r0.01:x1.5:drop-AAVEUSDT",
+   "kind": "jk",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT"
+   ]
+  },
+  {
+   "arm": "A1",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.0,
+    "max_open_slots": 4,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "5eebbf91cf89075e64458f5bc77f491905188f291dde3590a104abdf17529753",
+   "cost": 1.0,
+   "decisive": true,
+   "drop": null,
+   "id": "B1:A1:r0.01:x1.0:mc",
+   "index": 0,
+   "kind": "mc",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT"
+   ],
+   "trials": 1000
+  },
+  {
+   "arm": "A1",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.5,
+    "max_open_slots": 4,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "aad2e213e1b6d0cca80c30dc35edcb267a6c6fe878efa669fa21524b31573069",
+   "cost": 1.5,
+   "decisive": true,
+   "drop": null,
+   "id": "B1:A1:r0.01:x1.5:mc",
+   "index": 1,
+   "kind": "mc",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT"
+   ],
+   "trials": 1000
+  },
+  {
+   "arm": "A2",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.0,
+    "heat_cap_r": 4.0,
+    "max_open_slots": 6,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "a044ec1ef7369b72638be2b037b71f7099c8c0e2a216325e45614cda3a6d1621",
+   "cost": 1.0,
+   "decisive": true,
+   "drop": null,
+   "id": "B1:A2:r0.01:x1.0:mc",
+   "index": 2,
+   "kind": "mc",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT"
+   ],
+   "trials": 1000
+  },
+  {
+   "arm": "A2",
+   "cohort": "B1",
+   "config": {
+    "capital_override": 40000.0,
+    "cost_mult": 1.5,
+    "heat_cap_r": 4.0,
+    "max_open_slots": 6,
+    "mode": "breadth",
+    "period": "standard",
+    "r_earn": 0.0,
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "BNBUSDT",
+     "SOLUSDT",
+     "XRPUSDT",
+     "UNIUSDT",
+     "NEARUSDT",
+     "AAVEUSDT"
+    ],
+    "thin_symbols": [
+     "UNIUSDT",
+     "AAVEUSDT"
+    ],
+    "w_max_thin": 0.08
+   },
+   "config_hash": "d8419b12440ef02db88f6cba48564b65795c7b6db372e9b86106e98394e876c6",
+   "cost": 1.5,
+   "decisive": true,
+   "drop": null,
+   "id": "B1:A2:r0.01:x1.5:mc",
+   "index": 3,
+   "kind": "mc",
+   "risk": 0.01,
+   "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "UNIUSDT",
+    "NEARUSDT",
+    "AAVEUSDT"
+   ],
+   "trials": 1000
+  }
+ ],
+ "verdict_rule": "Decisive: cohort B1, risk_per_trade 0.01 (the primary mechanism gate). An arm (A1 or A2) ADVANCES iff, matched to the A0 baseline of the same cohort window, risk and cost: (hard) Core MDD <= 0.20 / 0.22 at 1.0x / 1.5x; bootstrap MDD 95th percentile <= 0.25 / 0.30; I_op min >= 0.85 / 0.80 and I_op end >= 1.00 (1.0x); profit factor >= 1.30 / 1.20; book and coin gaps <= 1e-9 and 0 errors; and (uplift) trades per year >= 1.4x baseline (1.0x); utilization above baseline (1.0x); CAGR >= baseline at 1.0x, at 1.5x and at the 25th percentile of the slippage Monte Carlo (each cost level against its own baseline); Core MDD <= baseline + 3.0 pp / + 4.0 pp; and at least 3 of 4 leave-one-coin-out runs with CAGR >= baseline and Core MDD <= baseline + 3.0 pp (1.0x) and + 4.0 pp (1.5x), both cost levels required for a drop to count. If both arms pass, the higher 1.5x Calmar wins. The study is INVALID (no verdict) if any run errors, any run has a conservation gap above 1e-9 or a trade before score_from, or the A0 reproduction of P2 at risk 0.01 differs from reports/trend-v1-study/results.json in any compared field. B2 and risk 0.02 are reported only.",
+ "version": 1
+}

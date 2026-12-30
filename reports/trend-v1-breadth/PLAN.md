@@ -1,14 +1,14 @@
 # Trend v1 breadth study: slot-capped multi-coin portfolio PLAN
-Status: DRAFT, not frozen. Written before any price row of the new coins was read (only file names, sizes and `data/SHA256SUMS.txt` lines were read). It freezes when the `Run-set hash` line below holds a real SHA-256 and this file is committed with `runs.json`.
-Run-set hash: `TBD` (written by the runs builder, task B2, before the run)
+Status: frozen when the `Run-set hash` line below holds a real SHA-256 and this file is committed together with `runs.json` (written by `python -m grid_bot.tools.trend_v1_breadth plan`). Written before any price row of the new coins was read (only file names, sizes, `data/SHA256SUMS.txt` lines and public order-book snapshots were read).
+Run-set hash: `3c50847555c2e3f01c03c5c46fcabf29751f961a2a72c19f3d631fa2432c2678` (filled by the `plan` command)
 Branch: `feature/trend-v1-breadth` (from `main` at `43ca9e1`). Backtest only, public market data only. Parent spec: `docs/TREND_FOLLOWING_V1_SPEC.md`. This is a new line with its own PLAN; the spans of the closed `trend_v1` study (`reports/trend-v1-study/`) stay spent.
 
 ## Question
-`trend_v1` trades rarely. Does adding liquid Binance TH USDT coins to the same long-only Donchian/Chandelier engine, with a cap of 4 simultaneous positions and a deterministic ranking of simultaneous breakouts, raise the annual trade count and capital utilization without breaking Core MDD, and does that lift CAGR and Profit Factor? Cross-sectional breadth only. No sideways or grid logic.
+`trend_v1` trades rarely. Does adding liquid Binance TH USDT coins to the same long-only Donchian/Chandelier engine, with a limit on simultaneous positions (static 4 slots, or a CTA open-heat cap) and a deterministic ranking of simultaneous breakouts, raise the annual trade count and capital utilization without breaking Core MDD, and does that keep CAGR and Profit Factor at or above the 4-coin baseline? Cross-sectional breadth only. No sideways or grid logic.
 
 ## Frozen invariants (no sweeps)
-- All `trend_v1` signal, stop, exit, fee, slippage and sweep constants are unchanged (`grid_bot/strategy/trend_v1/config.py` `LOCKED`). `w_max` = 0.25, `r_earn` = 0.0, long-only, USDT pairs.
-- The 20 existing run configs of `reports/trend-v1-study/runs.json` keep their config hashes byte-identical. The new fields `max_open_slots` and `capital_override` default to `None` and are left out of `to_json()` at the default, the same way `risk_per_trade` is. A test compares all 20 hashes with `runs.json` before any run (B1 gate). `reports/trend-v1-study/*` is not edited.
+- All `trend_v1` signal, stop, exit, fee, slippage and sweep constants are unchanged (`grid_bot/strategy/trend_v1/config.py` `LOCKED`). `w_max` = 0.25 (0.08 for the thin books UNI, AAVE, SUI), `r_earn` = 0.0, long-only, USDT pairs.
+- The 20 existing run configs of `reports/trend-v1-study/runs.json` keep their config hashes byte-identical. The new fields new config fields default to `None` and are left out of `to_json()` at the default, the same way `risk_per_trade` is (details below). A test compares all 20 hashes with `runs.json`. `reports/trend-v1-study/*` is not edited.
 - Capital is 40,000 USDT in every arm, so arms differ only in universe and slot rule, not in money.
 
 ## Step 1 result: Binance TH availability and depth (public `/api/v1`, 2026-12-30 17:40 UTC, one snapshot)
@@ -32,46 +32,51 @@ Admission rule (frozen now, applied once to this snapshot): status `TRADING`, sp
 
 Admitted universe: BTC, ETH, BNB, SOL (baseline) + XRP, UNI, NEAR, AAVE, SUI = 9 coins (inside the 8 to 10 request).
 
-## Engine additions (task B1, tests first, hash-neutral)
-1. `TrendV1Config.max_open_slots: Optional[int] = None` and `capital_override: Optional[float] = None`. `None` keeps today's behavior and today's hashes.
-2. Slot rule at each 00:00 UTC execution: free slots = `max_open_slots` minus open positions. Entry candidates are the coins whose entry signal fired at the 23:00 UTC close. Sort by `ER_14d` descending (value from the same completed day); tie, then symbol name ascending. Take the first `free slots`. Rejected candidates are not queued and not retried; they re-qualify only if their signal holds on a later evaluation. A rejection is logged as `slot_full` with the coin and its `ER_14d`.
-3. Per-position size is unchanged: `R_unit = risk_per_trade x E_op`, `w_max` cap 0.25, cash check as today. With 4 slots x 0.25 the book can never exceed 100% invested.
-4. No look-ahead: `ER_14d`, ATR and Donchian use bars up to the 23:00 UTC close only.
+## Design: single-factor ablation (user decision 2026-12-30)
+Signal, stop and exit rules are not touched: Donchian 20d entry / 10d exit, `Close > SMA_120d`, `ER_14d > 0.30`, 3.0 x ATR_14d Chandelier, no mid-trade rotation, execution at the 00:00 UTC open after the 23:00 UTC close. Only the universe, the number of simultaneous positions and the per-coin cap change.
 
-## Cohorts and arms
-Scoring window rule is the P2 rule: `score_from` = 00:00 UTC of the day after the first 120 complete UTC days of the common hours of the cohort's coins; end exclusive 2026-12-22; frames cut and aligned before anything is computed.
+| Arm | Name | Coins | Position limit | Per-coin cap |
+|---|---|---|---|---|
+| A0 | baseline_4c | BTC, ETH, BNB, SOL | none (4 coins x 0.25 = 100%) | `w_max` 0.25 (existing config; at risk 0.01 its hashes equal the closed study's P2 hashes) |
+| A1 | breadth_slot_cap | cohort coins | `max_open_slots` = 4 | 0.25; 0.08 (3,200 USDT at C_0 = 40,000) for the thin books UNI, AAVE (and SUI in B2) |
+| A2 | breadth_open_heat | cohort coins | `max_open_slots` = 6 (ceiling) and open heat <= `max_portfolio_heat` = 4.0 x `risk_per_trade` x E_op | same as A1 |
+
+Majors with `w_max` 0.25: BTC, ETH, BNB, SOL, NEAR, XRP. Thin books with `w_max_thin` 0.08: UNI, AAVE, SUI.
+
+Cohorts (decisive = B1). Scoring window: 00:00 UTC of the day after the first 120 complete UTC days of the common hours of the cohort's coins; end exclusive 2026-12-22; frames cut and aligned across the cohort's coins before anything is computed, so A0, A1 and A2 of a cohort are scored on identical bars. A0 uses only its own 4 coins on those bars.
 
 | Cohort | Coins | Decisive |
 |---|---|---|
 | B1 | BTC, ETH, BNB, SOL, XRP, UNI, NEAR, AAVE (8) | yes |
-| B2 | B1 + SUI (9; SUI history is shorter, so the common window starts later) | no |
+| B2 | B1 + SUI (9; SUI history is shorter, so the common window starts later) | no, reporting only |
 
-Arms per cohort (each at cost 1.0x and 1.5x, `r_earn` 0.0, C_0 = 40,000):
+Core runs: 2 cohorts x 3 arms x `risk_per_trade` {0.01, 0.02} x `cost_mult` {1.0, 1.5} = 24. `r_earn` = 0.0, C_0 = 40,000 in every run. `risk_per_trade` 0.01 is the primary mechanism gate; 0.02 is reported only.
 
-| Arm | Coins | max_open_slots | risk_per_trade |
-|---|---|---|---|
-| A1 | BTC, ETH, BNB, SOL, same window | None (baseline) | 0.01 |
-| A2 | same | None (baseline) | 0.02 |
-| X1 | cohort coins | 4 | 0.01 |
-| X2 | cohort coins | 4 | 0.02 |
+### Engine rules (code: `grid_bot/strategy/trend_v1/{config,session,position,breadth}.py`)
+1. New `TrendV1Config` fields, all default `None` / `()` and left out of `to_json()` at the default: `capital_override`, `max_open_slots`, `heat_cap_r`, `w_max_thin`, `thin_symbols`, valid only in the new mode `"breadth"`. None of them enters `LOCKED`. A test compares all 20 hashes of `reports/trend-v1-study/runs.json` with the rebuilt configs, and a one-off comparison against the code at `43ca9e1` on synthetic data gave identical telemetry and trades for the portfolio config (risk 0.01 and 0.02, cost 1.0 and 1.5).
+2. Candidates at a 00:00 UTC execution are the coins whose entry signal fired at the 23:00 UTC close of the previous day and that are flat. With `max_open_slots` set they are ranked by `(-ER_14d, symbol)` where `ER_14d` is the value of the signal day (known at the close). Candidates are tried in that order. A candidate is rejected (`slot_full`) when the open positions at that moment (after the 00:00 gap exits) already equal `max_open_slots`. A rejected candidate is not queued and not retried; it can only enter later through a new signal. Without `max_open_slots` the order stays the config symbol order, exactly as before.
+3. Sizing is unchanged: `R_unit = risk_per_trade x E_op`, quantity = min(risk size, `w_max`(coin) x E_op, cash) rounded to the exchange step; `w_max`(coin) is 0.08 for thin coins.
+4. A2 open heat: `open_risk_i = max(0, entry_cost_i - Q_net_i x P_stop_i x (1 - s) x (1 - f_taker))` with `entry_cost_i` = notional + entry fee, `s` the run slippage of the coin, `P_stop_i` the stop in force (after the last 23:00 UTC ratchet). A candidate is sized first; it is rejected (`heat_full`) when `sum(open_risk of open positions) + open_risk(candidate at its initial stop) > 4.0 x risk_per_trade x E_op`, `E_op` at the 00:00 open. Once a ratchet lifts `P_stop` past break-even, `open_risk_i` is 0 and the freed heat admits new ranked breakouts up to the 6-slot ceiling. A new position carries about 1.0R minus the effect of the `w_max` cap, plus entry and exit costs, so the 4th simultaneous fresh entry can be blocked by heat before any stop has ratcheted. This is the rule as specified, not tuned.
+5. Rejections are counted per run (`slot_full`, `heat_full`) and logged as events with the coin and its `ER_14d`.
 
-Runs: 2 cohorts x 4 arms x 2 costs = 16. Arms A1 and A2 are re-run on each cohort's window so every comparison uses the same scored dates. Baseline A1 on its own P2 window must also reproduce `reports/trend-v1-study/results.json` run `P2:e0.000:x1.0` to the cent when given the P2 window (B1 gate; a mismatch stops the study).
+## Metrics
+Per run: net CAGR, Core MDD, I_op min and end, profit factor, Calmar, trade count, conservation gaps, errors, as in `metrics.py`. New: trades per year = closed trades in the scored window / scored years; capital utilization = mean over scored bars of held value / E_op; max concurrent positions; rejections.
 
-## Metrics (per run, from the existing ledger and `metrics.py`; new ones defined here)
-- Annual trade count = closed trades / scored years.
-- Capital utilization = time-weighted mean of (sum of open position market value / total equity) over scored hours.
-- Net CAGR, Core MDD, Profit Factor, Calmar, I_op min / end, conservation gap: as defined in `metrics.py` and the spec.
-- Also reported: `slot_full` rejection count, per-coin trade count and PnL share, max concurrent positions.
+## Validation suite (decisive cohort B1, risk 0.01, fixed seed 20261230)
+- V1, joint moving-block bootstrap, 5,000 trials: daily returns of `E_total` over the scored window (the whole book's return for each calendar day, so all coins move together), moving blocks of 30 consecutive days drawn with replacement to the original length, equity rebuilt, Core MDD per trial; reported statistic `MDD_95pct`. Run for every B1 core run. The strategy is not re-simulated.
+- V2, altcoin slippage Monte Carlo, 1,000 trials per config for A1 and A2 at cost 1.0x and 1.5x (4 configs, 4,000 full re-simulations): per trial one slippage factor `Uniform(2.0, 6.0)` for each of XRP, UNI, NEAR, AAVE (4 draws), multiplying that coin's slippage of the run (2 bps x cost_mult, applied to entry and exit fills and to the sizing price). The draws come from `numpy.random.default_rng([seed, config index, trial])`, independent of worker scheduling. Reported: CAGR and MDD percentiles; the gate uses the 25th-percentile CAGR.
+- V3, leave-one-coin-out jackknife over XRP, UNI, NEAR, AAVE: A1 and A2 re-run with 7 coins on the same bars and window, risk 0.01, cost 1.0x and 1.5x (16 runs). `drop` coins also leave `thin_symbols`.
+- Reproduction: A0 at risk 0.01 on the P2 window of the closed study (4 coins, cost 1.0x and 1.5x; 2 extra runs) must equal `reports/trend-v1-study/results.json` runs `P2:e0.000:x1.0` / `x1.5` exactly in config hash, years, CAGR, Core MDD, I_op min / end, Calmar, profit factor, trade count, wallet end, gaps and errors. Any difference makes the study INVALID.
 
-## Decision rule (proposed; user may amend before the hash is written)
-ADVANCE to a paper-profile spec iff, on decisive cohort B1, for at least one of X1 or X2 (risk matched to A1 or A2 respectively):
-1. Existing hard gates pass at 1.0x and 1.5x: Core MDD <= 0.20 / 0.22; CAGR >= 0.15 / 0.12; Calmar >= 1.00; PF >= 1.60 / 1.40; I_op min >= 0.85 and end >= 1.00; conservation <= 1e-9, 0 errors.
-2. Annual trade count >= 1.5x the matched baseline arm, and capital utilization above the matched baseline arm.
-3. CAGR at 1.0x >= matched baseline CAGR and Core MDD at 1.0x <= matched baseline MDD + 0.03.
-Otherwise NO-GO and the line closes. B2 and per-coin attribution are reported only. Because X1 and X2 are two looks, a pass needs both gates 1 to 3 on the same arm; no other combination is read.
+Total: 24 core + 2 reproduction + 16 jackknife + 4 x 1,000 Monte Carlo trials + 12 bootstraps x 5,000 trials.
+
+## Decision rule (decisive B1, risk 0.01; A1 and A2 judged separately against the matched A0 of the same window, risk and cost)
+Hard safety (1.0x / 1.5x): Core MDD <= 0.20 / 0.22; bootstrap `MDD_95pct` <= 0.25 / 0.30; I_op min >= 0.85 / 0.80 and I_op end >= 1.00 (1.0x run); profit factor >= 1.30 / 1.20; book and coin gaps <= 1e-9 and 0 errors in both runs.
+Matched-baseline uplift: trades per year >= 1.4 x A0 (1.0x); utilization above A0 (1.0x); CAGR >= A0 at 1.0x, at 1.5x, and at the V2 25th percentile (each cost level against its own A0 CAGR); Core MDD <= A0 + 3.0 pp (1.0x) and <= A0 + 4.0 pp (1.5x); and at least 3 of the 4 jackknife drops pass, where a drop passes when at both costs its CAGR >= A0 CAGR and its Core MDD <= A0 + 3.0 pp (1.0x) / + 4.0 pp (1.5x).
+An arm that meets every condition ADVANCES. If both advance, the arm with the higher 1.5x Calmar wins (tie: A1). If neither does, the line closes NO-GO. The study is INVALID (no verdict) if any run errors, any run has a conservation gap above 1e-9, any trade occurs before `score_from`, the reproduction differs, or a Monte Carlo set is incomplete. B2, risk 0.02, per-coin attribution and rejection counts are reported only. The absolute CAGR / Calmar gates of the closed study (CAGR >= 15%, Calmar >= 1.0, PF >= 1.60) are not used here; this line tests the breadth mechanism against its own baseline.
 
 ## Disclosure
-The `*_1h_harv_xs.csv` files of the 7 new coins and `SOLUSDT_1h_harv_xs.csv` belong to the archived grid-era studies and count as seen (`docs/BACKTEST_RESULTS.md` sections 11 to 14). The 2021-2026 window is not unseen data. The spent closed-line results (`trend_v1` CAGR 4.2% on P2 at 4 coins, MDD <= 7.6%) are known, so the study is a hypothesis about trade frequency, not a blind test. The liquidity snapshot is current (2026-12-30) and says nothing about 2021-2024 liquidity of the added coins; backtest fills use the standard 2 bps slippage regardless. This is a known optimistic bias for the thinnest coins (UNI, AAVE, SUI) and is stated, not modeled.
+The `*_1h_harv_xs.csv` files of the 5 added coins (XRP, UNI, NEAR, AAVE, SUI) and `SOLUSDT_1h_harv_xs.csv` belong to the archived grid-era studies and count as seen (`docs/BACKTEST_RESULTS.md` sections 11 to 14). The 2021-2026 window is not unseen data. The spent closed-line results (`trend_v1` CAGR 4.2% on P2 at 4 coins, MDD <= 7.6%) are known, so the study is a hypothesis about trade frequency, not a blind test. The liquidity snapshot is current (2026-12-30) and says nothing about 2021-2024 liquidity of the added coins; backtest fills use the standard 2 bps slippage regardless. This is a known optimistic bias for the thinnest coins (UNI, AAVE, SUI) and is stated, not modeled.
 
 ## Data files (SHA-256 from `data/SHA256SUMS.txt`, verified again at run time)
 | Symbol | File | SHA-256 |
@@ -88,4 +93,4 @@ The `*_1h_harv_xs.csv` files of the 7 new coins and `SOLUSDT_1h_harv_xs.csv` bel
 | LINKUSDT, AVAXUSDT | excluded by the admission rule | not used |
 
 ## Task order
-B1 engine + tests (hash-neutral, 20-hash test, P2 reproduction) -> B2 runs builder writes `runs.json`, hash into this file, commit -> B3 one foreground run with the `.study_ran` guard -> B4 SUMMARY and `docs/BACKTEST_RESULTS.md` section. No CSV row is read before B2 is committed.
+1. Engine, tool and tests (hash-neutral, 20-hash test), committed. 2. `plan`: `runs.json` and the hash line, committed with this file; no CSV row is read before this commit. 3. One foreground-equivalent `run` (guarded by `.study_ran`; a rerun needs `--force --reason`). 4. `summarize`, then `docs/BACKTEST_RESULTS.md` section and `CHANGELOG.md`.
