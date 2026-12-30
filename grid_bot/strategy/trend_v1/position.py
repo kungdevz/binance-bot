@@ -110,6 +110,12 @@ class Position:
         self.p_stop = max(cands)
         return self.p_stop
 
+    def open_risk(self) -> float:
+        """USDT lost if the current stop is hit now: max(0, entry cost - qty * P_stop * (1 - s) * (1 - f)). 0 when flat."""
+        if self.state != LONG_TREND:
+            return 0.0
+        return max(0.0, self.total_entry_cost - self.qty * self.p_stop * (1 - self.slippage) * (1 - self.f_taker))
+
     # ---- close -------------------------------------------------------------------------------------------------
     def _close(self, time, exit_price: float, reason: str) -> ClosedTrade:
         gross = self.qty * exit_price

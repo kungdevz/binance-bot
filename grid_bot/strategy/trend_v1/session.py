@@ -45,11 +45,14 @@ class RunResult:
     skips: Dict[str, int]
     errors: List[str]
     ledger: Ledger = field(repr=False, default=None)
+    rejects: Dict[str, int] = field(default_factory=dict)      # breadth mode: slot_full / heat_full counts
 
 
 class TrendV1Session:
-    def __init__(self, cfg: C.TrendV1Config, filters: Optional[dict] = None):
+    def __init__(self, cfg: C.TrendV1Config, filters: Optional[dict] = None, slip_mult: Optional[Dict[str, float]] = None):
+        """`slip_mult` {symbol: factor} scales the slippage of single coins (validation overlay V2; not part of the config hash)."""
         self.cfg = cfg
+        self.slips = {s: cfg.slippage * float((slip_mult or {}).get(s, 1.0)) for s in cfg.symbols}
         self.filters = filters or {s: C.exchange_filters(s, cfg.period) for s in cfg.symbols}
 
     def run(self, frames: Dict[str, pd.DataFrame], daily: Optional[Dict[str, pd.DataFrame]] = None) -> RunResult:
@@ -65,19 +68,20 @@ class TrendV1Session:
             raise ValueError("duplicate Time rows")
         px = {s: {k: fr[s][k].to_numpy(float) for k in ("Open", "High", "Low", "Close")} for s in syms}
         dl = daily if daily is not None else {s: daily_table(fr[s]) for s in syms}
-        dmap = {s: {d: (r.atr_14d, r.l_10d_prev, bool(r.entry_signal)) for d, r in zip(dl[s].index, dl[s].itertuples())}
+        dmap = {s: {d: (r.atr_14d, r.l_10d_prev, bool(r.entry_signal), getattr(r, "er_14d", float("nan"))) for d, r in zip(dl[s].index, dl[s].itertuples())}
                 for s in syms}
         hour = times.hour.to_numpy()
         month_end = ((times + pd.Timedelta(hours=1)).month != times.month) & (hour == 23)
         days = times.normalize()
 
         led = Ledger(cfg.capital, cfg.r_earn)
-        pos = {s: Position(cfg.f_taker, cfg.slippage) for s in syms}
+        pos = {s: Position(cfg.f_taker, self.slips[s]) for s in syms}
         queue: Dict[str, tuple] = {}
         events: List[dict] = []
         trades: List[tuple] = []
         skips: Dict[str, int] = {}
         errors: List[str] = []
+        rejects: Dict[str, int] = {}
         rows = []
 
         def held(kind: str, i: int) -> float:
@@ -97,7 +101,8 @@ class TrendV1Session:
                     tr = pos[s].gap_check(t, px[s]["Open"][i])
                     if tr is not None:
                         close(s, tr, i, "Open")
-            # 2. queued entries
+            # 2. queued entries (config symbol order; with max_open_slots: ranked by (-ER_14d, symbol))
+            due = []
             for s in syms:
                 q = queue.get(s)
                 if q is None:
@@ -110,13 +115,28 @@ class TrendV1Session:
                 del queue[s]
                 if pos[s].state == LONG_TREND:
                     continue
+                due.append((s, q))
+            if cfg.max_open_slots is not None:
+                due.sort(key=lambda x: (-x[1][2], x[0]))
+            for s, q in due:
+                if cfg.max_open_slots is not None and sum(pos[x].state == LONG_TREND for x in syms) >= cfg.max_open_slots:
+                    rejects["slot_full"] = rejects.get("slot_full", 0) + 1
+                    events.append(dict(time=t, symbol=s, type="reject", reason="slot_full", er=q[2], c_op=led.c_op))
+                    continue
                 e_op = led.e_op(held("Open", i))
-                sz = size_entry(e_op, led.c_op, px[s]["Open"][i], q[1], cfg.w_max, cfg.f_taker, cfg.slippage,
+                sz = size_entry(e_op, led.c_op, px[s]["Open"][i], q[1], cfg.w_max_for(s), cfg.f_taker, self.slips[s],
                                 self.filters[s], risk_per_trade=cfg.risk_per_trade)
                 if sz.skipped:
                     skips[sz.reason] = skips.get(sz.reason, 0) + 1
                     events.append(dict(time=t, symbol=s, type="skip", reason=sz.reason, c_op=led.c_op, e_op=e_op))
                     continue
+                if cfg.heat_cap_r is not None:
+                    heat = sum(pos[x].open_risk() for x in syms)
+                    new_risk = max(0.0, sz.qty * sz.p_entry * (1 + cfg.f_taker) - sz.qty * sz.stop_0 * (1 - self.slips[s]) * (1 - cfg.f_taker))
+                    if heat + new_risk > cfg.heat_cap_r * cfg.risk_per_trade * e_op + TOL:
+                        rejects["heat_full"] = rejects.get("heat_full", 0) + 1
+                        events.append(dict(time=t, symbol=s, type="reject", reason="heat_full", er=q[2], heat=heat, new_risk=new_risk, e_op=e_op))
+                        continue
                 c_free = led.c_op
                 pos[s].fill(t, sz)
                 led.open_trade(s, sz.qty, pos[s].total_entry_cost)
@@ -139,11 +159,11 @@ class TrendV1Session:
                     row = dmap[s].get(days[i])
                     if row is None:
                         continue
-                    atr, l10, sig = row
+                    atr, l10, sig, er = row
                     if pos[s].state == LONG_TREND:
                         pos[s].ratchet(atr, l10)
                     elif sig:
-                        queue[s] = (days[i] + pd.Timedelta(days=1), atr)
+                        queue[s] = (days[i] + pd.Timedelta(days=1), atr, er)
             e_op = led.e_op(hv)
             book, coin = led.book_gap(), led.coin_gap({s: pos[s].qty for s in syms})
             if book > TOL or coin > TOL:
@@ -159,4 +179,4 @@ class TrendV1Session:
                 "coin_gap", "earn_accrued_cum", "earn_swept_cum", "bonus_swept_cum"]
         tel = pd.DataFrame(rows, columns=cols)
         return RunResult(cfg.hash(), syms, cfg.capital, cfg.cost_mult, cfg.r_earn, tel, trades, events, skips, errors,
-                         led)
+                         led, rejects)

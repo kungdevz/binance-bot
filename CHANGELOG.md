@@ -6,6 +6,12 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] - 2026-12-31 - trend_v1 breadth study: slot cap, open-heat cap, thin-coin cap (branch feature/trend-v1-breadth)
+- What: new mode `breadth` of `TrendV1Config` with `capital_override`, `max_open_slots`, `heat_cap_r`, `w_max_thin`, `thin_symbols`; `TrendV1Session` ranks simultaneous entries by `(-ER_14d, symbol)` when a slot cap is set, rejects on `slot_full` / `heat_full`, supports a per-coin slippage overlay; `Position.open_risk`; `grid_bot/strategy/trend_v1/breadth.py` (arm configs, utilization, bootstrap, Monte Carlo draws, gates); `grid_bot/tools/trend_v1_breadth.py` (plan / run / summarize); PLAN in `reports/trend-v1-breadth/`.
+- Why: user research request to test trade-frequency via cross-sectional breadth with a single-factor ablation (A0 4-coin baseline, A1 4 slots, A2 open-heat) against a fixed baseline, with bootstrap, slippage Monte Carlo and jackknife checks.
+- Behavior change: none for existing configs. All 20 studied config hashes are unchanged (test) and portfolio runs match the code at 43ca9e1 on synthetic data. The study result is pending.
+- Files: `grid_bot/strategy/trend_v1/{config,session,position,breadth}.py`, `grid_bot/tools/trend_v1_breadth.py`, `tests/test_trend_v1_breadth.py`, `tests/test_trend_v1_breadth_tool.py`, `reports/trend-v1-breadth/`, `.kiro/specs/trend-v1-breadth/`.
+- Verification: default `pytest` 303 passed (24 new).
 ## [Unreleased] - 2026-12-30 - trend_v1 paper runner code freeze (tag trend-v1-paper-v1.0)
 - What: `.github/workflows/paper_runner.yml` checks out the code of branch `feature/binance-th-paper` instead of `main`; tag `trend-v1-paper-v1.0` marks the start version of the 90-day paper test. Rules in `docs/ARCHITECTURE_DB_AND_INFRA.md` section 5 and the spec README.
 - Why: user decision: freeze the paper runner for its 90-day test while `main` continues with the next implementation.
