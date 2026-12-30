@@ -274,6 +274,16 @@ class TrendStore:
         rows = self.conn.execute("SELECT * FROM positions WHERE strategy_id = ? AND status = ? ORDER BY position_id", (strategy_id, STATUS_OPEN)).fetchall()
         return [dict(r) for r in rows]
 
+    def positions(self, strategy_id: str) -> List[Dict[str, Any]]:
+        """All positions of a strategy, open and closed, in entry order."""
+        rows = self.conn.execute("SELECT * FROM positions WHERE strategy_id = ? ORDER BY entry_ts_utc, position_id", (strategy_id,)).fetchall()
+        return [dict(r) for r in rows]
+
+    def vault_history(self, strategy_id: str) -> List[Dict[str, Any]]:
+        """Every vault snapshot of a strategy in time order."""
+        rows = self.conn.execute("SELECT * FROM vault_snapshots WHERE strategy_id = ? ORDER BY ts_utc, id", (strategy_id,)).fetchall()
+        return [dict(r) for r in rows]
+
     def get_position(self, position_id: int) -> Optional[Dict[str, Any]]:
         r = self.conn.execute("SELECT * FROM positions WHERE position_id = ?", (position_id,)).fetchone()
         return dict(r) if r else None

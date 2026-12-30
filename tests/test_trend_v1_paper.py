@@ -487,3 +487,56 @@ def test_r04_cli_status_offline(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "trend_v1_r20" in out and "trend_v1_r10" not in out
     assert TP.main(["status", "--db", str(tmp_path / "missing.db")]) == 1
+
+
+# ---- R6: e-mail report -------------------------------------------------------------------------------------------
+def test_r06_report_summary_after_trades(tmp_path):
+    p = str(tmp_path / "p.db")
+    run(p, Market(CRASH, "gap"), [T0 + 132 * D + 2 * H, CRASH + 3 * H])
+    with TrendStore(p) as s:
+        subject, html_text = TP.cmd_report(s, ["r10", "r20"], run_url="https://example.test/run?a=1&b=<2>")
+        sm = TP.profile_summary(s, "trend_v1_r10")
+        closed = [x for x in s.positions("trend_v1_r10") if x["status"] == "CLOSED"]
+    assert subject.startswith("trend_v1 paper 2027-05-31 | r10 ") and " | r20 " in subject and subject.count("0 open") == 2
+    assert f"({sm['pnl_pct'] * 100:+.2f}%)" in subject
+    assert sm["n_closed"] == 4 and sm["n_wins"] == 4 and sm["realized"] == pytest.approx(sum(x["pi_net_usdt"] for x in closed))
+    assert sm["pnl"] == pytest.approx(sm["realized"]) and 0 < sm["mdd"] < 1 and sm["open"] == []
+    assert [a[1] for a in sm["activity"]] == ["SELL"] * 4 and all("gap_stop" in a[3] and "swept to W_cf" in a[3] for a in sm["activity"])
+    for needle in ("Summary", "Accounts", "Last 24 hours", "Open positions", "No open positions.", "Entry signals",
+                   "Run health and graduation progress", "/ 90", "4 / 8", "Max drawdown", "W_cf", "gap_stop"):
+        assert needle in html_text, needle
+    assert "&amp;b=&lt;2&gt;" in html_text and "<2>" not in html_text                       # escaped
+    assert "<style" not in html_text and "style=" in html_text                               # inline styles only
+
+
+def test_r06_report_open_positions_and_fresh_profile(tmp_path):
+    p = str(tmp_path / "p.db")
+    run(p, Market(), [])
+    with TrendStore(p) as s:
+        subject, html_text = TP.cmd_report(s, ["r10", "r20"])
+    assert "No daily evaluation yet" in html_text and "No trades in the last 24 hours." in html_text
+    assert "40,000 USDT (+0.00%), 0 open" in subject
+    run(p, Market(), [T0 + 132 * D + 2 * H], init=False)                  # entries at day 132 00:00, last bar 01:00
+    with TrendStore(p) as s:
+        subject, html_text = TP.cmd_report(s, ["r20"])
+        sm = TP.profile_summary(s, "trend_v1_r20")
+    assert "trend_v1_r10" not in html_text and "4 open" in subject and "r20 (buys at next 00:00 UTC)" in html_text
+    assert len(sm["open"]) == 4 and all(o["to_stop"] < 0 and o["unreal_usdt"] is not None for o in sm["open"])
+    assert [a[1] for a in sm["activity"]] == ["BUY"] * 4 and "Unrealized R" in html_text
+    run(p, Market(), [T0 + 133 * D + 2 * H], init=False)                  # 25 h after the entries: outside the window
+    with TrendStore(p) as s:
+        html_text = TP.cmd_report(s, ["r20"])[1]
+        assert TP.profile_summary(s, "trend_v1_r20")["activity"] == []
+    assert "<td style=\"padding:4px 10px;border-bottom:1px solid #e0e0e0;text-align:right;\">r20</td>" in html_text
+    assert "No trades in the last 24 hours." in html_text
+    with TrendStore(str(tmp_path / "e.db")) as s:
+        assert TP.cmd_report(s, ["r10"])[0] == "trend_v1 paper: no profile initialized"
+
+
+def test_r06_cli_report_writes_files(tmp_path, capsys):
+    p = str(tmp_path / "p.db")
+    run(p, Market(), [])
+    out_html, out_subj = tmp_path / "r.html", tmp_path / "s.txt"
+    assert TP.main(["report", "--db", p, "--html", str(out_html), "--subject-file", str(out_subj)]) == 0
+    assert out_subj.read_text().startswith("trend_v1 paper ") and out_html.read_text().startswith("<div")
+    assert TP.main(["report", "--db", str(tmp_path / "missing.db"), "--html", str(out_html), "--subject-file", str(out_subj)]) == 1

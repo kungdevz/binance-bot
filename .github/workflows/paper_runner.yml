@@ -66,6 +66,12 @@ jobs:
           python -m grid_bot.tools.trend_v1_paper status --db "$DB" --profile both > state/dashboard.txt 2>&1 || true
           cat state/dashboard.txt
 
+      - name: Report
+        if: always()
+        run: |
+          python -m grid_bot.tools.trend_v1_paper report --db "$DB" --profile both --html state/report.html --subject-file subject.txt \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" || true
+
       - name: Save state to paper-state
         if: success()
         working-directory: state
@@ -88,11 +94,15 @@ jobs:
           git push --force origin HEAD:paper-state
 
       - name: Prepare mail files
+        id: mail
         if: always()
         run: |
           mkdir -p state
           touch step.log
           [ -s state/dashboard.txt ] || echo "no dashboard (state checkout or status failed)" > state/dashboard.txt
+          [ -s state/report.html ] || echo "<p>No report (state checkout or report failed). See the run log.</p>" > state/report.html
+          [ -s subject.txt ] || echo "trend_v1 paper report" > subject.txt
+          echo "subject=$(head -n 1 subject.txt)" >> "$GITHUB_OUTPUT"
 
       - name: Daily report
         if: success() && steps.report.outputs.send == 'true'
@@ -105,7 +115,8 @@ jobs:
           password: ${{ secrets.MAIL_PASSWORD }}
           from: trend_v1 paper runner <${{ secrets.MAIL_USERNAME }}>
           to: ${{ secrets.MAIL_TO }}
-          subject: "trend_v1 paper report ${{ github.event_name }} (run ${{ github.run_number }})"
+          subject: ${{ steps.mail.outputs.subject }}
+          html_body: file://state/report.html
           body: file://state/dashboard.txt
 
       - name: Failure alert
@@ -123,5 +134,5 @@ jobs:
           body: |
             The paper runner failed. State on branch paper-state was not changed by this run.
             Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-            The step log is attached.
-          attachments: step.log
+            The step log and the last report are attached.
+          attachments: step.log,state/report.html

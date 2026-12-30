@@ -10,6 +10,7 @@ Usage (repo root):
   python -m grid_bot.tools.trend_v1_paper init   [--db data/trend_paper.db] [--profile r10|r20|both] [--capital 40000] [--warmup-days 130]
   python -m grid_bot.tools.trend_v1_paper step   [--db ...] [--profile ...]     # run at minute 1-5 of every UTC hour
   python -m grid_bot.tools.trend_v1_paper status [--db ...] [--profile ...]     # offline, reads the database only
+  python -m grid_bot.tools.trend_v1_paper report [--db ...] --html report.html --subject-file subject.txt [--run-url URL]
 
 Each processed hour follows the `TrendV1Session` phase order and is one SQLite transaction (crash = that hour rolls back).
 Binance TH takes the 0.10% buy fee in the base coin: a position holds net_qty = gross_qty x (1 - 0.0010); an exit sells the
@@ -18,6 +19,7 @@ net quantity (plus dust) floored to stepSize and receives qty x price x (1 - 0.0
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import math
 import os
@@ -430,18 +432,201 @@ def cmd_status(store: TrendStore, names: List[str]) -> str:
     return "\n".join(lines)
 
 
+# ---- e-mail report (spec R6) -------------------------------------------------------------------------------------
+GRAD_DAYS = 90                  # graduation thresholds approved by the user 2026-12-30
+GRAD_CLOSED = 8
+LABEL = {"trend_v1_r10": "r10 (1% risk, w_max 0.25)", "trend_v1_r20": "r20 (2% risk, w_max 0.35)"}
+
+
+def profile_summary(store: TrendStore, sid: str) -> dict:
+    """Numbers for the report of one profile. Reads the database only."""
+    st = store.load_paper_state(sid)
+    cap = float(st["capital_usdt"])
+    hist = store.vault_history(sid)
+    last = hist[-1]
+    last_t, start_t = _ts(st["last_ts_utc"]), _ts(st["start_ts_utc"])
+    day_ago = utc_iso(last_t - pd.Timedelta(hours=24))
+    prev = [r for r in hist if r["ts_utc"] <= day_ago]
+    base24 = (prev[-1] if prev else hist[0])["e_total_usdt"]
+    peak, mdd = -math.inf, 0.0
+    for r in hist:
+        peak = max(peak, r["e_total_usdt"])
+        mdd = max(mdd, (peak - r["e_total_usdt"]) / peak if peak > 0 else 0.0)
+    pos = store.positions(sid)
+    closed = [p for p in pos if p["status"] == "CLOSED"]
+    last_ms = int(last_t.value // 10**6)
+    opened = []
+    for p in pos:
+        if p["status"] != "LONG_TREND":
+            continue
+        mark = store.last_close(p["symbol"], last_ms)
+        unreal = None if mark is None else p["net_qty_coin"] * mark - p["entry_cost_usdt"]
+        opened.append({**p, "mark": mark, "unreal_usdt": unreal, "unreal_r": None if unreal is None else unreal / p["r_unit_usdt"],
+                       "to_stop": None if mark is None else p["stop_price"] / mark - 1.0})
+    activity = []
+    for p in pos:
+        if p["entry_ts_utc"] > day_ago:
+            activity.append((p["entry_ts_utc"], "BUY", p["symbol"], f"{p['net_qty_coin']:.8g} @ {p['entry_price']:,.2f}, stop {p['stop_price']:,.2f}"))
+        if p["exit_ts_utc"] and p["exit_ts_utc"] > day_ago:
+            txt = (f"{p['exit_reason']} @ {p['exit_price']:,.2f}, P&L {p['pi_net_usdt']:+,.2f} USDT ({p['r_multiple']:+.2f} R)"
+                   + (f", {p['swept_w_cf_usdt']:,.2f} swept to W_cf" if p["swept_w_cf_usdt"] else ""))
+            activity.append((p["exit_ts_utc"], "SELL", p["symbol"], txt))
+    signals = {}
+    for s in json.loads(st["symbols_json"]):
+        sg = store.signals(sid, s)
+        signals[s] = sg[-1] if sg else None
+    wins = [p for p in closed if p["pi_net_usdt"] > 0]
+    return {"sid": sid, "capital": cap, "last_ts": st["last_ts_utc"], "start_ts": st["start_ts_utc"], "n_bars": int(st["n_bars"]),
+            "days": max(0.0, (last_t - start_t + pd.Timedelta(hours=1)) / pd.Timedelta(days=1)),
+            "e_total": last["e_total_usdt"], "e_op": last["e_op_usdt"], "c_op": last["c_op_usdt"], "w_cf": last["w_cf_usdt"],
+            "i_op": last["i_op_ratio"], "hwm": store.latest_hwm(sid), "pnl": last["e_total_usdt"] - cap,
+            "pnl_pct": last["e_total_usdt"] / cap - 1.0, "pnl_24h": last["e_total_usdt"] - base24, "mdd": mdd,
+            "n_closed": len(closed), "n_wins": len(wins), "realized": sum(p["pi_net_usdt"] for p in closed),
+            "avg_r": sum(p["r_multiple"] for p in closed) / len(closed) if closed else None,
+            "open": opened, "activity": sorted(activity), "signals": signals}
+
+
+def _esc(x) -> str:
+    return html.escape(str(x))
+
+
+def _money(x, sign=False) -> str:
+    if x is None:
+        return "-"
+    color = "" if not sign or abs(x) < 0.005 else ("color:#127a2f;" if x > 0 else "color:#b3261e;")
+    return f'<span style="{color}">{_esc(format(x, "+,.2f" if sign else ",.2f"))}</span>'
+
+
+def _pctv(x, sign=True) -> str:
+    if x is None:
+        return "-"
+    color = "" if not sign or abs(x) < 5e-5 else ("color:#127a2f;" if x > 0 else "color:#b3261e;")
+    return f'<span style="{color}">{_esc(format(x * 100, "+.2f" if sign else ".2f"))}%</span>'
+
+
+TD = 'style="padding:4px 10px;border-bottom:1px solid #e0e0e0;text-align:{a};"'
+TH = 'style="padding:4px 10px;border-bottom:2px solid #9e9e9e;text-align:{a};background:#f5f5f5;"'
+
+
+def _table(headers, rows, first_left=True) -> str:
+    a = lambda i: "left" if (i == 0 and first_left) else "right"   # noqa: E731
+    h = "".join(f"<th {TH.format(a=a(i))}>{_esc(x)}</th>" for i, x in enumerate(headers))
+    b = "".join("<tr>" + "".join(f"<td {TD.format(a=a(i))}>{x}</td>" for i, x in enumerate(r)) + "</tr>" for r in rows)
+    return f'<table style="border-collapse:collapse;font-size:14px;margin:6px 0 14px 0;">{"<tr>" + h + "</tr>" if headers else ""}{b}</table>'
+
+
+def cmd_report(store: TrendStore, names: List[str], run_url: Optional[str] = None):
+    """(subject, html) of the e-mail report. Reads the database only."""
+    sids = [PROFILES[n][0] for n in names if store.load_paper_state(PROFILES[n][0]) is not None]
+    if not sids:
+        return "trend_v1 paper: no profile initialized", "<p>No paper profile is initialized (run init).</p>"
+    S = [profile_summary(store, s) for s in sids]
+    day = S[0]["last_ts"][:10]
+    subject = f"trend_v1 paper {day} | " + " | ".join(
+        f"{s['sid'].split('_')[-1]} {s['e_total']:,.0f} USDT ({s['pnl_pct'] * 100:+.2f}%), {len(s['open'])} open" for s in S)
+    out = ['<div style="font-family:Arial,Helvetica,sans-serif;color:#202124;max-width:900px;">',
+           f'<h2 style="margin:0 0 4px 0;">trend_v1 paper report, {_esc(day)}</h2>',
+           f'<p style="margin:0 0 12px 0;color:#5f6368;">Binance TH public data, simulated fills, no real orders. Last processed bar: '
+           f'{_esc(S[0]["last_ts"])} (bar open time, UTC). Start capital {S[0]["capital"]:,.0f} USDT per profile.</p>']
+    # summary sentences
+    out.append('<h3 style="margin:10px 0 4px 0;">Summary</h3><ul style="margin:0 0 10px 18px;padding:0;">')
+    for s in S:
+        held = ", ".join(p["symbol"] for p in s["open"]) or "none"
+        out.append(f"<li><b>{_esc(LABEL.get(s['sid'], s['sid']))}</b>: total equity {_money(s['e_total'])} USDT, "
+                   f"{_money(s['pnl'], True)} USDT ({_pctv(s['pnl_pct'])}) since start, {_money(s['pnl_24h'], True)} USDT in the last 24 h. "
+                   f"Max drawdown {_pctv(s['mdd'], False)}. Holding: {_esc(held)}. Closed trades: {s['n_closed']}"
+                   + (f" ({s['n_wins']} wins, realized {_money(s['realized'], True)} USDT, average {s['avg_r']:+.2f} R)" if s["n_closed"] else "")
+                   + ".</li>")
+    out.append("</ul>")
+    # side-by-side numbers
+    rows = [("Total equity E_total (USDT)", "e_total", _money), ("Change since start (USDT)", "pnl", lambda x: _money(x, True)),
+            ("Change since start (%)", "pnl_pct", _pctv), ("Change last 24 h (USDT)", "pnl_24h", lambda x: _money(x, True)),
+            ("Max drawdown of E_total", "mdd", lambda x: _pctv(x, False)), ("Cash C_op (USDT)", "c_op", _money),
+            ("Operating equity E_op (USDT)", "e_op", _money), ("Cash-flow wallet W_cf (USDT)", "w_cf", _money),
+            ("I_op = E_op / C_0", "i_op", lambda x: _esc(f"{x:.4f}")), ("Open positions", "open", lambda x: str(len(x))),
+            ("Closed trades (wins)", "n_closed", None)]
+    body = []
+    for label, k, fn in rows:
+        if fn is None:
+            body.append([_esc(label)] + [f"{s['n_closed']} ({s['n_wins']})" for s in S])
+        else:
+            body.append([_esc(label)] + [fn(s[k]) for s in S])
+    out.append('<h3 style="margin:10px 0 4px 0;">Accounts</h3>' + _table([""] + [LABEL.get(s["sid"], s["sid"]) for s in S], body))
+    # activity
+    out.append('<h3 style="margin:10px 0 4px 0;">Last 24 hours</h3>')
+    act = [[_esc(s["sid"]), _esc(t), _esc(side), _esc(sym), _esc(txt)] for s in S for (t, side, sym, txt) in s["activity"]]
+    out.append(_table(["Profile", "Time (UTC)", "Side", "Symbol", "Detail"], act) if act
+               else "<p style=\"margin:0 0 10px 0;\">No trades in the last 24 hours.</p>")
+    # open positions
+    out.append('<h3 style="margin:10px 0 4px 0;">Open positions</h3>')
+    op = [[_esc(s["sid"]), _esc(p["symbol"]), _esc(f"{p['net_qty_coin']:.8g}"), _money(p["entry_price"]), _money(p["mark"]),
+           _money(p["stop_price"]), _pctv(p["to_stop"]), _money(p["unreal_usdt"], True),
+           "-" if p["unreal_r"] is None else _esc(f"{p['unreal_r']:+.2f}")] for s in S for p in s["open"]]
+    out.append(_table(["Profile", "Symbol", "Coin held", "Entry", "Mark", "Stop", "Stop vs mark", "Unrealized USDT", "Unrealized R"], op)
+               if op else "<p style=\"margin:0 0 10px 0;\">No open positions.</p>")
+    # signals (identical inputs for both profiles: show the first profile's evaluation)
+    out.append('<h3 style="margin:10px 0 4px 0;">Entry signals (latest 23:00 UTC daily close)</h3>')
+    sg = S[0]["signals"]
+    if all(v is None for v in sg.values()):
+        out.append("<p style=\"margin:0 0 10px 0;\">No daily evaluation yet. The first one uses the 23:00 UTC bar, which closes at "
+                   "00:00 UTC; a signal buys at the next 00:00 UTC open.</p>")
+    else:
+        rows = []
+        for sym, g in sg.items():
+            if g is None:
+                rows.append([_esc(sym), "-", "-", "-", "-", "-", "not evaluated", "-"])
+                continue
+            need = None if not g["channel_high"] else g["channel_high"] / g["close_price"] - 1.0
+            rows.append([_esc(sym), _esc(g["eval_ts_utc"][:10]), _money(g["close_price"]), _pctv(None if not g["channel_high"] else g["close_price"] / g["channel_high"] - 1),
+                         _pctv(None if not g["sma_filter"] else g["close_price"] / g["sma_filter"] - 1),
+                         "-" if g["efficiency_ratio"] is None else _esc(f"{g['efficiency_ratio']:.2f}"),
+                         _esc("yes" if g["eligible"] else ("no" + (f" (needs {need * 100:+.1f}% to break out)" if need is not None and need > 0 else ""))),
+                         _esc(", ".join(x["sid"].split("_")[-1] + (" (buys at next 00:00 UTC)" if (x["signals"].get(sym) or {}).get("queued_action") == "BUY_NEXT_00UTC" else "")
+                                        for x in S if any(o["symbol"] == sym for o in x["open"])
+                                        or (x["signals"].get(sym) or {}).get("queued_action") == "BUY_NEXT_00UTC") or "-")])
+        out.append(_table(["Symbol", "Day", "Close", "Close vs 20-day high", "Close vs SMA 120", f"ER 14 (> {C.ER_MIN})", "Entry signal",
+                           "Held by"], rows))
+        out.append(f'<p style="margin:0 0 10px 0;color:#5f6368;">A buy needs all three: close above the 20-day high, close above the '
+                   f'120-day average, and efficiency ratio above {C.ER_MIN}.</p>')
+    # health and graduation
+    out.append('<h3 style="margin:10px 0 4px 0;">Run health and graduation progress</h3>')
+    hl = [[_esc(s["sid"]), _esc(s["start_ts"]), str(s["n_bars"]), _esc(f"{s['days']:.1f} / {GRAD_DAYS}"),
+           _esc(f"{s['n_closed']} / {GRAD_CLOSED}"), _money(s["hwm"])] for s in S]
+    out.append(_table(["Profile", "Started (UTC)", "Hours processed", "Days running", "Closed positions", "W_cf high-water mark"], hl))
+    if run_url:
+        out.append(f'<p style="margin:0;color:#5f6368;">Run log: <a href="{_esc(run_url)}">{_esc(run_url)}</a></p>')
+    out.append("</div>")
+    return subject, "\n".join(out)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="trend_v1_paper", description="trend_v1 paper runner on Binance TH public data (read-only)")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("init", "step", "status"):
+    for name in ("init", "step", "status", "report"):
         sp = sub.add_parser(name)
         sp.add_argument("--db", default=DEFAULT_DB)
         sp.add_argument("--profile", default="both", choices=["r10", "r20", "both"])
         if name == "init":
             sp.add_argument("--capital", type=float, default=DEFAULT_CAPITAL, help="USDT per profile")
             sp.add_argument("--warmup-days", type=int, default=MIN_WARMUP_DAYS)
+        if name == "report":
+            sp.add_argument("--html", required=True, help="output HTML file")
+            sp.add_argument("--subject-file", required=True, help="output file with the one-line subject")
+            sp.add_argument("--run-url", default=None)
     a = ap.parse_args(argv)
     names = profile_names(a.profile)
+    if a.cmd == "report":
+        if not os.path.isfile(a.db):
+            print(f"no database at {a.db} (run init)")
+            return 1
+        with TrendStore(a.db) as store:
+            subject, html_text = cmd_report(store, names, a.run_url)
+        with open(a.html, "w", encoding="utf-8") as fh:
+            fh.write(html_text)
+        with open(a.subject_file, "w", encoding="utf-8") as fh:
+            fh.write(subject + "\n")
+        print(subject)
+        return 0
     if a.cmd == "status" and not os.path.isfile(a.db):
         print(f"no database at {a.db} (run init)")
         return 1

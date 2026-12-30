@@ -17,7 +17,8 @@ No historical CSV is read and nothing is tuned. The `trend_v1` study spans are s
 | R2 | [Binance TH public market-data client](r02-public-client/requirements.md) | `r02-public-client/` | Done |
 | R3 | [Store schema v2: klines, paper state, nested transactions](r03-paper-store/requirements.md) | `r03-paper-store/` | Done |
 | R4 | [Paper engine and CLI (`init`, `step`, `status`), docs](r04-paper-runner/requirements.md) | `r04-paper-runner/` | Done |
-| R5 | [Hourly GitHub Actions runner, `paper-state` branch, e-mail reports](r05-github-actions/requirements.md) | `r05-github-actions/` | Done, first manual run pending (user) |
+| R5 | [Hourly GitHub Actions runner, `paper-state` branch, e-mail reports](r05-github-actions/requirements.md) | `r05-github-actions/` | Done; first manual run OK 2026-12-30 (Binance TH answers GitHub runners) |
+| R6 | [Human-readable e-mail report with a summary](r06-email-report/requirements.md) | `r06-email-report/` | Done; user check of the next e-mail pending |
 
 ## Rules for all sections
 - Public GET endpoints of `api.binance.th` only. No key, no signed endpoint, no order or account endpoint, no live mode.
@@ -30,7 +31,8 @@ Authenticated or live calls, real or simulated order-book fills, a service unit,
 
 ## Next session (handoff)
 **Status (2026-12-30): R1 to R5 done and on `main`.** Default `pytest` 276 passed. First live `init` ran locally (both profiles, 40,000 USDT, 3,125 bars per symbol from 2026-08-22, last bar 2026-12-30 04:00 UTC) and was pushed as the single commit of branch `paper-state`.
-- Next step (user): secrets, workflow permissions and the first manual `paper-runner` run (checklist in `docs/ARCHITECTURE_DB_AND_INFRA.md` section 5). The run shows whether `api.binance.th` accepts GitHub runners.
+- First manual run 2026-12-30: `step` succeeded on a GitHub runner (Binance TH reachable), `paper-state` updated; Gmail login failed once (`535-5.7.8`), fixed by the user with an App Password. The first e-mail was the raw console text; R6 replaces it with an HTML report.
+- Next step (user): run `paper-runner` manually and check the new HTML e-mail.
 - Decided 2026-12-30: graduation thresholds approved (at least 90 days continuous running, at least 8 closed positions per profile, user review of performance and conservation logs); deployment on GitHub Actions with state on `paper-state`.
 - Found at the first live `init`: Binance TH refuses kline windows above 7 days (`-4088`); fixed in R2 with a regression test.
 - Test: `uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest --with requests python -m pytest -q -p no:cacheprovider tests/test_trend_v1_paper.py tests/test_trend_db.py > /tmp/paper_tests.log 2>&1` as its own tool call, then read the tail.
