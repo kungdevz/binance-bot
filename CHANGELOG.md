@@ -6,6 +6,14 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] - 2026-12-30 - channel_v1 forensic audit and permanent closure of spot range research
+- What: `docs/BACKTEST_RESULTS.md` section 3.6 (exit-reason R table, breakdown vs stop-hunt split, integrity checks); `.kiro/steering/product.md` Status block marks `channel_v1` Closed NO-GO and all spot range / dip-buying lines closed.
+- Why: read-only re-run of the Attempt 2 sessions (no parameter change) showed that 7 of 9 (`1D_PURE`) and 13 of 17 (`HYBRID_1D_4H`) P2 + P3 losing trades broke down through SMA120 after exit (76-78%), and that signals, stops, targets, fees and sizing match an independent recomputation for all 83 trades and 22 signal sets. No implementation defect.
+- Behavior change: none. `trend_v1`, `trend_v1_paper.py` and the 20 config hashes are untouched. `channel_v1` stays unmerged on `feature/channel-v1-study`.
+- Files: `docs/BACKTEST_RESULTS.md`, `.kiro/steering/product.md`, `CHANGELOG.md`.
+- Verification: full suite 336 passed; 20 hashes equal; temporary forensic scripts deleted (nothing committed).
+
+---
 ## [Unreleased] - 2026-12-30 - channel_v1 closed NO-GO (tag v2.2-channel-v1-closed-nogo)
 - What: `channel_v1` is closed. Status block of `.kiro/steering/product.md` updated (also: the `trend_v1` paper runner entry now says live since 2026-12-30, merged to `main` at `43ca9e1`, graduation 90 days and 8 closed positions per profile).
 - Why: Attempt 1 produced 0 trades (midline R:R algebra capped at 2 against a 1.80 hurdle; RSI < 35 almost never co-occurs with the bull-range regime). Attempt 2 produced trades but failed C1 in both modes (`1D_PURE` P2 PF 1.05 / 1.00; `HYBRID_1D_4H` P1 PF 1.08, median win 3.3%), P3 negative, and the 70/30 split lowered CAGR (P1 13.3% to 10.1%, P2 4.2% to 3.0%); the `1D_PURE` C4 pass was a low-exposure artifact. Decision: no Attempt 3; scaling `trend_v1` risk on forward data (`trend_v1_r20`) is preferred over a mean-reversion sleeve.

@@ -110,3 +110,20 @@ Standalone channel sleeve (1.0x; PF at 1.5x in brackets):
 
 ### 3.5 Conclusion
 `channel_v1` as respecified is closed. The unlock produced trades but not a tradable edge: the standalone sleeve fails the profit-factor gate with 13-40 trades in P2 and is flat after costs. A further loosening or a new regime, band or exit definition is a new line with its own PLAN and, because Attempt 2 was tuned after seeing data, should not be pitched as a fresh out-of-sample test. `trend_v1` and its paper runner are untouched.
+
+### 3.6 Forensic audit of Attempt 2 (read-only, no parameter change)
+Standalone sleeve, 1.0x, the committed Attempt 2 code re-run once for per-trade detail (83 trades, both modes, P1-P3). Average R by exit class (count / avg R):
+
+| Class | `1D_PURE` P1 / P2 / P3 | `HYBRID_1D_4H` P1 / P2 / P3 |
+|---|---|---|
+| Initial stop (intrabar; no gap stops) | 1 / -1.04, 5 / -0.98, 3 / -0.95 | 7 / -1.03, 11 / -0.90, 4 / -0.76 |
+| Breakeven stop after the +1 ATR ratchet | 0, 3 / +0.02, 1 / +0.02 | 1 / +0.01, 13 / +0.02, 1 / +0.02 |
+| Stop after TP1 | 1 / +0.60, 1 / +0.45, 0 | 2 / +0.83, 3 / +0.59, 0 |
+| TP1 + TP2 fills | 1 / +1.71, 2 / +2.08, 0 | 1 / +2.09, 4 / +1.82, 0 |
+| `time_stop` | 2 / +1.65, 1 / +1.03, 0 | 3 / +1.68, 7 / +1.09, 1 / +0.97 |
+| `macro_breakdown` | 0, 1 / -0.47, 0 | 1 / -0.87, 2 / -0.16, 0 |
+| All | 5 / +0.91, 13 / +0.02, 4 / -0.71 | 15 / +0.05, 40 / +0.17, 6 / -0.34 |
+
+- **Breakdown vs stop-hunt.** For every losing trade the first event within 10 days after the exit was classified as a daily close below SMA120 (breakdown) or a daily high at or above EMA20 (revert). P2 + P3: `1D_PURE` 7 of 9 losers broke down (78%), `HYBRID_1D_4H` 13 of 17 (76%). All 7 P3 losers broke down. P1 `HYBRID_1D_4H` is the exception (2 of 8 broke down, 6 reverted). Sample sizes are small (9 and 17 losers) and the unit is losing trades (stop-outs plus macro exits), not only stop-outs.
+- **Implementation integrity.** All 22 signal sets (cohort x mode x symbol) match an independent plain-loop recomputation of daily and 4h bars, EMA, Wilder ATR/ADX/RSI, ER, the regime gate and the 4h-to-day level mapping. All 83 trades pass recomputation of entry price, stop distance and clamp, risk <= R_unit, notional <= w_max x E_op, base-coin fee, leg proceeds and `pi_net`, TP and stop prices against the bar, macro exit time and stop monotonicity. The worst-case stop-before-TP ordering never occurred in the real data (covered by unit tests). One P1 `HYBRID_1D_4H` time stop exited after 241 wall-clock hours because the data lacks an hour; `bars_held` counts bars (241), as specified.
+- **Conclusion.** Initial stops cost about -1R as designed, breakeven stops cost fees only, and `time_stop` and TP exits are the winners. The P2 edge of `1D_PURE` is +0.02R per trade before the capital-split drag. The losses come from regimes that failed after entry, not from a defect. User decision 2026-12-30: all spot range and dip-buying research lines are closed permanently (no Double-Sweep, no `channel_v2`); portfolio capital stays with `trend_v1` (paper profiles `trend_v1_r10` / `trend_v1_r20`).
