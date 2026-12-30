@@ -71,3 +71,14 @@ Spec `docs/TREND_V2_DUAL_MOMENTUM_SPEC.md`; PLAN commit `bbd338e`, run-set hash 
 - All files were loaded before in archived `regime_v3` runs; C1 and C2 were also loaded in `trend_v1`; U1 (7 coins) had zero prior exposure to any trend-following strategy. A1 and F1 overlap the data of U1, C2 and `trend_v1` and are informational; F1 is a forward slice by date only.
 ### 2.4 Conclusion
 Closed as NO-GO under the locked gates. No re-tuning on these spans: a change of momentum weights, lookbacks, `K_max`, volatility target, band or stop width is a new, separately pre-registered line, and the U1 / C1 / C2 spans are spent for it.
+
+## 3. 	rend_v1 breadth (8 coins, slot cap / open heat; Binance TH, _earn = 0.0): one-shot study (closed, NO-GO)
+Plan and run set: eports/trend-v1-breadth/ (run-set hash 3c508475..., 42 runs plus 4,000 Monte Carlo trials, 0 errors). Window B1 2021-12-13 to 2026-12-22, C_0 40,000, risk 0.01, 1.0x cost. A0 reproduced the closed P2 results exactly.
+
+| Arm | CAGR | Core MDD | PF | Trades/yr | Utilization |
+|---|---|---|---|---|---|
+| A0 baseline 4 coins | 4.2% | 7.5% | 1.83 | 17.3 | 7.2% |
+| A1 8 coins, 4 slots | 3.7% | 11.9% | 1.47 | 26.9 | 8.3% |
+| A2 8 coins, open heat | 5.5% | 13.9% | 1.61 | 32.0 | 9.9% |
+
+Breadth raised trades per year by 55% (A1) and 85% (A2) and utilization by 1 to 3 points, but A1 lost CAGR and both arms added 4 to 6 points of Core MDD, so the Core MDD limit of baseline + 3.0 pp failed. A2 also failed the leave-one-coin-out test (0 of 4 drops pass). Verdict NO-GO for both arms; the line is closed. Full tables: eports/trend-v1-breadth/SUMMARY.md.
