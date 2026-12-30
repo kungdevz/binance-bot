@@ -2,12 +2,11 @@
 Source: [docs/TREND_V2_DUAL_MOMENTUM_SPEC.md](../../../docs/TREND_V2_DUAL_MOMENTUM_SPEC.md) (locked math). Branch `trend-v2-dual-momentum`, worktree `.worktrees/trend-v2-dual-momentum`, from `main` at `bb4fd89`.
 
 ## Next session (handoff)
-**Status: M1 and M2 done.** Next is **M3** (`r03-one-shot-study`): `trend_v2_report` tool (plan / run / marker like `trend_v1_report.py`), `reports/trend-v2-study/{PLAN.md,runs.json}` committed and clean before any CSV is read, cohorts (core, combined, unseen U1 = XRP, LINK, UNI, AVAX, NEAR, AAVE, SUI), 1.0x and 1.5x runs, cash-flow audit, `results.json`, `SUMMARY.md`, section 2 of `docs/BACKTEST_RESULTS.md`. Open for the user before the PLAN: `score_from` per cohort, the start of the flat warm-up, cohort spans and CSV files, and whether orders before `score_from` are allowed.
-- M2 API: `session.run_session(frames, cfg, tables=None) -> SessionResult` (telemetry, cycles, trades, skipped, errors), `metrics.compute_metrics(result, score_from, frames)`, `metrics.gates(base, stress)`, `position.Position / ClosedCycle`, `ledger.Ledger`.
-- M1 API: `config.TrendV2Config` (hash, `exchange_filters`, `guard_path`), `indicators.daily_momentum_table(df_1h)`, `allocator.compute_rebalance_targets(eval_time, signals, holdings, equity, filters, symbols)`.
-- A1 confirmed (user, M2 start): `CAPITAL = 10_000` is the total shared `C_0` across any multi-coin universe.
-- M1 allocator uses the Sunday close as reference price; M2 re-sizes at the Monday open fill (done).
-- Test: `uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_trend_v2_r01.py tests/test_trend_v2_r02.py > <temp>\log 2>&1` as its own tool call, then read the log tail.
+**Status (2026-12-30): M1 to M3 done. Line closed as NO-GO, 0/3 decisive cohorts** (`docs/BACKTEST_RESULTS.md` section 2, `reports/trend-v2-study/SUMMARY.md`). Run-set hash `9744ddb1f9688e839672a2304e218e24b99f19e4606616f2217d72d59a8980d5` (PLAN commit `bbd338e`), 10 runs, 0 errors, gaps at most 3.0e-10, 0 fills before `score_from`.
+- Result: U1 CAGR -5.0% / MDD 36.0%; C1 CAGR 37.7%, Calmar 1.51, PF 2.81, MDD 24.9% (fails G1 only); C2 CAGR 0.1% / MDD 30.4%; A1 3.7% / 33.8%; F1 -1.1% / 18.2%.
+- Branch `trend-v2-dual-momentum` is not merged; `main` is untouched until the user reviews the results.
+- Do not re-tune on these spans. A change of weights, lookbacks, `K_max`, volatility target, band or stop width is a new line with its own PLAN.
+- Test: `uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest python -m pytest -q -p no:cacheprovider tests/test_trend_v2_r01.py tests/test_trend_v2_r02.py tests/test_trend_v2_r03.py > <temp>\log 2>&1` as its own tool call, then read the log tail.
 
 ## Introduction
 Weekly rotation into the top 2 of 11 USDT spot coins by horizon-scaled dual momentum (30d and 90d), gated by positive momentum and close above SMA100, volatility-targeted weights, 10% churn band, Chandelier emergency stop, two-vault profit sweep. Backtest only.
@@ -16,7 +15,7 @@ Weekly rotation into the top 2 of 11 USDT spot coins by horizon-scaled dual mome
 |---|---|---|---|
 | M1 | [Momentum allocator](r01-momentum-allocator/requirements.md) | `r01-momentum-allocator/` | Done |
 | M2 | [Session, stops, ledger, metrics](r02-session-stops-metrics/requirements.md) | `r02-session-stops-metrics/` | Done |
-| M3 | [One-shot study](r03-one-shot-study/requirements.md) | `r03-one-shot-study/` | Stub |
+| M3 | [One-shot study](r03-one-shot-study/requirements.md) | `r03-one-shot-study/` | Done (2026-12-30): NO-GO, see `docs/BACKTEST_RESULTS.md` section 2 |
 
 ## Out of scope
 Live trading, paper mode, order placement, Earn, parameter sweeps, any use of `archive/`.
@@ -34,3 +33,4 @@ Live trading, paper mode, order placement, Earn, parameter sweeps, any use of `a
 - **M1-A4 (A1), confirmed by user:** `CAPITAL = 10_000.0` USDT is the total shared starting capital `C_0`.
 - **M2 (user brief):** bar order, ledger sweep, metrics and gates as in `r02-session-stops-metrics`.
 - **M2-A1 (as built, confirmed by user at M3 start):** orders are attempted once on the coin's next present bar, then dropped (filters or cash skip them, logged in `SessionResult.skipped`). Phases 1 to 4 mark other holdings at `Open_t`. TRIM is sized at the Monday open from `w_target`. Not-executable allocator actions are not queued. A held coin without a daily row on Sunday is sold. `bars_held` counts the entry bar and the exit bar. Trading is allowed before `score_from`; M3 decides the warm-up rule.
+- **M3 (user, 2026-12-30):** cohorts U1, C1, C2 decisive and A1, F1 informational; `score_from` = day after the 100th complete day of the earliest-listed coin (F1: 2025-12-22); zero fills before `score_from`; `--data-dir` points at the root checkout's `data/`; A1 and F1 share config hashes by design. PLAN approved and run once; verdict NO-GO.

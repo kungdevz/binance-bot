@@ -5,5 +5,5 @@ Test file: `tests/test_trend_v2_r03.py` (synthetic data only).
 - [x] 3.1 `trade_from` in `session.py`.
 - [x] 3.2 `grid_bot/tools/trend_v2_report.py` (plan, run, summarize).
 - [x] 3.3 `tests/test_trend_v2_r03.py`; run r01 to r03 once; commit Step 1.
-- [ ] 3.4 `plan` (no price row), user approves, commit PLAN.md and runs.json.
-- [ ] 3.5 `run` once in the foreground; `summarize`; section 2 of `docs/BACKTEST_RESULTS.md`; README, CHANGELOG, product status; commit.
+- [x] 3.4 `plan` (no price row), user approves, commit PLAN.md and runs.json.
+- [x] 3.5 `run` once in the foreground; `summarize`; section 2 of `docs/BACKTEST_RESULTS.md`; README, CHANGELOG, product status; commit.

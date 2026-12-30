@@ -6,6 +6,11 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] - 2026-12-30 - trend_v2 M3: one-shot study, NO-GO (line closed)
+- What: ran the approved PLAN (run-set hash `9744ddb1`, PLAN commit `bbd338e`) once in the foreground (`--workers 1`): 10 runs, 0 errors, book gap at most 3.0e-10, coin gap at most 1.0e-11, 0 fills before `score_from`. Verdict NO-GO, 0/3 decisive cohorts: U1 CAGR -5.0% (1.0x) / -5.6% (1.5x), MDD 36.0%, PF 0.85; C1 CAGR 37.7% / 37.0%, MDD 24.9% / 25.0%, Calmar 1.51, PF 2.81 (fails G1 only); C2 CAGR 0.1% / -0.7%, MDD 30.4%, PF 1.01. A1 3.7% / MDD 33.8%; F1 -1.1% / MDD 18.2%. New: `reports/trend-v2-study/{results.json,SUMMARY.md,.study_ran}`, `docs/BACKTEST_RESULTS.md` section 2, `reports/README.md`, `product.md` status, spec `r03` and README status.
+- Why: pre-registered test of the weekly dual-momentum rotation; the line is closed under the locked gates. No constant, cohort, fee or gate changed after reading results.
+- Behavior change: none to code. `main` untouched; branch `trend-v2-dual-momentum` not merged.
+- Verification: default `pytest` 240 passed, 0 errors; audit of `results.json`: 0 errors, gaps within 1e-9, 0 pre-score fills in all 10 runs.
 ## [Unreleased] - 2026-12-30 - trend_v2 M3 step 1: `trade_from` gate and one-shot study tool
 - What: `run_session(..., trade_from)` (no fill before it; a Sunday signal fills only if the next bar is at or after `trade_from`; a fill before it is a session error). New `grid_bot/tools/trend_v2_report.py` (`plan` reads no price row, `run` guarded by tracked clean PLAN and runs.json, hash, `.study_ran`; `summarize`): 5 cohorts (U1, C1, C2 decisive; A1, F1 informational) x 1.0x / 1.5x = 10 runs, GO iff U1, C1, C2 pass G1 to G5 with 0 errors and 0 pre-score fills. `r03` requirements, design, tasks; spec section 9; M2-A1 marked confirmed.
 - Why: M3 needs zero pre-score fills and a pre-registered one-shot run.

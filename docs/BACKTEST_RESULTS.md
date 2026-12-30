@@ -45,3 +45,29 @@ Single coin (info, 1.0x): 2018–2021 CAGR BTC 3.7%, ETH 2.9%, BNB 5.7% (MDD 2.7
 
 ### 1.4 Conclusion
 Closed as NO-GO under the locked gates. The design is a low-drawdown, low-return trend filter, not a 15%/yr strategy. No re-tuning on these spans: any change to the risk unit, stop width or `w_max` would be a new, separately pre-registered line and these spans are spent for it.
+
+## 2. Dual Momentum Rotation + Volatility Target `trend_v2` (Binance TH, `r_earn = 0.0`): one-shot study (closed, NO-GO)
+Spec `docs/TREND_V2_DUAL_MOMENTUM_SPEC.md`; PLAN commit `bbd338e`, run-set hash `9744ddb1f9688e839672a2304e218e24b99f19e4606616f2217d72d59a8980d5`; files `reports/trend-v2-study/{PLAN.md,runs.json,results.json,SUMMARY.md,.study_ran}`. Weekly (Sunday 23:00 UTC) top-2 rotation of up to 11 USDT spot coins by `M = 0.5 Z_30d + 0.5 Z_90d`, gated by `M > 0` and `Close > SMA100`, weight `min(0.48, 0.15 / sigma_ann)`, 0.10 churn band, Chandelier stop (peak − 3 ATR14d), 20% profit sweep. Ten runs (5 cohorts x 1.0x / 1.5x), run once in the foreground, 0 errors.
+### 2.1 Verdict
+**NO-GO: 0/3 decisive cohorts passed.** Scored from the day after the 100th complete day of the earliest coin; flat in USDT at C_0 = 10,000 before it.
+| Cohort | Span (scored) | CAGR 1.0x / 1.5x | MDD 1.0x / 1.5x | Calmar | PF 1.0x / 1.5x | I_op min / end | Cycles | B&H CAGR / MDD | Gates failed |
+|---|---|---|---|---|---|---|---|---|---|
+| U1 (decisive): XRP, LINK, UNI, AVAX, NEAR, AAVE, SUI | 2021-11-23 → 2026-12-21 | −5.0% / −5.6% | 36.0% / 36.7% | −0.14 | 0.85 / 0.83 | 0.651 / 0.758 | 156 | −20.8% / 81.6% | G1, G2, G3, G4 |
+| C1 (decisive): BTC, ETH, BNB 2017-2021 | 2017-11-27 → 2021-11-21 | 37.7% / 37.0% | 24.9% / 25.0% | 1.51 | 2.81 / 2.77 | 0.880 / 2.786 | 100 | 222.9% / 84.3% | G1 (MDD) |
+| C2 (decisive): BTC, ETH, BNB, SOL 2021-2026 | 2021-11-23 → 2026-12-21 | 0.1% / −0.7% | 30.4% / 30.8% | 0.00 | 1.01 / 0.97 | 0.719 / 0.885 | 122 | −11.1% / 77.3% | G1, G2, G3, G4 |
+| A1 (info): all 11 | 2021-11-23 → 2026-12-21 | 3.7% / 2.8% | 33.8% / 34.9% | 0.11 | 1.11 / 1.08 | 0.685 / 0.981 | 179 | −16.4% / 78.3% | G1, G2, G3, G4 |
+| F1 (info): all 11, forward year | 2025-12-22 → 2026-12-21 | −1.1% / −1.9% | 18.2% / 18.3% | −0.06 | 0.97 / 0.95 | 0.915 / 0.924 | 30 | −40.5% / 55.6% | G2, G3, G4 |
+| Line | U1, C1 and C2 pass all 5 gates | | | | | | | | **NO-GO (0/3)** |
+### 2.2 What the numbers say
+- Integrity: 10 runs, 0 errors; book gap at most 3.0e-10 and coin gap at most 1.0e-11 (limit 1e-9); 0 fills before `score_from` in every run; 0 duplicate rows; 0 skipped orders.
+- C1 (2017-2021 bull and the 2018 bear) is the only cohort with a real edge: CAGR 37.7%, Calmar 1.51, PF 2.81, `I_op` min 0.880. It fails G1 only: MDD 24.9% against the 20% limit (25.0% against 22% at 1.5x). Buy-and-hold made 222.9%/yr there with an 84.3% MDD.
+- On the 2021-2026 data the rotation does not earn its costs: U1 loses 5.0%/yr with a 36.0% MDD (PF 0.85), C2 is flat (0.1%/yr, MDD 30.4%), A1 earns 3.7%/yr. It beats buy-and-hold on return in every 2021-2026 cohort (B&H −11% to −21%/yr) but not on the gates. Drawdown is 30-37%, above the 20% limit, even though the position is at most 0.96 of equity.
+- Exits: stops dominate (U1 108 of 156 cycles, C2 75 of 122, A1 103 of 179, C1 70 of 100 are stop-outs; 1 U1 exit was a gap stop). Win rates are low in 2021-2026 (U1 56 of 156 cycles net positive, C2 41 of 122).
+- U1 is the only untouched cohort for trend following and it fails every gate except conservation. Net PnL by coin in U1 is positive only for XRP (+790) and SUI (+654).
+- Costs matter little: 1.5x costs lower CAGR by 0.6 to 0.9 pp.
+- Wallet: C1 sweeps 7,934 USDT into `W_cf`; the 2021-2026 cohorts 119 to 2,227 USDT at 1.0x.
+### 2.3 Run disclosure
+- Run once in the foreground (`--workers 1`) with the PLAN committed and clean; no attempt was repeated; `.study_ran` holds one `RAN` line. No constant, cohort, fee, gate or rule changed between the PLAN and the run, and none changes after reading the results.
+- All files were loaded before in archived `regime_v3` runs; C1 and C2 were also loaded in `trend_v1`; U1 (7 coins) had zero prior exposure to any trend-following strategy. A1 and F1 overlap the data of U1, C2 and `trend_v1` and are informational; F1 is a forward slice by date only.
+### 2.4 Conclusion
+Closed as NO-GO under the locked gates. No re-tuning on these spans: a change of momentum weights, lookbacks, `K_max`, volatility target, band or stop width is a new, separately pre-registered line, and the U1 / C1 / C2 spans are spent for it.
