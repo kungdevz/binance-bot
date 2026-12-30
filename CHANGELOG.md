@@ -6,6 +6,11 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] - 2026-12-30 - trend_v2 M3 step 1: `trade_from` gate and one-shot study tool
+- What: `run_session(..., trade_from)` (no fill before it; a Sunday signal fills only if the next bar is at or after `trade_from`; a fill before it is a session error). New `grid_bot/tools/trend_v2_report.py` (`plan` reads no price row, `run` guarded by tracked clean PLAN and runs.json, hash, `.study_ran`; `summarize`): 5 cohorts (U1, C1, C2 decisive; A1, F1 informational) x 1.0x / 1.5x = 10 runs, GO iff U1, C1, C2 pass G1 to G5 with 0 errors and 0 pre-score fills. `r03` requirements, design, tasks; spec section 9; M2-A1 marked confirmed.
+- Why: M3 needs zero pre-score fills and a pre-registered one-shot run.
+- Behavior change: none for `trade_from=None`.
+- Verification: `tests/test_trend_v2_r01.py` to `r03.py`: 100 passed; default `pytest`: 240 passed, 0 errors. No CSV price row read; PLAN not yet generated.
 ## [Unreleased] - 2026-12-30 - trend_v2 M2: position cycle, stops, two-vault ledger, union-timestamp session, metrics and gates
 - What: new `grid_bot/strategy/trend_v2/{position,ledger,session,metrics}.py`. `Position` (ENTER / TOP_UP / TRIM with proportional cost basis / FULL_EXIT / stops, `ClosedCycle`), `Ledger` (`C_op`, monotonic `W_cf`, 20% sweep capped by `E_op - C_0`), `run_session` (sorted union of hourly timestamps; five-phase bar order; Sunday 23:00 UTC evaluation replaces pending orders; missing-bar carry-forward; per-bar conservation telemetry), `compute_metrics` and `gates` (G1 to G5, exact boundaries, equal-weight benchmark). Spec section 8 and `r02` requirements, design, tasks written; M1 choices (12-decimal hygiene, `sigma_ann` guard, `C_0` = 10,000 shared) marked confirmed in the README and the spec.
 - Why: second session of the weekly dual-momentum line; the study (M3) needs the engine and the gates.

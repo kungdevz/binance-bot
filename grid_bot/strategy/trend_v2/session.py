@@ -37,8 +37,13 @@ def _prep(frames: Mapping[str, pd.DataFrame], symbols) -> Dict[str, pd.DataFrame
         out[s] = df
     return out
 def run_session(frames: Mapping[str, pd.DataFrame], cfg: C.TrendV2Config,
-                tables: Optional[Mapping[str, pd.DataFrame]] = None) -> SessionResult:
+                tables: Optional[Mapping[str, pd.DataFrame]] = None, trade_from: Optional[pd.Timestamp] = None) -> SessionResult:
+    """`trade_from`: no order fills before it; the book stays 100% USDT until then. A Sunday 23:00 evaluation before `trade_from` queues
+    orders only if the very next union bar is at or after `trade_from` (the signal of the Sunday just before a Monday `trade_from` fills
+    at that open; an older signal never fills late). None = no restriction.
+    """
     syms = cfg.symbols
+    trade_from = None if trade_from is None else pd.Timestamp(trade_from)
     fr = _prep(frames, syms)
     tabs = {s: (tables[s] if tables is not None and s in tables else daily_momentum_table(fr[s])) for s in syms}
     U = pd.DatetimeIndex(sorted(set().union(*[set(fr[s]["Time"]) for s in syms])))
@@ -145,7 +150,8 @@ def run_session(frames: Mapping[str, pd.DataFrame], cfg: C.TrendV2Config,
                         signals[s] = tabs[s].loc[day].to_dict()
                     elif pos[s].holding:
                         signals[s] = {"close": last_close[s], "warm_ready": False}
-                if eo > 0 and np.isfinite(eo):
+                late_ok = trade_from is None or ts >= trade_from or (i + 1 < len(U) and U[i + 1] >= trade_from)
+                if eo > 0 and np.isfinite(eo) and late_ok:
                     res = A.compute_rebalance_targets(ts, signals, {s: pos[s].qty for s in syms if pos[s].holding}, eo, flt, syms)
                     for a in res.actions:
                         if a.kind != A.HOLD and a.executable:
@@ -156,5 +162,7 @@ def run_session(frames: Mapping[str, pd.DataFrame], cfg: C.TrendV2Config,
         if not (np.isfinite(et) and np.isfinite(bg)):
             errors.append(f"{ts}: non-finite equity")
         rows.append((ts, led.c_op, led.w_cf, eo, et, bg, cg, sum(1 for s in syms if pos[s].holding)))
+    if trade_from is not None:
+        errors.extend(f"{t['ts']}: fill before trade_from" for t in trades if t["ts"] < trade_from)
     tel = pd.DataFrame(rows, columns=["ts", "c_op", "w_cf", "e_op", "e_total", "book_gap", "coin_gap", "n_pos"]).set_index("ts")
     return SessionResult(tel, cycles, trades, skipped, errors, cfg.hash(), dict(tabs))
