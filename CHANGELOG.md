@@ -6,6 +6,13 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] - 2026-12-30 - channel_v1 one-shot study (NO-GO)
+- What: new offline package `grid_bot/strategy/channel_v1/` (config, indicators, sizing, position, ledger, session, coordinator), study tool `grid_bot/tools/channel_v1_report.py`, tests `tests/test_channel_v1.py` and `tests/test_channel_v1_r04.py`, spec `.kiro/specs/channel-v1-study/`, PLAN and results in `reports/channel-v1-study/`.
+- Why: pre-registered test of the Keltner range-bounce sleeve for the idle USDT of `trend_v1` (`docs/TREND_CHANNEL_V1_SPEC.md`).
+- Result: NO-GO. 0 channel trades in all 12 runs; combined 70/30 is a scaled `trend_v1` (CAGR 3.0% vs 4.2% in P2). Details in `docs/BACKTEST_RESULTS.md` section 3.
+- Behavior change: none to `trend_v1` or `trend_v1_paper.py`; backtest results of existing studies unchanged (20 hashes equal, `git diff 43ca9e1` on protected paths empty).
+- Files: see What; `docs/BACKTEST_RESULTS.md`, `CHANGELOG.md`.
+- Verification: full suite 332 passed (279 baseline + 53 new); study run once, 12 runs, 0 errors.
 ## [Unreleased] - 2026-12-30 - trend_v1 paper runner code freeze (tag trend-v1-paper-v1.0)
 - What: `.github/workflows/paper_runner.yml` checks out the code of branch `feature/binance-th-paper` instead of `main`; tag `trend-v1-paper-v1.0` marks the start version of the 90-day paper test. Rules in `docs/ARCHITECTURE_DB_AND_INFRA.md` section 5 and the spec README.
 - Why: user decision: freeze the paper runner for its 90-day test while `main` continues with the next implementation.

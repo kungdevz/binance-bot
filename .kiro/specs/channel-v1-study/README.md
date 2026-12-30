@@ -5,10 +5,10 @@ Offline backtest only, public data only, no exchange call. This folder and `repo
 
 | Section | Title | Folder | Status |
 |---|---|---|---|
-| R1 | Config, indicators, signals | `r01-config-indicators/` | code built, tests green |
-| R2 | Sizing, position lifecycle, sleeve ledger | `r02-sizing-position-ledger/` | code built, tests green |
-| R3 | Session and coordinator (mutex, preemption) | `r03-session-coordinator/` | code built, tests green |
-| R4 | One-shot study, gates C1-C6, report | `r04-one-shot-study/` | code built, tests green |
+| R1 | Config, indicators, signals | `r01-config-indicators/` | done, study NO-GO |
+| R2 | Sizing, position lifecycle, sleeve ledger | `r02-sizing-position-ledger/` | done, study NO-GO |
+| R3 | Session and coordinator (mutex, preemption) | `r03-session-coordinator/` | done, study NO-GO |
+| R4 | One-shot study, gates C1-C6, report | `r04-one-shot-study/` | done, study NO-GO |
 
 ## Hard constraints
 - Zero edits to `grid_bot/strategy/trend_v1/`, `grid_bot/tools/trend_v1_paper.py`, `reports/trend-v1-study/runs.json`. The 20 config hashes and all existing tests (279 passed at the base commit; spec text says 275+) stay green.
@@ -20,4 +20,4 @@ Offline backtest only, public data only, no exchange call. This folder and `repo
 - Any change to `trend_v1` sizing or signals.
 
 ## Next session
-Handoff is written in `r04-one-shot-study/tasks.md` after the run.
+Study closed NO-GO (0 trades; see `docs/BACKTEST_RESULTS.md` section 3). Any loosened gate, band, RSI or R:R is a new line with its own PLAN.

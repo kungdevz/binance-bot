@@ -71,3 +71,28 @@ Spec `docs/TREND_V2_DUAL_MOMENTUM_SPEC.md`; PLAN commit `bbd338e`, run-set hash 
 - All files were loaded before in archived `regime_v3` runs; C1 and C2 were also loaded in `trend_v1`; U1 (7 coins) had zero prior exposure to any trend-following strategy. A1 and F1 overlap the data of U1, C2 and `trend_v1` and are informational; F1 is a forward slice by date only.
 ### 2.4 Conclusion
 Closed as NO-GO under the locked gates. No re-tuning on these spans: a change of momentum weights, lookbacks, `K_max`, volatility target, band or stop width is a new, separately pre-registered line, and the U1 / C1 / C2 spans are spent for it.
+
+## 3. Regime-Gated Keltner Range-Bounce `channel_v1` (Binance TH, `r_earn = 0.0`): one-shot study (closed, NO-GO)
+
+Spec `docs/TREND_CHANNEL_V1_SPEC.md`; pre-registration `.kiro/specs/channel-v1-study/`; PLAN `reports/channel-v1-study/PLAN.md` (run-set hash `9c77472a8168418ddaf6af6249de3b844488c24fa93c76e621ebdd1eda308812`, committed `154169d` before any price row was read); results `reports/channel-v1-study/{results.json,SUMMARY.md,verdict.json}`.
+
+### 3.1 Verdict
+**NO-GO.** Both pre-registered modes fail C1, C3 and C4. C2, C5 and C6 pass trivially or by construction.
+
+| Mode | C1 | C2 | C3 | C4 | C5 | C6 |
+|---|---|---|---|---|---|---|
+| `1D_PURE` | FAIL | pass | FAIL | FAIL | pass | pass |
+| `HYBRID_1D_4H` | FAIL | pass | FAIL | FAIL | pass | pass |
+
+### 3.2 What the numbers say
+- The standalone `channel_v1` sleeve opened **0 trades in all 12 runs** (3 cohorts x 2 modes x 2 costs). Profit factor, CAGR and median winner are therefore undefined or zero (C1, C3 fail); `HYBRID_1D_4H` produced 10 (P1) and 26 (P2) signals that were all skipped by the R:R >= 1.80 gate (`rr_below_min`).
+- Combined 70/30 = the 70% `trend_v1` sleeve plus idle cash, so it is a scaled-down `trend_v1`: CAGR 9.7% vs 13.3% (P1), 3.0% vs 4.2% (P2), 1.8% vs 2.5% (P3) at 1.0x; Calmar 1.91 vs 2.01, 0.54 vs 0.56, 0.48 vs 0.49. C4 fails: no CAGR uplift and no Calmar gain.
+- C5: 0 overlap bars, book and coin gaps <= 1e-9, 0 errors, 0 entries before `score_from` in all 12 runs (trivial for the channel sleeve with 0 trades; the trend sleeve ledger was audited the same way). C6: the 20 `trend_v1` hashes equal `reports/trend-v1-study/runs.json`, `git diff 43ca9e1` on the protected paths is empty, full suite 332 passed.
+- Why no trades (diagnostic counts after the run, no parameter changed; BTCUSDT 2021-2026 daily table, 1,835 days): `regime_ok` holds on 193 days; on those days the daily low swept `KC_lower` on 2 days and daily RSI(14) was below 35 on 0 days. SOLUSDT: `regime_ok` 70 days, 0 sweeps, 0 RSI hits. The regime gate (price above SMA120, ER < 0.25, ADX < 22) and the failure-test entry (a 2-ATR lower-band sweep with oversold RSI) are almost mutually exclusive on daily bars: a 2-ATR drop normally lifts ER and ADX or breaks the SMA first.
+- Unit tests (53 new, `tests/test_channel_v1.py`, `tests/test_channel_v1_r04.py`) cover the indicator math, the entry conditions on crafted rows, sizing, stop-before-TP ordering, ratchet, dust and base-coin fee conservation, cap and ranking, mutex, preemption and zero overlap on synthetic data.
+
+### 3.3 Run disclosure
+One run, no rerun, no `--force`. Data files are the same as in the closed `trend_v1` study; no window is unseen. Two modes tested without multiplicity adjustment. The motivation (idle USDT of `trend_v1`) is unchanged, but this spec's entry rule produces no tradable events on 2017-2026 data.
+
+### 3.4 Conclusion
+`channel_v1` as specified is closed. Its spans are spent: loosening the regime gate, the band multiple, the RSI threshold or the R:R hurdle is a new line with its own PLAN. `trend_v1` and its paper runner are untouched.
