@@ -29,7 +29,8 @@ Authenticated or live calls, real or simulated order-book fills, a scheduler or 
 
 ## Next session (handoff)
 **Status (2026-12-30): R1 to R4 done on `feature/binance-th-paper`, not merged.** Default `pytest` 275 passed (35 new). The runner has not been run against the live API yet (only the one-time schema check with curl).
-- Next step (needs the user): first live `init` on a host that may reach `api.binance.th`, then hourly `step` (cron example and graduation checks in `docs/ARCHITECTURE_DB_AND_INFRA.md` section 5). Merge to `main` when the user approves.
-- Open decisions: graduation thresholds (90 days, 8 closed positions per profile) are proposals; host for the hourly job.
+- Next step (user): first live `init` on a host that may reach `api.binance.th`, then hourly `step` (cron and graduation checks in `docs/ARCHITECTURE_DB_AND_INFRA.md` section 5).
+- Decided 2026-12-30: graduation thresholds approved (at least 90 days continuous running, at least 8 closed positions per profile, user review of performance and conservation logs). Merge to `main` approved.
+- Open decision: host for the hourly job.
 - Test: `uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest --with requests python -m pytest -q -p no:cacheprovider tests/test_trend_v1_paper.py tests/test_trend_db.py > /tmp/paper_tests.log 2>&1` as its own tool call, then read the tail.
 - Spec deviation (user request): one test file for all four sections instead of one per section.

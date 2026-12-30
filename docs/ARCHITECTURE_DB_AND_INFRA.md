@@ -83,10 +83,11 @@ $UV python -m grid_bot.tools.trend_v1_paper status --db data/trend_paper.db     
 - Fills are modelled, not observed: entry and gap stop at the bar open, intra-bar stop at the stop price, 2 bps slippage. A 00:00 entry is written once the 00:00 bar has closed. Buy fee 0.10% in the base coin (`net_qty_coin = gross_qty_coin x 0.999`); a sell is floored to `stepSize` and pays 0.10% in USDT; the leftover dust is sold with the next exit.
 - Schedule example (cron, UTC host): `3 * * * * cd <repo> && <uv command> python -m grid_bot.tools.trend_v1_paper step >> data/paper.log 2>&1`. Exactly one runner per database file.
 
-### Graduation checks (all needed before any live discussion; thresholds are proposals for the user to confirm)
+### Graduation checks (all needed before any live discussion; thresholds approved by the user 2026-12-30)
 1. Runtime: at least 90 consecutive days of hourly `step` with no error exit and `n_bars` equal to the hours elapsed since `start_ts_utc`, less exchange-wide gaps.
 2. Accounting: zero conservation failures; `W_cf` high-water mark equals the sum of `swept_w_cf_usdt`; every `orders_log` row is `FILLED`, `mode = 'PAPER'`, and pairs with a position.
 3. Data: spot-check at least 5 stored bars per symbol against the Binance TH chart; no duplicate or out-of-order bar in `klines_1h`.
-4. Behaviour: each profile has at least 8 closed positions; every entry follows a 23:00 UTC `signal_snapshots` row with `eligible = 1` and fills at the next 00:00 bar; no stop ever moves down.
+4. Behaviour: each profile (`trend_v1_r10` and `trend_v1_r20`) has at least 8 closed positions; every entry follows a 23:00 UTC `signal_snapshots` row with `eligible = 1` and fills at the next 00:00 bar; no stop ever moves down.
 5. `r20` vs `r10`: compare drawdown of `E_total` and the R-multiple spread on the same bars. Choosing `r20` for live is a new line: it needs its own PLAN with the paper span declared out-of-sample before the comparison is read.
-6. Live is a separate change: native exchange-side `STOP_LOSS_LIMIT` orders, reconciliation and the API key rules of section 3, with explicit user approval (`.kiro/steering/product.md`).
+6. Review: the user reviews the performance (`status`, `vault_snapshots`, closed `positions`) and the conservation / error log of the whole span before graduation.
+7. Live is a separate change: native exchange-side `STOP_LOSS_LIMIT` orders, reconciliation and the API key rules of section 3, with explicit user approval (`.kiro/steering/product.md`).

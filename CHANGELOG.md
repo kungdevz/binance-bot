@@ -6,6 +6,11 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] - 2026-12-30 - trend_v1 paper runner merged to main; graduation thresholds approved
+- What: `feature/binance-th-paper` fast-forwarded into `main`. Graduation checks in `docs/ARCHITECTURE_DB_AND_INFRA.md` section 5 marked approved by the user (at least 90 days continuous running, at least 8 closed positions per profile, user review of performance and conservation logs); spec README handoff updated.
+- Why: user approval 2026-12-30.
+- Behavior change: none; documentation only.
+- Verification: default `pytest` on `main` after the merge (see commit message / below).
 ## [Unreleased] - 2026-12-30 - trend_v1 Binance TH public paper / shadow runner (branch feature/binance-th-paper)
 - What: spec `.kiro/specs/trend-v1-paper/` (R1-R4). R1: `TrendV1Config.risk_per_trade` (default 0.01) and `w_max_override` (default None), hash-neutral at the defaults; `size_entry(risk_per_trade=...)`, passed by `TrendV1Session`. R2: `grid_bot/core/binance_th_public.py`, a read-only client for `GET api.binance.th` `/api/v1/time`, `/api/v1/exchangeInfo`, `/api/v1/klines` (path allow-list, no key, 10 s timeout, 3 retries on errors / 429 / 5xx, kline validation, paging by 1000, open hour excluded). R3: `TrendStore` schema 2 (`klines_1h`, `paper_state`, `signal_snapshots.channel_high/channel_low/efficiency_ratio`, in-place upgrade of a version-1 file) and `transaction()` (nested writes commit or roll back together). R4: `grid_bot/tools/trend_v1_paper.py` `init` / `step` / `status` for profiles `trend_v1_r10` (0.01, w_max 0.25) and `trend_v1_r20` (0.02, w_max 0.35) in one SQLite file, `mode = 'PAPER'`: session phase order per hour, base-coin 0.10% buy fee (`net_qty = gross x 0.999`), exits floored to `stepSize` with dust carried, `+3R` sweep, per-hour conservation check, one transaction per hour.
 - Why: forward shadow test of trend_v1 on public Binance TH data with zero keys and zero historical tuning; r20 is a candidate observed on forward data only.
