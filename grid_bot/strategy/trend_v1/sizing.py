@@ -34,15 +34,18 @@ def _skip(reason: str, **kw) -> SizingResult:
 
 
 def size_entry(e_op: float, c_free: float, open_next: float, atr: float, w_max: float, f_taker: float,
-               slippage: float, flt) -> SizingResult:
-    """Quantity for an entry at Open_{t+1}. `flt` has step, min_qty, min_notional (T1 `Filters`). Never raises on bad data."""
+               slippage: float, flt, risk_per_trade: float = C.RISK_PER_TRADE) -> SizingResult:
+    """Quantity for an entry at Open_{t+1}. `flt` has step, min_qty, min_notional (T1 `Filters`). Never raises on bad data.
+
+    `risk_per_trade` (default 0.01, the locked study value) sets R_unit = risk_per_trade * E_op (paper profiles only).
+    """
     if not _pos(atr):
         return _skip("bad_atr")
     if not (_pos(e_op) and _pos(c_free) and _pos(open_next)):
         return _skip("bad_input")
     p_entry = open_next * (1 + slippage)
     delta = C.ATR_STOP_MULT * atr
-    r_unit = C.RISK_PER_TRADE * e_op
+    r_unit = risk_per_trade * e_op
     q_cap = min(e_op * w_max, c_free) / (p_entry * (1 + f_taker))
     q_risk = r_unit / delta
     qty = floor_step(min(q_cap, q_risk), flt.step)

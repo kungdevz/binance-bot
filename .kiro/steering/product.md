@@ -15,6 +15,7 @@ Pure trend-following spot bot for Binance TH (`https://api.binance.th`): long-on
 - Trend v1: T1–T4 done; one-shot study 2026-12-30 NO-GO (P1 CAGR 13.3% < 15%, P2 4.2% and Calmar 0.56; MDD ≤ 7.6%); line closed (`docs/BACKTEST_RESULTS.md` §1). Its spans are spent: a change of risk unit, stop width or `w_max` is a new line with its own PLAN.
 - Foundation v2.0 (2026-12-30): grid code archived; shared helpers in `grid_bot/core/`; SQLite store `grid_bot/db/trend_store.py` + `tests/test_trend_db.py`; infrastructure design written, nothing deployed.
 - Trend v2 (weekly dual-momentum rotation, branch `trend-v2-dual-momentum`): M1-M3 done; one-shot study 2026-12-30 NO-GO, 0/3 decisive cohorts passed (U1 -5.0% CAGR, C1 37.7% CAGR but MDD 24.9% > 20%, C2 0.1% CAGR; MDD 30-37% on 2021-2026); line closed (`docs/BACKTEST_RESULTS.md` §2). Its spans are spent: a change of weights, lookbacks, `K_max`, vol target, band or stop width is a new line with its own PLAN.
+- Trend v1 paper runner (branch `feature/binance-th-paper`, spec `.kiro/specs/trend-v1-paper/`): read-only public `api.binance.th` client, `grid_bot/tools/trend_v1_paper.py` `init|step|status`, profiles `trend_v1_r10` / `trend_v1_r20` in one SQLite file (`mode = 'PAPER'`). Built and tested offline; not yet run against the live API.
 - Next: undecided; any new line needs its own spec and a PLAN committed before any run.
 
 ## Change tracking (always apply)

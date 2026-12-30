@@ -112,7 +112,7 @@ class TrendV1Session:
                     continue
                 e_op = led.e_op(held("Open", i))
                 sz = size_entry(e_op, led.c_op, px[s]["Open"][i], q[1], cfg.w_max, cfg.f_taker, cfg.slippage,
-                                self.filters[s])
+                                self.filters[s], risk_per_trade=cfg.risk_per_trade)
                 if sz.skipped:
                     skips[sz.reason] = skips.get(sz.reason, 0) + 1
                     events.append(dict(time=t, symbol=s, type="skip", reason=sz.reason, c_op=led.c_op, e_op=e_op))

@@ -1,6 +1,6 @@
 # Architecture: database and infrastructure for spot trend-following on Binance TH
 
-Scope: how the `trend_v1` / `trend_v2` bot would persist state and run on Binance TH (`https://api.binance.th`). Design only. No live code, no exchange call, no deployment exists. Rollout still needs unit tests green, a validated backtest, paper mode, and then explicit user approval for anything authenticated or live (`.kiro/steering/product.md`).
+Scope: how the `trend_v1` / `trend_v2` bot would persist state and run on Binance TH (`https://api.binance.th`). Design, plus a read-only paper runner (section 5) that calls only public market-data endpoints. No live code, no authenticated exchange call, no deployment exists. Rollout still needs unit tests green, a validated backtest, paper mode, and then explicit user approval for anything authenticated or live (`.kiro/steering/product.md`).
 
 The Binance TH facts below come from the project brief of 2026-12-30. Re-check each of them against the current Binance TH terms before the first live order.
 
@@ -32,7 +32,7 @@ SQLite, standard library only, one file (default `data/trend_bot.db`, gitignored
 
 Restart: `TrendStore.load_state(strategy_id)` returns the last vault snapshot, the high-water mark, open positions and unfinished orders. On start the bot reconciles them with the exchange (open orders, balances) before it acts. Exchange state wins; a mismatch stops the bot and raises an alert.
 
-Out of scope here: wiring the store into `TrendV1Session` (a backtest keeps its in-memory ledger), migrations beyond schema version 1, multi-process writers (one bot instance per symbol set, as in the safety rules).
+Out of scope here: wiring the store into `TrendV1Session` (a backtest keeps its in-memory ledger), migrations beyond schema version 2 (version 2 adds `klines_1h`, `paper_state` and the `signal_snapshots` columns `channel_high`, `channel_low`, `efficiency_ratio`; a version-1 file upgrades in place), multi-process writers (one bot instance per symbol set, as in the safety rules).
 
 ## 3. Execution architecture
 
@@ -47,7 +47,7 @@ hourly watchdog (1h)  -->  check stop orders alive, balances match DB, API reach
 - **Stops.** Each open position has a native exchange-side `STOP_LOSS_LIMIT` sell sized with `sellable_qty(net_qty_coin, step)`. At each daily evaluation the bot cancels and replaces it at the new ratcheted stop (the backtest checks stops hourly with gap fills; the exchange-side order covers the hours between runs).
 - **Hourly watchdog.** Lightweight, read-only unless a safety rule trips: confirms that every open position has a live stop order, that DB and exchange balances agree, and that the API answers. It never opens positions.
 - **Order identity.** `client_order_id` = `<strategy>-<symbol>-<eval date>-<action>`, so a restarted job cannot place the same order twice.
-- **Paper / shadow mode (`mode = 'PAPER'`).** Binance TH has no testnet. Paper mode reads public order books and klines from `api.binance.th` (no key), fills simulated orders at the touch price with the fee and slippage assumptions of the backtest, and writes the same tables with `mode = 'PAPER'`. Live mode (`LIVE`) is a separate switch that needs explicit user approval.
+- **Paper / shadow mode (`mode = 'PAPER'`).** Binance TH has no testnet. Paper mode reads public klines from `api.binance.th` (no key), fills simulated orders at the bar open or stop price with the fee and slippage assumptions of the backtest (fee taken in the base coin on a buy), and writes the same tables with `mode = 'PAPER'`. Implemented for `trend_v1` in section 5. Live mode (`LIVE`) is a separate switch that needs explicit user approval.
 - **API key.** Permissions `Read + Spot Trading` only, withdrawal disabled, static IPv4 whitelist. Keys come from the environment or a secret store; never from files in the repo, never logged.
 - **Hosting (not decided).** Any single always-on host with a static IPv4 address works. Containers or AWS are an option, not a requirement; the former Dockerfile and compose files belong to the archived grid bot (`archive/grid_era/code/`). Only one instance may run.
 
@@ -57,3 +57,36 @@ hourly watchdog (1h)  -->  check stop orders alive, balances match DB, API reach
 2. Withdrawal batching rule for `W_cf` (monthly or threshold) given the 20 THB fee and the daily tier limit.
 3. Whether to keep the stop replacement at the daily run only, or also from the hourly watchdog.
 4. Alert channel (LINE, e-mail, Telegram) for stop-order and balance mismatches.
+
+## 5. trend_v1 paper / shadow runner (`grid_bot/tools/trend_v1_paper.py`)
+
+Spec: `.kiro/specs/trend-v1-paper/`. Read-only: `GET https://api.binance.th` `/api/v1/time`, `/api/v1/exchangeInfo`, `/api/v1/klines` only (`grid_bot/core/binance_th_public.py` refuses any other path; no key, no signature). Symbols `BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT`, portfolio mode, 40,000 USDT per profile. Two profiles in one database file, keyed by `strategy_id`:
+
+| Profile | `strategy_id` | `risk_per_trade` | `w_max` | Config hash |
+|---|---|---|---|---|
+| `r10` | `trend_v1_r10` | 0.01 | 0.25 | Same as the studied 4-coin portfolio config |
+| `r20` | `trend_v1_r20` | 0.02 | 0.35 | New; forward data only |
+
+### Commands (repo root)
+```
+export PYTHONPATH=.
+export REQUESTS_CA_BUNDLE=<CA bundle>        # only behind a TLS-inspecting proxy
+UV="uv run --no-project --python 3.12 --with pandas --with numpy --with requests"
+$UV python -m grid_bot.tools.trend_v1_paper init   --db data/trend_paper.db --profile both --capital 40000 --warmup-days 130
+$UV python -m grid_bot.tools.trend_v1_paper step   --db data/trend_paper.db              # minute 1 to 5 of every UTC hour
+$UV python -m grid_bot.tools.trend_v1_paper status --db data/trend_paper.db              # offline
+```
+(On zsh use `${=UV}` or write the command out; on PowerShell set `$env:PYTHONPATH = "."`.)
+
+- `init` stores at least 130 complete UTC days of closed 1h bars and the live `exchangeInfo` filters, then creates each profile flat. Warm-up bars are never traded or evaluated. Re-running `init` with the same config is a no-op.
+- `step` fetches the bars closed since the last stored bar (the open hour is never used), then processes every new hour that all 4 symbols have, in the `TrendV1Session` order: gap stop, queued 00:00 UTC entries, intra-bar stop and peak, month-end Earn (zero), 23:00 UTC ratchet and signal queue, `+3R` sweep of 50% of `Pi_net` to `W_cf`. Each hour is one transaction with its conservation check (book and coin gaps <= 1e-9, `C_op >= 0`, `W_cf` never falls, DB positions equal engine positions); a failure rolls the hour back and stops with exit code 2. A missed hour, a crash or a reboot is caught up by the next `step`; a repeated `step` in the same hour does nothing.
+- Fills are modelled, not observed: entry and gap stop at the bar open, intra-bar stop at the stop price, 2 bps slippage. A 00:00 entry is written once the 00:00 bar has closed. Buy fee 0.10% in the base coin (`net_qty_coin = gross_qty_coin x 0.999`); a sell is floored to `stepSize` and pays 0.10% in USDT; the leftover dust is sold with the next exit.
+- Schedule example (cron, UTC host): `3 * * * * cd <repo> && <uv command> python -m grid_bot.tools.trend_v1_paper step >> data/paper.log 2>&1`. Exactly one runner per database file.
+
+### Graduation checks (all needed before any live discussion; thresholds are proposals for the user to confirm)
+1. Runtime: at least 90 consecutive days of hourly `step` with no error exit and `n_bars` equal to the hours elapsed since `start_ts_utc`, less exchange-wide gaps.
+2. Accounting: zero conservation failures; `W_cf` high-water mark equals the sum of `swept_w_cf_usdt`; every `orders_log` row is `FILLED`, `mode = 'PAPER'`, and pairs with a position.
+3. Data: spot-check at least 5 stored bars per symbol against the Binance TH chart; no duplicate or out-of-order bar in `klines_1h`.
+4. Behaviour: each profile has at least 8 closed positions; every entry follows a 23:00 UTC `signal_snapshots` row with `eligible = 1` and fills at the next 00:00 bar; no stop ever moves down.
+5. `r20` vs `r10`: compare drawdown of `E_total` and the R-multiple spread on the same bars. Choosing `r20` for live is a new line: it needs its own PLAN with the paper span declared out-of-sample before the comparison is read.
+6. Live is a separate change: native exchange-side `STOP_LOSS_LIMIT` orders, reconciliation and the API key rules of section 3, with explicit user approval (`.kiro/steering/product.md`).

@@ -4,6 +4,7 @@ Every constant comes from docs/TREND_FOLLOWING_V1_SPEC.md. Changing one needs a 
 """
 import hashlib
 import json
+import math
 import os
 import subprocess
 from dataclasses import asdict, dataclass
@@ -75,6 +76,9 @@ class TrendV1Config:
     period: str = "standard"        # "temporal": 2017-2021 filter history overrides (BNB tickSize 0.0001)
     r_earn: float = R_EARN
     cost_mult: float = 1.0
+    # Forward paper profiles only (spec .kiro/specs/trend-v1-paper R1). The defaults leave the hash of every studied config unchanged.
+    risk_per_trade: float = RISK_PER_TRADE
+    w_max_override: Optional[float] = None
 
     def __post_init__(self):
         if self.mode not in MODES:
@@ -93,6 +97,12 @@ class TrendV1Config:
             raise ValueError(f"r_earn must be one of {EARN_RATES}, got {self.r_earn}")
         if self.cost_mult not in COST_MULTS:
             raise ValueError(f"cost_mult must be one of {COST_MULTS}, got {self.cost_mult}")
+        r = self.risk_per_trade
+        if isinstance(r, bool) or not isinstance(r, (int, float)) or not math.isfinite(r) or not 0 < r <= 0.05:
+            raise ValueError(f"risk_per_trade must be in (0, 0.05], got {r!r}")
+        w = self.w_max_override
+        if w is not None and (isinstance(w, bool) or not isinstance(w, (int, float)) or not math.isfinite(w) or not 0 < w <= 1):
+            raise ValueError(f"w_max_override must be None or in (0, 1], got {w!r}")
 
     @property
     def capital(self) -> float:
@@ -100,7 +110,7 @@ class TrendV1Config:
 
     @property
     def w_max(self) -> float:
-        return W_MAX[self.mode]
+        return W_MAX[self.mode] if self.w_max_override is None else float(self.w_max_override)
 
     @property
     def f_taker(self) -> float:
@@ -111,7 +121,12 @@ class TrendV1Config:
         return SLIPPAGE * self.cost_mult
 
     def to_json(self) -> str:
-        return json.dumps({"config": asdict(self), "locked": LOCKED}, sort_keys=True)
+        cfg = asdict(self)
+        if cfg["risk_per_trade"] == RISK_PER_TRADE:      # hash-neutral defaults: the JSON of a studied config is byte-identical
+            del cfg["risk_per_trade"]
+        if cfg["w_max_override"] is None:
+            del cfg["w_max_override"]
+        return json.dumps({"config": cfg, "locked": LOCKED}, sort_keys=True)
 
     def hash(self) -> str:
         return hashlib.sha256(self.to_json().encode()).hexdigest()

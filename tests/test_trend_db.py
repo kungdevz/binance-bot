@@ -31,8 +31,8 @@ def order(db, cid="c1", **kw):
 
 
 # ---- schema ------------------------------------------------------------------------------------------------------------
-def test_schema_has_the_four_tables_and_columns(db):
-    assert db.tables() == ["orders_log", "positions", "signal_snapshots", "vault_snapshots"]
+def test_schema_has_the_tables_and_columns(db):
+    assert db.tables() == ["klines_1h", "orders_log", "paper_state", "positions", "signal_snapshots", "vault_snapshots"]   # schema 2
     cols = lambda t: [r["name"] for r in db.conn.execute(f"PRAGMA table_info({t})")]  # noqa: E731
     assert cols("vault_snapshots") == ["id", "ts_utc", "strategy_id", "c_op_usdt", "w_cf_usdt", "e_op_usdt", "e_total_usdt",
                                        "high_water_mark_usdt", "i_op_ratio"]
@@ -40,7 +40,8 @@ def test_schema_has_the_four_tables_and_columns(db):
                                  "entry_cost_usdt", "r_unit_usdt", "atr_entry", "peak_price", "stop_price", "slot_weight", "exit_ts_utc", "exit_price",
                                  "net_proceeds_usdt", "pi_net_usdt", "r_multiple", "swept_w_cf_usdt", "exit_reason"]
     assert cols("signal_snapshots") == ["id", "eval_ts_utc", "strategy_id", "symbol", "close_price", "sma_filter", "momentum_score",
-                                        "realized_vol_ann", "atr_14d", "rank", "eligible", "target_weight", "queued_action"]
+                                        "realized_vol_ann", "atr_14d", "rank", "eligible", "target_weight", "queued_action",
+                                        "channel_high", "channel_low", "efficiency_ratio"]
     assert cols("orders_log") == ["client_order_id", "exchange_order_id", "position_id", "ts_utc", "symbol", "side", "order_type", "req_qty",
                                   "filled_qty", "avg_price", "fee_paid", "fee_asset", "status", "mode"]
 
@@ -53,7 +54,7 @@ def test_pragmas_wal_foreign_keys_and_idempotent_init(tmp_path):
     open_btc(s)
     s.init_schema()
     s.init_schema()
-    assert len(s.open_positions("trend_v1")) == 1 and s.conn.execute("PRAGMA user_version").fetchone()[0] == 1
+    assert len(s.open_positions("trend_v1")) == 1 and s.conn.execute("PRAGMA user_version").fetchone()[0] == 2
     s.close()
 
 
