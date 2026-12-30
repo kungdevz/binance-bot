@@ -32,7 +32,8 @@ Authenticated or live calls, real or simulated order-book fills, a service unit,
 ## Next session (handoff)
 **Status (2026-12-30): R1 to R5 done and on `main`.** Default `pytest` 276 passed. First live `init` ran locally (both profiles, 40,000 USDT, 3,125 bars per symbol from 2026-08-22, last bar 2026-12-30 04:00 UTC) and was pushed as the single commit of branch `paper-state`.
 - First manual run 2026-12-30: `step` succeeded on a GitHub runner (Binance TH reachable), `paper-state` updated; Gmail login failed once (`535-5.7.8`), fixed by the user with an App Password. The first e-mail was the raw console text; R6 replaces it with an HTML report.
-- Next step (user): run `paper-runner` manually and check the new HTML e-mail.
+- Code freeze 2026-12-30 (user decision): the workflow runs the code of `feature/binance-th-paper` (start tag `trend-v1-paper-v1.0`), not `main`. During the 90-day test: fixes only on that branch, each with a CHANGELOG entry and a new tag `trend-v1-paper-v1.N`; `main` is free for the next line. Edit `paper_runner.yml` on the branch first, then copy it to `main` (GitHub schedules read `main`).
+- Next step (user): check the HTML e-mail; confirm the hourly `schedule` runs appear in the Actions tab.
 - Decided 2026-12-30: graduation thresholds approved (at least 90 days continuous running, at least 8 closed positions per profile, user review of performance and conservation logs); deployment on GitHub Actions with state on `paper-state`.
 - Found at the first live `init`: Binance TH refuses kline windows above 7 days (`-4088`); fixed in R2 with a regression test.
 - Test: `uv run --offline --no-project --python 3.12 --with pandas --with numpy --with pytest --with requests python -m pytest -q -p no:cacheprovider tests/test_trend_v1_paper.py tests/test_trend_db.py > /tmp/paper_tests.log 2>&1` as its own tool call, then read the tail.

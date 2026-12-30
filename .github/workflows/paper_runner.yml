@@ -1,5 +1,8 @@
 # trend_v1 paper / shadow runner on Binance TH public market data (spec .kiro/specs/trend-v1-paper/r05-github-actions/).
 # Read-only: public api.binance.th endpoints only, no exchange key. State lives on branch `paper-state` (one commit, replaced per run).
+# Code freeze (user decision 2026-12-30): the runner always executes the code of branch `feature/binance-th-paper` (start version tag
+# `trend-v1-paper-v1.0`), never `main`, so new work on `main` cannot change the 90-day paper test. GitHub reads this file from `main`
+# for the schedule: change it on `feature/binance-th-paper` first, then copy the same change to `main`.
 name: paper-runner
 
 on:
@@ -22,8 +25,10 @@ jobs:
       PYTHONPATH: .
       DB: state/trend_store.db
     steps:
-      - name: Checkout code (main)
+      - name: Checkout code (frozen paper branch)
         uses: actions/checkout@v4
+        with:
+          ref: feature/binance-th-paper
 
       - name: Checkout state (paper-state)
         uses: actions/checkout@v4

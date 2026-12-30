@@ -6,6 +6,12 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] - 2026-12-30 - trend_v1 paper runner code freeze (tag trend-v1-paper-v1.0)
+- What: `.github/workflows/paper_runner.yml` checks out the code of branch `feature/binance-th-paper` instead of `main`; tag `trend-v1-paper-v1.0` marks the start version of the 90-day paper test. Rules in `docs/ARCHITECTURE_DB_AND_INFRA.md` section 5 and the spec README.
+- Why: user decision: freeze the paper runner for its 90-day test while `main` continues with the next implementation.
+- Behavior change: none to trading or reports; only which branch's code the workflow runs.
+- Files: `.github/workflows/paper_runner.yml`, `docs/ARCHITECTURE_DB_AND_INFRA.md`, `.kiro/specs/trend-v1-paper/README.md`.
+- Verification: workflow file identical on `main` and `feature/binance-th-paper`; first run after the change to be checked in the Actions tab.
 ## [Unreleased] - 2026-12-30 - trend_v1 paper: human-readable HTML e-mail report with a summary
 - What: R6 of `.kiro/specs/trend-v1-paper/`. New CLI `report --html --subject-file [--run-url]` (`profile_summary`, `cmd_report` in `grid_bot/tools/trend_v1_paper.py`): plain-language summary per profile (equity, change since start and over 24 h, max drawdown, holdings, closed trades with wins, realized P&L and average R), accounts side by side, last 24 h trades, open positions (stop distance, unrealized USDT and R), entry signals (distance to the 20-day high and SMA 120, ER, breakout gap, which profile holds or buys), run health and graduation progress (days / 90, closed / 8). Inline styles only, every value escaped. Subject: `trend_v1 paper <day> | r10 <E_total> USDT (<change>%), <n> open | r20 ...`. Store helpers `positions()`, `vault_history()`. Workflow: "Report" step, `html_body` with the plain dashboard as text part, generated subject, `report.html` kept on `paper-state`, attached to failure alerts.
 - Why: user feedback on the first e-mail ("not for human format and no summary results"): the fixed-width console text breaks in proportional fonts and has no summary.
