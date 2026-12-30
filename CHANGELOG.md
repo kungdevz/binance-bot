@@ -6,6 +6,14 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] - 2026-12-30 - channel_v1 closed NO-GO (tag v2.2-channel-v1-closed-nogo)
+- What: `channel_v1` is closed. Status block of `.kiro/steering/product.md` updated (also: the `trend_v1` paper runner entry now says live since 2026-12-30, merged to `main` at `43ca9e1`, graduation 90 days and 8 closed positions per profile).
+- Why: Attempt 1 produced 0 trades (midline R:R algebra capped at 2 against a 1.80 hurdle; RSI < 35 almost never co-occurs with the bull-range regime). Attempt 2 produced trades but failed C1 in both modes (`1D_PURE` P2 PF 1.05 / 1.00; `HYBRID_1D_4H` P1 PF 1.08, median win 3.3%), P3 negative, and the 70/30 split lowered CAGR (P1 13.3% to 10.1%, P2 4.2% to 3.0%); the `1D_PURE` C4 pass was a low-exposure artifact. Decision: no Attempt 3; scaling `trend_v1` risk on forward data (`trend_v1_r20`) is preferred over a mean-reversion sleeve.
+- Behavior change: none. `trend_v1`, `trend_v1_paper.py` and the 20 config hashes are untouched.
+- Files: `.kiro/steering/product.md`, `CHANGELOG.md`.
+- Verification: full suite 336 passed; 20 hashes equal; `git diff 43ca9e1` on the protected paths empty.
+
+---
 ## [Unreleased] - 2026-12-30 - channel_v1 Attempt 2 (in place): unlock of the Attempt 1 deadlock, NO-GO
 - What: Attempt 1 (0 trades, algebraic R:R cap and RSI/regime conflict) archived as `reports/channel-v1-study/*_attempt1_deadlock.*`. Attempt 2 edits in place: regime `close <= H20_prev`, ER <= 0.30, ADX < 28, W_half 0.035-0.180; KC 1.75 ATR; RSI < 42; sweep-low stop clamped 0.80-1.50 ATR; blended R:R 1.40; midline return >= 2.5%; C3 >= 3.5%. Files: `grid_bot/strategy/channel_v1/{config,indicators,sizing}.py`, `grid_bot/tools/channel_v1_report.py`, `tests/test_channel_v1*.py`, `docs/TREND_CHANNEL_V1_SPEC.md`, `.kiro/specs/channel-v1-study/`, `docs/BACKTEST_RESULTS.md` section 3.
 - Why: user decision to unlock the deadlock; parameters were chosen after a daily-table diagnostic on BTCUSDT and SOLUSDT, disclosed as not out-of-sample.
