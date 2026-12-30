@@ -6,6 +6,11 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] - 2026-12-30 - trend studies consolidated into main (tag v2.1-trend-studies-complete)
+- What: fast-forwarded `main` to `trend-v2-dual-momentum` (`4a9cb60`); worktree `.worktrees/trend-v2-dual-momentum` removed from git and the local branch deleted (an empty directory may remain while the IDE holds it). Root `README.md` now records both pre-committed Binance TH `r_earn = 0.0` studies. `trend_v1` (§1): NO-GO on the 15% CAGR gate (1% risk sizing leaves capital idle); positive expectancy in the portfolio cohorts (PF 1.72-4.55, MDD 5.2-7.5%); kept as the only reference engine eligible for future paper / shadow observation (needs explicit approval). `trend_v2` (§2): NO-GO, 0/3 decisive cohorts; C1 2017-2021 CAGR 37.7% / PF 2.81 / MDD 24.9%; 2021-2026 U1 and C2 PF 0.85 and 1.01, MDD 36.0% and 30.4%; closed with zero further tuning, all 2017-2026 spans spent.
+- Why: leave `main` with both closed studies, their code, specs and reports.
+- Behavior change: none; documentation only. No backtest was run.
+- Verification: default `pytest` on `main`: 240 passed, 0 errors.
 ## [Unreleased] - 2026-12-30 - trend_v2 M3: one-shot study, NO-GO (line closed)
 - What: ran the approved PLAN (run-set hash `9744ddb1`, PLAN commit `bbd338e`) once in the foreground (`--workers 1`): 10 runs, 0 errors, book gap at most 3.0e-10, coin gap at most 1.0e-11, 0 fills before `score_from`. Verdict NO-GO, 0/3 decisive cohorts: U1 CAGR -5.0% (1.0x) / -5.6% (1.5x), MDD 36.0%, PF 0.85; C1 CAGR 37.7% / 37.0%, MDD 24.9% / 25.0%, Calmar 1.51, PF 2.81 (fails G1 only); C2 CAGR 0.1% / -0.7%, MDD 30.4%, PF 1.01. A1 3.7% / MDD 33.8%; F1 -1.1% / MDD 18.2%. New: `reports/trend-v2-study/{results.json,SUMMARY.md,.study_ran}`, `docs/BACKTEST_RESULTS.md` section 2, `reports/README.md`, `product.md` status, spec `r03` and README status.
 - Why: pre-registered test of the weekly dual-momentum rotation; the line is closed under the locked gates. No constant, cohort, fee or gate changed after reading results.
