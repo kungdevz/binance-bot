@@ -7,6 +7,6 @@ Spec index: [README](../README.md). Design: [design.md](design.md).
 - [x] `run` once; `summarize`; add section to `docs/BACKTEST_RESULTS.md`; CHANGELOG entry; update README status.
 
 ## Attempt 2
-- [ ] In-place spec, code, tests (done before PLAN); commit PLAN (Attempt 2) and `runs.json`.
-- [ ] Standalone full pytest to a log; `run --force --reason`; `summarize --pytest-log`.
-- [ ] `docs/BACKTEST_RESULTS.md` section 3 (Attempt 1 note + Attempt 2 tables), CHANGELOG, README status.
+- [x] In-place spec, code, tests (done before PLAN); commit PLAN (Attempt 2) and `runs.json`.
+- [x] Standalone full pytest to a log; `run --force --reason`; `summarize --pytest-log`.
+- [x] `docs/BACKTEST_RESULTS.md` section 3 (Attempt 1 note + Attempt 2 tables), CHANGELOG, README status.

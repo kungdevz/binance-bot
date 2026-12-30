@@ -6,6 +6,14 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] - 2026-12-30 - channel_v1 Attempt 2 (in place): unlock of the Attempt 1 deadlock, NO-GO
+- What: Attempt 1 (0 trades, algebraic R:R cap and RSI/regime conflict) archived as `reports/channel-v1-study/*_attempt1_deadlock.*`. Attempt 2 edits in place: regime `close <= H20_prev`, ER <= 0.30, ADX < 28, W_half 0.035-0.180; KC 1.75 ATR; RSI < 42; sweep-low stop clamped 0.80-1.50 ATR; blended R:R 1.40; midline return >= 2.5%; C3 >= 3.5%. Files: `grid_bot/strategy/channel_v1/{config,indicators,sizing}.py`, `grid_bot/tools/channel_v1_report.py`, `tests/test_channel_v1*.py`, `docs/TREND_CHANNEL_V1_SPEC.md`, `.kiro/specs/channel-v1-study/`, `docs/BACKTEST_RESULTS.md` section 3.
+- Why: user decision to unlock the deadlock; parameters were chosen after a daily-table diagnostic on BTCUSDT and SOLUSDT, disclosed as not out-of-sample.
+- Result: trades appear (`1D_PURE` 13 in P2, `HYBRID_1D_4H` 40) but C1 fails in both modes (`1D_PURE` P2 PF 1.05 vs 1.35); verdict NO-GO.
+- Behavior change: none to `trend_v1` or `trend_v1_paper.py`; 20 hashes equal.
+- Verification: 336 passed; PLAN `c4f156c0` committed before the run; single forced run, 12 runs, 0 errors.
+
+---
 ## [Unreleased] - 2026-12-30 - channel_v1 one-shot study (NO-GO)
 - What: new offline package `grid_bot/strategy/channel_v1/` (config, indicators, sizing, position, ledger, session, coordinator), study tool `grid_bot/tools/channel_v1_report.py`, tests `tests/test_channel_v1.py` and `tests/test_channel_v1_r04.py`, spec `.kiro/specs/channel-v1-study/`, PLAN and results in `reports/channel-v1-study/`.
 - Why: pre-registered test of the Keltner range-bounce sleeve for the idle USDT of `trend_v1` (`docs/TREND_CHANNEL_V1_SPEC.md`).

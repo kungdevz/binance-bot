@@ -5,10 +5,10 @@ Offline backtest only, public data only, no exchange call. This folder and `repo
 
 | Section | Title | Folder | Status |
 |---|---|---|---|
-| R1 | Config, indicators, signals | `r01-config-indicators/` | Attempt 2 built |
-| R2 | Sizing, position lifecycle, sleeve ledger | `r02-sizing-position-ledger/` | Attempt 2 built |
-| R3 | Session and coordinator (mutex, preemption) | `r03-session-coordinator/` | Attempt 2 built |
-| R4 | One-shot study, gates C1-C6, report | `r04-one-shot-study/` | Attempt 2 built |
+| R1 | Config, indicators, signals | `r01-config-indicators/` | Attempt 2 done, NO-GO (C1 fails) |
+| R2 | Sizing, position lifecycle, sleeve ledger | `r02-sizing-position-ledger/` | Attempt 2 done, NO-GO (C1 fails) |
+| R3 | Session and coordinator (mutex, preemption) | `r03-session-coordinator/` | Attempt 2 done, NO-GO (C1 fails) |
+| R4 | One-shot study, gates C1-C6, report | `r04-one-shot-study/` | Attempt 2 done, NO-GO (C1 fails) |
 
 ## Hard constraints
 - Zero edits to `grid_bot/strategy/trend_v1/`, `grid_bot/tools/trend_v1_paper.py`, `reports/trend-v1-study/runs.json`. The 20 config hashes and all existing tests (279 passed at the base commit; spec text says 275+) stay green.

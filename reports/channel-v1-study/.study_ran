@@ -1,1 +1,2 @@
 RAN 2026-12-30T16:25:38+00:00 commit=154169d98cdee840e8bd730a29dab152e882508d run_set_hash=9c77472a8168418ddaf6af6249de3b844488c24fa93c76e621ebdd1eda308812
+FORCED RERUN 2026-12-30T17:02:48+00:00 commit=e4e9a161ffb5c4ef794b47f5926c4068dc8227ee run_set_hash=c4f156c048ea92803e8dc8adb56271efc3eff02f9a4546b3107e00d2a1e9ec50 reason=Attempt 2: in-place unlock of Attempt 1 algebraic deadlock (0 trades), PLAN c4f156c0

@@ -1,0 +1,41 @@
+{
+ "c6": {
+  "detail": {
+   "n_hashes": 20,
+   "passed": 336
+  },
+  "diff_empty": true,
+  "hashes_equal": true,
+  "pass": true,
+  "tests_ok": true
+ },
+ "chosen_mode": null,
+ "modes": {
+  "1D_PURE": {
+   "gates": {
+    "C1": false,
+    "C2": true,
+    "C3": true,
+    "C4": true,
+    "C5": true,
+    "C6": true
+   },
+   "go": false,
+   "notes": []
+  },
+  "HYBRID_1D_4H": {
+   "gates": {
+    "C1": false,
+    "C2": true,
+    "C3": false,
+    "C4": false,
+    "C5": true,
+    "C6": true
+   },
+   "go": false,
+   "notes": []
+  }
+ },
+ "run_errors": [],
+ "strategy": "NO-GO"
+}
