@@ -83,6 +83,8 @@ class FakeSession:
             return Resp(200, self.info)
         if path == P.KLINES_PATH:
             p = self.calls[-1]["params"]
+            if "endTime" in p and p["endTime"] - p["startTime"] > 7 * D:      # live Binance TH rule (checked 2026-12-30)
+                return Resp(400, {"code": -4088, "msg": "Maximum time interval is 7 days."})
             t = max(T0, -(-p["startTime"] // H) * H)
             end = p.get("endTime") if self.honour_end else None
             rows = []
@@ -143,7 +145,16 @@ def test_r02_pagination_and_open_hour_exclusion():
     assert all(b.open_ms - a.open_ms == H for a, b in zip(ks, ks[1:]))
     kl = [c for c in s.calls if c["url"].endswith(P.KLINES_PATH)]
     assert len(kl) == 3 and [c["params"]["startTime"] for c in kl] == [T0, T0 + 1000 * H, T0 + 2000 * H]
-    assert all(c["params"]["limit"] == 1000 and c["params"]["endTime"] == T0 + 2500 * H - 1 for c in kl)
+    assert all(c["params"]["limit"] == 1000 and "endTime" not in c["params"] for c in kl)   # windows > 7 days: no endTime (-4088)
+
+
+def test_r02_short_window_sends_end_time_within_7_days():
+    now = T0 + 30 * D + 10 * 60_000
+    s = FakeSession(now_ms=now)
+    ks = client(s).closed_klines("BTCUSDT", T0 + 30 * D - 7 * D, now_ms=now)
+    assert len(ks) == 168 and ks[-1].open_ms == T0 + 30 * D - H
+    kl = [c["params"] for c in s.calls if c["url"].endswith(P.KLINES_PATH)]
+    assert len(kl) == 1 and kl[0]["endTime"] == T0 + 30 * D - 1 and kl[0]["endTime"] - kl[0]["startTime"] <= 7 * D
 
 
 def test_r02_open_hour_dropped_even_if_server_returns_it():

@@ -1,0 +1,9 @@
+# R5 – Hourly GitHub Actions runner, `paper-state` branch, e-mail reports: design
+Section R5 of [trend-v1-paper](../README.md) · [requirements](requirements.md) · [design](design.md) · [tasks](tasks.md)
+
+- One job `step` on `ubuntu-latest`, `timeout-minutes: 20`. Steps: checkout `main` (code); checkout `paper-state` into `state/` (`fetch-depth: 1`); setup-python 3.12 with `cache: pip`; `pip install -r requirements.txt`; `step` (output to `step.log`, exit code kept); `status > state/dashboard.txt` (always); save state (success only); e-mail steps.
+- Save state, in `state/`: `PRAGMA wal_checkpoint(TRUNCATE)`, remove `-wal` / `-shm`; if nothing changed, stop; else `git commit --amend --reset-author -m "paper state <UTC time> [skip ci]"` with identity `kungdevz` / `kungdevz@users.noreply.github.com`, then `git push --force origin HEAD:paper-state`. The branch root stays a single commit, so history does not grow. The `GITHUB_TOKEN` push never triggers a workflow; `[skip ci]` is a second guard.
+- Report decision: a step computes `report=true` when the event is `workflow_dispatch` or the UTC hour at job start is 23. GitHub may start a scheduled run late; a 23:05 run that starts after 00:00 skips that day's report (the failure alert is unaffected).
+- Mail: `smtp.gmail.com:465`, `secure: true`, body `file://state/dashboard.txt`; the failure alert attaches `step.log` and links the run URL. A preparation step (always) creates the two files if missing so the mail action never fails on a missing attachment.
+- Concurrency: GitHub keeps one running and at most one pending run per group; an extra pending run is dropped, and the next run catches up (`step` processes every missed hour).
+- Bootstrap: the first `paper-state` commit is created locally (`init --profile both --capital 40000`) and pushed once.

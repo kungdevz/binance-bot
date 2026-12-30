@@ -86,6 +86,19 @@ $UV python -m grid_bot.tools.trend_v1_paper status --db data/trend_paper.db     
   Drop `REQUESTS_CA_BUNDLE` on a host without a TLS-inspecting proxy, and `--offline` on a host whose uv cache does not yet hold the pinned packages. Exactly one runner per database file.
 - Schema check after `init`: `sqlite3 data/trend_paper.db "PRAGMA user_version;" "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('klines_1h','paper_state');" "SELECT name FROM pragma_table_info('signal_snapshots') WHERE name LIKE 'channel_%' OR name = 'efficiency_ratio';"` prints `2`, both tables and the three columns.
 
+### Deployment: GitHub Actions (chosen by the user 2026-12-30)
+- Workflow `.github/workflows/paper_runner.yml`: `cron: "5 * * * *"` plus `workflow_dispatch`, Python 3.12, `pip install -r requirements.txt` (pip cache), `step` then `status`, `permissions: contents: write`, `concurrency: paper-runner` (`cancel-in-progress: false`).
+- State: branch `paper-state` holds `trend_store.db` and `dashboard.txt` in a single commit that each successful run replaces (force push), so `main` never gets database commits and history does not grow. A failed run leaves `paper-state` unchanged. Never push to `paper-state` by hand.
+- Local copy: `sh scripts/fetch_paper_state.sh` (writes `data/paper-state/`), or by hand: `git fetch origin +paper-state:refs/remotes/origin/paper-state && git show origin/paper-state:dashboard.txt` and `git show origin/paper-state:trend_store.db > data/paper-state/trend_store.db`.
+- E-mail (`dawidd6/action-send-mail@v3`, `smtp.gmail.com:465`): the dashboard on the run that starts in the 23:00 UTC hour and on every manual run; an alert with `step.log` on any failure. GitHub can start scheduled runs late; a 23:05 run that starts after 00:00 skips that day's report.
+- Do not run the local cron of the previous paragraph at the same time: one runner per state.
+
+Setup checklist:
+1. Gmail: turn on 2-Step Verification, create an App Password (Google Account → Security → App passwords).
+2. Repository → Settings → Secrets and variables → Actions → New repository secret: `MAIL_USERNAME` (full Gmail address), `MAIL_PASSWORD` (the 16-character App Password), `MAIL_TO` (recipient, comma-separated for several).
+3. Repository → Settings → Actions → General: Actions permissions "Allow all actions and reusable workflows" (or allow `actions/*` and `dawidd6/action-send-mail`); Workflow permissions "Read and write permissions"; Save.
+4. Actions tab → `paper-runner` → Run workflow (branch `main`). Check the "Paper step" log: `{"trend_v1_r10": N, "trend_v1_r20": N}` means `api.binance.th` answers GitHub runners; `ERROR: ... HTTP 403` / `451` or a timeout means it does not (then this deployment cannot work and a host decision is needed). Then check the new `paper-state` commit and the report e-mail.
+
 ### Graduation checks (all needed before any live discussion; thresholds approved by the user 2026-12-30)
 1. Runtime: at least 90 consecutive days of hourly `step` with no error exit and `n_bars` equal to the hours elapsed since `start_ts_utc`, less exchange-wide gaps.
 2. Accounting: zero conservation failures; `W_cf` high-water mark equals the sum of `swept_w_cf_usdt`; every `orders_log` row is `FILLED`, `mode = 'PAPER'`, and pairs with a position.

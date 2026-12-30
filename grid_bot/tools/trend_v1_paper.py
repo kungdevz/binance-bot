@@ -398,8 +398,8 @@ def cmd_status(store: TrendStore, names: List[str]) -> str:
             ("W_cf high-water mark", lambda s: _f(store.latest_hwm(s))),
             ("open LONG_TREND", lambda s: str(len(store.open_positions(s))))]
     w = 22
-    lines = ["trend_v1 PAPER (Binance TH public data, no orders)", f"{'':<{w}}" + "".join(f"{s:>18}" for s in sids)]
-    lines += [f"{label:<{w}}" + "".join(f"{fn(s):>18}" for s in sids) for label, fn in rows]
+    lines = ["trend_v1 PAPER (Binance TH public data, no orders)", f"{'':<{w}}" + "".join(f"{s:>22}" for s in sids)]
+    lines += [f"{label:<{w}}" + "".join(f"{fn(s):>22}" for s in sids) for label, fn in rows]
     for s in sids:
         last_ms = int(_ts(st[s]["last_ts_utc"]).value // 10**6)
         lines += ["", f"[{s}] open positions"]

@@ -3,7 +3,8 @@
 Spec: `.kiro/specs/trend-v1-paper/r02-public-client/`. Only three unauthenticated GET paths are allowed (`/api/v1/time`,
 `/api/v1/exchangeInfo`, `/api/v1/klines`); any other path is refused before a request is sent. No API key, no signature, no order
 or account endpoint. Schema checked against the live API on 2026-12-30: `/api/v1/klines` returns 12-field arrays (prices as
-strings, max `limit=1000`); `/api/v3/klines` is 404 on Binance TH; exchangeInfo uses `MIN_NOTIONAL`.
+strings, max `limit=1000`); `/api/v3/klines` is 404 on Binance TH; exchangeInfo uses `MIN_NOTIONAL`. Binance TH refuses
+`endTime - startTime` above 7 days (code -4088, HTTP 400), so `endTime` is sent only for windows of at most 7 days.
 
 Behind a TLS-inspecting proxy set `REQUESTS_CA_BUNDLE` to a CA bundle; `requests` reads it.
 """
@@ -24,6 +25,7 @@ ALLOWED_PATHS = frozenset({TIME_PATH, EXCHANGE_INFO_PATH, KLINES_PATH})
 HOUR_MS = 3_600_000
 MAX_LIMIT = 1000
 MAX_PAGES = 10_000
+MAX_WINDOW_MS = 7 * 24 * HOUR_MS              # Binance TH: "Maximum time interval is 7 days." (-4088)
 RETRY_STATUS = frozenset({429, 500, 502, 503, 504})
 
 
@@ -137,8 +139,10 @@ class PublicClient:
         for _ in range(MAX_PAGES):
             if start >= cutoff:
                 break
-            rows = self._get(KLINES_PATH, {"symbol": symbol, "interval": interval, "startTime": start, "endTime": cutoff - 1,
-                                           "limit": MAX_LIMIT})
+            params = {"symbol": symbol, "interval": interval, "startTime": start, "limit": MAX_LIMIT}
+            if cutoff - 1 - start <= MAX_WINDOW_MS:       # longer windows page by startTime only; the open hour is filtered below
+                params["endTime"] = cutoff - 1
+            rows = self._get(KLINES_PATH, params)
             if not isinstance(rows, list):
                 raise PublicApiError(f"bad klines response for {symbol}")
             if not rows:
