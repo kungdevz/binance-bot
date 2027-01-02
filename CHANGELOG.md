@@ -6,6 +6,12 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] - 2027-01-02 - trend_v1 paper v1.2: daily report on the first run of each UTC day
+- What: the daily e-mail is sent on the first run of each UTC day (marker `last_report_date.txt` on `paper-state`, written after a successful send) and on manual runs, instead of only on a run that starts in the 23:00 UTC hour. State commit logic moved to `scripts/save_paper_state.sh` (used twice).
+- Why: user did not receive the report. Runs 3 to 14 (2026-12-30 to 2027-01-02) all succeeded, but GitHub started scheduled runs only every 4 to 8 hours; only run 9 (2026-12-31 23:24 UTC) fell in the 23:00 hour and sent a mail; 2027-01-01 had no run in that hour.
+- Behavior change: e-mail timing only; trading and accounting unchanged (config hashes identical).
+- Files: `.github/workflows/paper_runner.yml`, `scripts/save_paper_state.sh`, `docs/ARCHITECTURE_DB_AND_INFRA.md`. Tag `trend-v1-paper-v1.2` on `feature/binance-th-paper`, workflow copied to `main`.
+- Verification: workflow YAML parses, step conditions checked; first effect visible on the next scheduled run after 00:00 UTC.
 ## [Unreleased] - 2026-12-30 - trend_v1 paper runner code freeze (tag trend-v1-paper-v1.0)
 - What: `.github/workflows/paper_runner.yml` checks out the code of branch `feature/binance-th-paper` instead of `main`; tag `trend-v1-paper-v1.0` marks the start version of the 90-day paper test. Rules in `docs/ARCHITECTURE_DB_AND_INFRA.md` section 5 and the spec README.
 - Why: user decision: freeze the paper runner for its 90-day test while `main` continues with the next implementation.

@@ -40,7 +40,12 @@ jobs:
       - name: Decide report
         id: report
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(date -u +%H)" = "23" ]; then
+          # GitHub starts scheduled runs every few hours, not hourly, so "a run in the 23:00 hour" is not reliable.
+          # Send the daily report on the first run of each UTC day (marker file on paper-state) and on every manual run.
+          today="$(date -u +%F)"
+          last="$(cat state/last_report_date.txt 2>/dev/null || echo none)"
+          echo "today=$today" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$today" != "$last" ]; then
             echo "send=true" >> "$GITHUB_OUTPUT"
           else
             echo "send=false" >> "$GITHUB_OUTPUT"
@@ -80,23 +85,7 @@ jobs:
       - name: Save state to paper-state
         if: success()
         working-directory: state
-        run: |
-          python - <<'EOF'
-          import sqlite3
-          c = sqlite3.connect("trend_store.db")
-          c.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-          c.close()
-          EOF
-          rm -f trend_store.db-wal trend_store.db-shm
-          git config user.name "kungdevz"
-          git config user.email "kungdevz@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then
-            echo "no state change"
-            exit 0
-          fi
-          git commit --amend --reset-author -q -m "paper state $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
-          git push --force origin HEAD:paper-state
+        run: sh ../scripts/save_paper_state.sh
 
       - name: Prepare mail files
         id: mail
@@ -123,6 +112,13 @@ jobs:
           subject: ${{ steps.mail.outputs.subject }}
           html_body: file://state/report.html
           body: file://state/dashboard.txt
+
+      - name: Record report date
+        if: success() && steps.report.outputs.send == 'true' && github.event_name != 'workflow_dispatch'
+        working-directory: state
+        run: |
+          echo "${{ steps.report.outputs.today }}" > last_report_date.txt
+          sh ../scripts/save_paper_state.sh
 
       - name: Failure alert
         if: failure()
