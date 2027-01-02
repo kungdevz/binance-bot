@@ -1,0 +1,32 @@
+trend_v1 PAPER (Binance TH public data, no orders)
+                                trend_v1_r10          trend_v1_r20
+last bar (UTC)          2027-01-02T17:00:00Z  2027-01-02T17:00:00Z
+hours processed                           85                    85
+capital C_0                        40,000.00             40,000.00
+C_op                               40,000.00             40,000.00
+W_cf                                    0.00                  0.00
+E_op                               40,000.00             40,000.00
+E_total                            40,000.00             40,000.00
+I_op                                  1.0000                1.0000
+W_cf high-water mark                    0.00                  0.00
+open LONG_TREND                            0                     0
+
+[trend_v1_r10] open positions
+  none
+[trend_v1_r10] flat symbols, latest 23:00 UTC evaluation
+  symbol               eval (UTC)         close  vs H_20d_prev  vs SMA_120d   ER_14d  signal
+  BTCUSDT    2027-01-01T23:00:00Z     47,381.01         -8.34%      -31.44%    0.099      no
+  ETHUSDT    2027-01-01T23:00:00Z      1,550.28         -6.60%      -26.08%    0.080      no
+  BNBUSDT    2027-01-01T23:00:00Z        449.70         -6.08%      -29.54%    0.069      no
+  SOLUSDT    2027-01-01T23:00:00Z         58.63         -7.04%      -33.35%    0.056      no
+
+[trend_v1_r20] open positions
+  none
+[trend_v1_r20] flat symbols, latest 23:00 UTC evaluation
+  symbol               eval (UTC)         close  vs H_20d_prev  vs SMA_120d   ER_14d  signal
+  BTCUSDT    2027-01-01T23:00:00Z     47,381.01         -8.34%      -31.44%    0.099      no
+  ETHUSDT    2027-01-01T23:00:00Z      1,550.28         -6.60%      -26.08%    0.080      no
+  BNBUSDT    2027-01-01T23:00:00Z        449.70         -6.08%      -29.54%    0.069      no
+  SOLUSDT    2027-01-01T23:00:00Z         58.63         -7.04%      -33.35%    0.056      no
+
+entry needs close > H_20d_prev, close > SMA_120d and ER_14d > 0.3
