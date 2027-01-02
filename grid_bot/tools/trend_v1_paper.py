@@ -10,7 +10,7 @@ Usage (repo root):
   python -m grid_bot.tools.trend_v1_paper init   [--db data/trend_paper.db] [--profile r10|r20|both] [--capital 40000] [--warmup-days 130]
   python -m grid_bot.tools.trend_v1_paper step   [--db ...] [--profile ...]     # run at minute 1-5 of every UTC hour
   python -m grid_bot.tools.trend_v1_paper status [--db ...] [--profile ...]     # offline, reads the database only
-  python -m grid_bot.tools.trend_v1_paper report [--db ...] --html report.html --subject-file subject.txt [--run-url URL]
+  python -m grid_bot.tools.trend_v1_paper report [--db ...] --html report.html --subject-file subject.txt [--run-url URL] [--since ISO] [--last-ts-file F]
 
 Each processed hour follows the `TrendV1Session` phase order and is one SQLite transaction (crash = that hour rolls back).
 Binance TH takes the 0.10% buy fee in the base coin: a position holds net_qty = gross_qty x (1 - 0.0010); an exit sells the
@@ -438,14 +438,15 @@ GRAD_CLOSED = 8
 LABEL = {"trend_v1_r10": "r10 (1% risk, w_max 0.25)", "trend_v1_r20": "r20 (2% risk, w_max 0.35)"}
 
 
-def profile_summary(store: TrendStore, sid: str) -> dict:
-    """Numbers for the report of one profile. Reads the database only."""
+def profile_summary(store: TrendStore, sid: str, since: Optional[str] = None) -> dict:
+    """Numbers for the report of one profile. Reads the database only. `since` (ISO time of the previous report's last bar) replaces the
+    default window of 24 hours before the last bar, so consecutive reports never skip or repeat a trade."""
     st = store.load_paper_state(sid)
     cap = float(st["capital_usdt"])
     hist = store.vault_history(sid)
     last = hist[-1]
     last_t, start_t = _ts(st["last_ts_utc"]), _ts(st["start_ts_utc"])
-    day_ago = utc_iso(last_t - pd.Timedelta(hours=24))
+    day_ago = utc_iso(since) if since else utc_iso(last_t - pd.Timedelta(hours=24))
     prev = [r for r in hist if r["ts_utc"] <= day_ago]
     base24 = (prev[-1] if prev else hist[0])["e_total_usdt"]
     peak, mdd = -math.inf, 0.0
@@ -515,12 +516,14 @@ def _table(headers, rows, first_left=True) -> str:
     return f'<table style="border-collapse:collapse;font-size:14px;margin:6px 0 14px 0;">{"<tr>" + h + "</tr>" if headers else ""}{b}</table>'
 
 
-def cmd_report(store: TrendStore, names: List[str], run_url: Optional[str] = None):
-    """(subject, html) of the e-mail report. Reads the database only."""
+def cmd_report(store: TrendStore, names: List[str], run_url: Optional[str] = None, since: Optional[str] = None):
+    """(subject, html) of the e-mail report. Reads the database only. `since`: see profile_summary."""
     sids = [PROFILES[n][0] for n in names if store.load_paper_state(PROFILES[n][0]) is not None]
     if not sids:
         return "trend_v1 paper: no profile initialized", "<p>No paper profile is initialized (run init).</p>"
-    S = [profile_summary(store, s) for s in sids]
+    S = [profile_summary(store, s, since) for s in sids]
+    win = "Since the previous report" if since else "Last 24 hours"
+    win_l = "since the previous report" if since else "in the last 24 hours"
     day = S[0]["last_ts"][:10]
     subject = f"trend_v1 paper {day} | " + " | ".join(
         f"{s['sid'].split('_')[-1]} {s['e_total']:,.0f} USDT ({s['pnl_pct'] * 100:+.2f}%), {len(s['open'])} open" for s in S)
@@ -533,14 +536,14 @@ def cmd_report(store: TrendStore, names: List[str], run_url: Optional[str] = Non
     for s in S:
         held = ", ".join(p["symbol"] for p in s["open"]) or "none"
         out.append(f"<li><b>{_esc(LABEL.get(s['sid'], s['sid']))}</b>: total equity {_money(s['e_total'])} USDT, "
-                   f"{_money(s['pnl'], True)} USDT ({_pctv(s['pnl_pct'])}) since start, {_money(s['pnl_24h'], True)} USDT in the last 24 h. "
+                   f"{_money(s['pnl'], True)} USDT ({_pctv(s['pnl_pct'])}) since start, {_money(s['pnl_24h'], True)} USDT {win_l}. "
                    f"Max drawdown {_pctv(s['mdd'], False)}. Holding: {_esc(held)}. Closed trades: {s['n_closed']}"
                    + (f" ({s['n_wins']} wins, realized {_money(s['realized'], True)} USDT, average {s['avg_r']:+.2f} R)" if s["n_closed"] else "")
                    + ".</li>")
     out.append("</ul>")
     # side-by-side numbers
     rows = [("Total equity E_total (USDT)", "e_total", _money), ("Change since start (USDT)", "pnl", lambda x: _money(x, True)),
-            ("Change since start (%)", "pnl_pct", _pctv), ("Change last 24 h (USDT)", "pnl_24h", lambda x: _money(x, True)),
+            ("Change since start (%)", "pnl_pct", _pctv), (f"Change {win_l} (USDT)", "pnl_24h", lambda x: _money(x, True)),
             ("Max drawdown of E_total", "mdd", lambda x: _pctv(x, False)), ("Cash C_op (USDT)", "c_op", _money),
             ("Operating equity E_op (USDT)", "e_op", _money), ("Cash-flow wallet W_cf (USDT)", "w_cf", _money),
             ("I_op = E_op / C_0", "i_op", lambda x: _esc(f"{x:.4f}")), ("Open positions", "open", lambda x: str(len(x))),
@@ -553,10 +556,10 @@ def cmd_report(store: TrendStore, names: List[str], run_url: Optional[str] = Non
             body.append([_esc(label)] + [fn(s[k]) for s in S])
     out.append('<h3 style="margin:10px 0 4px 0;">Accounts</h3>' + _table([""] + [LABEL.get(s["sid"], s["sid"]) for s in S], body))
     # activity
-    out.append('<h3 style="margin:10px 0 4px 0;">Last 24 hours</h3>')
+    out.append(f'<h3 style="margin:10px 0 4px 0;">{win}' + (f' ({_esc(since)} to {_esc(S[0]["last_ts"])})' if since else '') + '</h3>')
     act = [[_esc(s["sid"]), _esc(t), _esc(side), _esc(sym), _esc(txt)] for s in S for (t, side, sym, txt) in s["activity"]]
     out.append(_table(["Profile", "Time (UTC)", "Side", "Symbol", "Detail"], act) if act
-               else "<p style=\"margin:0 0 10px 0;\">No trades in the last 24 hours.</p>")
+               else f"<p style=\"margin:0 0 10px 0;\">No trades {win_l}.</p>")
     # open positions
     out.append('<h3 style="margin:10px 0 4px 0;">Open positions</h3>')
     op = [[_esc(s["sid"]), _esc(p["symbol"]), _esc(f"{p['net_qty_coin']:.8g}"), _money(p["entry_price"]), _money(p["mark"]),
@@ -613,6 +616,8 @@ def main(argv=None) -> int:
             sp.add_argument("--html", required=True, help="output HTML file")
             sp.add_argument("--subject-file", required=True, help="output file with the one-line subject")
             sp.add_argument("--run-url", default=None)
+            sp.add_argument("--since", default=None, help="ISO time of the previous report's last bar (trade window start)")
+            sp.add_argument("--last-ts-file", default=None, help="write this report's last bar time (ISO) to the file")
     a = ap.parse_args(argv)
     names = profile_names(a.profile)
     if a.cmd == "report":
@@ -620,11 +625,15 @@ def main(argv=None) -> int:
             print(f"no database at {a.db} (run init)")
             return 1
         with TrendStore(a.db) as store:
-            subject, html_text = cmd_report(store, names, a.run_url)
+            subject, html_text = cmd_report(store, names, a.run_url, a.since)
+            last_ts = max(store.load_paper_state(PROFILES[n][0])["last_ts_utc"] for n in names if store.load_paper_state(PROFILES[n][0]))
         with open(a.html, "w", encoding="utf-8") as fh:
             fh.write(html_text)
         with open(a.subject_file, "w", encoding="utf-8") as fh:
             fh.write(subject + "\n")
+        if a.last_ts_file:
+            with open(a.last_ts_file, "w", encoding="utf-8") as fh:
+                fh.write(last_ts + "\n")
         print(subject)
         return 0
     if a.cmd == "status" and not os.path.isfile(a.db):

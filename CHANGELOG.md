@@ -6,6 +6,12 @@ All notable changes to this project. Newest first. IDs (F1, D1, …) refer to
 Format per entry: what changed, why, files, verification.
 
 ---
+## [Unreleased] - 2027-01-02 - trend_v1 paper v1.3: report window since the previous report; 00:10 UTC trigger
+- What: `report --since <ISO> --last-ts-file <f>`: trades and the change figure cover the period since the previous report's last bar (stored as `last_report_ts.txt` on `paper-state` after a successful send); default stays 24 h. Extra workflow trigger `cron: "10 0 * * *"` (00:10 UTC, 07:10 Thailand, after the daily candle closes).
+- Why: user: the report should follow the daily candle close and no mail arrived since 2026-12-31. GitHub starts the hourly schedule only every 4 to 8 hours, so a fixed "24 hours" window could skip trades between two reports.
+- Behavior change: report content and trigger only; trading and accounting unchanged.
+- Files: `grid_bot/tools/trend_v1_paper.py`, `.github/workflows/paper_runner.yml`, `tests/test_trend_v1_paper.py` (`test_r06_report_window_since_previous_report`), `docs/ARCHITECTURE_DB_AND_INFRA.md`. Tag `trend-v1-paper-v1.3`.
+- Verification: default `pytest` 280 passed; workflow YAML parses with both crons.
 ## [Unreleased] - 2027-01-02 - trend_v1 paper v1.2: daily report on the first run of each UTC day
 - What: the daily e-mail is sent on the first run of each UTC day (marker `last_report_date.txt` on `paper-state`, written after a successful send) and on manual runs, instead of only on a run that starts in the 23:00 UTC hour. State commit logic moved to `scripts/save_paper_state.sh` (used twice).
 - Why: user did not receive the report. Runs 3 to 14 (2026-12-30 to 2027-01-02) all succeeded, but GitHub started scheduled runs only every 4 to 8 hours; only run 9 (2026-12-31 23:24 UTC) fell in the 23:00 hour and sent a mail; 2027-01-01 had no run in that hour.

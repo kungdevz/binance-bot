@@ -8,6 +8,7 @@ name: paper-runner
 on:
   schedule:
     - cron: "5 * * * *"          # minute 5 of every hour, UTC
+    - cron: "10 0 * * *"         # extra daily trigger: the daily candle closes at 00:00 UTC (07:00 Thailand); report after it
   workflow_dispatch:
 
 permissions:
@@ -79,8 +80,9 @@ jobs:
       - name: Report
         if: always()
         run: |
+          since=""; [ -s state/last_report_ts.txt ] && since="--since $(head -n 1 state/last_report_ts.txt)"
           python -m grid_bot.tools.trend_v1_paper report --db "$DB" --profile both --html state/report.html --subject-file subject.txt \
-            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" || true
+            --last-ts-file report_last_ts.txt $since --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" || true
 
       - name: Save state to paper-state
         if: success()
@@ -118,6 +120,7 @@ jobs:
         working-directory: state
         run: |
           echo "${{ steps.report.outputs.today }}" > last_report_date.txt
+          cp ../report_last_ts.txt last_report_ts.txt
           sh ../scripts/save_paper_state.sh
 
       - name: Failure alert

@@ -540,3 +540,21 @@ def test_r06_cli_report_writes_files(tmp_path, capsys):
     assert TP.main(["report", "--db", p, "--html", str(out_html), "--subject-file", str(out_subj)]) == 0
     assert out_subj.read_text().startswith("trend_v1 paper ") and out_html.read_text().startswith("<div")
     assert TP.main(["report", "--db", str(tmp_path / "missing.db"), "--html", str(out_html), "--subject-file", str(out_subj)]) == 1
+
+
+def test_r06_report_window_since_previous_report(tmp_path):
+    p = str(tmp_path / "p.db")
+    run(p, Market(), [T0 + 131 * D + 22 * H + 60_000])                   # previous report: last bar 21:00, before the entries
+    with TrendStore(p) as s:
+        last = s.load_paper_state("trend_v1_r10")["last_ts_utc"]
+    run(p, Market(), [T0 + 134 * D + 6 * H], init=False)                 # entries at day 132 00:00 are > 24 h before the last bar
+    with TrendStore(p) as s:
+        assert TP.profile_summary(s, "trend_v1_r10")["activity"] == []
+        assert len(TP.profile_summary(s, "trend_v1_r10", since=last)["activity"]) == 4
+        subj, h = TP.cmd_report(s, ["r10"], since=last)
+        assert "Since the previous report" in h and "No trades since" not in h and "since the previous report" in h
+        assert "Last 24 hours" not in h and "Last 24 hours" in TP.cmd_report(s, ["r10"])[1]
+    out = tmp_path / "ts.txt"
+    assert TP.main(["report", "--db", p, "--html", str(tmp_path / "r.html"), "--subject-file", str(tmp_path / "s.txt"),
+                    "--since", last, "--last-ts-file", str(out)]) == 0
+    assert out.read_text().strip() == "2027-05-15T05:00:00Z"
